@@ -23,6 +23,7 @@ pnpm check         # types, lint, format, unit tests
 pnpm db:test       # database tests, needs pnpm db:start
 pnpm build:web && pnpm export:mobile
 bash scripts/check-fake-guard.sh
+bash scripts/secret-scan.sh
 ```
 
 ## Layout

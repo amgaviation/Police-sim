@@ -50,7 +50,7 @@ jobs:
         with: { fetch-depth: 0, persist-credentials: false }
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - name: Secret scan
-        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner --log-opts="6243ee3a..HEAD"
+        run: bash scripts/secret-scan.sh
       - name: Dependency audit
         run: pnpm audit --audit-level=high
 
