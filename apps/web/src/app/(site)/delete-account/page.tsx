@@ -1,6 +1,6 @@
 import { identity } from '@illdoit/shared';
 import type { Metadata } from 'next';
-import { siteKey } from '@/lib/backend';
+import { place, siteKey } from '@/lib/backend';
 import { settings } from '@/lib/settings';
 import { DeleteForm } from './form';
 
@@ -39,7 +39,7 @@ export default async function DeletePage() {
       <p>
         If you have Pro, cancel it in the App Store or Google Play too. We can’t cancel it for you.
       </p>
-      <DeleteForm siteKey={siteKey} />
+      <DeleteForm siteKey={siteKey} place={place} days={days} />
     </>
   );
 }

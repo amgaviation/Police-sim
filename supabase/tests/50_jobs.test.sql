@@ -1,6 +1,6 @@
 begin;
 set local search_path = public, extensions;
-select plan(156);
+select plan(157);
 
 -- Ana hires. Ben and Cy work. Dee is unrelated.
 create function pg_temp.id(who text) returns uuid language sql immutable as $$ select ('00000000-0000-4000-8000-00000000000' || who)::uuid $$;
@@ -349,5 +349,17 @@ update jobs set worker_id = pg_temp.id('c') where id = pg_temp.job(20);
 select private.advance_jobs();
 select is(pg_temp.state(3) || ',' || pg_temp.state(20), 'expired,completed', 'old posts expire and quiet approvals go through');
 
+-- Work someone can't take never crowds out the work they can
+select pg_temp.as_server();
+delete from blocks;
+insert into jobs (id, customer_id, service_id, title, state, tier, pricing, price_cents, earliest, latest, city, in_state, zip, point, time_zone, sent_hash)
+select gen_random_uuid(), pg_temp.id('a'), null, 'Something odd', 'open', 3, 'fixed', 4000, now(), now() + interval '30 minutes', 'Ferndale', 'MI', '48220', z.point, z.time_zone, 'x'
+from private.zips z, generate_series(1, 200) where z.zip = '48220';
+update jobs set state = 'cancelled' where state = 'open' and tier <> 3;
+insert into jobs (id, customer_id, service_id, title, state, tier, pricing, price_cents, earliest, latest, city, in_state, zip, point, time_zone, sent_hash)
+select pg_temp.job(990), pg_temp.id('a'), 't-mow', 'Test mowing', 'open', 1, 'fixed', 4000, now(), now() + interval '2 days', 'Ferndale', 'MI', '48220', z.point, z.time_zone, 'x' from private.zips z where z.zip = '48220';
+select pg_temp.as_user('b');
+select results_eq($$ select id from nearby_jobs() $$, $$ values (pg_temp.job(990)) $$, 'two hundred jobs they may not take do not hide the one they may');
+select pg_temp.as_server();
 select * from finish();
 rollback;

@@ -1457,6 +1457,8 @@ begin
   select * into j from public.jobs x where x.id = coalesce((select q.job_id from public.payments q where q.id = of_target), of_target);
   perform private.not_about_me(me, j.customer_id, j.worker_id);
   if amount > most then perform private.fail('bad_amount'); end if;
+  -- Two at the same moment would each see nothing given back yet.
+  perform pg_advisory_xact_lock(hashtextextended('refunds:' || j.customer_id, 0));
   -- What this customer already got back counts too, so a large refund cannot be sent in small pieces.
   select coalesce(sum(r.cents), 0) into before from public.refunds r join public.payments q on q.id = r.payment_id
   where r.state <> 'failed' and not r.reward and (q.job_id = j.id or (r.customer_id = j.customer_id and r.at > now() - interval '30 days'));

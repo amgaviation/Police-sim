@@ -1,13 +1,50 @@
 'use client';
 
 import { useActionState } from 'react';
+import { codeIn, emailCode, given, type CodeStep } from '@/lib/codes';
+import { visitor, type Place } from '@/lib/visitor';
+import { refusal } from '@/lib/words';
 import { Field, Said } from '@/ui/form';
 import { Human } from '@/ui/human';
-import { deleteAccount, sendCode } from './actions';
 
-export function DeleteForm({ siteKey }: { siteKey: string | null }) {
-  const [step, act, busy] = useActionState(sendCode, {});
-  if (step.email) return <Confirm email={step.email} />;
+interface Closed {
+  problem?: string;
+  days?: number;
+}
+const why: Record<string, string> = {
+  jobs_open:
+    'You have a job under way. Finish or cancel it in the app first, so nobody is left waiting or unpaid.',
+  staff_account: 'This account is on our team. An owner has to take it off first.',
+};
+
+/** Closes the account, from this browser. No session is kept. */
+async function close(place: Place, days: number, form: FormData): Promise<Closed> {
+  const client = visitor(place);
+  const { error } = await client.auth.verifyOtp({
+    type: 'email',
+    email: given(form, 'email'),
+    token: codeIn(form),
+  });
+  if (error) return { problem: refusal(error.message) };
+  const closed = await client.rpc('close_account');
+  await client.auth.signOut({ scope: 'local' });
+  return closed.error ? { problem: why[closed.error.message] ?? refusal('') } : { days };
+}
+
+export function DeleteForm({
+  siteKey,
+  place,
+  days,
+}: {
+  siteKey: string | null;
+  place: Place;
+  days: number;
+}) {
+  const [step, act, busy] = useActionState(
+    (_: CodeStep, form: FormData) => emailCode(visitor(place), form),
+    {},
+  );
+  if (step.email) return <Confirm email={step.email} place={place} days={days} />;
   return (
     <form action={act} className="stack narrow">
       <Field
@@ -28,8 +65,11 @@ export function DeleteForm({ siteKey }: { siteKey: string | null }) {
   );
 }
 
-function Confirm({ email }: { email: string }) {
-  const [closed, act, busy] = useActionState(deleteAccount, {});
+function Confirm({ email, place, days }: { email: string; place: Place; days: number }) {
+  const [closed, act, busy] = useActionState(
+    (_: Closed, form: FormData) => close(place, days, form),
+    {},
+  );
   if (closed.days !== undefined) {
     return (
       <p className="notice" role="status">

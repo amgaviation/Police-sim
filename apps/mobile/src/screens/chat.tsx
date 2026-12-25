@@ -6,8 +6,8 @@ import Ban from 'lucide-react-native/icons/ban';
 import Flag from 'lucide-react-native/icons/flag';
 import SendHorizontal from 'lucide-react-native/icons/send-horizontal';
 import ShieldAlert from 'lucide-react-native/icons/shield-alert';
-import { useEffect, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, TextInput, View } from 'react-native';
+import { useEffect, useState, useRef } from 'react';
+import { AccessibilityInfo, FlatList, KeyboardAvoidingView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ask, rows } from '@/lib/ask';
 import { backend } from '@/lib/backend';
@@ -86,6 +86,18 @@ export function ChatScreen({ job, worker }: { job: string; worker: string }) {
     // Seeing it is reading it. If this fails the thread stays marked, which is harmless.
     void ask('read_thread', { job, worker }).then(changed.tell, () => undefined);
   }, [unread, job, worker]);
+  // Read out as it comes in. What was here when the chat opened is not news.
+  const heard = useRef<string>(undefined);
+  const theirs = data?.lines.find((l) => l.sender_id !== me);
+  const theirName = data?.them?.name ?? 'They';
+  useEffect(() => {
+    if (!data) return;
+    const id = theirs?.id ?? 'none';
+    if (heard.current !== undefined && heard.current !== id && theirs) {
+      AccessibilityInfo.announceForAccessibility(`${theirName}: ${theirs.body}`);
+    }
+    heard.current = id;
+  }, [data, theirs, theirName]);
 
   if (!data || !me || !ready) {
     return (

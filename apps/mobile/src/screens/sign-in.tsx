@@ -12,6 +12,7 @@ import { useSession } from '@/lib/session';
 import { Button, Choice, Choices, TextField } from '@/ui/controls';
 import { SkeletonRows } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
+import { HumanCheck } from '@/ui/human';
 import { useTheme } from '@/ui/theme';
 import { Agree } from './agree';
 import { CodeStep } from './code-step';
@@ -32,23 +33,34 @@ export function SignInScreen() {
   }
   if (session.state === 'unreachable') return <Unreachable />;
   if (session.state === 'loading') return <SkeletonRows count={2} label="Loading" />;
-  if (!sentTo) return <EmailStep onSent={setSentTo} />;
+  // The check opens over this screen, so it lives inside it: iPhones refuse to open a sheet from under another.
+  if (!sentTo) {
+    return (
+      <>
+        <HumanCheck />
+        <EmailStep onSent={setSentTo} />
+      </>
+    );
+  }
   return (
-    <CodeStep
-      sentTo={sentTo}
-      check={async (token) =>
-        (await backend.auth.verifyOtp({ type: 'email', email: sentTo, token })).error
-      }
-      resend={async () => {
-        try {
-          return (await backend.auth.signInWithOtp({ email: sentTo, options: await proof() }))
-            .error;
-        } catch (error) {
-          return error instanceof Error ? error : new Error('not_stored');
+    <>
+      <HumanCheck />
+      <CodeStep
+        sentTo={sentTo}
+        check={async (token) =>
+          (await backend.auth.verifyOtp({ type: 'email', email: sentTo, token })).error
         }
-      }}
-      change={{ label: 'Use a different email', onPress: () => setSentTo(undefined) }}
-    />
+        resend={async () => {
+          try {
+            return (await backend.auth.signInWithOtp({ email: sentTo, options: await proof() }))
+              .error;
+          } catch (error) {
+            return error instanceof Error ? error : new Error('not_stored');
+          }
+        }}
+        change={{ label: 'Use a different email', onPress: () => setSentTo(undefined) }}
+      />
+    </>
   );
 }
 

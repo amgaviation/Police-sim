@@ -1,7 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { changed } from './changes';
-import { keep, recall } from './kept';
+import { keep, recall, whoAsks } from './kept';
 import { explain } from './problems';
 
 /**
@@ -22,9 +22,10 @@ export function useLoad<T>(
   useEffect(() => {
     if (key === null) return;
     let current = true;
+    const asker = whoAsks();
     run().then(
       (data) => {
-        keep(key, data);
+        keep(key, data, asker);
         if (current) setAnswer({ key, data });
       },
       (error: unknown) => {

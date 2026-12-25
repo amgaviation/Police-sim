@@ -9,7 +9,7 @@ insert into public.settings (key, value, about) values
 insert into public.settings (key, value, about, shown) values
   ('stalled_job_hours', '48', 'Hours after the planned end before unfinished work becomes a dispute, or a job that never started is cancelled.', false),
   ('worker_drop_limit', '3', 'Jobs a worker can drop in 30 days after seeing the address before instant taking is turned off for them.', false),
-  ('guest_lookups_per_hour', '600', 'Searches for workers from one internet address in an hour without signing in. A phone company can put thousands of phones behind one.', false),
+  ('lookups_per_hour', '600', 'Searches for workers in an hour by one member, or from one internet address without signing in. A phone company can put thousands of phones behind one.', false),
   ('posts_per_day', '20', 'Jobs one member can post or book in a day.', false),
   ('offers_per_day', '60', 'Offers one worker can send in a day.', false),
   ('messages_per_hour', '200', 'Messages one member can send in an hour.', false),
@@ -366,7 +366,10 @@ create table public.job_photos (
   -- Stored, and waiting for a person to look at it.
   held boolean not null default false,
   video boolean not null default false,
-  added_at timestamptz not null default now()
+  added_at timestamptz not null default now(),
+  -- The try that is storing it right now.
+  claim uuid,
+  claimed_at timestamptz
 );
 create index on public.job_photos (job_id);
 create index on public.job_photos (added_by);
@@ -1265,15 +1268,16 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- Open to signed-out visitors on purpose, but not without end: asking from many ZIP codes is how someone would try to work out where a worker lives.
-create function private.count_guest() returns void
+create function private.count_look() returns void
 language plpgsql security definer set search_path = '' as $$
 declare
   sent jsonb := nullif(current_setting('request.headers', true), '')::jsonb;
   -- Cloudflare stands in front of the hosted backend and sets the first one itself. The other can hold what the caller made up.
   network text := coalesce(sent ->> 'cf-connecting-ip', trim(split_part(sent ->> 'x-forwarded-for', ',', 1)));
 begin
-  if auth.uid() is null and network is not null
-    and not private.within_limit('guest:' || private.scrambled(network), private.setting_int('guest_lookups_per_hour'), '1 hour') then
+  -- One home gets a whole block of the newer addresses, so the block counts as one.
+  if network like '%:%' and pg_input_is_valid(network, 'inet') then network := network(set_masklen(network::inet, 64))::text; end if;
+  if not private.within_limit('looks:' || coalesce(auth.uid()::text, private.scrambled(coalesce(network, 'none'))), private.setting_int('lookups_per_hour'), '1 hour') then
     perform private.fail('too_many');
   end if;
 end $$;
@@ -1282,14 +1286,14 @@ returns table (worker_id uuid, name text, about text, miles int, stars numeric, 
   pricing text, rate_cents int, instant_book boolean)
 language plpgsql security definer set search_path = '' as $$
 begin
-  perform private.count_guest();
+  perform private.count_look();
   return query select * from private.find_workers(near_zip, find_workers.service, named, max_results);
 end $$;
 create function public.worker_page(worker uuid, near_zip text default null)
 returns table (name text, about text, miles int, stars numeric, reviews int, jobs_done int, id_checked boolean, background_checked boolean, accepting boolean)
 language plpgsql security definer set search_path = '' as $$
 begin
-  perform private.count_guest();
+  perform private.count_look();
   return query select * from private.worker_page(worker, near_zip);
 end $$;
 
@@ -1355,16 +1359,24 @@ returns table (id uuid, title text, details text, answers jsonb, service_id text
   hours numeric, earliest timestamptz, latest timestamptz, city text, miles int, first_come boolean, invited boolean,
   customer_name text, customer_stars numeric, customer_reviews int, photos int, my_offer uuid, created_at timestamptz, time_zone text, asap boolean)
 language sql stable security definer set search_path = '' as $$
-  -- Those that asked for them, then those needed now, then the soonest. A few to spare, for ones they may not take after all.
-  select b.* from private.briefs(auth.uid(), array(select f.id from (
-    select j.id, true as invited, j.asap, j.latest from public.job_invites i join public.jobs j on j.id = i.job_id
+  with close_by as materialized (
+    select j.id, true as invited, j.asap, j.latest, j.tier, j.trade, j.service_id, j.in_state from public.job_invites i join public.jobs j on j.id = i.job_id
     where i.worker_id = auth.uid() and j.state = 'open' and j.latest > now()
     union all
-    select j.id, false, j.asap, j.latest from public.worker_profiles w join public.jobs j on j.state = 'open' and j.latest > now() and j.customer_id <> w.user_id
+    select j.id, false, j.asap, j.latest, j.tier, j.trade, j.service_id, j.in_state from public.worker_profiles w join public.jobs j on j.state = 'open' and j.latest > now() and j.customer_id <> w.user_id
       and extensions.st_dwithin(j.point, w.location, 170000) and extensions.st_dwithin(j.point, w.location, (w.radius_miles + 3) * 1609.344)
     where w.user_id = auth.uid()
-      and (j.service_id is null or exists (select 1 from public.worker_services s where s.worker_id = w.user_id and s.service_id = j.service_id))) f
-    order by f.invited desc, f.asap desc, f.latest, f.id limit 150)) b
+      and (j.service_id is null or exists (select 1 from public.worker_services s where s.worker_id = w.user_id and s.service_id = j.service_id))
+  ), cleared as (
+    -- Worked out once for each kind of work, and before the list is cut, or jobs they can't take would push out the ones they can.
+    select k.*, private.cleared_until(auth.uid(), k.tier, k.trade, k.service_id, k.in_state) as until
+    from (select distinct tier, trade, service_id, in_state from close_by) k
+  )
+  -- Those that asked for them, then those needed now, then the soonest. A few to spare, for a blocked customer or a switched-off service.
+  select b.* from private.briefs(auth.uid(), array(select c.id from close_by c join cleared k
+      on k.tier is not distinct from c.tier and k.trade is not distinct from c.trade and k.service_id is not distinct from c.service_id and k.in_state = c.in_state
+    where k.until > c.latest
+    order by c.invited desc, c.asap desc, c.latest, c.id limit 150)) b
   order by b.invited desc, b.asap desc, b.latest, b.id
   limit least(greatest(max_results, 1), 100)
 $$;
@@ -1429,7 +1441,13 @@ end $$;
 -- why is what the picture check noticed. The picture then waits for a person, and the answer is true.
 -- The check sees a video only through a few stills that the phone sends, and a changed app could send others.
 -- So a person looks at videos from anyone who has not finished a job here yet.
-create function public.finish_photo(photo uuid, why text default null) returns boolean
+-- One try at a time may store a picture, or a second one could swap the file after the first was checked. A try that died lets go after five minutes.
+create function public.claim_photo(photo uuid) returns uuid
+language sql security definer set search_path = '' as $$
+  update public.job_photos x set claim = gen_random_uuid(), claimed_at = now()
+  where x.id = photo and not x.ready and not x.held and (x.claimed_at is null or x.claimed_at < now() - interval '5 minutes') returning x.claim
+$$;
+create function public.finish_photo(photo uuid, claim uuid, why text default null) returns boolean
 language plpgsql security definer set search_path = '' as $$
 declare p public.job_photos;
 begin
@@ -1438,14 +1456,15 @@ begin
     select 1 from public.jobs j where j.state = 'completed' and p.added_by in (j.customer_id, j.worker_id)) then
     why := 'A video from someone who has not finished a job yet';
   end if;
-  update public.job_photos x set ready = why is null, held = why is not null where x.id = photo returning * into p;
+  update public.job_photos x set ready = why is null, held = why is not null where x.id = photo and x.claim = finish_photo.claim and not x.ready and not x.held returning * into p;
+  if p.id is null then perform private.fail('already_added'); end if;
   if why is not null then
     insert into private.concerns (kind, member_id, job_id, item, detail) values ('photo_check', p.added_by, p.job_id, p.id, left(why, 200));
   end if;
   perform private.ping(j.customer_id, 'photo', j.id), private.ping(j.worker_id, 'photo', j.id) from public.jobs j where j.id = p.job_id;
   return why is not null;
 end $$;
-grant execute on function public.finish_photo to service_role;
+grant execute on function public.claim_photo, public.finish_photo to service_role;
 
 -- Private. Only the server writes here, and a link needs the same permission as the row.
 -- A file is named by the row's ID. A video's picture has "-still" after it.

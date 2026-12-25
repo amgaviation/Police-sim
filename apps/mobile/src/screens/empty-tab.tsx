@@ -9,6 +9,7 @@ export function EmptyTab(props: {
   title: string;
   detail: string;
   action?: { label: string; onPress: () => void };
+  other?: { label: string; onPress: () => void };
 }) {
   const theme = useTheme();
   return (

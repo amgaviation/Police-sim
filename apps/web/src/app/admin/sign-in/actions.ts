@@ -2,7 +2,8 @@
 
 import { redirect } from 'next/navigation';
 import { staff } from '@/lib/backend';
-import { codeIn, emailCode, given, type CodeStep } from '@/lib/codes';
+import { codeIn, given } from '@/lib/codes';
+import { tooMany } from '@/lib/limit';
 import { refusal } from '@/lib/words';
 
 export interface Step {
@@ -11,9 +12,8 @@ export interface Step {
   factor?: { id: string; qr: string; secret: string };
 }
 
-export const sendCode = async (_: CodeStep, form: FormData) => emailCode(await staff(), form);
-
 export async function enterCode(_: Step, form: FormData): Promise<Step> {
+  if (await tooMany()) return { problem: 'Too many tries. Wait ten minutes, then try again.' };
   const client = await staff();
   const { error } = await client.auth.verifyOtp({
     type: 'email',

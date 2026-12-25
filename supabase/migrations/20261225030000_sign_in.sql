@@ -235,16 +235,19 @@ create trigger guard_contact_change before update of email_change, phone_change 
     or (new.phone_change is distinct from old.phone_change and coalesce(new.phone_change, '') <> ''))
   execute function private.guard_contact_change();
 
--- Nobody has a password here. One set from a stolen session would outlive signing out everywhere.
+-- Nobody has a password here. One set from a stolen session would outlive signing out everywhere, and one set while
+-- signing up with somebody else's address would still work after that person had confirmed it.
 create function private.refuse_password() returns trigger
 language plpgsql set search_path = '' as $$
 begin
-  raise exception 'passwords_are_off' using errcode = '42501';
+  if tg_op = 'UPDATE' and old.email_confirmed_at is not null and new.encrypted_password is distinct from old.encrypted_password then
+    raise exception 'passwords_are_off' using errcode = '42501';
+  end if;
+  new.encrypted_password := '';
+  return new;
 end $$;
-create trigger refuse_password before update of encrypted_password on auth.users
-  for each row when (old.email_confirmed_at is not null and coalesce(new.encrypted_password, '') <> ''
-    and new.encrypted_password is distinct from old.encrypted_password)
-  execute function private.refuse_password();
+create trigger refuse_password before insert or update of encrypted_password, email_confirmed_at on auth.users
+  for each row when (coalesce(new.encrypted_password, '') <> '') execute function private.refuse_password();
 
 -- Only staff use a second factor, and adding one needs a recent sign-in like any other sensitive change.
 create function private.guard_second_factor() returns trigger

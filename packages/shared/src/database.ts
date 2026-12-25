@@ -542,6 +542,8 @@ export type Database = {
         Row: {
           added_at: string;
           added_by: string;
+          claim: string | null;
+          claimed_at: string | null;
           held: boolean;
           id: string;
           job_id: string;
@@ -553,6 +555,8 @@ export type Database = {
         Insert: {
           added_at?: string;
           added_by: string;
+          claim?: string | null;
+          claimed_at?: string | null;
           held?: boolean;
           id: string;
           job_id: string;
@@ -563,6 +567,8 @@ export type Database = {
         Update: {
           added_at?: string;
           added_by?: string;
+          claim?: string | null;
+          claimed_at?: string | null;
           held?: boolean;
           id?: string;
           job_id?: string;
@@ -1895,6 +1901,7 @@ export type Database = {
         }[];
       };
       claim_money: { Args: { sender_key: string }; Returns: Json[] };
+      claim_photo: { Args: { photo: string }; Returns: string };
       claim_receipts: { Args: { sender_key: string }; Returns: string[] };
       claim_weather: {
         Args: { sender_key: string };
@@ -1988,7 +1995,7 @@ export type Database = {
         Returns: undefined;
       };
       finish_money: { Args: { op: string; outcome: Json }; Returns: undefined };
-      finish_photo: { Args: { photo: string; why?: string }; Returns: boolean };
+      finish_photo: { Args: { claim: string; photo: string; why?: string }; Returns: boolean };
       finish_receipts: { Args: { arrived: string[]; gone: string[] }; Returns: undefined };
       go_live: { Args: Record<PropertyKey, never>; Returns: undefined };
       head_out: { Args: { job: string }; Returns: undefined };
@@ -2100,6 +2107,7 @@ export type Database = {
       };
       may_add_card: { Args: Record<PropertyKey, never>; Returns: undefined };
       may_check: { Args: Record<PropertyKey, never>; Returns: undefined };
+      may_link_apple: { Args: Record<PropertyKey, never>; Returns: boolean };
       may_pay_for_check: { Args: Record<PropertyKey, never>; Returns: undefined };
       may_set_up_payouts: { Args: Record<PropertyKey, never>; Returns: undefined };
       may_start_check: { Args: { kind: string }; Returns: string };

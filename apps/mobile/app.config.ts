@@ -28,7 +28,13 @@ const config: ExpoConfig = {
   android: {
     package: identity.bundleId,
     // The camera app records, so ours never needs the microphone.
-    blockedPermissions: ['android.permission.RECORD_AUDIO'],
+    blockedPermissions: [
+      'android.permission.RECORD_AUDIO',
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
+      // Development builds draw their menu over the app.
+      ...(appEnv === 'development' ? [] : ['android.permission.SYSTEM_ALERT_WINDOW']),
+    ],
   },
   web: { output: 'single' },
   plugins: [

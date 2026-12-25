@@ -131,21 +131,21 @@ export const isAboutAccount = (error: unknown) =>
 /** True when the action needs a sign-in from the last few minutes. */
 export const needsSignIn = (error: unknown) => messageOf(error) === 'sign_in_again';
 
+/** The many ways a phone says that nothing answered. */
+export const isOffline = (error: unknown) =>
+  isAuthRetryableFetchError(error) ||
+  /network request failed|failed to fetch|fetch failed|load failed|failed to send a request|unable to upload|internet connection|unable to resolve host/i.test(
+    messageOf(error),
+  );
+
 /** What to tell someone when a request fails. */
 export function explain(error: unknown): string {
-  if (isAuthRetryableFetchError(error)) return 'No connection. Check your signal, then try again.';
+  if (isOffline(error)) return 'No connection. Check your signal, then try again.';
   if (isAuthError(error)) {
     if (error.code && words[error.code]) return words[error.code] ?? '';
     if (sentence.has(error.message)) return error.message;
   }
   const refused = refusals[messageOf(error)];
   if (refused) return refused;
-  if (
-    /network request failed|failed to fetch|load failed|failed to send a request/i.test(
-      messageOf(error),
-    )
-  ) {
-    return 'No connection. Check your signal, then try again.';
-  }
   return 'Something went wrong on our side. Try again in a moment.';
 }

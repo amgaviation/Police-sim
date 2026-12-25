@@ -75,6 +75,31 @@ const planted = await call('/auth/v1/user', {
 assert.notEqual(planted.status, 200, JSON.stringify(planted.body));
 pass('a password cannot be added to an account');
 
+// Someone signs up first with an address that is not theirs, hoping its owner confirms the account for them.
+const victim = `victim-${run}@example.com`;
+const password = 'a-long-planted-password';
+await call('/auth/v1/signup', { body: { email: victim, password } });
+await call('/auth/v1/signup', { body: { email: victim, password } });
+sql(`delete from private.rate_counts where bucket like 'email%'`);
+sql(
+  `update auth.users set confirmation_sent_at = null, recovery_sent_at = null where email = '${victim}'`,
+);
+await call('/auth/v1/otp', { body: { email: victim, create_user: true } });
+const theirs = await call('/auth/v1/verify', {
+  body: { type: 'email', email: victim, token: codeFor(victim) },
+});
+assert.equal(theirs.status, 200, JSON.stringify(theirs.body));
+const thief = await call('/auth/v1/token?grant_type=password', {
+  body: { email: victim, password },
+});
+assert.notEqual(thief.status, 200, 'A password planted before the owner joined still works.');
+assert.equal(
+  sql(`select coalesce(encrypted_password, '') from auth.users where email = '${victim}'`),
+  '',
+);
+sql(`delete from auth.users where email = '${victim}'`);
+pass('a password planted before someone joins is worth nothing');
+
 const factor = await call('/auth/v1/factors', {
   token,
   body: { factor_type: 'totp', friendly_name: 'mine' },

@@ -96,6 +96,9 @@ Deno.serve(async (request) => {
     await must(server.rpc('refuse_photo', { photo: id, why: bad.why ?? '' }));
     return refuse(422, 'photo_refused');
   }
+  const claim = (await server.rpc('claim_photo', { photo: id })).data;
+  // Another try is storing it right now.
+  if (!claim) return refuse(503, 'not_checked');
   const stored = video
     ? (await keepFile(name, video.file, 'video/mp4')) &&
       (await keepFile(`${name}-still`, first, 'image/jpeg'))
@@ -104,6 +107,7 @@ Deno.serve(async (request) => {
   const odd = seen.find((s) => s.verdict === 'hold');
   const done = await server.rpc('finish_photo', {
     photo: id,
+    claim,
     ...(odd ? { why: odd.why ?? 'Unknown' } : {}),
   });
   if (done.error) return refuse(500, 'not_stored');

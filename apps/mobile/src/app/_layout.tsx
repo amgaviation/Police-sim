@@ -3,18 +3,27 @@ import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium';
 import { Figtree_700Bold } from '@expo-google-fonts/figtree/700Bold';
 import { Gabarito_700Bold } from '@expo-google-fonts/gabarito/700Bold';
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import {
+  DarkTheme,
+  DefaultTheme,
+  Stack,
+  ThemeProvider,
+  useRouter,
+  type ErrorBoundaryProps,
+} from 'expo-router';
+import { enableAppSwitcherProtectionAsync } from 'expo-screen-capture';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState, type ReactNode } from 'react';
+import X from 'lucide-react-native/icons/x';
+import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import { Platform } from 'react-native';
-import { openPocket } from '@/lib/kept';
+import { forget, openPocket } from '@/lib/kept';
 import { Live } from '@/lib/live';
 import { Notifier } from '@/lib/notifier';
 import { SavedProvider } from '@/lib/saved';
 import { SessionProvider, useSession } from '@/lib/session';
-import { Unreachable } from '@/screens/unreachable';
-import { HumanCheck } from '@/ui/human';
+import { Broken, Unreachable } from '@/screens/unreachable';
+import { IconButton } from '@/ui/controls';
 import { PreviewTextScale, useTheme } from '@/ui/theme';
 
 /** A link straight to a screen still gets a way back to the tabs. */
@@ -33,6 +42,36 @@ function Reached({ children }: { children: ReactNode }) {
   return useSession().session.state === 'unreachable' ? <Unreachable /> : children;
 }
 
+/** iPhones show no way back on a sheet, and pulling it down is not something everyone can do. Android has its back button. */
+const sheet: NonNullable<ComponentProps<typeof Stack.Screen>['options']> = {
+  title: '',
+  presentation: 'modal',
+  ...(Platform.OS === 'ios' ? { headerLeft: () => <CloseSheet /> } : {}),
+};
+function CloseSheet() {
+  const router = useRouter();
+  return (
+    <IconButton
+      icon={X}
+      label="Close"
+      onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+    />
+  );
+}
+
+/** Shown in place of a screen that could not be drawn. */
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  return (
+    <Broken
+      retry={() => {
+        // What the phone remembered may be what broke it. The server has it all.
+        forget();
+        void retry();
+      }}
+    />
+  );
+}
+
 export default function RootLayout() {
   const theme = useTheme();
   const [ready, failed] = useFonts({ Figtree_500Medium, Figtree_700Bold, Gabarito_700Bold });
@@ -45,6 +84,10 @@ export default function RootLayout() {
   useEffect(() => {
     if (show) SplashScreen.hide();
   }, [show]);
+  useEffect(() => {
+    // Addresses and messages stay out of the picture iPhones keep for the app switcher.
+    if (Platform.OS === 'ios') void enableAppSwitcherProtectionAsync(0.9).catch(() => undefined);
+  }, []);
   if (!show) return null;
 
   // Without this the system draws headers and tabs in light style even in dark mode.
@@ -69,7 +112,6 @@ export default function RootLayout() {
           <Notifier />
           <PreviewTextScale value={previewScale}>
             <StatusBar style="auto" />
-            <HumanCheck />
             <Reached>
               <Stack
                 screenOptions={{
@@ -94,18 +136,15 @@ export default function RootLayout() {
                     contentStyle: { backgroundColor: theme.raised },
                   }}
                 />
-                <Stack.Screen name="card" options={{ title: '', presentation: 'modal' }} />
-                <Stack.Screen name="cards" options={{ title: '', presentation: 'modal' }} />
-                <Stack.Screen name="sign-in" options={{ title: '', presentation: 'modal' }} />
-                <Stack.Screen name="phone" options={{ title: '', presentation: 'modal' }} />
-                <Stack.Screen name="email" options={{ title: '', presentation: 'modal' }} />
-                <Stack.Screen name="look/[job]" options={{ title: '', presentation: 'modal' }} />
-                <Stack.Screen name="report" options={{ title: '', presentation: 'modal' }} />
-                <Stack.Screen name="delete" options={{ title: '', presentation: 'modal' }} />
-                <Stack.Screen
-                  name="work/agreement"
-                  options={{ title: '', presentation: 'modal' }}
-                />
+                <Stack.Screen name="card" options={sheet} />
+                <Stack.Screen name="cards" options={sheet} />
+                <Stack.Screen name="sign-in" options={sheet} />
+                <Stack.Screen name="phone" options={sheet} />
+                <Stack.Screen name="email" options={sheet} />
+                <Stack.Screen name="look/[job]" options={sheet} />
+                <Stack.Screen name="report" options={sheet} />
+                <Stack.Screen name="delete" options={sheet} />
+                <Stack.Screen name="work/agreement" options={sheet} />
                 <Stack.Screen name="dev/components" options={{ title: 'Components' }} />
               </Stack>
             </Reached>

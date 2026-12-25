@@ -7,10 +7,11 @@ export async function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const dev = process.env.NODE_ENV === 'development';
   // Where Cloudflare's check runs, on the pages that ask for one.
-  const check =
-    siteKey && /^\/(human|delete-account|admin\/sign-in)$/.test(request.nextUrl.pathname)
-      ? ' https://challenges.cloudflare.com'
-      : '';
+  // The console keeps the policy of the page it was opened with, so all of it counts.
+  const asks = /^\/(human$|delete-account$|admin(\/|$))/.test(request.nextUrl.pathname);
+  const check = siteKey && asks ? ' https://challenges.cloudflare.com' : '';
+  // These pages ask Auth for a code from the visitor's own browser.
+  const backend = asks ? ` ${new URL(place.url).origin}` : '';
   const policy = [
     "default-src 'none'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''}`,
@@ -18,7 +19,7 @@ export async function proxy(request: NextRequest) {
     "img-src 'self' data:",
     "media-src 'self'",
     "font-src 'self'",
-    `connect-src 'self'${check}`,
+    `connect-src 'self'${backend}${check}`,
     ...(check ? [`frame-src${check}`] : []),
     "form-action 'self'",
     "frame-ancestors 'none'",

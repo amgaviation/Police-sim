@@ -152,7 +152,7 @@ begin
     'jobs', (select coalesce(jsonb_agg(x.r), '[]') from (select jsonb_build_object('id', j.id, 'title', j.title, 'state', j.state, 'price_cents', j.price_cents,
       'as', case when j.customer_id = member then 'customer' else 'worker' end, 'created_at', j.created_at) as r
       from public.jobs j where member in (j.customer_id, j.worker_id) order by j.created_at desc limit 50) x),
-    'concerns', (select coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'at', c.at, 'kind', c.kind, 'detail', c.detail, 'closed_at', c.closed_at, 'note', c.note) order by c.at desc), '[]')
+    'concerns', (select coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'at', c.at, 'kind', c.kind, 'detail', case when private.is_staff('trust') or private.is_staff('support') then c.detail end, 'closed_at', c.closed_at, 'note', c.note) order by c.at desc), '[]')
       from private.concerns c where c.member_id = member),
     'blocked_by', (select count(*) from public.blocks b where b.blocked_id = member),
     'owes_cents', private.balance('worker_owes', member),
@@ -319,8 +319,9 @@ begin
   return (select to_jsonb(j) - 'point' - 'sent_hash' - 'customer_id' - 'worker_id' || jsonb_build_object('customer', private.person(j.customer_id), 'worker', private.person(j.worker_id))
       from public.jobs j where j.id = job) || jsonb_build_object(
     'events', (select coalesce(jsonb_agg(jsonb_build_object('at', e.at, 'action', e.action, 'actor', e.actor, 'reason', e.reason, 'note', e.note) order by e.id), '[]') from public.job_events e where e.job_id = job),
+    -- What people wrote to each other is for those who deal with people, not with money.
     'messages', (select coalesce(jsonb_agg(jsonb_build_object('id', m.id, 'at', m.sent_at, 'from', (select p.display_name from public.profiles p where p.user_id = m.sender_id), 'text', m.body, 'flag', m.flag) order by m.sent_at), '[]')
-      from public.messages m where m.job_id = job),
+      from public.messages m where m.job_id = job and (private.is_staff('trust') or private.is_staff('support'))),
     'reviews', (select coalesce(jsonb_agg(jsonb_build_object('about', private.person(r.subject_id), 'from', private.person(r.author_id), 'stars', r.stars, 'words', r.body, 'shown_at', r.shown_at)), '[]') from public.reviews r where r.job_id = job),
     'photos', (select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'kind', p.kind, 'held', p.held, 'video', p.video) order by p.added_at), '[]') from public.job_photos p where p.job_id = job and (p.ready or p.held)),
     'payments', (select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'kind', p.kind, 'part', (select x.title from public.job_parts x where x.id = p.part_id), 'cents', p.cents,

@@ -17,7 +17,11 @@ import { Text } from '@/ui/text';
 import { Page, PageTitle } from './form';
 
 /** Bring a neighbor. The reward shows only while the owner has one switched on. */
-export function InviteScreen() {
+export function InviteScreen({
+  from,
+}: {
+  /** The code in the link they opened. */ from?: string | undefined;
+}) {
   const { me, pass } = useGate();
   const router = useRouter();
   const saved = useSaved();
@@ -69,7 +73,7 @@ export function InviteScreen() {
   const { code, joined, can_use } = data.mine;
   const by = data.mine.by_name as string | null;
   const link = site(`join/${code}`);
-  const code_typed = typed ?? saved.invite ?? '';
+  const code_typed = typed ?? from ?? saved.invite ?? '';
   const waiting = data.rewards.filter((r) => !r.sent_at).reduce((sum, r) => sum + r.cents, 0);
   const paid = data.rewards.filter((r) => r.sent_at).reduce((sum, r) => sum + r.cents, 0);
   return (

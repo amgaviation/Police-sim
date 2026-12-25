@@ -100,7 +100,7 @@ Preview in a browser with `?scale=2` for 200% text.
 - [x] Automated accessibility checks on 34 screens, light and dark, and labels fixed where they said less than the screen
 - [x] The app's code is 28% smaller, and long lists draw a few rows at a time
 - [ ] On real phones: Turnstile in the app, the encrypted store, sending a video from disk, VoiceOver and TalkBack, startup time
-- [ ] Phase review
+- [x] Phase review: 18 findings in the app and 10 on the server, all fixed. The worst was a way to plant a password on an address before its owner joined
 
 ## Phase 9: release
 

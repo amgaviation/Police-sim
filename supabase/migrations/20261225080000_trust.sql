@@ -703,6 +703,12 @@ create table private.apple_links (
   token text not null
 );
 alter table private.apple_links enable row level security;
+create function public.may_link_apple() returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  return auth.uid() is not null and private.within_limit('apple:' || auth.uid(), 10, '1 hour');
+end $$;
+grant execute on function public.may_link_apple to authenticated;
 create function public.keep_apple(member uuid, token text) returns void
 language sql security definer set search_path = '' as $$
   insert into private.apple_links values (member, keep_apple.token) on conflict (user_id) do update set token = excluded.token

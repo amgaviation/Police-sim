@@ -9,7 +9,11 @@ export const answerWith = (ask: Ask | undefined) => {
 export async function proof(): Promise<{ captchaToken?: string }> {
   const ask = asked;
   if (!ask) return {};
-  const token = await new Promise<string | null>(ask);
+  const token = await new Promise<string | null>((answer) => {
+    ask(answer);
+    // Long enough to solve one by hand. Nobody is left on a button that never comes back.
+    setTimeout(() => answer(null), 180_000);
+  });
   if (!token) throw new Error('not_a_person');
   return { captchaToken: token };
 }

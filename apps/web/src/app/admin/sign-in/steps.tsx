@@ -3,7 +3,9 @@
 import { useActionState } from 'react';
 import { Field, Said } from '@/ui/form';
 import { Human } from '@/ui/human';
-import { confirmFactor, enterCode, sendCode, startFactor, type Step } from './actions';
+import { emailCode, type CodeStep } from '@/lib/codes';
+import { visitor, type Place } from '@/lib/visitor';
+import { confirmFactor, enterCode, startFactor, type Step } from './actions';
 
 const none: Step = {};
 const code = {
@@ -15,8 +17,11 @@ const code = {
   autoFocus: true,
 } as const;
 
-export function EmailSteps({ siteKey }: { siteKey: string | null }) {
-  const [step, act, busy] = useActionState(sendCode, {});
+export function EmailSteps({ siteKey, place }: { siteKey: string | null; place: Place }) {
+  const [step, act, busy] = useActionState(
+    (_: CodeStep, form: FormData) => emailCode(visitor(place), form),
+    {},
+  );
   if (step.email) return <EmailCode email={step.email} />;
   return (
     <form action={act} className="stack">

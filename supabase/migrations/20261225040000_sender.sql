@@ -48,7 +48,8 @@ begin
   where o.id in (
     select w.id from private.outbox w
     where w.sent_at is null and w.next_try_at <= now() and w.expires_at > now() and w.attempts < 5
-    order by w.id limit 100 for update skip locked)
+    -- Someone is waiting for a code. A notification can wait for the code.
+    order by w.channel = 'push', w.id limit 100 for update skip locked)
   returning o.id, o.channel, o.recipient, o.subject, o.body, o.link, o.replaces;
 end $$;
 

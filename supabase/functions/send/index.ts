@@ -83,7 +83,14 @@ Deno.serve(async (request) => {
     if (new URL(request.url).searchParams.has('receipts')) {
       return Response.json({ asked: await receipts(key) });
     }
-    return Response.json({ sent: await work(key) });
+    // One wake-up stands for everything that was waiting, however much that is.
+    const stop = Date.now() + 40_000;
+    let sent = 0;
+    for (;;) {
+      const some = await work(key);
+      sent += some;
+      if (!some || Date.now() > stop) return Response.json({ sent });
+    }
   } catch (error) {
     if ((error as { code?: string }).code === '42501') return new Response(null, { status: 403 });
     console.error(error);

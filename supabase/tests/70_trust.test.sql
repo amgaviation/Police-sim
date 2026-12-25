@@ -300,7 +300,9 @@ select is_empty($$ select 1 from shared_trip(current_setting('test.link')) $$, '
 select pg_temp.as_user('a');
 select add_photo(pg_temp.job(731), pg_temp.job(1), 'job'), add_photo(pg_temp.job(732), pg_temp.job(1), 'job');
 select pg_temp.as_server();
-select is(finish_photo(pg_temp.job(731), 'Weapons'), true, 'a doubtful picture is held');
+select is(finish_photo(pg_temp.job(731), claim_photo(pg_temp.job(731)), 'Weapons'), true, 'a doubtful picture is held');
+select is(claim_photo(pg_temp.job(731)), null, 'and nothing can take its place');
+select throws_ok($$ select finish_photo(pg_temp.job(731), gen_random_uuid()) $$, 'P0001', 'already_added', 'or let it through');
 select pg_temp.as_user('a');
 select throws_ok($$ select add_photo(pg_temp.job(731), pg_temp.job(1), 'job') $$, 'P0001', 'already_added', 'and cannot be swapped for another while a person decides');
 select throws_ok($$ select add_photo(pg_temp.job(732), pg_temp.job(1), 'job', true) $$, 'P0001', 'already_added', 'nor can a photo become a video');
@@ -485,7 +487,7 @@ select is((select ref from private.erasures where kind = 'apple'), 'token-2', 'd
 select is_empty($$ select 1 from private.apple_links where user_id = pg_temp.id('b') $$, 'and our copy goes');
 select finish_erasure((select id from private.erasures where kind = 'apple'));
 select is((select ref from private.erasures where kind = 'apple'), '', 'everywhere');
-update settings set value = '2' where key = 'guest_lookups_per_hour';
+update settings set value = '2' where key = 'lookups_per_hour';
 select set_config('request.jwt.claims', '', true), set_config('request.headers', '{"cf-connecting-ip":"203.0.113.9","x-forwarded-for":"1.1.1.1"}', true);
 set local role anon;
 select lives_ok($$ select * from find_workers('48220') $$, 'a guest can look around');
@@ -494,6 +496,12 @@ select set_config('request.headers', '{"cf-connecting-ip":"203.0.113.9","x-forwa
 select throws_ok($$ select * from find_workers('48220') $$, 'P0001', 'too_many', 'but not without end, whatever address they claim');
 select set_config('request.headers', '{"cf-connecting-ip":"203.0.113.10"}', true);
 select lives_ok($$ select * from find_workers('48220') $$, 'and it stops nobody else');
+select set_config('request.headers', '{"cf-connecting-ip":"2001:db8:1:2::1"}', true);
+select lives_ok($$ select * from find_workers('48220') $$, 'one of its addresses');
+select set_config('request.headers', '{"cf-connecting-ip":"2001:db8:1:2::2"}', true);
+select lives_ok($$ select * from find_workers('48220') $$, 'one of its addresses');
+select set_config('request.headers', '{"cf-connecting-ip":"2001:db8:1:2:ffff::3"}', true);
+select throws_ok($$ select * from find_workers('48220') $$, 'P0001', 'too_many', 'a home with many addresses counts once');
 reset role;
 select * from finish();
 rollback;

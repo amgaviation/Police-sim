@@ -40,6 +40,15 @@ async function forgetDrafts() {
   dropShared();
 }
 
+/** Nothing, when what was written can no longer be read. A form that starts empty beats one that never opens. */
+function parsed<T>(text: string): Partial<T> {
+  try {
+    return JSON.parse(text) as Partial<T>;
+  } catch {
+    return {};
+  }
+}
+
 const Context = createContext<Saved | null>(null);
 
 export function useSaved(): Saved {
@@ -69,7 +78,7 @@ export function SavedProvider({ children }: { children: ReactNode }) {
       .then((text) => {
         setPrefs((now) => ({
           ...now,
-          ...(text ? (JSON.parse(text) as Partial<Prefs>) : {}),
+          ...(text ? parsed<Prefs>(text) : {}),
           ready: true,
         }));
       });
@@ -116,7 +125,7 @@ export function useDraft<T extends object>(name: string, empty: T) {
       .catch(() => null)
       .then((text) => {
         if (!current) return;
-        if (text) setValue((now) => ({ ...now, ...(JSON.parse(text) as Partial<T>) }));
+        if (text) setValue((now) => ({ ...now, ...parsed<T>(text) }));
         setReady(true);
       });
     return () => {

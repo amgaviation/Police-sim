@@ -150,12 +150,14 @@ export function Message({
   title,
   detail,
   action,
+  other,
   announce = false,
 }: {
   picture?: ReactNode;
   title: string;
   detail: string;
   action?: { label: string; onPress: () => void };
+  other?: { label: string; onPress: () => void };
   /** Say the title when this replaces content the reader was using. */
   announce?: boolean;
 }) {
@@ -176,6 +178,7 @@ export function Message({
       {action ? (
         <View style={{ alignSelf: 'stretch', marginTop: space.m }}>
           <Button label={action.label} onPress={action.onPress} />
+          {other ? <Button kind="secondary" label={other.label} onPress={other.onPress} /> : null}
         </View>
       ) : null}
     </View>
