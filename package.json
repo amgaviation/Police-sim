@@ -12,6 +12,7 @@
     "db:start": "supabase start -x studio,logflare,vector,imgproxy,supavisor,postgres-meta",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
+    "db:types": "supabase gen types typescript --local --schema public > packages/shared/src/database.ts && prettier --write packages/shared/src/database.ts",
     "db:test": "supabase test db",
     "test:sign-in": "node scripts/test-sign-in.ts",
     "typecheck": "pnpm -r --parallel run typecheck && tsc -p scripts",

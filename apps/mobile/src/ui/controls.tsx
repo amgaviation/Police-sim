@@ -6,7 +6,7 @@ import Search from 'lucide-react-native/icons/search';
 import X from 'lucide-react-native/icons/x';
 import type { LucideIcon } from 'lucide-react-native';
 import { createContext, use, useState, type ReactNode } from 'react';
-import { TextInput, View } from 'react-native';
+import { TextInput, View, type TextInputProps } from 'react-native';
 import { feel } from './haptics';
 import { Tap } from './tap';
 import { Text } from './text';
@@ -228,6 +228,63 @@ export function Stepper({
         disabled={value >= max}
         onPress={() => move(step)}
       />
+    </View>
+  );
+}
+
+/** One line of text with its name above and any problem below. */
+export function TextField({
+  label,
+  value,
+  onChange,
+  problem,
+  onSubmit,
+  ...input
+}: {
+  label: string;
+  value: string;
+  onChange: (next: string) => void;
+  problem?: string | undefined;
+  onSubmit?: () => void;
+} & Pick<
+  TextInputProps,
+  'autoComplete' | 'textContentType' | 'inputMode' | 'autoCapitalize' | 'maxLength' | 'autoFocus'
+>) {
+  const theme = useTheme();
+  const scale = useTextScale();
+  const [focused, setFocused] = useState(false);
+  return (
+    <View style={{ gap: space.xs }}>
+      <Text kind="strong">{label}</Text>
+      <TextInput
+        {...input}
+        accessibilityLabel={problem ? `${label}. ${problem}` : label}
+        value={value}
+        onChangeText={onChange}
+        onSubmitEditing={onSubmit}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        autoCorrect={false}
+        style={[
+          {
+            minHeight: 54,
+            paddingHorizontal: space.l,
+            borderRadius: radius.l,
+            borderWidth: 2,
+            borderColor: problem ? theme.danger : focused ? theme.accent : theme.edge,
+            backgroundColor: theme.fill,
+            fontFamily: 'Figtree_500Medium',
+            fontSize: process.env.EXPO_OS === 'web' ? 17 * scale : 17,
+            color: theme.ink,
+          },
+          process.env.EXPO_OS === 'web' && { outlineWidth: 0 },
+        ]}
+      />
+      {problem ? (
+        <Text kind="detail" color="danger" announce={problem}>
+          {problem}
+        </Text>
+      ) : null}
     </View>
   );
 }

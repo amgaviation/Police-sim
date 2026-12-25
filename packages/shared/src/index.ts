@@ -4,3 +4,4 @@ export * from './money.ts';
 export * from './providers.ts';
 export * from './design.ts';
 export * from './catalog.ts';
+export type { Database } from './database.ts';

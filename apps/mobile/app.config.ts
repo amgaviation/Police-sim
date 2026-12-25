@@ -1,4 +1,4 @@
-import { identity } from '@illdoit/shared';
+import { identity, resolveBackend } from '@illdoit/shared';
 import { loadReleaseConfig } from '@illdoit/shared/release';
 import type { ExpoConfig } from 'expo/config';
 
@@ -12,12 +12,24 @@ const config: ExpoConfig = {
   version: '0.1.0',
   orientation: 'default',
   userInterfaceStyle: 'automatic',
-  ios: { bundleIdentifier: identity.bundleId, supportsTablet: false },
+  ios: { bundleIdentifier: identity.bundleId, supportsTablet: false, usesAppleSignIn: true },
   android: { package: identity.bundleId },
   web: { output: 'single' },
-  plugins: [['expo-router', { asyncRoutes: false }], 'expo-font', 'expo-splash-screen'],
+  plugins: [
+    ['expo-router', { asyncRoutes: false }],
+    'expo-font',
+    'expo-splash-screen',
+    'expo-secure-store',
+    'expo-apple-authentication',
+    'expo-web-browser',
+  ],
   experiments: { typedRoutes: true, reactCompiler: true },
-  extra: { appEnv },
+  extra: {
+    appEnv,
+    backend: resolveBackend(process.env, appEnv),
+    apple: process.env['APPLE_SIGN_IN'] === 'on',
+    google: process.env['GOOGLE_SIGN_IN'] === 'on',
+  },
 };
 
 export default config;

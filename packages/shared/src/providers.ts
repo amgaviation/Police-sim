@@ -65,6 +65,30 @@ export function resolveProviders(env: Readonly<Record<string, string | undefined
 const isPlaceholder = (id: typeof identity) =>
   id.bundleId.startsWith('com.example.') || /(^|\.)example(\.(com|org|net))?$/.test(id.domain);
 
+/** Where the app finds its backend. The local one needs no keys; every other build must name its own. */
+export function resolveBackend(
+  env: Readonly<Record<string, string | undefined>>,
+  appEnv: AppEnv,
+): { url: string; key: string } | null {
+  const url = env['EXPO_PUBLIC_SUPABASE_URL'];
+  const key = env['EXPO_PUBLIC_SUPABASE_KEY'];
+  if (url && key) {
+    if (!key.startsWith('sb_publishable_')) {
+      throw new ProviderConfigError('EXPO_PUBLIC_SUPABASE_KEY must be a publishable key.');
+    }
+    if (appEnv !== 'development' && !url.startsWith('https://')) {
+      throw new ProviderConfigError('EXPO_PUBLIC_SUPABASE_URL must use https.');
+    }
+    return { url, key };
+  }
+  if (appEnv !== 'development' || url || key) {
+    throw new ProviderConfigError(
+      'Set both EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_KEY.',
+    );
+  }
+  return null;
+}
+
 export function requireNamedRelease(env: Readonly<Record<string, string | undefined>>) {
   const releaseBuild =
     env['NODE_ENV'] === 'production' || Boolean(env['EAS_BUILD']) || Boolean(env['VERCEL']);

@@ -7,6 +7,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
+import { SessionProvider } from '@/lib/session';
 import { PreviewTextScale, useTheme } from '@/ui/theme';
 
 /** A link straight to a screen still gets a way back to the tabs. */
@@ -46,29 +47,34 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={navigation}>
-      <PreviewTextScale value={previewScale}>
-        <StatusBar style="auto" />
-        <Stack
-          screenOptions={{
-            headerTintColor: theme.ink,
-            headerStyle: { backgroundColor: theme.bg },
-            headerShadowVisible: false,
-            headerBackButtonDisplayMode: 'minimal',
-            contentStyle: { backgroundColor: theme.bg },
-          }}
-        >
-          <Stack.Screen name="(tabs)" options={{ title: 'Block', headerShown: false }} />
-          <Stack.Screen name="post" options={{ title: 'Mowing' }} />
-          <Stack.Screen
-            name="worker/[id]"
-            options={{
-              title: '',
-              headerStyle: { backgroundColor: theme.map.land },
+      <SessionProvider>
+        <PreviewTextScale value={previewScale}>
+          <StatusBar style="auto" />
+          <Stack
+            screenOptions={{
+              headerTintColor: theme.ink,
+              headerStyle: { backgroundColor: theme.bg },
+              headerShadowVisible: false,
+              headerBackButtonDisplayMode: 'minimal',
+              contentStyle: { backgroundColor: theme.bg },
             }}
-          />
-          <Stack.Screen name="dev/components" options={{ title: 'Components' }} />
-        </Stack>
-      </PreviewTextScale>
+          >
+            <Stack.Screen name="(tabs)" options={{ title: 'Block', headerShown: false }} />
+            <Stack.Screen name="post" options={{ title: 'Mowing' }} />
+            <Stack.Screen
+              name="worker/[id]"
+              options={{
+                title: '',
+                headerStyle: { backgroundColor: theme.map.land },
+              }}
+            />
+            <Stack.Screen name="service/[id]" options={{ title: '' }} />
+            <Stack.Screen name="sign-in" options={{ title: '', presentation: 'modal' }} />
+            <Stack.Screen name="phone" options={{ title: '', presentation: 'modal' }} />
+            <Stack.Screen name="dev/components" options={{ title: 'Components' }} />
+          </Stack>
+        </PreviewTextScale>
+      </SessionProvider>
     </ThemeProvider>
   );
 }

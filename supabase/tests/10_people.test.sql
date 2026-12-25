@@ -1,6 +1,6 @@
 begin;
 set local search_path = public, extensions;
-select plan(43);
+select plan(42);
 
 -- Three members: Ana hires, Ben works, Cy is unrelated.
 insert into auth.users (id, email, phone, phone_confirmed_at) values
@@ -42,8 +42,7 @@ select pg_temp.as_user('a');
 select is((select count(*)::int from accounts), 1, 'a member sees only their own account');
 select is((select count(*)::int from profiles), 1, 'a member sees no profile of someone who is not a worker');
 select throws_ok($$ update accounts set status = 'active' $$, '42501', null, 'a member cannot write their account status');
-select throws_ok($$ select accept_terms('2026-12-01', false) $$, 'P0001', 'adults_only', 'minors cannot accept the terms');
-select lives_ok($$ select accept_terms('2026-12-01', true) $$, 'an adult accepts the terms');
+select lives_ok($$ select confirm_adult() $$, 'a member confirms they are an adult');
 select lives_ok($$ update profiles set display_name = 'Ana' $$, 'a member names themselves');
 update profiles set display_name = 'Hacked' where user_id = pg_temp.id('b');
 select pg_temp.as_server();
@@ -67,7 +66,7 @@ select is((select city from addresses where user_id = pg_temp.id('a')), 'Testvil
 
 -- Becoming a worker
 select pg_temp.as_user('b');
-select accept_terms('2026-12-01', true);
+select confirm_adult();
 update profiles set display_name = 'Ben';
 insert into worker_profiles (state, zip) values ('MI', '48220');
 select throws_ok($$ update worker_profiles set status = 'active' $$, '42501', null, 'a worker cannot switch themselves live');

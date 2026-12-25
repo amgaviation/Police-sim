@@ -19,7 +19,8 @@ import { SearchField } from '@/ui/controls';
 import { Hand } from '@/ui/drawings/hand';
 import { Portrait, type SamplePerson } from '@/ui/drawings/portrait';
 import { Street } from '@/ui/drawings/street';
-import { Banner, column, ListRow, Message } from '@/ui/surfaces';
+import { Banner, column, ListRow, Message, SkeletonRows } from '@/ui/surfaces';
+import { useServiceSearch } from '@/lib/search';
 import { Tap } from '@/ui/tap';
 import { Text } from '@/ui/text';
 import { useTheme } from '@/ui/theme';
@@ -100,6 +101,7 @@ export function HomeScreen() {
     const top = map - pulledUp - radius.sheet + space.xl + field.current;
     page.current?.scrollTo({ y: top - insets.top - space.s });
   }, [keyboard, map, insets.top]);
+  const search = useServiceSearch(query);
   const words = query.trim().toLowerCase();
   const found = workers.filter((w) => `${w.name} ${w.does}`.toLowerCase().includes(words));
   const open = (id: string) => router.push({ pathname: '/worker/[id]', params: { id } });
@@ -177,6 +179,35 @@ export function HomeScreen() {
               onPress={() => open('dana')}
             />
           )}
+          {search.waiting && search.services.length === 0 ? (
+            <SkeletonRows count={3} label="Searching" />
+          ) : null}
+          {search.failed ? (
+            <Message
+              announce
+              title="Search isn’t loading"
+              detail="Check your signal, then try again."
+              action={{ label: 'Try again', onPress: search.retry }}
+            />
+          ) : null}
+          {search.services.length > 0 ? (
+            <View>
+              {search.services.map((s) => (
+                <ListRow
+                  key={s.id}
+                  title={s.name}
+                  detail={s.category}
+                  label={`${s.name}, ${s.category}`}
+                  onPress={() => router.push({ pathname: '/service/[id]', params: { id: s.id } })}
+                />
+              ))}
+            </View>
+          ) : null}
+          {search.services.length > 0 && found.length > 0 ? (
+            <Text heading kind="heading">
+              People nearby
+            </Text>
+          ) : null}
           <View>
             {found.map((w) => (
               <ListRow
@@ -199,10 +230,14 @@ export function HomeScreen() {
                 }
               />
             ))}
-            {found.length === 0 ? (
+            {words &&
+            found.length === 0 &&
+            search.services.length === 0 &&
+            !search.waiting &&
+            !search.failed ? (
               <Message
                 announce
-                title="No match nearby"
+                title="Nothing by that name"
                 detail="Try fewer words, or post the job and let people come to you."
                 action={{ label: 'Post a job', onPress: () => router.push('/post') }}
               />

@@ -1,0 +1,106 @@
+import { iconSize, space } from '@illdoit/shared';
+import { useRouter } from 'expo-router';
+import LogOut from 'lucide-react-native/icons/log-out';
+import Phone from 'lucide-react-native/icons/phone';
+import UserRound from 'lucide-react-native/icons/user-round';
+import { useState } from 'react';
+import { ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { backend } from '@/lib/backend';
+import { explain } from '@/lib/problems';
+import { useSession } from '@/lib/session';
+import { Button } from '@/ui/controls';
+import { column, ListRow, SkeletonRows } from '@/ui/surfaces';
+import { Text } from '@/ui/text';
+import { useTheme } from '@/ui/theme';
+import { EmptyTab } from './empty-tab';
+
+export function YouScreen() {
+  const theme = useTheme();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { session, refresh } = useSession();
+  const [problem, setProblem] = useState<string>();
+
+  if (session.state === 'guest') {
+    return (
+      <EmptyTab
+        picture={<UserRound size={iconSize.feature} color={theme.accent} />}
+        title="You’re browsing as a guest"
+        detail="Look around all you like. You’ll need an account to post a job or take one on."
+        action={{ label: 'Sign in or join', onPress: () => router.push('/sign-in') }}
+      />
+    );
+  }
+  if (session.state === 'unreachable') {
+    return (
+      <EmptyTab
+        picture={<UserRound size={iconSize.feature} color={theme.accent} />}
+        title="We can’t load your account"
+        detail="You’re still signed in. Check your signal, then try again."
+        action={{ label: 'Try again', onPress: () => void refresh() }}
+      />
+    );
+  }
+  const signOut = async (scope: 'local' | 'global') => {
+    const { error } = await backend.auth.signOut({ scope });
+    setProblem(error ? explain(error) : undefined);
+  };
+  return (
+    <ScrollView
+      style={{ backgroundColor: theme.bg }}
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={{
+        padding: space.xl,
+        paddingTop: space.xl + (process.env.EXPO_OS === 'ios' ? 0 : insets.top),
+      }}
+    >
+      <View style={[column, { gap: space.l }]}>
+        {session.state === 'loading' ? (
+          <SkeletonRows count={3} label="Loading your account" />
+        ) : (
+          <>
+            <View>
+              <Text heading kind="hero">
+                {session.member.name ?? 'Almost there'}
+              </Text>
+              <Text color="muted">{session.member.email}</Text>
+            </View>
+            {session.ready ? null : (
+              <Button label="Finish joining" onPress={() => router.push('/sign-in')} />
+            )}
+            <ListRow
+              leading={<Phone size={iconSize.control} color={theme.ink} />}
+              title={session.member.phone ? 'Phone number verified' : 'Add your phone number'}
+              detail={
+                session.member.phone
+                  ? `Ends in ${session.member.phone.slice(-4)}. Change it`
+                  : 'Needed before you post or take a job'
+              }
+              label={session.member.phone ? 'Change your phone number' : 'Add your phone number'}
+              onPress={() => router.push('/phone')}
+            />
+            <ListRow
+              leading={<LogOut size={iconSize.control} color={theme.ink} />}
+              title="Sign out"
+              label="Sign out"
+              onPress={() => void signOut('local')}
+            />
+            <ListRow
+              leading={<LogOut size={iconSize.control} color={theme.ink} />}
+              title="Sign out everywhere"
+              detail="Every phone and browser, including this one"
+              label="Sign out on every device"
+              onPress={() => void signOut('global')}
+            />
+            {problem ? (
+              <Text color="danger" announce={problem}>
+                {problem}
+              </Text>
+            ) : null}
+          </>
+        )}
+      </View>
+    </ScrollView>
+  );
+}

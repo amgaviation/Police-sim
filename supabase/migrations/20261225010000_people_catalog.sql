@@ -101,7 +101,7 @@ grant select on public.services to anon, authenticated, service_role;
 
 -- Finds services from everyday words. Runs as the caller, so the policy above applies.
 create function public.search_services(query text, max_results int default 20)
-returns table (id text, name text, category_id text, tier smallint, score real)
+returns table (id text, name text, category text, tier smallint, score real)
 language sql stable set search_path = '' as $$
   with asked as (
     select left(trim(query), 100) as said
@@ -109,7 +109,7 @@ language sql stable set search_path = '' as $$
     -- Any matching word counts, and more matches rank higher.
     select said, replace(plainto_tsquery('pg_catalog.english', said)::text, '&', '|')::tsquery as q from asked
   ), scored as (
-    select s.id, s.name, s.category_id, s.tier,
+    select s.id, s.name, c.name as category, s.tier,
       (ts_rank('{0.1, 0.2, 0.7, 1.0}', s.words, p.q)
         + case when s.words @@ plainto_tsquery('pg_catalog.english', p.said) then 1 else 0 end
         -- Forgives typing mistakes.
@@ -117,10 +117,10 @@ language sql stable set search_path = '' as $$
             extensions.word_similarity(lower(p.said), lower(s.name)),
             (select max(extensions.similarity(lower(p.said), lower(w))) from unnest(s.synonyms) w)))::real as score,
       s.words @@ p.q as matched
-    from public.services s, parsed p
+    from public.services s join public.categories c on c.id = s.category_id, parsed p
     where length(p.said) >= 2
   )
-  select id, name, category_id, tier, score from scored
+  select id, name, category, tier, score from scored
   where matched or score >= 0.27
   order by score desc, name
   limit least(greatest(max_results, 1), 50)
@@ -189,19 +189,13 @@ end $$;
 create trigger new_member after insert on auth.users
   for each row execute function private.on_new_member();
 
-create function public.accept_terms(version text, is_adult boolean) returns void
+create function public.confirm_adult() returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if auth.uid() is null then raise exception 'sign_in_required' using errcode = '42501'; end if;
-  if is_adult is not true then raise exception 'adults_only' using errcode = 'P0001'; end if;
-  if version is null or version !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' then
-    raise exception 'bad_terms_version' using errcode = '22023';
-  end if;
-  update public.accounts set terms_version = version, terms_accepted_at = now(),
-    adult_attested_at = coalesce(adult_attested_at, now())
-  where user_id = auth.uid();
+  update public.accounts set adult_attested_at = coalesce(adult_attested_at, now()) where user_id = auth.uid();
 end $$;
-grant execute on function public.accept_terms to authenticated;
+grant execute on function public.confirm_adult to authenticated;
 
 create table public.addresses (
   id uuid primary key default gen_random_uuid(),
@@ -439,7 +433,7 @@ declare me uuid := auth.uid();
 begin
   if me is null then raise exception 'sign_in_required' using errcode = '42501'; end if;
   if not exists (select 1 from public.accounts where user_id = me and status = 'active' and adult_attested_at is not null) then
-    raise exception 'terms_required' using errcode = 'P0001';
+    raise exception 'adult_required' using errcode = 'P0001';
   end if;
   if not exists (select 1 from auth.users where id = me and phone_confirmed_at is not null) then
     raise exception 'phone_required' using errcode = 'P0001';
