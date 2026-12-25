@@ -25,6 +25,14 @@ describe('catalog', () => {
     expect(gated.flatMap((c) => c.services).every((s) => s.tier === 4)).toBe(true);
   });
 
+  it('gates work that drives people', () => {
+    const driving = catalog
+      .flatMap((c) => c.services)
+      .filter((s) => s.gate === 'passenger-transport')
+      .map((s) => s.id);
+    expect(driving).toEqual(expect.arrayContaining(['school-pickup', 'drive-kids-to-activities']));
+  });
+
   it('keeps licensed trades in the licensed tier', () => {
     const trades = ['plumbing', 'electrical', 'locks-security'];
     const loose = catalog

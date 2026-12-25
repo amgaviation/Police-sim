@@ -13,7 +13,7 @@ pnpm dev:web       # http://localhost:3000
 pnpm dev:mobile    # then press w for web, i for iOS simulator, a for Android emulator
 ```
 
-Codes stay on your computer. Emailed codes arrive at <http://localhost:54324>. For texted codes, run:
+Codes stay on your computer. To read the newest emailed or texted code, run:
 
 ```sh
 docker exec supabase_db_illdoit psql -U postgres -Atc "select body from private.outbox order by id desc limit 1"

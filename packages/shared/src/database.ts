@@ -186,6 +186,7 @@ export type Database = {
         Row: {
           category_id: string;
           enabled: boolean;
+          gate: string | null;
           id: string;
           name: string;
           photos: string[];
@@ -200,6 +201,7 @@ export type Database = {
         Insert: {
           category_id: string;
           enabled?: boolean;
+          gate?: string | null;
           id: string;
           name: string;
           photos?: string[];
@@ -213,6 +215,7 @@ export type Database = {
         Update: {
           category_id?: string;
           enabled?: boolean;
+          gate?: string | null;
           id?: string;
           name?: string;
           photos?: string[];
@@ -446,6 +449,13 @@ export type Database = {
         Returns: undefined;
       };
       go_live: { Args: Record<PropertyKey, never>; Returns: undefined };
+      my_live_services: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          live: boolean;
+          service_id: string;
+        }[];
+      };
       my_worker_area: {
         Args: Record<PropertyKey, never>;
         Returns: {

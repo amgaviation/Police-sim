@@ -135,7 +135,8 @@
         },
         { "id": "after", "ask": "Should the helper stay afterward?", "type": "yes_no" }
       ],
-      "photos": ["The car seat or booster, if you supply one"]
+      "photos": ["The car seat or booster, if you supply one"],
+      "gate": "passenger-transport"
     },
     {
       "id": "drive-kids-to-activities",
@@ -170,7 +171,8 @@
           "options": ["Helper's", "Yours", "Not decided"]
         }
       ],
-      "photos": ["The sports or activity gear that must fit in the car"]
+      "photos": ["The sports or activity gear that must fit in the car"],
+      "gate": "passenger-transport"
     },
     {
       "id": "overnight-babysitter",
@@ -467,7 +469,8 @@
           "options": ["Walk", "Helper's car", "Bus or train", "Parent drives"]
         }
       ],
-      "photos": ["The stroller, wagon, or gear to take along"]
+      "photos": ["The stroller, wagon, or gear to take along"],
+      "gate": "passenger-transport"
     },
     {
       "id": "sitter-while-traveling",

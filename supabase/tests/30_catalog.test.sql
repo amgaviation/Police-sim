@@ -1,6 +1,6 @@
 begin;
 set local search_path = public, extensions;
-select plan(33);
+select plan(38);
 
 select ok((select count(*) from services) >= 600, 'at least 600 services');
 select ok((select count(*) from categories) >= 28, 'at least 28 categories');
@@ -32,6 +32,8 @@ insert into asked values
   ('hem my pants', 'hem-pants'),
   ('plumming clogged drain', 'unclog-sink'),
   ('drywal hole', 'patch-drywall'),
+  ('bugs in my house', 'treat-indoor-bugs'),
+  ('mouse in kitchen', 'clear-mice-rats'),
   ('put together ikea furniture', 'assemble-flat-pack-furniture');
 select ok(wanted in (select id from search_services(said, 5)), said || ' finds ' || wanted) from asked;
 
@@ -41,6 +43,13 @@ select is_empty($$ select 1 from search_services('zzqxv') $$, 'nonsense finds no
 select is_empty($$ select 1 from search_services('') $$, 'an empty search finds nothing');
 select lives_ok($$ select * from search_services(''' & | ! ( :* <->') $$, 'search symbols do no harm');
 select cmp_ok((select count(*)::int from search_services('clean', 100000)), '<=', 50, 'a search returns at most 50');
+select set_config('role', 'postgres', true);
+insert into feature_flags (key, state, enabled) values ('snow-ice', 'MI', false);
+insert into feature_flags (key, state, enabled) values ('childcare', 'OH', true);
+select set_config('role', 'anon', true);
+select isnt_empty($$ select 1 from search_services('plow my driveway') $$, 'switching a category off in one state leaves it on elsewhere');
+select isnt_empty($$ select 1 from services where id = 'infant-sitter' $$, 'childcare shows once it is on somewhere');
+select is_empty($$ select 1 from services where id = 'school-pickup' $$, 'driving children also needs passenger transport');
 select throws_ok($$ update services set tier = 1 $$, '42501', null, 'a guest cannot change the catalog');
 select * from finish();
 rollback;

@@ -16,6 +16,13 @@ const sentence = new Set([
   'Sign up with Apple, Google, or your email.',
 ]);
 
+/** Database errors are plain objects, not Error instances. */
+const messageOf = (error: unknown) =>
+  typeof error === 'object' && error !== null && 'message' in error ? String(error.message) : '';
+
+/** True when the action needs a sign-in from the last few minutes. */
+export const needsSignIn = (error: unknown) => messageOf(error) === 'sign_in_again';
+
 /** What to tell someone when a request fails. */
 export function explain(error: unknown): string {
   if (isAuthRetryableFetchError(error)) return 'No connection. Check your signal, then try again.';
@@ -23,7 +30,7 @@ export function explain(error: unknown): string {
     if (error.code && words[error.code]) return words[error.code] ?? '';
     if (sentence.has(error.message)) return error.message;
   }
-  if (error instanceof Error && /network request failed|failed to fetch/i.test(error.message)) {
+  if (/network request failed|failed to fetch|load failed/i.test(messageOf(error))) {
     return 'No connection. Check your signal, then try again.';
   }
   return 'Something went wrong on our side. Try again in a moment.';

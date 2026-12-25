@@ -48,12 +48,12 @@ grant select on public.feature_flags to anon, authenticated, service_role;
 insert into public.feature_flags (key, enabled) values
   ('childcare', false), ('senior-help', false), ('passenger-transport', false);
 
-create function private.flag_on(flag text, in_state text, in_zip text) returns boolean
+create function private.flag_on(flag text, in_state text, in_zip text, unset boolean default false) returns boolean
 language sql stable set search_path = '' as $$
   select coalesce((
     select f.enabled from public.feature_flags f
     where f.key = flag and (f.state is null or f.state = in_state) and (f.zip is null or f.zip = in_zip)
-    order by f.zip nulls last, f.state nulls last limit 1), false)
+    order by f.zip nulls last, f.state nulls last limit 1), unset)
 $$;
 
 -- Catalog --------------------------------------------------------------------------------------
@@ -66,7 +66,8 @@ create table public.categories (
 );
 alter table public.categories enable row level security;
 create policy "anyone reads enabled categories" on public.categories for select using (
-  enabled and coalesce((select bool_or(f.enabled) from public.feature_flags f where f.key = categories.id), true));
+  enabled and (exists (select 1 from public.feature_flags f where f.key = categories.id and f.enabled)
+    or not exists (select 1 from public.feature_flags f where f.key = categories.id and f.state is null)));
 grant select on public.categories to anon, authenticated, service_role;
 
 create function private.service_words(name text, synonyms text[]) returns tsvector
@@ -83,6 +84,8 @@ create table public.services (
   -- 1 open, 2 in-home and pets, 3 licensed, 4 off until enabled. Prohibited work is never a row.
   tier smallint not null check (tier between 1 and 4),
   trade text,
+  -- A second switch the service needs, such as passenger-transport for work that drives people.
+  gate text,
   pricing text[] not null check (cardinality(pricing) > 0 and pricing <@ array['fixed', 'hourly', 'per_visit', 'offers']),
   questions jsonb not null check (jsonb_typeof(questions) = 'array'),
   photos text[] not null default '{}',
@@ -93,10 +96,13 @@ create table public.services (
 create index on public.services (category_id);
 create index on public.services using gin (words);
 alter table public.services enable row level security;
--- Tier 4 shows only once its category is switched on somewhere. Booking checks the exact place.
+-- Shown while it is on offer somewhere: tier 4 and gated work must be switched on, the rest must not be off everywhere.
+-- Booking checks the exact place.
 create policy "anyone reads services on offer" on public.services for select using (
-  enabled and (tier < 4 or exists (
-    select 1 from public.feature_flags f where f.key = services.category_id and f.enabled)));
+  enabled
+  and (exists (select 1 from public.feature_flags f where f.key = services.category_id and f.enabled)
+    or (tier < 4 and not exists (select 1 from public.feature_flags f where f.key = services.category_id and f.state is null)))
+  and (gate is null or exists (select 1 from public.feature_flags f where f.key = services.gate and f.enabled)));
 grant select on public.services to anon, authenticated, service_role;
 
 -- Finds services from everyday words. Runs as the caller, so the policy above applies.
@@ -323,7 +329,8 @@ begin
   if not exists (select 1 from public.accounts a where a.user_id = worker and a.status = 'active') then
     return null;
   end if;
-  if svc.tier = 4 and not private.flag_on(svc.category_id, in_state, in_zip) then return null; end if;
+  if not private.flag_on(svc.category_id, in_state, in_zip, unset := svc.tier < 4)
+    or (svc.gate is not null and not private.flag_on(svc.gate, in_state, in_zip)) then return null; end if;
 
   select coalesce(v.expires_at, 'infinity') into until from public.verifications v
   where v.user_id = worker and v.kind = 'identity' and v.status = 'passed';
@@ -378,7 +385,9 @@ create policy "workers change services" on public.worker_services for update to 
   using (worker_id = (select auth.uid())) with check (worker_id = (select auth.uid()));
 create policy "workers remove services" on public.worker_services for delete to authenticated
   using (worker_id = (select auth.uid()));
-grant select on public.worker_services to anon, authenticated, service_role;
+-- qualified_until is left out: it would show when someone's checks run out.
+grant select (worker_id, service_id, pricing, rate_cents, instant_book) on public.worker_services to anon, authenticated;
+grant select on public.worker_services to service_role;
 grant delete, insert (service_id, pricing, rate_cents, instant_book), update (pricing, rate_cents, instant_book)
   on public.worker_services to authenticated;
 
@@ -386,6 +395,11 @@ create function private.check_worker_service() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   if not exists (select 1 from public.services s where s.id = new.service_id and new.pricing = any (s.pricing)) then
+    -- A recheck must never fail, or one old row would block suspensions and settings for everyone.
+    if tg_op = 'UPDATE' and new.pricing = old.pricing and new.service_id = old.service_id then
+      new.qualified_until := null;
+      return new;
+    end if;
     raise exception 'pricing_not_allowed' using errcode = '23514';
   end if;
   select private.qualified_until(new.worker_id, new.service_id, w.state, w.zip) into new.qualified_until
@@ -401,8 +415,10 @@ language plpgsql security definer set search_path = '' as $$
 declare
   changed jsonb := to_jsonb(coalesce(new, old));
 begin
+  -- While an account is being deleted its profile may already be gone.
   update public.worker_services s set pricing = s.pricing
-  where s.worker_id = coalesce(changed ->> 'worker_id', changed ->> 'user_id')::uuid;
+  where s.worker_id = coalesce(changed ->> 'worker_id', changed ->> 'user_id')::uuid
+    and exists (select 1 from public.worker_profiles w where w.user_id = s.worker_id);
   return null;
 end $$;
 create trigger recheck after insert or update or delete on public.verifications
@@ -424,8 +440,40 @@ create trigger recheck after insert or update or delete on public.license_rules
   for each statement execute function private.recheck_all();
 create trigger recheck after insert or update or delete on public.feature_flags
   for each statement execute function private.recheck_all();
-create trigger recheck after update of tier, trade, enabled on public.services
+create trigger recheck after update of tier, trade, gate, pricing, category_id, enabled on public.services
   for each statement execute function private.recheck_all();
+
+-- Tells workers which of their services are live, without saying when a check runs out.
+create function public.my_live_services() returns table (service_id text, live boolean)
+language sql stable security definer set search_path = '' as $$
+  select s.service_id, coalesce(s.qualified_until > now(), false) from public.worker_services s where s.worker_id = auth.uid()
+$$;
+grant execute on function public.my_live_services to authenticated;
+
+-- A closed or suspended account disappears from view at once. Afterwards the worker goes live again themselves.
+create function private.follow_account_status() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.status = 'active' then
+    update public.worker_profiles set status = 'draft' where user_id = new.user_id and status = 'suspended';
+  else
+    update public.worker_profiles set status = 'suspended' where user_id = new.user_id;
+  end if;
+  return null;
+end $$;
+create trigger follow_account_status after update of status on public.accounts
+  for each row when (new.status is distinct from old.status) execute function private.follow_account_status();
+
+-- The map point belongs to the old ZIP code, so it goes when the ZIP code does.
+create function private.forget_worker_point() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  new.location := null;
+  return new;
+end $$;
+create trigger forget_point before update of state, zip on public.worker_profiles
+  for each row when (new.zip is distinct from old.zip or new.state is distinct from old.state)
+  execute function private.forget_worker_point();
 
 create function public.go_live() returns void
 language plpgsql security definer set search_path = '' as $$

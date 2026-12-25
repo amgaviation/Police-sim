@@ -13,7 +13,6 @@ const status = JSON.parse(
 ) as Record<string, string>;
 const api = status['API_URL'] ?? 'http://127.0.0.1:54321';
 const key = status['PUBLISHABLE_KEY'] ?? status['ANON_KEY'] ?? '';
-const mail = status['MAILPIT_URL'] ?? status['INBUCKET_URL'] ?? 'http://127.0.0.1:54324';
 if (!/^http:\/\/(127\.0\.0\.1|localhost)/.test(api)) throw new Error('Local backend only.');
 
 type Json = Record<string, unknown>;
@@ -35,39 +34,14 @@ const sql = (query: string) =>
     encoding: 'utf8',
   }).trim();
 
-async function emailedCode(to: string): Promise<string> {
-  for (let tries = 0; tries < 12; tries++) {
-    const found = (await (
-      await fetch(`${mail}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`)
-    ).json()) as { messages: { ID: string }[] };
-    const [newest] = found.messages;
-    if (newest) {
-      const message = (await (await fetch(`${mail}/api/v1/message/${newest.ID}`)).json()) as {
-        Text: string;
-      };
-      const code = /\b\d{6}\b/.exec(message.Text)?.[0];
-      if (code) return code;
-    }
-    await new Promise((done) => setTimeout(done, 250));
-  }
-  throw new Error(`No code arrived for ${to}`);
-}
-
-// Auth loads our email templates a few seconds after the backend starts. Until then its emails carry no code.
-async function emailReady() {
-  for (let tries = 0; tries < 15; tries++) {
-    const address = `ready-${Date.now().toString(36)}@example.com`;
-    await call('/auth/v1/otp', { body: { email: address } });
-    try {
-      await emailedCode(address);
-      return;
-    } catch {
-      console.log('Waiting for the email templates to load');
-    }
-  }
-  throw new Error('The email templates never loaded.');
-}
-await emailReady();
+/** The code in the newest message waiting for this email address or phone number. */
+const codeFor = (recipient: string) =>
+  /\b\d{6}\b/.exec(
+    sql(
+      `select body from private.outbox where recipient = '${recipient}' order by id desc limit 1`,
+    ),
+  )?.[0] ?? '';
+const message = (body: Json) => body['msg'] ?? body['message'];
 
 const run = Date.now().toString(36);
 const email = `member-${run}@example.com`;
@@ -77,7 +51,7 @@ const pass = (what: string) => {
 };
 
 const phoneOnly = await call('/auth/v1/otp', { body: { phone, create_user: true } });
-assert.notEqual(phoneOnly.status, 200);
+assert.notEqual(phoneOnly.status, 200, JSON.stringify(phoneOnly.body));
 assert.equal(sql(`select count(*) from auth.users where phone = '${phone}'`), '0');
 pass('an account cannot start with only a phone number');
 
@@ -86,7 +60,7 @@ const wrong = await call('/auth/v1/verify', { body: { type: 'email', email, toke
 assert.notEqual(wrong.status, 200);
 pass('a wrong code is refused');
 
-const code = await emailedCode(email);
+const code = codeFor(email);
 const session = await call('/auth/v1/verify', { body: { type: 'email', email, token: code } });
 assert.equal(session.status, 200, JSON.stringify(session.body));
 const token = String(session.body['access_token']);
@@ -119,10 +93,7 @@ pass('a non-US number gets no text');
 
 const added = await call('/auth/v1/user', { method: 'PUT', token, body: { phone } });
 assert.equal(added.status, 200, JSON.stringify(added.body));
-const text = sql(
-  `select body from private.outbox where recipient = '+${phone}' order by id desc limit 1`,
-);
-const smsCode = /\b\d{6}\b/.exec(text)?.[0] ?? '';
+const smsCode = codeFor(`+${phone}`);
 const verified = await call('/auth/v1/verify', {
   body: { type: 'phone_change', phone, token: smsCode },
 });
@@ -133,12 +104,42 @@ assert.equal(
 );
 pass('a texted code verifies the phone number');
 
-const other = `other-${run}@example.com`;
-const stolen = await call('/auth/v1/user', { method: 'PUT', token, body: { email: other } });
-assert.equal(stolen.status, 200, JSON.stringify(stolen.body));
-sql(`update private.sensitive_grants set expires_at = now() - interval '1 minute'`);
-const later = await call('/auth/v1/user', { method: 'PUT', token, body: { email: `x${other}` } });
-assert.notEqual(later.status, 200);
-pass('an email change needs the same recent sign-in');
+const byPhone = await call('/auth/v1/otp', { body: { phone, create_user: false } });
+assert.notEqual(byPhone.status, 200, 'A phone number alone must not sign in.');
+pass('a verified phone number cannot sign in');
 
-sql(`delete from auth.users where email = '${email}'`);
+const planted = await call('/auth/v1/user', {
+  method: 'PUT',
+  token,
+  body: { password: 'a-long-planted-password' },
+});
+assert.notEqual(planted.status, 200, JSON.stringify(planted.body));
+pass('a password cannot be added to an account');
+
+const factor = await call('/auth/v1/factors', {
+  token,
+  body: { factor_type: 'totp', friendly_name: 'mine' },
+});
+assert.notEqual(factor.status, 200, JSON.stringify(factor.body));
+pass('a member cannot enroll an authenticator');
+
+const other = `other-${run}@example.com`;
+sql(`update private.sensitive_grants set expires_at = now() - interval '1 minute'`);
+const late = await call('/auth/v1/user', { method: 'PUT', token, body: { email: other } });
+assert.equal(message(late.body), 'sign_in_again', JSON.stringify(late));
+assert.equal(codeFor(other), '');
+pass('an email change without a recent sign-in is refused, and emails nobody');
+
+await call('/rest/v1/rpc/allow_contact_change', { token, body: {} });
+const moved = await call('/auth/v1/user', { method: 'PUT', token, body: { email: other } });
+assert.equal(moved.status, 200, JSON.stringify(moved.body));
+for (const address of [email, other]) {
+  const confirmed = await call('/auth/v1/verify', {
+    body: { type: 'email_change', email: address, token: codeFor(address) },
+  });
+  assert.equal(confirmed.status, 200, `${address}: ${JSON.stringify(confirmed.body)}`);
+}
+assert.equal(sql(`select count(*) from auth.users where email = '${other}'`), '1');
+pass('an email change needs a code from both addresses');
+
+sql(`delete from auth.users where email in ('${email}', '${other}')`);

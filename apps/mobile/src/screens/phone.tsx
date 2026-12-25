@@ -1,11 +1,12 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { backend } from '@/lib/backend';
-import { explain } from '@/lib/problems';
+import { explain, needsSignIn } from '@/lib/problems';
 import { useSession } from '@/lib/session';
 import { Button, TextField } from '@/ui/controls';
 import { CodeStep } from './code-step';
 import { FormScreen } from './form';
+import { Unreachable } from './unreachable';
 
 const usDigits = (text: string) => text.replace(/\D/g, '').replace(/^1/, '');
 
@@ -14,12 +15,6 @@ async function sendTo(phone: string) {
   if (allowed.error) return allowed.error;
   return (await backend.auth.updateUser({ phone: `+1${phone}` })).error;
 }
-const needsSignIn = (error: unknown) =>
-  typeof error === 'object' &&
-  error !== null &&
-  'message' in error &&
-  error.message === 'sign_in_again';
-
 export function PhoneScreen() {
   const router = useRouter();
   const { session, refresh } = useSession();
@@ -29,7 +24,8 @@ export function PhoneScreen() {
   const [stale, setStale] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  if (session.state !== 'member' && session.state !== 'loading') {
+  if (session.state === 'unreachable') return <Unreachable />;
+  if (session.state === 'guest') {
     return (
       <FormScreen
         title="Sign in first"
@@ -74,7 +70,12 @@ export function PhoneScreen() {
           else router.replace('/you');
           return null;
         }}
-        resend={() => sendTo(sentTo)}
+        resend={async () => {
+          const error = await sendTo(sentTo);
+          if (!needsSignIn(error)) return error;
+          setStale(true);
+          return null;
+        }}
         change={{ label: 'Use a different number', onPress: () => setSentTo(undefined) }}
       />
     );

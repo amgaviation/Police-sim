@@ -24,6 +24,18 @@ const fake: Messenger = {
   fake: true,
 };
 
+const escape = (text: string) =>
+  text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+/** Our emails are short paragraphs. A paragraph that is only a code is shown large. */
+export function asHtml(body: string): string {
+  const paragraphs = body.split('\n\n').map((text) => {
+    const code = /^\d{6}$/.test(text);
+    return `<p style="${code ? 'font-size:32px;font-weight:700;letter-spacing:4px' : 'font-size:16px;line-height:24px'}">${escape(text)}</p>`;
+  });
+  return `<!doctype html><html lang="en"><body style="font-family:system-ui,sans-serif;color:#10282a;max-width:32em;margin:2em auto;padding:0 1em">${paragraphs.join('')}</body></html>`;
+}
+
 async function request(service: string, send: Fetch, url: string, init: RequestInit) {
   let response: Response;
   try {
@@ -76,7 +88,13 @@ function resend(env: Env, send: Fetch): Messenger {
       request('Resend', send, 'https://api.resend.com/emails', {
         method: 'POST',
         headers: { ...headers, 'idempotency-key': `outbox-${id}` },
-        body: JSON.stringify({ from, to: [recipient], subject: subject ?? '', text: body }),
+        body: JSON.stringify({
+          from,
+          to: [recipient],
+          subject: subject ?? '',
+          text: body,
+          html: asHtml(body),
+        }),
       }),
   };
 }

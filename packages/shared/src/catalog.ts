@@ -70,6 +70,8 @@ export const serviceSchema = z
     synonyms: z.array(z.string().trim().min(2).max(50)).min(3).max(10),
     tier: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
     trade: z.enum(TRADES).optional(),
+    /** A feature flag the service needs besides its category's. */
+    gate: z.enum(['passenger-transport']).optional(),
     pricing: z.array(z.enum(PRICING_TYPES)).min(1),
     questions: z.array(questionSchema).min(2).max(5),
     photos: z.array(phrase).min(1).max(3),

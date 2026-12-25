@@ -14,12 +14,13 @@ import { column, ListRow, SkeletonRows } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
 import { useTheme } from '@/ui/theme';
 import { EmptyTab } from './empty-tab';
+import { Unreachable } from './unreachable';
 
 export function YouScreen() {
   const theme = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { session, refresh } = useSession();
+  const { session } = useSession();
   const [problem, setProblem] = useState<string>();
 
   if (session.state === 'guest') {
@@ -32,16 +33,7 @@ export function YouScreen() {
       />
     );
   }
-  if (session.state === 'unreachable') {
-    return (
-      <EmptyTab
-        picture={<UserRound size={iconSize.feature} color={theme.accent} />}
-        title="We can’t load your account"
-        detail="You’re still signed in. Check your signal, then try again."
-        action={{ label: 'Try again', onPress: () => void refresh() }}
-      />
-    );
-  }
+  if (session.state === 'unreachable') return <Unreachable />;
   const signOut = async (scope: 'local' | 'global') => {
     const { error } = await backend.auth.signOut({ scope });
     setProblem(error ? explain(error) : undefined);

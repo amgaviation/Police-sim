@@ -141,7 +141,8 @@
           "options": ["Wait with them", "Take notes", "Carry things", "Stop for lunch after"]
         }
       ],
-      "photos": ["The front entrance or steps they will use at home"]
+      "photos": ["The front entrance or steps they will use at home"],
+      "gate": "passenger-transport"
     },
     {
       "id": "senior-check-in-visit",
@@ -373,7 +374,8 @@
           "options": ["Reaching items", "Pushing the cart", "Carrying bags", "Putting food away"]
         }
       ],
-      "photos": ["The kitchen shelves or pantry to restock"]
+      "photos": ["The kitchen shelves or pantry to restock"],
+      "gate": "passenger-transport"
     },
     {
       "id": "senior-social-outing",
@@ -408,7 +410,8 @@
         },
         { "id": "length", "ask": "About how many hours?", "type": "number", "unit": "hours" }
       ],
-      "photos": ["The front steps or walkway to the car"]
+      "photos": ["The front steps or walkway to the car"],
+      "gate": "passenger-transport"
     },
     {
       "id": "senior-pantry-fridge-check",

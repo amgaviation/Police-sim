@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { resolveServerConfig } from './config.ts';
-import { messengers } from './messages.ts';
+import { asHtml, messengers } from './messages.ts';
 
 const env = {
   APP_ENV: 'preview',
@@ -49,6 +49,11 @@ describe('messengers', () => {
     const send = answers(200);
     await build(send).email.send({ ...message, recipient: 'a@example.com', subject: 'Hi' });
     expect(send.mock.calls[0]?.[1]?.headers).toMatchObject({ 'idempotency-key': 'outbox-7' });
+  });
+  it('shows a code large and escapes the rest', () => {
+    const html = asHtml('A <b> & c\n\n123456');
+    expect(html).toContain('A &lt;b&gt; &amp; c');
+    expect(html).toMatch(/font-size:32px[^>]*>123456</);
   });
   it('fails without repeating personal details', async () => {
     const failed = build(answers(400)).sms.send(message);

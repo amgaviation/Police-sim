@@ -36,8 +36,12 @@ Newest last. Locked decisions are in `SPEC.md` section 1 and need the owner's ap
 
 **D-017 Tier choices are ours, not law.** Any service that some state might license is tier 3, which blocks it until a person approves an official rule. That is deliberately strict. Lowering a tier or approving a rule needs a person who has checked the source.
 
-**D-018 Codes are sent by our own sender.** Auth's text codes go to `private.outbox`, and the database wakes the `send` Edge Function as each one is committed. This allows our own limits, US numbers only, and a fake that needs no keys. The database makes the key the function is called with, so nobody handles it. Sent text is erased at once, and rows are deleted after a day. Email codes go through Auth's own mail settings.
+**D-018 Codes are sent by our own sender.** Auth's text and email codes go to `private.outbox`, and the database wakes the `send` Edge Function as each one is committed. This allows our own limits, US numbers only, and a fake that needs no keys. The database makes the key the function is called with, so nobody handles it. Sent text is erased at once, and rows are deleted after a day.
 
 **D-019 Email first, phone second.** An account starts with Apple, Google, or an email code. A phone number is added afterwards and is needed before posting or taking a job. A phone number alone cannot open an account, because numbers get reassigned.
 
 **D-020 Session storage.** The session lives in the Keychain or Keystore, split into parts, because some iOS releases refuse values over about 2 KB. It stays on the device and is not restored from a backup.
+
+**D-021 What counts as a recent sign-in.** Only a code or an outside account. Passwords are refused outright and only staff can enroll an authenticator, because either could be added from a stolen session. Auth's own email limits are set high on purpose: `private.send_email` applies ours, and refuses a change before anyone is emailed.
+
+**D-022 Accepted for now.** Auth's `/otp` tells a caller who sets `create_user: false` whether an email has an account. The app never sets it. Closing this needs a proxy in front of Auth. Guessing a code is limited per internet address only, so a captcha is needed before launch (TM18).

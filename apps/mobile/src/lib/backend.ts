@@ -5,7 +5,7 @@ import { AppState, Platform } from 'react-native';
 import { secureStorage } from './secure-storage';
 
 interface Extra {
-  backend: { url: string; key: string } | null;
+  backend?: { url: string; key: string };
   apple: boolean;
   google: boolean;
 }
@@ -24,8 +24,14 @@ function localBackend() {
 }
 const { url, key } = extra.backend ?? localBackend();
 
+const SESSION_KEY = 'session';
+
+/** True when this phone holds a session, even one it cannot refresh without a signal. */
+export const hasSavedSession = async () => (await secureStorage.getItem(SESSION_KEY)) !== null;
+
 export const backend = createClient<Database>(url, key, {
   auth: {
+    storageKey: SESSION_KEY,
     storage: secureStorage,
     flowType: 'pkce',
     detectSessionInUrl: false,

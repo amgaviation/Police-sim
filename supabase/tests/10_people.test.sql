@@ -1,6 +1,6 @@
 begin;
 set local search_path = public, extensions;
-select plan(42);
+select plan(53);
 
 -- Three members: Ana hires, Ben works, Cy is unrelated.
 insert into auth.users (id, email, phone, phone_confirmed_at) values
@@ -130,6 +130,25 @@ select pg_temp.as_server();
 select is((select min(rate_cents) from worker_services where worker_id = pg_temp.id('b')), 2500, 'a member cannot change another worker''s rates');
 update accounts set status = 'suspended' where user_id = pg_temp.id('b');
 select is(pg_temp.may(), '', 'a suspended worker may do nothing');
+select pg_temp.as_guest();
+select is_empty($$ select 1 from worker_profiles where user_id = pg_temp.id('b') $$, 'a suspended worker''s profile is hidden');
+select is_empty($$ select 1 from profiles where user_id = pg_temp.id('b') $$, 'and so is their name');
+select throws_ok($$ select qualified_until from worker_services $$, '42501', null, 'nobody else sees when a check runs out');
+select pg_temp.as_server();
+update accounts set status = 'active' where user_id = pg_temp.id('b');
+select is((select status from worker_profiles where user_id = pg_temp.id('b')), 'draft', 'a restored worker goes live again themselves');
+insert into feature_flags (key, state, enabled) values ('t-yard', 'MI', false);
+select is(pg_temp.may(), '', 'switching a category off in a state stops the work there');
+delete from feature_flags where key = 't-yard';
+select isnt(pg_temp.may(), '', 'switching it back on restores it');
+update services set pricing = '{offers}' where id = 't-home';
+select lives_ok($$ update accounts set status = 'suspended' where user_id = pg_temp.id('b') $$, 'an old price type never blocks a suspension');
+select lives_ok($$ insert into feature_flags (key, enabled) values ('t-other', true) $$, 'or a change of settings');
+update worker_profiles set location = extensions.st_point(-83, 42) where user_id = pg_temp.id('b');
+update worker_profiles set zip = '90001', state = 'CA' where user_id = pg_temp.id('b');
+select is((select location from worker_profiles where user_id = pg_temp.id('b')), null, 'moving forgets the old map point');
+select lives_ok($$ delete from auth.users where id = pg_temp.id('b') $$, 'a worker with checks and services can be deleted');
+select is_empty($$ select 1 from worker_services where worker_id = pg_temp.id('b') $$, 'and their services go too');
 
 -- Staff and the audit log
 insert into private.staff values (pg_temp.id('c'), 'trust');

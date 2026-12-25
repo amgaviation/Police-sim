@@ -5,6 +5,8 @@ import type { ExpoConfig } from 'expo/config';
 // Stops an unsafe release build: see resolveReleaseConfig.
 const { appEnv } = loadReleaseConfig(process.cwd());
 
+const backend = resolveBackend(process.env, appEnv);
+
 const config: ExpoConfig = {
   name: identity.name,
   slug: identity.slug,
@@ -26,7 +28,8 @@ const config: ExpoConfig = {
   experiments: { typedRoutes: true, reactCompiler: true },
   extra: {
     appEnv,
-    backend: resolveBackend(process.env, appEnv),
+    // Left out for the local backend: Expo turns a null here into an empty object.
+    ...(backend ? { backend } : {}),
     apple: process.env['APPLE_SIGN_IN'] === 'on',
     google: process.env['GOOGLE_SIGN_IN'] === 'on',
   },

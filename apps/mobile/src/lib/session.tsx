@@ -1,6 +1,15 @@
 import type { User } from '@supabase/supabase-js';
-import { createContext, use, useCallback, useEffect, useState, type ReactNode } from 'react';
-import { backend } from './backend';
+import {
+  createContext,
+  use,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { AppState } from 'react-native';
+import { backend, hasSavedSession } from './backend';
 
 interface Member {
   id: string;
@@ -23,7 +32,8 @@ const SessionContext = createContext<{ session: Session; refresh: () => Promise<
 export const useSession = () => use(SessionContext);
 
 async function load(user: User | undefined): Promise<Session> {
-  if (!user) return { state: 'guest' };
+  // Offline with an expired token, Auth reports nobody but keeps the saved session.
+  if (!user) return { state: (await hasSavedSession()) ? 'unreachable' : 'guest' };
   const [profile, account] = await Promise.all([
     backend.from('profiles').select('display_name').eq('user_id', user.id).single(),
     backend.from('accounts').select('adult_attested_at').eq('user_id', user.id).single(),
@@ -44,19 +54,47 @@ async function load(user: User | undefined): Promise<Session> {
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session>({ state: 'loading' });
-  const refresh = useCallback(async () => {
-    const { data } = await backend.auth.getSession();
-    setSession(await load(data.session?.user));
+  const state = useRef<Session['state']>('loading');
+  // Slow answers must not replace newer ones.
+  const turn = useRef(0);
+  const show = useCallback(async (find: () => Promise<Session>) => {
+    const mine = ++turn.current;
+    const next = await find().catch((): Session => ({ state: 'unreachable' }));
+    if (mine !== turn.current) return;
+    state.current = next.state;
+    setSession(next);
   }, []);
+  const refresh = useCallback(
+    () =>
+      show(async () => {
+        const { data } = await backend.auth.getSession();
+        return load(data.session?.user);
+      }),
+    [show],
+  );
   useEffect(() => {
     const { data } = backend.auth.onAuthStateChange((event, current) => {
-      if (event === 'TOKEN_REFRESHED') return;
+      if (event === 'TOKEN_REFRESHED' && state.current === 'member') return;
       // Auth holds a lock while this runs, so read the database after it returns.
-      setTimeout(() => {
-        void load(current?.user).then(setSession);
-      }, 0);
+      setTimeout(() => void show(() => load(current?.user)), 0);
     });
-    return () => data.subscription.unsubscribe();
-  }, []);
+    // Auth can spend half a minute retrying with no signal. Say so sooner; its answer still wins later.
+    const patience = setTimeout(() => {
+      if (state.current !== 'loading') return;
+      void hasSavedSession().then((saved) => {
+        if (state.current !== 'loading') return;
+        state.current = saved ? 'unreachable' : 'guest';
+        setSession({ state: saved ? 'unreachable' : 'guest' });
+      });
+    }, 5000);
+    const front = AppState.addEventListener('change', (next) => {
+      if (next === 'active' && state.current === 'unreachable') void refresh();
+    });
+    return () => {
+      data.subscription.unsubscribe();
+      clearTimeout(patience);
+      front.remove();
+    };
+  }, [show, refresh]);
   return <SessionContext value={{ session, refresh }}>{children}</SessionContext>;
 }

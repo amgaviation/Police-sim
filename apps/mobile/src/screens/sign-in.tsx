@@ -12,6 +12,7 @@ import { Text } from '@/ui/text';
 import { useTheme } from '@/ui/theme';
 import { CodeStep } from './code-step';
 import { FormScreen } from './form';
+import { Unreachable } from './unreachable';
 
 const looksLikeEmail = (text: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(text);
 
@@ -19,6 +20,7 @@ export function SignInScreen() {
   const { session } = useSession();
   const [sentTo, setSentTo] = useState<string>();
   if (session.state === 'member') return <AboutYou name={session.member.name ?? ''} />;
+  if (session.state === 'unreachable') return <Unreachable />;
   if (session.state === 'loading') return <SkeletonRows count={2} label="Loading" />;
   if (!sentTo) return <EmailStep onSent={setSentTo} />;
   return (

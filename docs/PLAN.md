@@ -28,16 +28,20 @@ Screens read invented data from `apps/mobile/src/samples.ts`. Delete that file w
 - [x] Schema for people, workers, catalog, license rules, with RLS and two-user tests (S1)
 - [x] Sign-in with an email code, phone verification, recent sign-in for contact changes (S4), in the database and the app
 - [x] Apple and Google sign-in code. The buttons stay hidden until `APPLE_SIGN_IN` or `GOOGLE_SIGN_IN` is `on`
-- [x] Catalog of 32 categories and 932 services with a validator (C1 to C5)
+- [x] Catalog of 32 categories and 935 services with a validator (C1 to C5)
 - [x] Search from everyday words, live on the home screen (CU1)
 - [x] Text and email sender with a provider guard that tests the keys
-- [ ] Phase review and fixes
+- [x] Phase review: 17 findings. Fixed, except the four lines below
+- [ ] Captcha on sign-in, and closing the account-exists hint (TM18, D-022). Phase 8
+- [ ] Universal links before the Google button is switched on (TM38). Needs the real domain
+- [ ] A screen for changing the account email. The server side is done and tested. Phase 6
+- [ ] Hosted text code lifetime set to 600 seconds. Goes in `LAUNCH.md`; the database already refuses older ones
 - [ ] Apple, Google, Twilio, and Resend checked with real accounts
 - [ ] License rules: none exist yet, so every tier 3 service is blocked everywhere until a person approves rows (T2). Entering them needs the admin console, Phase 6
 
 ## Phase 4: core loop
 
-- [ ] "Something else" jobs held for a tier (C4, J8), and a screen for browsing by category
+- [ ] "Something else" jobs held for a tier (C4, J8), a "not offered yet" answer when a search matches a switched-off category,, and a screen for browsing by category
 - [ ] Post, offer, book, chat, do the job, approve, review
 - [ ] Address privacy, photo metadata removal, live status
 

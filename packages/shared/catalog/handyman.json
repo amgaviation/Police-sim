@@ -729,6 +729,86 @@
         { "id": "have", "ask": "Do you have the new parts?", "type": "yes_no" }
       ],
       "photos": ["The mailbox and post"]
+    },
+    {
+      "id": "treat-indoor-bugs",
+      "name": "Get rid of ants, roaches, or other bugs",
+      "synonyms": [
+        "bugs in my house",
+        "ants in kitchen",
+        "roach problem",
+        "exterminator",
+        "spiders everywhere",
+        "pest control"
+      ],
+      "tier": 3,
+      "trade": "pest_control",
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "kind",
+          "ask": "What are you seeing?",
+          "type": "many",
+          "options": ["Ants", "Roaches", "Spiders", "Fleas", "Flies", "Not sure"]
+        },
+        {
+          "id": "where",
+          "ask": "Where do you see them?",
+          "type": "many",
+          "options": ["Kitchen", "Bathroom", "Bedroom", "Basement or garage", "Attic", "All over"]
+        },
+        { "id": "pets", "ask": "Are there pets or small children at home?", "type": "yes_no" }
+      ],
+      "photos": ["The bugs, if you can catch one on camera", "Where they come in"]
+    },
+    {
+      "id": "clear-mice-rats",
+      "name": "Get rid of mice or rats",
+      "synonyms": [
+        "mouse in kitchen",
+        "rat problem",
+        "droppings in cabinet",
+        "scratching in walls",
+        "rodent control"
+      ],
+      "tier": 3,
+      "trade": "pest_control",
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "signs",
+          "ask": "What have you noticed?",
+          "type": "many",
+          "options": ["Saw one", "Droppings", "Noises in walls", "Chewed things"]
+        },
+        {
+          "id": "where",
+          "ask": "Where do you see them?",
+          "type": "many",
+          "options": ["Kitchen", "Bathroom", "Bedroom", "Basement or garage", "Attic", "All over"]
+        },
+        { "id": "pets", "ask": "Are there pets or small children at home?", "type": "yes_no" }
+      ],
+      "photos": ["Droppings, holes, or chewed spots"]
+    },
+    {
+      "id": "treat-bed-bugs",
+      "name": "Treat bed bugs",
+      "synonyms": [
+        "bed bug bites",
+        "bugs in mattress",
+        "bed bug exterminator",
+        "bites when i wake up"
+      ],
+      "tier": 3,
+      "trade": "pest_control",
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        { "id": "rooms", "ask": "How many rooms are affected?", "type": "number", "unit": "rooms" },
+        { "id": "seen", "ask": "Have you seen a live one?", "type": "yes_no" },
+        { "id": "pets", "ask": "Are there pets or small children at home?", "type": "yes_no" }
+      ],
+      "photos": ["The mattress seams", "Any marks or bugs you found"]
     }
   ]
 }
