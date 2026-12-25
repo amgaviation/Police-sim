@@ -34,6 +34,7 @@ import { ListRow, Message, More, Section, SkeletonRows, StaleNote } from '@/ui/s
 import { Text } from '@/ui/text';
 import { useTextScale, useTheme } from '@/ui/theme';
 import { FormScreen, Page, PageTitle } from './form';
+import { OfferNotices } from './notices';
 
 const needs: Record<number, string> = {
   1: 'You need a passed ID check before you can take these jobs.',
@@ -238,6 +239,7 @@ export function WorkScreen() {
           {problem}
         </Text>
       ) : null}
+      <OfferNotices why="Want to hear about jobs near you the moment they’re posted?" />
       <View>
         <ListRow
           leading={step(true)}

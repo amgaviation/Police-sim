@@ -10,18 +10,24 @@ export interface ServiceInfo {
   pricing: string[];
   questions: Question[];
   photos: string[];
+  category: string | null;
+  /** The kinds of weather that can call for it. */
+  weather: Weather[];
 }
+export type Weather = 'snow' | 'rain' | 'wind' | 'freeze';
 
 /** Null when the service is not on offer. */
 export function useService(id: string | null) {
   return useLoad<ServiceInfo | null>(id && `service:${id}`, async () => {
     const { data, error } = await backend
       .from('services')
-      .select('id, name, tier, pricing, questions, photos')
+      .select(
+        'id, name, tier, pricing, questions, photos, category:category_id, categories(weather)',
+      )
       .eq('id', id ?? '')
       .maybeSingle();
     if (error) throw error;
-    return data as ServiceInfo | null;
+    return (data && { ...data, weather: data.categories.weather }) as ServiceInfo | null;
   });
 }
 
@@ -44,6 +50,12 @@ export interface Settings {
   payout_change_hold_hours: number;
   free_history_days: number;
   deletion_wait_days: number;
+  now_hours: number;
+  visit_skip_hours: number;
+  plan_ahead_days: number;
+  storm_off_percent: number;
+  referral_reward_cents: number;
+  referral_most: number;
   commission_pro_bps: number;
   pro_monthly_cents: number;
 }

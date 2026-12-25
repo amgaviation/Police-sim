@@ -11,6 +11,8 @@ interface Question {
   type: string;
   options?: string[];
   unit?: string;
+  /** What members may have saved that answers it. Kept while the answer stays the same kind. */
+  from?: string | undefined;
 }
 export interface Draft {
   id: string;
@@ -38,7 +40,7 @@ const lines = (text: string) =>
     .map((l) => l.trim())
     .filter(Boolean);
 /** Only the parts this type of question has, so old options don't come along. */
-const clean = ({ id, ask, type, options, unit }: Question) => ({
+const clean = ({ id, ask, type, options, unit, from }: Question) => ({
   id:
     id ||
     ask
@@ -50,6 +52,7 @@ const clean = ({ id, ask, type, options, unit }: Question) => ({
   type,
   ...(type === 'one' || type === 'many' ? { options: options ?? [] } : {}),
   ...(type === 'number' ? { unit: unit ?? '' } : {}),
+  ...(from ? { from } : {}),
 });
 
 function Lines({
@@ -200,14 +203,14 @@ export function Editor({
               name="_type"
               options={types}
               value={q.type}
-              onChange={(e) => setQuestion(i, { type: e.target.value })}
+              onChange={(e) => setQuestion(i, { type: e.target.value, from: undefined })}
             />
             {q.type === 'number' ? (
               <Field
                 label="Unit, like windows"
                 name="_unit"
                 value={q.unit ?? ''}
-                onChange={(e) => setQuestion(i, { unit: e.target.value })}
+                onChange={(e) => setQuestion(i, { unit: e.target.value, from: undefined })}
               />
             ) : null}
           </div>
@@ -215,7 +218,7 @@ export function Editor({
             <Lines
               label="Choices (2 to 8)"
               value={q.options ?? []}
-              onChange={(options) => setQuestion(i, { options })}
+              onChange={(options) => setQuestion(i, { options, from: undefined })}
             />
           ) : null}
           <div className="buttons">

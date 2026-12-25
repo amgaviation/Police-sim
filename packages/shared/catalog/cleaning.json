@@ -16,15 +16,31 @@
       "tier": 2,
       "pricing": ["fixed", "hourly", "per_visit", "offers"],
       "questions": [
-        { "id": "bedrooms", "ask": "How many bedrooms?", "type": "number", "unit": "bedrooms" },
-        { "id": "bathrooms", "ask": "How many bathrooms?", "type": "number", "unit": "bathrooms" },
+        {
+          "id": "bedrooms",
+          "ask": "How many bedrooms?",
+          "type": "number",
+          "unit": "bedrooms",
+          "from": "home.bedrooms"
+        },
+        {
+          "id": "bathrooms",
+          "ask": "How many bathrooms?",
+          "type": "number",
+          "unit": "bathrooms",
+          "from": "home.bathrooms"
+        },
         {
           "id": "often",
           "ask": "How often?",
           "type": "one",
           "options": ["Once", "Weekly", "Every two weeks", "Monthly"]
         },
-        { "id": "supplies", "ask": "Do you have supplies and a vacuum?", "type": "yes_no" }
+        {
+          "id": "supplies",
+          "ask": "Do you have supplies and a vacuum?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The kitchen", "The main living area"]
     },
@@ -44,7 +60,8 @@
           "id": "size",
           "ask": "About how big is the home?",
           "type": "number",
-          "unit": "square feet"
+          "unit": "square feet",
+          "from": "home.size"
         },
         {
           "id": "last",
@@ -73,9 +90,25 @@
       "tier": 2,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "bedrooms", "ask": "How many bedrooms?", "type": "number", "unit": "bedrooms" },
-        { "id": "bathrooms", "ask": "How many bathrooms?", "type": "number", "unit": "bathrooms" },
-        { "id": "empty", "ask": "Will the place be empty?", "type": "yes_no" },
+        {
+          "id": "bedrooms",
+          "ask": "How many bedrooms?",
+          "type": "number",
+          "unit": "bedrooms",
+          "from": "home.bedrooms"
+        },
+        {
+          "id": "bathrooms",
+          "ask": "How many bathrooms?",
+          "type": "number",
+          "unit": "bathrooms",
+          "from": "home.bathrooms"
+        },
+        {
+          "id": "empty",
+          "ask": "Will the place be empty?",
+          "type": "yes_no"
+        },
         {
           "id": "inside",
           "ask": "What should they clean inside?",
@@ -97,14 +130,22 @@
       "tier": 2,
       "pricing": ["fixed", "hourly", "offers"],
       "questions": [
-        { "id": "work", "ask": "What work was done?", "type": "text" },
+        {
+          "id": "work",
+          "ask": "What work was done?",
+          "type": "text"
+        },
         {
           "id": "area",
           "ask": "About how big is the area?",
           "type": "number",
           "unit": "square feet"
         },
-        { "id": "done", "ask": "Is all the work finished?", "type": "yes_no" },
+        {
+          "id": "done",
+          "ask": "Is all the work finished?",
+          "type": "yes_no"
+        },
         {
           "id": "left",
           "ask": "What is left behind?",
@@ -127,14 +168,23 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "bathrooms", "ask": "How many bathrooms?", "type": "number", "unit": "bathrooms" },
+        {
+          "id": "bathrooms",
+          "ask": "How many bathrooms?",
+          "type": "number",
+          "unit": "bathrooms"
+        },
         {
           "id": "worst",
           "ask": "What is the worst part?",
           "type": "many",
           "options": ["Shower or tub", "Toilet", "Floor", "Sink and counter", "Glass door"]
         },
-        { "id": "hardwater", "ask": "Are there hard water stains?", "type": "yes_no" }
+        {
+          "id": "hardwater",
+          "ask": "Are there hard water stains?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The shower or tub", "The toilet and floor"]
     },
@@ -163,7 +213,11 @@
           "type": "one",
           "options": ["Painted", "Wood", "Laminate", "Not sure"]
         },
-        { "id": "inside", "ask": "Should they clean inside the cabinets?", "type": "yes_no" }
+        {
+          "id": "inside",
+          "ask": "Should they clean inside the cabinets?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The greasiest spots"]
     },
@@ -174,8 +228,17 @@
       "tier": 2,
       "pricing": ["fixed"],
       "questions": [
-        { "id": "ovens", "ask": "How many ovens?", "type": "number", "unit": "ovens" },
-        { "id": "stovetop", "ask": "Should they clean the stovetop too?", "type": "yes_no" },
+        {
+          "id": "ovens",
+          "ask": "How many ovens?",
+          "type": "number",
+          "unit": "ovens"
+        },
+        {
+          "id": "stovetop",
+          "ask": "Should they clean the stovetop too?",
+          "type": "yes_no"
+        },
         {
           "id": "state",
           "ask": "How bad is it?",
@@ -198,8 +261,16 @@
           "type": "one",
           "options": ["Fridge", "Freezer", "Both"]
         },
-        { "id": "toss", "ask": "Should they throw out expired food?", "type": "yes_no" },
-        { "id": "behind", "ask": "Should they clean behind and under it?", "type": "yes_no" }
+        {
+          "id": "toss",
+          "ask": "Should they throw out expired food?",
+          "type": "yes_no"
+        },
+        {
+          "id": "behind",
+          "ask": "Should they clean behind and under it?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The inside of the refrigerator"]
     },
@@ -210,15 +281,29 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit", "offers"],
       "questions": [
-        { "id": "windows", "ask": "How many windows?", "type": "number", "unit": "windows" },
+        {
+          "id": "windows",
+          "ask": "How many windows?",
+          "type": "number",
+          "unit": "windows"
+        },
         {
           "id": "sides",
           "ask": "Which sides?",
           "type": "one",
           "options": ["Inside", "Outside", "Both"]
         },
-        { "id": "stories", "ask": "How many stories?", "type": "number", "unit": "stories" },
-        { "id": "storms", "ask": "Are there storm windows to take apart?", "type": "yes_no" }
+        {
+          "id": "stories",
+          "ask": "How many stories?",
+          "type": "number",
+          "unit": "stories"
+        },
+        {
+          "id": "storms",
+          "ask": "Are there storm windows to take apart?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The front and back of the home"]
     },
@@ -240,7 +325,11 @@
           "type": "number",
           "unit": "openings"
         },
-        { "id": "screens", "ask": "Do the screens need washing too?", "type": "yes_no" },
+        {
+          "id": "screens",
+          "ask": "Do the screens need washing too?",
+          "type": "yes_no"
+        },
         {
           "id": "dirt",
           "ask": "What is in the tracks?",
@@ -257,7 +346,12 @@
       "tier": 2,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "blinds", "ask": "How many blinds?", "type": "number", "unit": "blinds" },
+        {
+          "id": "blinds",
+          "ask": "How many blinds?",
+          "type": "number",
+          "unit": "blinds"
+        },
         {
           "id": "kind",
           "ask": "What kind?",
@@ -280,15 +374,29 @@
       "tier": 2,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "rooms", "ask": "How many carpeted rooms?", "type": "number", "unit": "rooms" },
-        { "id": "stairs", "ask": "How many carpeted stairs?", "type": "number", "unit": "stairs" },
+        {
+          "id": "rooms",
+          "ask": "How many carpeted rooms?",
+          "type": "number",
+          "unit": "rooms"
+        },
+        {
+          "id": "stairs",
+          "ask": "How many carpeted stairs?",
+          "type": "number",
+          "unit": "stairs"
+        },
         {
           "id": "stains",
           "ask": "Any stains?",
           "type": "many",
           "options": ["Pet", "Wine or coffee", "Food", "Mud", "Not sure", "None"]
         },
-        { "id": "move", "ask": "Does furniture need moving?", "type": "yes_no" }
+        {
+          "id": "move",
+          "ask": "Does furniture need moving?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The stains", "Each carpeted room"]
     },
@@ -299,7 +407,11 @@
       "tier": 2,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "size", "ask": "What size is the rug?", "type": "text" },
+        {
+          "id": "size",
+          "ask": "What size is the rug?",
+          "type": "text"
+        },
         {
           "id": "fiber",
           "ask": "What is it made of?",
@@ -328,14 +440,22 @@
       "tier": 2,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "pieces", "ask": "Which pieces, and how many seats?", "type": "text" },
+        {
+          "id": "pieces",
+          "ask": "Which pieces, and how many seats?",
+          "type": "text"
+        },
         {
           "id": "fabric",
           "ask": "What is the cover?",
           "type": "one",
           "options": ["Fabric", "Microfiber", "Leather", "Velvet", "Not sure"]
         },
-        { "id": "cushions", "ask": "Do the covers come off?", "type": "yes_no" }
+        {
+          "id": "cushions",
+          "ask": "Do the covers come off?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Each piece of furniture", "The stains and the care tag"]
     },
@@ -386,7 +506,11 @@
           "type": "many",
           "options": ["Carpet", "Couch", "Floors", "Whole home", "Not sure"]
         },
-        { "id": "accidents", "ask": "Have there been accidents on the floor?", "type": "yes_no" }
+        {
+          "id": "accidents",
+          "ask": "Have there been accidents on the floor?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The furniture or floors affected"]
     },
@@ -403,8 +527,17 @@
           "type": "one",
           "options": ["Kitchen floor", "Bathroom floor", "Shower walls", "Entry", "Other"]
         },
-        { "id": "area", "ask": "About how big is it?", "type": "number", "unit": "square feet" },
-        { "id": "seal", "ask": "Should they seal the grout after?", "type": "yes_no" }
+        {
+          "id": "area",
+          "ask": "About how big is it?",
+          "type": "number",
+          "unit": "square feet"
+        },
+        {
+          "id": "seal",
+          "ask": "Should they seal the grout after?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The dirty grout up close"]
     },
@@ -415,14 +548,23 @@
       "tier": 2,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "area", "ask": "About how much floor?", "type": "number", "unit": "square feet" },
+        {
+          "id": "area",
+          "ask": "About how much floor?",
+          "type": "number",
+          "unit": "square feet"
+        },
         {
           "id": "finish",
           "ask": "What is the finish?",
           "type": "one",
           "options": ["Shiny sealed", "Matte sealed", "Waxed", "Not sure"]
         },
-        { "id": "scratches", "ask": "Are there deep scratches?", "type": "yes_no" }
+        {
+          "id": "scratches",
+          "ask": "Are there deep scratches?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The floor in daylight"]
     },
@@ -444,9 +586,22 @@
           "type": "one",
           "options": ["Vinyl tile", "Linoleum", "Concrete", "Terrazzo", "Not sure"]
         },
-        { "id": "area", "ask": "How big is the floor?", "type": "number", "unit": "square feet" },
-        { "id": "clear", "ask": "Will furniture be moved out first?", "type": "yes_no" },
-        { "id": "night", "ask": "Does it have to be done after hours?", "type": "yes_no" }
+        {
+          "id": "area",
+          "ask": "How big is the floor?",
+          "type": "number",
+          "unit": "square feet"
+        },
+        {
+          "id": "clear",
+          "ask": "Will furniture be moved out first?",
+          "type": "yes_no"
+        },
+        {
+          "id": "night",
+          "ask": "Does it have to be done after hours?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The floor and any yellowed areas"]
     },
@@ -463,7 +618,12 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "fans", "ask": "How many ceiling fans?", "type": "number", "unit": "fans" },
+        {
+          "id": "fans",
+          "ask": "How many ceiling fans?",
+          "type": "number",
+          "unit": "fans"
+        },
         {
           "id": "height",
           "ask": "How high is the highest spot?",
@@ -491,14 +651,23 @@
       "tier": 2,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "height", "ask": "How high does it hang?", "type": "number", "unit": "feet" },
+        {
+          "id": "height",
+          "ask": "How high does it hang?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "kind",
           "ask": "What is it made of?",
           "type": "one",
           "options": ["Crystal", "Glass", "Metal", "Other"]
         },
-        { "id": "lowers", "ask": "Can it be lowered?", "type": "yes_no" }
+        {
+          "id": "lowers",
+          "ask": "Can it be lowered?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The chandelier from below"]
     },
@@ -515,7 +684,12 @@
       "tier": 2,
       "pricing": ["fixed", "hourly", "offers"],
       "questions": [
-        { "id": "rooms", "ask": "How many rooms?", "type": "number", "unit": "rooms" },
+        {
+          "id": "rooms",
+          "ask": "How many rooms?",
+          "type": "number",
+          "unit": "rooms"
+        },
         {
           "id": "marks",
           "ask": "What is on them?",
@@ -549,8 +723,16 @@
           "type": "one",
           "options": ["One sink full", "Sink and counters", "More"]
         },
-        { "id": "dishwasher", "ask": "Is there a working dishwasher?", "type": "yes_no" },
-        { "id": "putaway", "ask": "Should they put everything away?", "type": "yes_no" }
+        {
+          "id": "dishwasher",
+          "ask": "Is there a working dishwasher?",
+          "type": "yes_no"
+        },
+        {
+          "id": "putaway",
+          "ask": "Should they put everything away?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The sink and counters"]
     },
@@ -567,15 +749,28 @@
       "tier": 2,
       "pricing": ["fixed", "hourly", "per_visit"],
       "questions": [
-        { "id": "loads", "ask": "How many loads?", "type": "number", "unit": "loads" },
+        {
+          "id": "loads",
+          "ask": "How many loads?",
+          "type": "number",
+          "unit": "loads"
+        },
         {
           "id": "machines",
           "ask": "Where are the machines?",
           "type": "one",
           "options": ["In the home", "Shared room in the building"]
         },
-        { "id": "beds", "ask": "Should they change the beds?", "type": "yes_no" },
-        { "id": "care", "ask": "Any special washing instructions?", "type": "text" }
+        {
+          "id": "beds",
+          "ask": "Should they change the beds?",
+          "type": "yes_no"
+        },
+        {
+          "id": "care",
+          "ask": "Any special washing instructions?",
+          "type": "text"
+        }
       ],
       "photos": ["The laundry pile"]
     },
@@ -592,14 +787,23 @@
       "tier": 2,
       "pricing": ["fixed", "hourly", "per_visit"],
       "questions": [
-        { "id": "pieces", "ask": "How many pieces?", "type": "number", "unit": "pieces" },
+        {
+          "id": "pieces",
+          "ask": "How many pieces?",
+          "type": "number",
+          "unit": "pieces"
+        },
         {
           "id": "kinds",
           "ask": "What are they?",
           "type": "many",
           "options": ["Shirts", "Pants", "Dresses", "Table linens", "Curtains"]
         },
-        { "id": "iron", "ask": "Do you have an iron and board?", "type": "yes_no" }
+        {
+          "id": "iron",
+          "ask": "Do you have an iron and board?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The clothes to be ironed"]
     },
@@ -615,14 +819,23 @@
       "tier": 2,
       "pricing": ["fixed", "hourly", "offers"],
       "questions": [
-        { "id": "cars", "ask": "How many cars does it hold?", "type": "number", "unit": "cars" },
+        {
+          "id": "cars",
+          "ask": "How many cars does it hold?",
+          "type": "number",
+          "unit": "cars"
+        },
         {
           "id": "full",
           "ask": "How full is it?",
           "type": "one",
           "options": ["Nearly empty", "Some storage", "Packed"]
         },
-        { "id": "oil", "ask": "Are there oil stains on the floor?", "type": "yes_no" }
+        {
+          "id": "oil",
+          "ask": "Are there oil stains on the floor?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The whole garage from the door"]
     },
@@ -644,14 +857,22 @@
           "type": "one",
           "options": ["Basement", "Attic", "Both"]
         },
-        { "id": "dry", "ask": "Is it dry now?", "type": "yes_no" },
+        {
+          "id": "dry",
+          "ask": "Is it dry now?",
+          "type": "yes_no"
+        },
         {
           "id": "floor",
           "ask": "What is the floor?",
           "type": "one",
           "options": ["Concrete", "Boards", "Carpet", "Partly open joists"]
         },
-        { "id": "light", "ask": "Are there working lights?", "type": "yes_no" }
+        {
+          "id": "light",
+          "ask": "Are there working lights?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The space from the stairs"]
     },
@@ -674,7 +895,12 @@
           "type": "number",
           "unit": "square feet"
         },
-        { "id": "restrooms", "ask": "How many restrooms?", "type": "number", "unit": "restrooms" },
+        {
+          "id": "restrooms",
+          "ask": "How many restrooms?",
+          "type": "number",
+          "unit": "restrooms"
+        },
         {
           "id": "often",
           "ask": "How often?",
@@ -702,7 +928,12 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit", "offers"],
       "questions": [
-        { "id": "floors", "ask": "How many floors?", "type": "number", "unit": "floors" },
+        {
+          "id": "floors",
+          "ask": "How many floors?",
+          "type": "number",
+          "unit": "floors"
+        },
         {
           "id": "areas",
           "ask": "What is shared?",
@@ -743,7 +974,11 @@
           "type": "many",
           "options": ["Customer area", "Kitchen", "Restrooms", "Front glass", "Stock room"]
         },
-        { "id": "hours", "ask": "What time do you close and open?", "type": "text" }
+        {
+          "id": "hours",
+          "ask": "What time do you close and open?",
+          "type": "text"
+        }
       ],
       "photos": ["The customer area", "The kitchen or back room"]
     },
@@ -760,8 +995,17 @@
           "type": "one",
           "options": ["Gas", "Charcoal", "Pellet", "Built-in gas"]
         },
-        { "id": "burners", "ask": "How many burners?", "type": "number", "unit": "burners" },
-        { "id": "grates", "ask": "Do the grates need replacing?", "type": "yes_no" }
+        {
+          "id": "burners",
+          "ask": "How many burners?",
+          "type": "number",
+          "unit": "burners"
+        },
+        {
+          "id": "grates",
+          "ask": "Do the grates need replacing?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The inside of the grill with the lid open"]
     },
@@ -777,14 +1021,23 @@
       "tier": 1,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "pieces", "ask": "How many pieces?", "type": "number", "unit": "pieces" },
+        {
+          "id": "pieces",
+          "ask": "How many pieces?",
+          "type": "number",
+          "unit": "pieces"
+        },
         {
           "id": "made",
           "ask": "What is it made of?",
           "type": "one",
           "options": ["Metal", "Wicker", "Wood", "Plastic", "Mixed"]
         },
-        { "id": "cushions", "ask": "Are there cushions or an umbrella to wash?", "type": "yes_no" }
+        {
+          "id": "cushions",
+          "ask": "Are there cushions or an umbrella to wash?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The furniture as it looks now"]
     }

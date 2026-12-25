@@ -102,6 +102,14 @@ const refusals: Record<string, string> = {
   bank_not_confirmed: 'Your bank didn’t confirm it. Try again, or use another card.',
   already_decided:
     'Our team already looked at this job and decided. Contact support if something is still wrong.',
+  place_in_plan: 'A repeating job uses this place. End that first, or change the address instead.',
+  bad_weather: 'Check the weather part. That amount doesn’t fit this kind of job.',
+  bad_plan: 'Check the days and times. Something doesn’t fit.',
+  plan_gone: 'This isn’t open to you anymore.',
+  bad_code: 'That code doesn’t work. Check it with whoever sent it.',
+  code_too_late: 'Codes only work in your first two weeks, before your first finished job.',
+  location_off:
+    'Location is off for this app. Turn it on in your phone’s settings to share how far you are.',
   provider_problem: 'Our payment service isn’t answering. Try again in a few minutes.',
   phone_only: 'This works in the phone app, not in a browser.',
 };

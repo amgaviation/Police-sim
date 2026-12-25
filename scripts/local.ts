@@ -111,3 +111,19 @@ export const plainJpeg = Buffer.from(
   '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHz/wAARCAAIAAgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCOiiisTnP/2Q==',
   'base64',
 );
+
+/** Sets the stand-in forecast for a ZIP code: six hours that end an hour from now, or the coming night for cold. */
+export function forecast(zip: string, weather: string, amount: number) {
+  const hour = Math.floor(Date.now() / 3_600_000) * 3_600_000;
+  const total = weather === 'snow' || weather === 'rain';
+  const first = weather === 'freeze' ? 10 : -5;
+  const hours = Array.from({ length: 6 }, (_, i) => ({
+    weather,
+    hour: new Date(hour + (first + i) * 3_600_000).toISOString(),
+    value: total ? amount / 6 : amount,
+  }));
+  const data = JSON.stringify({ issued: new Date().toISOString(), hours });
+  sql(`select public.fake_put('weather_${zip}', 'weather', '${data}');
+    update private.weather_places set next_at = now() where zip = '${zip}';
+    select private.wake('weather')`);
+}

@@ -7,7 +7,7 @@ const release = loadReleaseConfig(process.cwd());
 const { appEnv } = release;
 
 const backend = resolveBackend(process.env, appEnv);
-const { stripe, revenuecat, attestation } = resolveStoreKeys(process.env, release);
+const { stripe, revenuecat, attestation, push, maps } = resolveStoreKeys(process.env, release);
 
 const config: ExpoConfig = {
   name: identity.name,
@@ -34,6 +34,26 @@ const config: ExpoConfig = {
   plugins: [
     ['expo-router', { asyncRoutes: false }],
     'expo-font',
+    [
+      'expo-notifications',
+      { icon: './assets/notice.png', color: '#08734A', defaultChannel: 'jobs' },
+    ],
+    [
+      'expo-location',
+      {
+        // Asked for only when a worker chooses to show a customer how far away they are.
+        // "While using the app" is enough: sharing starts in the app and goes on while they drive.
+        locationWhenInUsePermission:
+          'Show your customer how far away you are, from when you set out until you arrive.',
+        locationAlwaysAndWhenInUsePermission: false,
+        locationAlwaysPermission: false,
+        locationFullAccuracyPermission: false,
+        motionUsagePermission: false,
+        isIosBackgroundLocationEnabled: true,
+        isAndroidForegroundServiceEnabled: true,
+      },
+    ],
+    ['react-native-maps', maps ? { androidGoogleMapsApiKey: maps.androidKey } : {}],
     'expo-splash-screen',
     'expo-secure-store',
     'expo-apple-authentication',
@@ -64,6 +84,8 @@ const config: ExpoConfig = {
     ...(stripe ? { stripe } : {}),
     ...(revenuecat ? { revenuecat } : {}),
     ...(attestation ? { attestation } : {}),
+    ...(push ? { push } : {}),
+    ...(maps ? { androidMap: true } : {}),
     apple: process.env['APPLE_SIGN_IN'] === 'on',
     google: process.env['GOOGLE_SIGN_IN'] === 'on',
   },

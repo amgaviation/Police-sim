@@ -31,6 +31,12 @@ export default async function CancellationPage() {
         <li>Once work has started you can’t cancel. Report a problem instead.</li>
       </ul>
       <p>
+        A repeating or weather plan books each visit by itself. You can cancel a visit free for{' '}
+        {s.number('visit_skip_hours')} hours after it’s booked, however close it is, unless the
+        worker has already set out. If we call off a weather visit because the forecast dropped, you
+        pay nothing. Ending a plan doesn’t cancel visits that are already booked.
+      </p>
+      <p>
         The app shows what cancelling costs before you confirm. If there’s a hold on your card, we
         release it. Your bank decides how fast it disappears.
       </p>

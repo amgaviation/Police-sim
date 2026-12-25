@@ -4,6 +4,7 @@ import { Stack, useRouter } from 'expo-router';
 import Flag from 'lucide-react-native/icons/flag';
 import MapPin from 'lucide-react-native/icons/map-pin';
 import MessageCircle from 'lucide-react-native/icons/message-circle';
+import Repeat from 'lucide-react-native/icons/repeat';
 import ShieldCheck from 'lucide-react-native/icons/shield-check';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
@@ -35,8 +36,10 @@ import { AddPhotos, localPhotos, Photos } from '@/ui/pickers';
 import { ListRow, Message, More, Section, SkeletonRows, StaleNote } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
 import { useTheme } from '@/ui/theme';
+import { Arrival, ShareArrival } from './arrival';
 import { BlockPerson } from './block';
 import { Page } from './form';
+import { OfferNotices } from './notices';
 import { Adding, ExtraAsked, JobEarnings, JobPrice, PaymentProblem, Stages } from './job-money';
 
 /** What to say about a job that was just sent. */
@@ -191,6 +194,22 @@ function Safety({ job, state }: { job: string; state: JobState }) {
       label="Safety. Share this job with someone, or call 911"
       trailing={<More />}
       onPress={() => router.push({ pathname: '/safety/[job]', params: { job } })}
+    />
+  );
+}
+/** The plan this is one visit of. */
+function PlanLink({ plan }: { plan: string | null }) {
+  const theme = useTheme();
+  const router = useRouter();
+  if (!plan) return null;
+  return (
+    <ListRow
+      leading={<Repeat size={iconSize.control} color={theme.accent} />}
+      title="One of several visits"
+      detail="See all of them, or make changes"
+      label="One of several visits. See all of them, or make changes"
+      trailing={<More />}
+      onPress={() => router.push({ pathname: '/plan/[id]', params: { id: plan } })}
     />
   );
 }
@@ -505,6 +524,17 @@ function CustomerJob({
           onMessage={() => chat(worker.user_id)}
         />
       ) : null}
+      {state === 'en_route' ? <Arrival job={job.id} name={worker?.name ?? 'They'} /> : null}
+      {state === 'open' || state === 'booked' ? (
+        <OfferNotices
+          why={
+            state === 'open'
+              ? 'Want to know when someone answers?'
+              : 'Want to know when they’re on the way?'
+          }
+        />
+      ) : null}
+      <PlanLink plan={job.plan_id} />
       <Safety job={job.id} state={state} />
       <PaymentProblem job={job} view={view} />
       {state === 'in_progress' ? <Timer since={job.state_since} zone={job.time_zone} /> : null}
@@ -949,6 +979,8 @@ function WorkerJob({ view, job, again, stale }: Shared & { job: Job }) {
           }
         />
       ) : null}
+      {state === 'en_route' ? <ShareArrival job={job.id} name={customer?.name ?? 'them'} /> : null}
+      <PlanLink plan={job.plan_id} />
       <Safety job={job.id} state={state} />
       {state === 'in_progress' ? <Timer since={job.state_since} zone={job.time_zone} /> : null}
       <Stages job={job} view={view} again={again} mine="worker" />
@@ -1062,9 +1094,7 @@ function OpenJob({ view, me, brief, again, stale }: Shared & { brief: Brief }) {
             ? `You offered ${usd(mine.price_cents)}`
             : brief.invited
               ? `${brief.customer_name} asked for you`
-              : brief.first_come
-                ? 'First to say yes gets it'
-                : 'Open for offers'
+              : `${brief.asap ? 'Needed now. ' : ''}${brief.first_come ? 'First to say yes gets it' : 'Open for offers'}`
         }
         title={brief.title}
         detail={`${brief.city}, ${within(brief.miles)}`}

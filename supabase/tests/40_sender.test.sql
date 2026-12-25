@@ -18,7 +18,7 @@ select throws_ok($$ select * from claim_messages((select key from held)) $$, '42
 
 select set_config('role', 'service_role', true);
 select throws_ok($$ select * from claim_messages('nope') $$, '42501', 'wrong_sender_key', 'the key is checked');
-select results_eq($$ select body from claim_messages((select key from held)) $$, $$ values ('one') $$, 'only a live text is claimed');
+select results_eq($$ select body from claim_messages((select key from held)) order by body desc $$, $$ values ('one'), ('later') $$, 'only what is still live is claimed');
 select is_empty($$ select * from claim_messages((select key from held)) $$, 'a claimed message is not claimed twice');
 
 select set_config('role', 'postgres', true);

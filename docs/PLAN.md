@@ -46,7 +46,7 @@ Preview in a browser with `?scale=2` for 200% text.
 - [x] Address privacy, photo metadata removal, live updates (TM3 to TM7, TM35), tested over HTTP by `pnpm test:jobs`
 - [x] App screens for all of the above, clicked through end to end by two people in browsers
 - [x] Video on a job (CU2), built in Phase 6 with the moderation it needs
-- [ ] Arrival tracking on a map (CU6, TM43). Moved to Phase 7, with notifications. Needs the maps provider
+- [x] Arrival tracking on a map (CU6, TM43), built in Phase 7
 - [x] Phase review: 20 findings, all fixed
 - [ ] Rate limits on the lookups people can make without signing in (TM46). Phase 8
 
@@ -77,7 +77,15 @@ Preview in a browser with `?scale=2` for 200% text.
 
 ## Phase 7: modes and retention
 
-- [ ] Now, recurring, conditional; saved profiles; notifications; favorites; referrals
+- [x] Jobs for right now, repeating plans, and weather plans (CU3, J4, J5), tested over HTTP by `pnpm test:plans`
+- [x] One person for every visit, who agrees first, with others to step in if the customer wants that
+- [x] Saved homes, vehicles, and pets that answer a post's questions (CU4)
+- [x] A list of updates in the app, notifications on phones, email when a phone can't be reached, and choices about each (W2)
+- [x] People saved for next time, and people who worked for you before, on the first screen (CU5)
+- [x] Invite codes and links, with rewards off until the owner sets an amount (CU7, TM42)
+- [x] Watching a worker arrive (CU6, TM43)
+- [ ] On real phones: notifications, location while the app is in the background, Apple's and Google's maps
+- [ ] Real weather, address lookup, and Expo push. Needs the owner's contact line for the weather service and an Expo project
 
 ## Phase 8: hardening
 

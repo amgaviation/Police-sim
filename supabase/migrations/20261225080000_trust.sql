@@ -300,6 +300,7 @@ begin
     'To keep everyone safe we sometimes ask workers for a quick photo of their face and ID. Open the app, go to Work, and tap ID check. '
     || 'If it is not done in time, new jobs pause until it is.');
   perform private.ping(member, 'checks', null);
+  perform private.notify(member, 'account', 'Show us it''s still you', 'A quick face check keeps your work page live.', '/check/identity');
 end $$;
 select cron.schedule('watch-checks', '17 15 * * *', 'select private.watch_checks()');
 
@@ -624,6 +625,7 @@ begin
     perform private.ping(j.customer_id, 'offer', j.id);
   end loop;
   delete from public.job_invites i using public.jobs x where x.id = i.job_id and i.worker_id = member and x.state in ('held', 'open');
+  perform private.halt_plans(member);
 end $$;
 create function private.stop_member(member uuid, staff uuid, why text) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -732,6 +734,14 @@ begin
   update private.concerns set detail = null, note = null where member_id = member and (detail is not null or note is not null);
   -- Reviews they wrote are about someone else, and never named them. Reviews about them are about nobody now.
   update public.reviews set body = '' where subject_id = member;
+  delete from public.notices n using public.jobs j where member in (j.customer_id, j.worker_id) and n.link = '/job/' || j.id;
+  delete from public.notices where user_id = member;
+  delete from public.notice_prefs where user_id = member;
+  delete from private.push_tokens where user_id = member;
+  delete from public.plans where customer_id = member;
+  delete from public.favorites where member in (user_id, worker_id);
+  delete from public.saved_things where user_id = member;
+  delete from private.invite_codes where user_id = member;
   delete from public.addresses where user_id = member;
   delete from public.worker_licenses where worker_id = member;
   delete from public.verifications where user_id = member;
@@ -849,6 +859,13 @@ begin
     'refunds', (select coalesce(jsonb_agg(jsonb_build_object('cents', x.cents, 'state', x.state, 'at', x.at)), '[]') from public.refunds x where x.customer_id = me),
     'you_owe_cents', private.still_owed(me),
     'phones_you_used', (select coalesce(jsonb_agg(jsonb_build_object('platform', x.platform, 'confirmed', x.proved_at)), '[]') from private.phones x where x.user_id = me),
+    'plans', (select coalesce(jsonb_agg(to_jsonb(x) - 'customer_id' - 'sent_hash' - 'asked_id' - 'worker_id'), '[]') from public.plans x where x.customer_id = me),
+    'people_you_saved', (select coalesce(jsonb_agg(p.display_name), '[]') from public.favorites x join public.profiles p on p.user_id = x.worker_id where x.user_id = me),
+    'vehicles_and_pets', (select coalesce(jsonb_agg(to_jsonb(x) - 'user_id'), '[]') from public.saved_things x where x.user_id = me),
+    'notifications', (select coalesce(jsonb_agg(jsonb_build_object('title', x.title, 'text', x.body, 'at', x.at) order by x.at), '[]') from public.notices x where x.user_id = me),
+    'notification_choices', (select to_jsonb(x) - 'user_id' from public.notice_prefs x where x.user_id = me),
+    'neighbors_you_invited', (select count(*) from private.referrals x where x.by_id = me),
+    'rewards', (select coalesce(jsonb_agg(jsonb_build_object('cents', x.cents, 'sent', x.sent_at)), '[]') from public.rewards x where x.member_id = me),
     'jobs_you_shared', (select coalesce(jsonb_agg(x.job_id), '[]') from private.shared_trips x where x.member_id = me),
     'people_you_blocked', (select count(*) from public.blocks x where x.blocker_id = me)
   );

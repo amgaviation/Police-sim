@@ -484,7 +484,7 @@ language plpgsql security definer set search_path = '' as $$
 declare was public.settings;
 begin
   -- The one who sends refunds does not also decide which ones need a second person.
-  perform private.require_staff(case when name = 'second_approver_cents' then 'owner' else 'finance' end);
+  perform private.require_staff(case when name in ('second_approver_cents', 'referral_reward_cents', 'referral_most') then 'owner' else 'finance' end);
   select * into was from public.settings s where s.key = name for update;
   if was.key is null then perform private.fail('not_found'); end if;
   if jsonb_typeof(was.value) = 'number' then

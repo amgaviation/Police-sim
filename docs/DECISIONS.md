@@ -97,3 +97,19 @@ Newest last. Locked decisions are in `SPEC.md` section 1 and need the owner's ap
 **D-047 What staff may open.** A photo opens for trust staff only while it is held or reported, or within an hour of opening its job with a written reason. Exact searches by email or ID are logged. Nobody decides about themselves or a job they were on. Only an owner makes a service easier to get into or changes the amount that needs a second approver. Refunds to one customer within 30 days are added up for that amount.
 
 **D-048 Leaving with money open.** Suspended and closing members can still set up payouts and pay what they owe, so nobody's earnings are stuck. Someone who owes us can still leave. Our payment provider keeps the payout account and its own tax records.
+
+**D-049 A plan makes ordinary jobs.** A repeating or weather plan holds no money and no state of its own beyond on, paused, or ended. Each visit is a normal job with its own hold, approval, and review. Visits are made 7 days ahead, or when a storm is about to end. A plan that cannot go on (card, address, new fee) pauses itself and says why, instead of failing again and again.
+
+**D-050 The regular person agrees once, then is booked.** Someone asked for every visit sees the price, days, town, and distance, and says yes to all of it. After that visits are booked for them without asking, and they cancel single ones like any job. When they can't make one, the customer's own choice decides: others may take it, or it is skipped.
+
+**D-051 What counts as a storm.** The National Weather Service publishes forecasts by the hour but no measured snowfall in the same service, so we add up what it says about each hour and keep the last word on hours that have passed. Hours with less than 6 dry hours between them are one storm. A visit is booked when the total is reached and the storm ends within 12 hours. It moves if the storm goes on, and is called off if the total drops below 80% of what was asked. Cold works the other way around: the visit comes before it. A forecast older than 14 hours starts nothing.
+
+**D-052 Two hours to say no.** A visit a plan booked by itself can be cancelled free for 2 hours, even inside the late-cancellation window, unless the worker has set out.
+
+**D-053 What a notification may say.** A first name, the kind of job, a price, a time, and what happened. Never an address, a ZIP code, or the words of a message. New-job alerts wait until morning unless the job is for right now. Turning a topic off stops the notification, not the list in the app. When no phone can be reached, the ones that matter go by email. Each phone's address counts only while the sign-in that brought it is good.
+
+**D-054 Rewards come from us.** An invite reward is a partial refund to a card the member already paid with, booked against our own account. The worker's share and commission stay as they were. The amount is what the setting said when the friend joined. It is earned when the friend's first job is paid and can no longer be disputed, and a card seen on another account earns nothing. The setting is $0, so nothing is promised or paid today.
+
+**D-055 Finding the door without Google.** Google lets coordinates be kept for 30 days and asks for its name next to them. The US Census Bureau's lookup is free, needs no key, and has no such rule. It works from number ranges, so a pin can be a few houses off. The minutes shown are our own rough guess from the distance. iPhones draw Apple's map, Android draws Google's when the build has a key, and otherwise we draw a road.
+
+**D-056 Location only on the way.** A worker chooses to show how far they are, job by job. "While using the app" is enough, because sharing starts in the app. The server keeps one point per job, replaces it each time, and deletes it when they start, when the job ends, or after an hour of silence.

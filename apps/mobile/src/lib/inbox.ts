@@ -66,13 +66,36 @@ export const useInbox = (me: string | null) =>
       }));
   });
 
-/** How many conversations have something new, for the tab. */
+export interface Notice {
+  id: number;
+  at: string;
+  title: string;
+  body: string;
+  /** The screen it is about. */
+  link: string;
+  read_at: string | null;
+}
+export const useNotices = (me: string | null) =>
+  useLoad<Notice[]>(me && `notices:${me}`, () =>
+    rows(
+      backend
+        .from('notices')
+        .select('id, at, title, body, link, read_at')
+        .order('at', { ascending: false })
+        .limit(100),
+    ),
+  );
+
+/** How many conversations and notices are new, for the tab. */
 export function useUnread(): number {
   const { session } = useSession();
   const me = session.state === 'member' ? session.member.id : null;
-  const { data } = useLoad(
-    me && `unread:${me}`,
-    async () => (await readThreads()).filter((t) => isUnread(t, me ?? '')).length,
-  );
+  const { data } = useLoad(me && `unread:${me}`, async () => {
+    const [threads, notices] = await Promise.all([
+      readThreads(),
+      rows(backend.from('notices').select('id').is('read_at', null).limit(100)),
+    ]);
+    return threads.filter((t) => isUnread(t, me ?? '')).length + notices.length;
+  });
   return data ?? 0;
 }

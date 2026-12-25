@@ -39,6 +39,8 @@ const kinds: Record<string, string> = {
   different_person: 'A check matched someone else',
   came_back: 'May have come back',
   same_bank: 'Shares a bank account',
+  far_start: 'Started from far away',
+  weather_down: 'No fresh forecast',
   review_words: 'Review to read',
 };
 

@@ -21,7 +21,13 @@
           "type": "number",
           "unit": "beds"
         },
-        { "id": "baths", "ask": "How many bathrooms?", "type": "number", "unit": "bathrooms" },
+        {
+          "id": "baths",
+          "ask": "How many bathrooms?",
+          "type": "number",
+          "unit": "bathrooms",
+          "from": "home.bathrooms"
+        },
         {
           "id": "window",
           "ask": "How many hours between checkout and check-in?",
@@ -49,8 +55,18 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "sets", "ask": "How many bed sets?", "type": "number", "unit": "sets" },
-        { "id": "towels", "ask": "About how many towels?", "type": "number", "unit": "towels" },
+        {
+          "id": "sets",
+          "ask": "How many bed sets?",
+          "type": "number",
+          "unit": "sets"
+        },
+        {
+          "id": "towels",
+          "ask": "About how many towels?",
+          "type": "number",
+          "unit": "towels"
+        },
         {
           "id": "washer",
           "ask": "Is there a washer and dryer on site?",
@@ -112,8 +128,18 @@
           "type": "many",
           "options": ["Damage", "Missing items", "Trash", "Left-behind items", "Thermostat"]
         },
-        { "id": "bedrooms", "ask": "How many bedrooms?", "type": "number", "unit": "bedrooms" },
-        { "id": "proof", "ask": "Do you need photos of every room?", "type": "yes_no" }
+        {
+          "id": "bedrooms",
+          "ask": "How many bedrooms?",
+          "type": "number",
+          "unit": "bedrooms",
+          "from": "home.bedrooms"
+        },
+        {
+          "id": "proof",
+          "ask": "Do you need photos of every room?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["How each room should look when ready"]
     },
@@ -147,7 +173,12 @@
           "type": "one",
           "options": ["I ship them", "They shop for them", "Stored on site"]
         },
-        { "id": "units", "ask": "How many units?", "type": "number", "unit": "units" }
+        {
+          "id": "units",
+          "ask": "How many units?",
+          "type": "number",
+          "unit": "units"
+        }
       ],
       "photos": ["The supply shelf, stocked as you like it"]
     },
@@ -175,7 +206,11 @@
           "type": "one",
           "options": ["A store", "Storage", "Another unit"]
         },
-        { "id": "carry", "ask": "Will it take two people to carry?", "type": "yes_no" }
+        {
+          "id": "carry",
+          "ask": "Will it take two people to carry?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The item or one like it"]
     },
@@ -198,8 +233,16 @@
           "type": "one",
           "options": ["Cannot get in", "Something broke", "Noise", "Not clean", "Other"]
         },
-        { "id": "tried", "ask": "What has the guest tried?", "type": "text" },
-        { "id": "talk", "ask": "Should they speak with the guest directly?", "type": "yes_no" }
+        {
+          "id": "tried",
+          "ask": "What has the guest tried?",
+          "type": "text"
+        },
+        {
+          "id": "talk",
+          "ask": "Should they speak with the guest directly?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The item or area with the problem"]
     },
@@ -215,14 +258,23 @@
       "tier": 1,
       "pricing": ["hourly", "per_visit", "offers"],
       "questions": [
-        { "id": "listings", "ask": "How many listings?", "type": "number", "unit": "listings" },
+        {
+          "id": "listings",
+          "ask": "How many listings?",
+          "type": "number",
+          "unit": "listings"
+        },
         {
           "id": "coverage",
           "ask": "What times need cover?",
           "type": "one",
           "options": ["Daytime", "Evenings", "Overnight", "All day"]
         },
-        { "id": "replies", "ask": "Do you have saved replies?", "type": "yes_no" }
+        {
+          "id": "replies",
+          "ask": "Do you have saved replies?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The main living area guests ask about"]
     },
@@ -257,7 +309,11 @@
           "type": "one",
           "options": ["Printed", "Digital", "Both"]
         },
-        { "id": "notes", "ask": "Do you have notes to start from?", "type": "yes_no" }
+        {
+          "id": "notes",
+          "ask": "Do you have notes to start from?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Appliances or controls that need explaining"]
     },
@@ -280,9 +336,22 @@
           "type": "one",
           "options": ["Outside only", "Inside only", "Both"]
         },
-        { "id": "rooms", "ask": "How many rooms?", "type": "number", "unit": "rooms" },
-        { "id": "occupied", "ask": "Is someone living there?", "type": "yes_no" },
-        { "id": "report", "ask": "Do you need a written report?", "type": "yes_no" }
+        {
+          "id": "rooms",
+          "ask": "How many rooms?",
+          "type": "number",
+          "unit": "rooms"
+        },
+        {
+          "id": "occupied",
+          "ask": "Is someone living there?",
+          "type": "yes_no"
+        },
+        {
+          "id": "report",
+          "ask": "Do you need a written report?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The front of the building"]
     },
@@ -305,7 +374,12 @@
           "type": "one",
           "options": ["Owner", "Renter", "Both together"]
         },
-        { "id": "rooms", "ask": "How many rooms are there?", "type": "number", "unit": "rooms" },
+        {
+          "id": "rooms",
+          "ask": "How many rooms are there?",
+          "type": "number",
+          "unit": "rooms"
+        },
         {
           "id": "record",
           "ask": "What do you want recorded?",
@@ -328,15 +402,28 @@
       "tier": 2,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "compare", "ask": "Is there a move-in record to compare?", "type": "yes_no" },
-        { "id": "size", "ask": "How many rooms to walk?", "type": "number", "unit": "rooms" },
+        {
+          "id": "compare",
+          "ask": "Is there a move-in record to compare?",
+          "type": "yes_no"
+        },
+        {
+          "id": "size",
+          "ask": "How many rooms to walk?",
+          "type": "number",
+          "unit": "rooms"
+        },
         {
           "id": "attend",
           "ask": "Who will be there?",
           "type": "one",
           "options": ["Tenant", "Owner", "Both", "Neither"]
         },
-        { "id": "collect", "ask": "Should they collect the keys?", "type": "yes_no" }
+        {
+          "id": "collect",
+          "ask": "Should they collect the keys?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The entrance to the unit"]
     },
@@ -370,7 +457,11 @@
             "Nothing else"
           ]
         },
-        { "id": "receipt", "ask": "Do you need a signed receipt?", "type": "yes_no" }
+        {
+          "id": "receipt",
+          "ask": "Do you need a signed receipt?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The building entrance"]
     },
@@ -427,8 +518,17 @@
           "type": "many",
           "options": ["Doors and windows", "Leaks", "Heating or cooling", "Mail pile", "Yard"]
         },
-        { "id": "levels", "ask": "How many floors?", "type": "number", "unit": "floors" },
-        { "id": "run", "ask": "Should they run taps and flush toilets?", "type": "yes_no" }
+        {
+          "id": "levels",
+          "ask": "How many floors?",
+          "type": "number",
+          "unit": "floors"
+        },
+        {
+          "id": "run",
+          "ask": "Should they run taps and flush toilets?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The front of the property"]
     },
@@ -444,14 +544,24 @@
       "tier": 2,
       "pricing": ["hourly", "offers"],
       "questions": [
-        { "id": "bedrooms", "ask": "How many bedrooms?", "type": "number", "unit": "bedrooms" },
+        {
+          "id": "bedrooms",
+          "ask": "How many bedrooms?",
+          "type": "number",
+          "unit": "bedrooms",
+          "from": "home.bedrooms"
+        },
         {
           "id": "arrived",
           "ask": "What is already there?",
           "type": "many",
           "options": ["Furniture", "Bedding", "Kitchenware", "Decor", "Nothing yet"]
         },
-        { "id": "shop", "ask": "Do you need help choosing items?", "type": "yes_no" }
+        {
+          "id": "shop",
+          "ask": "Do you need help choosing items?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Each room as it is now", "The boxes waiting to be opened"]
     },
@@ -479,7 +589,11 @@
           "type": "many",
           "options": ["Furniture", "Kitchenware", "Linens", "Electronics", "Decor"]
         },
-        { "id": "prior", "ask": "Do you have an earlier list?", "type": "yes_no" }
+        {
+          "id": "prior",
+          "ask": "Do you have an earlier list?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["One furnished room", "The kitchen cabinets, open"]
     },
@@ -542,7 +656,12 @@
           "type": "many",
           "options": ["Air filters", "Light bulbs", "Smoke alarm batteries", "Water filter"]
         },
-        { "id": "units", "ask": "How many units?", "type": "number", "unit": "units" },
+        {
+          "id": "units",
+          "ask": "How many units?",
+          "type": "number",
+          "unit": "units"
+        },
         {
           "id": "ceiling",
           "ask": "How high are the ceilings?",
@@ -583,7 +702,11 @@
           "type": "number",
           "unit": "flights"
         },
-        { "id": "permission", "ask": "Is everything left there OK to remove?", "type": "yes_no" }
+        {
+          "id": "permission",
+          "ask": "Is everything left there OK to remove?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Each room with items to remove"]
     },
@@ -611,7 +734,12 @@
             "Other"
           ]
         },
-        { "id": "wait", "ask": "How long will it take?", "type": "number", "unit": "hours" },
+        {
+          "id": "wait",
+          "ask": "How long will it take?",
+          "type": "number",
+          "unit": "hours"
+        },
         {
           "id": "after",
           "ask": "What should they do when it is finished?",
@@ -633,14 +761,22 @@
       "tier": 1,
       "pricing": ["fixed"],
       "questions": [
-        { "id": "object", "ask": "What was left behind?", "type": "text" },
+        {
+          "id": "object",
+          "ask": "What was left behind?",
+          "type": "text"
+        },
         {
           "id": "box",
           "ask": "Does it need a box?",
           "type": "one",
           "options": ["Yes", "No", "Not sure"]
         },
-        { "id": "fragile", "ask": "Is it fragile?", "type": "yes_no" }
+        {
+          "id": "fragile",
+          "ask": "Is it fragile?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The item to mail"]
     },
@@ -669,7 +805,12 @@
           "type": "number",
           "unit": "units"
         },
-        { "id": "weekly", "ask": "How many visits a week?", "type": "number", "unit": "visits" }
+        {
+          "id": "weekly",
+          "ask": "How many visits a week?",
+          "type": "number",
+          "unit": "visits"
+        }
       ],
       "photos": ["The lobby or hallway", "The trash area"]
     },
@@ -687,14 +828,23 @@
       "trade": "real_estate",
       "pricing": ["fixed", "hourly", "per_visit"],
       "questions": [
-        { "id": "showings", "ask": "How many showings?", "type": "number", "unit": "showings" },
+        {
+          "id": "showings",
+          "ask": "How many showings?",
+          "type": "number",
+          "unit": "showings"
+        },
         {
           "id": "format",
           "ask": "How should they be run?",
           "type": "one",
           "options": ["One at a time", "Open house", "Video tour", "Not sure"]
         },
-        { "id": "furnished", "ask": "Is the unit furnished?", "type": "yes_no" }
+        {
+          "id": "furnished",
+          "ask": "Is the unit furnished?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The front of the unit", "The main room"]
     },
@@ -718,7 +868,13 @@
           "type": "one",
           "options": ["House", "Apartment", "Room", "Condo", "Other"]
         },
-        { "id": "bedrooms", "ask": "How many bedrooms?", "type": "number", "unit": "bedrooms" },
+        {
+          "id": "bedrooms",
+          "ask": "How many bedrooms?",
+          "type": "number",
+          "unit": "bedrooms",
+          "from": "home.bedrooms"
+        },
         {
           "id": "tasks",
           "ask": "What do you want handled?",
@@ -748,7 +904,12 @@
       "trade": "real_estate",
       "pricing": ["per_visit", "offers"],
       "questions": [
-        { "id": "doors", "ask": "How many units?", "type": "number", "unit": "units" },
+        {
+          "id": "doors",
+          "ask": "How many units?",
+          "type": "number",
+          "unit": "units"
+        },
         {
           "id": "include",
           "ask": "What should they handle?",

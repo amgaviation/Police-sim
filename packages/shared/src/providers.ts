@@ -9,7 +9,8 @@ export const PROVIDERS = {
   sms: ['fake', 'twilio'],
   push: ['fake', 'expo'],
   email: ['fake', 'resend'],
-  maps: ['fake', 'google'],
+  // Turns a street address into a point, for watching someone arrive.
+  maps: ['fake', 'census'],
   weather: ['fake', 'nws'],
   image_moderation: ['fake', 'rekognition'],
   membership: ['fake', 'revenuecat'],
@@ -122,6 +123,11 @@ export function resolveStoreKeys(
             android: need('REVENUECAT_ANDROID_KEY', /^(goog|test)_/),
           }
         : null,
+    /** The project notifications are sent for. Not a secret. */
+    push: providers.push === 'expo' ? { project: need('EAS_PROJECT_ID', /^[0-9a-f-]{36}$/) } : null,
+    /** Google's map on Android. Apple's needs no key. Restrict it to this app in the Google console. */
+    maps:
+      providers.maps === 'census' ? { androidKey: need('GOOGLE_MAPS_ANDROID_KEY', /^AIza/) } : null,
     /** Google Play's proof that a phone runs our app. Apple's needs nothing here. */
     attestation:
       providers.attestation === 'platform'

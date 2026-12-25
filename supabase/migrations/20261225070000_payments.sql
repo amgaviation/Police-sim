@@ -141,6 +141,8 @@ create table public.payments (
   tried_at timestamptz,
   paid_at timestamptz,
   refunded_cents int not null default 0 check (refunded_cents between 0 and cents),
+  -- A referral reward sent back to the card. It comes out of our pocket, never the worker's.
+  rewarded_cents int not null default 0 check (rewarded_cents between 0 and cents - refunded_cents),
   -- The customer's bank is taking it back, or has.
   bank_dispute text check (bank_dispute in ('open', 'won', 'lost')),
   created_at timestamptz not null default now()
@@ -154,7 +156,7 @@ create index on public.payments (authorize_at) where state = 'planned';
 create index on public.payments (capture_before) where state = 'authorized';
 alter table public.payments enable row level security;
 create policy "customers read their payments" on public.payments for select to authenticated using (customer_id = (select auth.uid()));
-grant select (id, job_id, part_id, kind, customer_id, cents, fee_cents, goal, state, authorize_at, card_id, problem, paid_at, refunded_cents, created_at)
+grant select (id, job_id, part_id, kind, customer_id, cents, fee_cents, goal, state, authorize_at, card_id, problem, paid_at, refunded_cents, rewarded_cents, created_at)
   on public.payments to authenticated;
 
 create table public.earnings (
@@ -198,13 +200,14 @@ create table public.refunds (
   state text not null default 'sending' check (state in ('sending', 'sent', 'failed', 'by_bank')),
   refund_ref text unique,
   by_staff uuid,
+  reward boolean not null default false,
   at timestamptz not null default now()
 );
 create index on public.refunds (payment_id);
 create index on public.refunds (customer_id);
 alter table public.refunds enable row level security;
 create policy "customers read their refunds" on public.refunds for select to authenticated using (customer_id = (select auth.uid()));
-grant select (id, payment_id, customer_id, cents, state, at) on public.refunds to authenticated;
+grant select (id, payment_id, customer_id, cents, state, reward, at) on public.refunds to authenticated;
 
 -- Ledger ---------------------------------------------------------------------------------------
 
@@ -232,6 +235,7 @@ create table private.ledger_entries (
     'worker_payable',  -- decided for a worker and not yet sent
     'worker_owes',     -- owed back to us by a worker
     'commission', 'customer_fees',
+    'rewards',         -- what referral rewards cost us
     'processing_costs', 'bank_disputes', 'adjustments')),
   member_id uuid,
   cents bigint not null check (cents <> 0),
@@ -394,6 +398,7 @@ begin
     insert into private.concerns (kind, member_id, job_id, detail) values ('unpaid', p.customer_id, p.job_id, p.cents || ' cents for finished work');
   end if;
   if p.tries = 0 and p.goal <> 'void' then
+    perform private.notify(p.customer_id, 'jobs', j.title, 'Your payment needs attention.', '/job/' || p.job_id, pressing => true);
     perform private.mail(p.customer_id, 'Your payment needs attention',
       'We could not set up a payment for a job on I''ll Do It.' || E'\n\n'
       || case when p.kind = 'work' and j.state in ('booked', 'en_route') then 'The work cannot start until this is fixed. ' else '' end
@@ -566,7 +571,7 @@ declare
 begin
   select * into p from public.payments where id = payment for update;
   if p.state <> 'captured' or p.bank_dispute = 'open' then perform private.fail('not_possible_now'); end if;
-  if back is null or back < 1 or back > p.cents - p.refunded_cents or (p.bank_dispute = 'lost' and back > private.bank_returned(payment)) then
+  if back is null or back < 1 or back > p.cents - p.refunded_cents - p.rewarded_cents or (p.bank_dispute = 'lost' and back > private.bank_returned(payment)) then
     perform private.fail('bad_amount');
   end if;
   perform pg_advisory_xact_lock(hashtextextended('owes:' || p.worker_id, 0));
@@ -755,7 +760,9 @@ begin
       if reason = 'no_show' and actor = 'worker' then
         charge := private.setting_int('no_show_fee_bps');
       elsif actor = 'customer' and reason is distinct from 'no_show'
-        and (act = 'cancel_en_route' or j.starts_at <= now() + make_interval(hours => private.setting_int('late_cancel_hours'))) then
+        and (act = 'cancel_en_route' or j.starts_at <= now() + make_interval(hours => private.setting_int('late_cancel_hours')))
+        -- A plan booked this visit by itself, so the customer gets a little time to say no.
+        and not (j.plan_id is not null and act = 'cancel_booked' and j.booked_at > now() - make_interval(hours => private.setting_int('visit_skip_hours'))) then
         charge := private.setting_int('late_cancel_fee_bps');
       end if;
       charge := least(((j.price_cents::bigint * charge + 5000) / 10000)::int, private.setting_int('cancel_fee_max_cents'));
@@ -828,6 +835,8 @@ begin
   insert into public.change_orders (id, job_id, worker_id, title, reason, cents)
   values (new_id, job, j.worker_id, trim(ask_for_more.title), trim(coalesce(ask_for_more.reason, '')), ask_for_more.cents);
   perform private.ping(j.customer_id, 'extra', job);
+  perform private.notify(j.customer_id, 'jobs', j.title, private.first_name(j.worker_id) || ' asks to add ' || private.dollars(ask_for_more.cents) || '. It needs your answer.',
+    '/job/' || job, pressing => true);
 end $$;
 
 create function public.take_back_extra(extra uuid) returns void
@@ -861,6 +870,8 @@ begin
   end if;
   update public.change_orders set state = case when approve then 'approved' else 'declined' end, answered_at = now(), payment_id = payment where id = extra;
   perform private.ping(j.worker_id, 'extra', j.id);
+  perform private.notify(j.worker_id, 'jobs', j.title, case when approve then 'They said yes to ' || private.dollars(c.cents) || ' more.' else 'They said no to the extra.' end,
+    '/job/' || j.id, pressing => true);
 end $$;
 
 -- Stages ---------------------------------------------------------------------------------------
@@ -888,6 +899,7 @@ begin
   update public.job_parts set state = 'submitted', submitted_at = now() where id = part;
   perform private.set_goal(p.id, 'capture') from public.payments p where p.part_id = part;
   perform private.ping(j.customer_id, 'job', j.id);
+  perform private.notify(j.customer_id, 'jobs', j.title, 'A stage is done: ' || x.title || '. Look it over.', '/job/' || j.id, email => true);
 end $$;
 
 create function public.approve_stage(part uuid) returns void
@@ -1379,13 +1391,13 @@ begin
     and (private.payment_busy(q.id) or exists (select 1 from private.money_ops o where o.earning_id = e.id and o.state in ('waiting', 'stuck')))) then
     perform private.fail('money_moving');
   end if;
-  select coalesce(sum(q.cents - q.refunded_cents), 0) into total from public.payments q
+  select coalesce(sum(q.cents - q.refunded_cents - q.rewarded_cents), 0) into total from public.payments q
   where q.job_id = job and q.kind = 'work' and q.state <> 'cancelled' and q.goal <> 'void' and coalesce(q.bank_dispute, 'won') = 'won';
   if back is null or back < 0 or back > total then perform private.fail('bad_amount'); end if;
   -- The latest work first.
   for p in select * from public.payments q where q.job_id = job and q.kind = 'work' and q.state <> 'cancelled' and q.goal <> 'void'
     and coalesce(q.bank_dispute, 'won') = 'won' order by (select x.starts_at from public.job_parts x where x.id = q.part_id) desc, q.created_at desc, q.id loop
-    taken := least(still, p.cents - p.refunded_cents);
+    taken := least(still, p.cents - p.refunded_cents - p.rewarded_cents);
     continue when taken = 0;
     still := still - taken;
     if p.state = 'captured' then
@@ -1440,7 +1452,7 @@ begin
   if amount > most then perform private.fail('bad_amount'); end if;
   -- What this customer already got back counts too, so a large refund cannot be sent in small pieces.
   select coalesce(sum(r.cents), 0) into before from public.refunds r join public.payments q on q.id = r.payment_id
-  where r.state <> 'failed' and (q.job_id = j.id or (r.customer_id = j.customer_id and r.at > now() - interval '30 days'));
+  where r.state <> 'failed' and not r.reward and (q.job_id = j.id or (r.customer_id = j.customer_id and r.at > now() - interval '30 days'));
   if amount is null or amount + before < private.setting_int('second_approver_cents') then return false; end if;
   if length(trim(coalesce(why, ''))) < 10 then perform private.fail('note_required'); end if;
   if exists (select 1 from private.approvals a where a.target = of_target and a.state = 'waiting') then perform private.fail('already_waiting'); end if;
@@ -1455,7 +1467,7 @@ create function public.decide_dispute(job uuid, back int, note text) returns tex
 language plpgsql security definer set search_path = '' as $$
 declare me uuid := private.require_staff('support');
 begin
-  if private.ask_approval(me, 'dispute', job, back, note, (select coalesce(sum(q.cents - q.refunded_cents), 0) from public.payments q
+  if private.ask_approval(me, 'dispute', job, back, note, (select coalesce(sum(q.cents - q.refunded_cents - q.rewarded_cents), 0) from public.payments q
     where q.job_id = job and q.kind = 'work' and q.state <> 'cancelled' and q.goal <> 'void')) then return 'waiting'; end if;
   perform private.settle_dispute(me, job, back, note);
   return 'done';
@@ -1464,7 +1476,7 @@ create function public.refund_payment(payment uuid, back int, note text) returns
 language plpgsql security definer set search_path = '' as $$
 declare me uuid := private.require_staff('finance');
 begin
-  if private.ask_approval(me, 'refund', payment, back, note, (select q.cents - q.refunded_cents from public.payments q where q.id = payment)) then return 'waiting'; end if;
+  if private.ask_approval(me, 'refund', payment, back, note, (select q.cents - q.refunded_cents - q.rewarded_cents from public.payments q where q.id = payment)) then return 'waiting'; end if;
   perform private.refund_by_staff(me, payment, back, note);
   return 'done';
 end $$;

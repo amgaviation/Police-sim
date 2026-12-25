@@ -9,6 +9,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { Live } from '@/lib/live';
+import { Notifier } from '@/lib/notifier';
+import '@/lib/arrive';
 import { SavedProvider } from '@/lib/saved';
 import { SessionProvider } from '@/lib/session';
 import { PreviewTextScale, useTheme } from '@/ui/theme';
@@ -53,6 +55,7 @@ export default function RootLayout() {
       <SessionProvider>
         <SavedProvider>
           <Live />
+          <Notifier />
           <PreviewTextScale value={previewScale}>
             <StatusBar style="auto" />
             <Stack

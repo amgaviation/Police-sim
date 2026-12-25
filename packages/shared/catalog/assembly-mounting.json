@@ -20,9 +20,22 @@
           "type": "many",
           "options": ["Table", "Chairs", "Bookcase", "Nightstand", "TV stand", "Other"]
         },
-        { "id": "count", "ask": "How many boxes are there?", "type": "number", "unit": "boxes" },
-        { "id": "manual", "ask": "Do you have the instructions?", "type": "yes_no" },
-        { "id": "model", "ask": "What brand and model are they?", "type": "text" }
+        {
+          "id": "count",
+          "ask": "How many boxes are there?",
+          "type": "number",
+          "unit": "boxes"
+        },
+        {
+          "id": "manual",
+          "ask": "Do you have the instructions?",
+          "type": "yes_no"
+        },
+        {
+          "id": "model",
+          "ask": "What brand and model are they?",
+          "type": "text"
+        }
       ],
       "photos": ["The boxes with labels showing"]
     },
@@ -45,7 +58,11 @@
           "type": "one",
           "options": ["Twin", "Full", "Queen", "King"]
         },
-        { "id": "mattress", "ask": "Does the old bed need to be taken apart?", "type": "yes_no" }
+        {
+          "id": "mattress",
+          "ask": "Does the old bed need to be taken apart?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The parts or box", "The room where it goes"]
     },
@@ -73,8 +90,17 @@
             "File cabinet"
           ]
         },
-        { "id": "stations", "ask": "How many workstations?", "type": "number", "unit": "stations" },
-        { "id": "cables", "ask": "Do you want cables tied up underneath?", "type": "yes_no" }
+        {
+          "id": "stations",
+          "ask": "How many workstations?",
+          "type": "number",
+          "unit": "stations"
+        },
+        {
+          "id": "cables",
+          "ask": "Do you want cables tied up underneath?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The boxes", "The spot for the desk"]
     },
@@ -102,7 +128,11 @@
           "type": "one",
           "options": ["New in box", "Used, all parts", "Used, parts may be missing"]
         },
-        { "id": "convert", "ask": "Are you converting it to a toddler bed?", "type": "yes_no" }
+        {
+          "id": "convert",
+          "ask": "Are you converting it to a toddler bed?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The crib parts or box", "The hardware bag"]
     },
@@ -124,9 +154,24 @@
           "type": "one",
           "options": ["Dresser", "Hinged-door wardrobe", "Sliding-door wardrobe"]
         },
-        { "id": "tall", "ask": "How tall is it when built?", "type": "number", "unit": "inches" },
-        { "id": "ceiling", "ask": "How high is the ceiling?", "type": "number", "unit": "feet" },
-        { "id": "drawers", "ask": "How many drawers?", "type": "number", "unit": "drawers" }
+        {
+          "id": "tall",
+          "ask": "How tall is it when built?",
+          "type": "number",
+          "unit": "inches"
+        },
+        {
+          "id": "ceiling",
+          "ask": "How high is the ceiling?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "drawers",
+          "ask": "How many drawers?",
+          "type": "number",
+          "unit": "drawers"
+        }
       ],
       "photos": ["The boxes with labels showing", "The wall where it goes"]
     },
@@ -149,7 +194,11 @@
           "type": "one",
           "options": ["Drywall", "Plaster", "Brick or concrete", "Not sure"]
         },
-        { "id": "kit", "ask": "Do you have anchor straps?", "type": "yes_no" }
+        {
+          "id": "kit",
+          "ask": "Do you have anchor straps?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Each piece against its wall"]
     },
@@ -165,7 +214,11 @@
       "tier": 2,
       "pricing": ["fixed", "hourly"],
       "questions": [
-        { "id": "apart", "ask": "What needs to come apart?", "type": "text" },
+        {
+          "id": "apart",
+          "ask": "What needs to come apart?",
+          "type": "text"
+        },
         {
           "id": "again",
           "ask": "Will it be put back together later?",
@@ -200,8 +253,16 @@
           "type": "one",
           "options": ["Wood studs", "Metal studs", "Brick or concrete", "Not sure"]
         },
-        { "id": "side", "ask": "Are there side cabinets too?", "type": "yes_no" },
-        { "id": "maker", "ask": "What brand and model is it?", "type": "text" }
+        {
+          "id": "side",
+          "ask": "Are there side cabinets too?",
+          "type": "yes_no"
+        },
+        {
+          "id": "maker",
+          "ask": "What brand and model is it?",
+          "type": "text"
+        }
       ],
       "photos": ["The wall where it goes", "The boxes"]
     },
@@ -217,14 +278,23 @@
       "tier": 2,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "wide", "ask": "How wide is the closet?", "type": "number", "unit": "feet" },
+        {
+          "id": "wide",
+          "ask": "How wide is the closet?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "system",
           "ask": "What kind is it?",
           "type": "one",
           "options": ["Wire", "Wood or laminate", "Metal rails", "Not chosen yet"]
         },
-        { "id": "remove", "ask": "Are there old shelves to remove?", "type": "yes_no" }
+        {
+          "id": "remove",
+          "ask": "Are there old shelves to remove?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The empty closet", "The boxes, if you have them"]
     },
@@ -235,7 +305,12 @@
       "tier": 2,
       "pricing": ["fixed"],
       "questions": [
-        { "id": "inches", "ask": "How big is the TV?", "type": "number", "unit": "inches" },
+        {
+          "id": "inches",
+          "ask": "How big is the TV?",
+          "type": "number",
+          "unit": "inches"
+        },
         {
           "id": "wall",
           "ask": "What kind of wall is it?",
@@ -269,7 +344,12 @@
       "tier": 2,
       "pricing": ["fixed", "hourly"],
       "questions": [
-        { "id": "shelves", "ask": "How many shelves?", "type": "number", "unit": "shelves" },
+        {
+          "id": "shelves",
+          "ask": "How many shelves?",
+          "type": "number",
+          "unit": "shelves"
+        },
         {
           "id": "load",
           "ask": "What will they hold?",
@@ -297,7 +377,12 @@
       "tier": 2,
       "pricing": ["fixed"],
       "questions": [
-        { "id": "lbs", "ask": "About how heavy is it?", "type": "number", "unit": "pounds" },
+        {
+          "id": "lbs",
+          "ask": "About how heavy is it?",
+          "type": "number",
+          "unit": "pounds"
+        },
         {
           "id": "back",
           "ask": "What is on the back of it?",
@@ -320,7 +405,12 @@
       "tier": 2,
       "pricing": ["fixed", "hourly"],
       "questions": [
-        { "id": "frames", "ask": "How many pieces?", "type": "number", "unit": "pieces" },
+        {
+          "id": "frames",
+          "ask": "How many pieces?",
+          "type": "number",
+          "unit": "pieces"
+        },
         {
           "id": "layout",
           "ask": "Do you have a layout in mind?",
@@ -354,7 +444,12 @@
           "type": "one",
           "options": ["Whiteboard", "Glass", "Cork", "Chalkboard"]
         },
-        { "id": "across", "ask": "How wide is it?", "type": "number", "unit": "feet" },
+        {
+          "id": "across",
+          "ask": "How wide is it?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "room",
           "ask": "Where is it going?",
@@ -371,14 +466,23 @@
       "tier": 2,
       "pricing": ["fixed"],
       "questions": [
-        { "id": "windows", "ask": "How many windows?", "type": "number", "unit": "windows" },
+        {
+          "id": "windows",
+          "ask": "How many windows?",
+          "type": "number",
+          "unit": "windows"
+        },
         {
           "id": "rod",
           "ask": "What kind of rods?",
           "type": "one",
           "options": ["Single", "Double", "Ceiling track", "Not bought yet"]
         },
-        { "id": "anchors", "ask": "Have old rods pulled out of the wall?", "type": "yes_no" }
+        {
+          "id": "anchors",
+          "ask": "Have old rods pulled out of the wall?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Each window with the wall above it"]
     },
@@ -389,14 +493,23 @@
       "tier": 2,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "number", "ask": "How many blinds or shades?", "type": "number", "unit": "blinds" },
+        {
+          "id": "number",
+          "ask": "How many blinds or shades?",
+          "type": "number",
+          "unit": "blinds"
+        },
         {
           "id": "mount",
           "ask": "Where should they mount?",
           "type": "one",
           "options": ["Inside the frame", "Outside the frame", "Not sure"]
         },
-        { "id": "old", "ask": "Do old ones need to come down?", "type": "yes_no" },
+        {
+          "id": "old",
+          "ask": "Do old ones need to come down?",
+          "type": "yes_no"
+        },
         {
           "id": "bought",
           "ask": "Have you bought them?",
@@ -437,7 +550,11 @@
           "type": "one",
           "options": ["Ground floor", "Upstairs", "Basement", "Garage"]
         },
-        { "id": "near", "ask": "Is the box already in that room?", "type": "yes_no" }
+        {
+          "id": "near",
+          "ask": "Is the box already in that room?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The box or parts", "The spot where it goes"]
     },
@@ -459,7 +576,11 @@
           "type": "one",
           "options": ["Table tennis", "Foosball", "Air hockey", "Arcade cabinet", "Other"]
         },
-        { "id": "space", "ask": "How large is the room?", "type": "text" },
+        {
+          "id": "space",
+          "ask": "How large is the room?",
+          "type": "text"
+        },
         {
           "id": "levels",
           "ask": "Does the floor slope?",
@@ -488,7 +609,12 @@
           "type": "one",
           "options": ["Drywall", "Bare studs", "Concrete or block", "Not sure"]
         },
-        { "id": "sets", "ask": "How many units?", "type": "number", "unit": "units" }
+        {
+          "id": "sets",
+          "ask": "How many units?",
+          "type": "number",
+          "unit": "units"
+        }
       ],
       "photos": ["The garage wall or ceiling", "The parts or boxes"]
     },
@@ -504,14 +630,23 @@
       "tier": 2,
       "pricing": ["fixed"],
       "questions": [
-        { "id": "height", "ask": "How tall is the tree?", "type": "number", "unit": "feet" },
+        {
+          "id": "height",
+          "ask": "How tall is the tree?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "lit",
           "ask": "Does it have built-in lights?",
           "type": "one",
           "options": ["Yes, all working", "Yes, some out", "No"]
         },
-        { "id": "trim", "ask": "Should they put on ornaments too?", "type": "yes_no" },
+        {
+          "id": "trim",
+          "ask": "Should they put on ornaments too?",
+          "type": "yes_no"
+        },
         {
           "id": "stored",
           "ask": "Where is it stored?",
@@ -543,7 +678,8 @@
           "id": "stories",
           "ask": "How many stories is the house?",
           "type": "one",
-          "options": ["One", "Two", "Three or more"]
+          "options": ["One", "Two", "Three or more"],
+          "from": "home.stories"
         },
         {
           "id": "strings",
@@ -578,7 +714,12 @@
           "type": "one",
           "options": ["Reachable from the ground", "One story", "Two stories", "Higher"]
         },
-        { "id": "feet", "ask": "About how many feet of lights?", "type": "number", "unit": "feet" },
+        {
+          "id": "feet",
+          "ask": "About how many feet of lights?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "pack",
           "ask": "How should they be left?",
@@ -606,8 +747,16 @@
           "type": "one",
           "options": ["Propane", "Charcoal", "Pellets", "Electric"]
         },
-        { "id": "brand", "ask": "What brand and model is it?", "type": "text" },
-        { "id": "haul", "ask": "Should the old grill be moved aside?", "type": "yes_no" }
+        {
+          "id": "brand",
+          "ask": "What brand and model is it?",
+          "type": "text"
+        },
+        {
+          "id": "haul",
+          "ask": "Should the old grill be moved aside?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The box label", "The patio or deck where it goes"]
     },
@@ -629,7 +778,12 @@
           "type": "many",
           "options": ["Table", "Chairs", "Sofa or sectional", "Umbrella", "Storage box"]
         },
-        { "id": "seats", "ask": "How many seats?", "type": "number", "unit": "seats" },
+        {
+          "id": "seats",
+          "ask": "How many seats?",
+          "type": "number",
+          "unit": "seats"
+        },
         {
           "id": "rust",
           "ask": "Is it new in the box?",
@@ -690,14 +844,23 @@
       "tier": 1,
       "pricing": ["fixed"],
       "questions": [
-        { "id": "across", "ask": "How wide is it?", "type": "number", "unit": "feet" },
+        {
+          "id": "across",
+          "ask": "How wide is it?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "task",
           "ask": "What do you need?",
           "type": "one",
           "options": ["Set up new", "Move it", "Take it down", "Replace net or mat"]
         },
-        { "id": "net", "ask": "Does it have a safety net?", "type": "yes_no" }
+        {
+          "id": "net",
+          "ask": "Does it have a safety net?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The trampoline or box", "The spot in the yard"]
     },
@@ -725,7 +888,11 @@
           "type": "one",
           "options": ["Concrete", "Asphalt", "Grass", "Not sure"]
         },
-        { "id": "pole", "ask": "Is there an old hoop to remove?", "type": "yes_no" }
+        {
+          "id": "pole",
+          "ask": "Is there an old hoop to remove?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The box or parts", "The spot where it goes"]
     },
@@ -748,8 +915,16 @@
           "type": "one",
           "options": ["Grass", "Deck", "Concrete", "Pavers"]
         },
-        { "id": "dims", "ask": "What are its length and width?", "type": "text" },
-        { "id": "season", "ask": "Does it come down after the event or season?", "type": "yes_no" }
+        {
+          "id": "dims",
+          "ask": "What are its length and width?",
+          "type": "text"
+        },
+        {
+          "id": "season",
+          "ask": "Does it come down after the event or season?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The box or parts", "The spot where it will stand"]
     },
@@ -767,7 +942,11 @@
           "type": "one",
           "options": ["Resin", "Metal", "Wood", "Not sure"]
         },
-        { "id": "foot", "ask": "What are its length and width?", "type": "text" },
+        {
+          "id": "foot",
+          "ask": "What are its length and width?",
+          "type": "text"
+        },
         {
           "id": "floor",
           "ask": "Is there a base ready?",
@@ -796,7 +975,11 @@
           "type": "one",
           "options": ["Porch beam", "Trees", "Posts", "Not sure"]
         },
-        { "id": "hooks", "ask": "Do you have the chains or hooks?", "type": "yes_no" }
+        {
+          "id": "hooks",
+          "ask": "Do you have the chains or hooks?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The swing or hammock", "The beam or trees"]
     },
@@ -812,7 +995,12 @@
       "tier": 1,
       "pricing": ["fixed"],
       "questions": [
-        { "id": "bikes", "ask": "How many bikes?", "type": "number", "unit": "bikes" },
+        {
+          "id": "bikes",
+          "ask": "How many bikes?",
+          "type": "number",
+          "unit": "bikes"
+        },
         {
           "id": "sort",
           "ask": "What kind of bike?",
@@ -835,15 +1023,28 @@
       "tier": 1,
       "pricing": ["fixed"],
       "questions": [
-        { "id": "toys", "ask": "How many toys?", "type": "number", "unit": "toys" },
-        { "id": "which", "ask": "What are they?", "type": "text" },
+        {
+          "id": "toys",
+          "ask": "How many toys?",
+          "type": "number",
+          "unit": "toys"
+        },
+        {
+          "id": "which",
+          "ask": "What are they?",
+          "type": "text"
+        },
         {
           "id": "charge",
           "ask": "Does anything have a battery to charge first?",
           "type": "one",
           "options": ["Yes", "No", "Not sure"]
         },
-        { "id": "decals", "ask": "Should they put the stickers on?", "type": "yes_no" }
+        {
+          "id": "decals",
+          "ask": "Should they put the stickers on?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The toy boxes"]
     }

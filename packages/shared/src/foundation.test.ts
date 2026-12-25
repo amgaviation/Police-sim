@@ -96,6 +96,8 @@ describe('store keys', () => {
       stripe: null,
       revenuecat: null,
       attestation: null,
+      push: null,
+      maps: null,
     });
     expect(resolveStoreKeys(keys, resolveProviders(keys)).stripe?.key).toBe('pk_test_x');
     expect(() => resolveStoreKeys(env, resolveProviders(env))).toThrow('STRIPE_PUBLISHABLE_KEY');

@@ -462,7 +462,9 @@
     "wallet": { "verify_jwt": true },
     "check": { "verify_jwt": true },
     // Called by the database, with the same key as send.
-    "erase": { "verify_jwt": false }
+    "erase": { "verify_jwt": false },
+    "weather": { "verify_jwt": false },
+    "place": { "verify_jwt": false }
   },
 
   "edge_runtime": {

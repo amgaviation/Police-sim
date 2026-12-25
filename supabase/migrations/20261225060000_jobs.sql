@@ -13,7 +13,8 @@ insert into public.settings (key, value, about, shown) values
   ('offers_per_day', '60', 'Offers one worker can send in a day.', false),
   ('messages_per_hour', '200', 'Messages one member can send in an hour.', false),
   ('photos_per_day', '100', 'Photos one member can add in a day.', false),
-  ('video_seconds', '30', 'The longest video, in seconds.', true);
+  ('video_seconds', '30', 'The longest video, in seconds.', true),
+  ('now_hours', '4', 'Hours in which someone has to arrive when a job is posted for right away.', true);
 
 alter table public.worker_profiles add column time_zone text not null default 'America/New_York'
   check ((timestamptz '2020-01-01 00:00Z' at time zone time_zone) is not null);
@@ -83,7 +84,7 @@ insert into private.job_transitions (action, from_state, to_state, actors) value
   ('book_direct', 'draft', 'booked', '{customer,system}'),
   ('accept_offer', 'open', 'booked', '{customer}'),
   ('take_open', 'open', 'booked', '{worker}'),
-  ('withdraw', 'open', 'cancelled', '{customer,admin}'),
+  ('withdraw', 'open', 'cancelled', '{customer,system,admin}'),
   ('expire', 'open', 'expired', '{system}'),
   ('head_out', 'booked', 'en_route', '{worker}'),
   ('start_booked', 'booked', 'in_progress', '{worker}'),
@@ -139,6 +140,10 @@ create table public.jobs (
   -- The clock at the address.
   time_zone text not null,
   first_come boolean not null default false,
+  -- Needed as soon as someone can come.
+  asap boolean not null default false,
+  -- The repeating or weather plan it is one visit of.
+  plan_id uuid,
   -- What the phone sent, to tell a resend from an edited copy.
   sent_hash text not null,
   -- Back for a fix. It no longer holds a place in the worker's calendar.
@@ -169,7 +174,7 @@ alter table public.jobs enable row level security;
 create policy "both sides read their job" on public.jobs for select to authenticated
   using (customer_id = (select auth.uid()) or worker_id = (select auth.uid()));
 grant select (id, customer_id, worker_id, service_id, title, details, answers, state, held_for, tier, pricing, price_cents,
-  hours, fee_cents, earliest, latest, starts_at, ends_at, city, in_state, zip, time_zone, first_come, booked_by, created_at,
+  hours, fee_cents, earliest, latest, starts_at, ends_at, city, in_state, zip, time_zone, first_come, asap, plan_id, booked_by, created_at,
   booked_at, submitted_at, completed_at, state_since) on public.jobs to authenticated;
 grant select on public.jobs to service_role;
 
@@ -224,7 +229,7 @@ create table public.job_events (
   actor_id uuid,
   -- The worker at the time, so someone who dropped out does not show in what the next worker reads.
   worker_id uuid,
-  reason text check (reason in ('changed_mind', 'found_someone', 'schedule', 'price', 'safety', 'no_show', 'unwell', 'other', 'stalled')),
+  reason text check (reason in ('changed_mind', 'found_someone', 'schedule', 'price', 'safety', 'no_show', 'unwell', 'other', 'stalled', 'weather')),
   note text check (length(note) <= 500)
 );
 create index on public.job_events (job_id, id);
@@ -376,6 +381,14 @@ declare me uuid := auth.uid();
 begin
   if me is null then raise exception 'sign_in_required' using errcode = '42501'; end if;
   if settling and exists (select 1 from public.accounts where user_id = me and status in ('suspended', 'closing')) and private.unsettled(me) then return me; end if;
+  perform private.check_member(me);
+  return me;
+end $$;
+
+-- What a member needs before they post or work. Also asked of someone whose plan makes a job while they are away.
+create function private.check_member(me uuid) returns void
+language plpgsql stable security definer set search_path = '' as $$
+begin
   if not exists (select 1 from public.accounts where user_id = me and status = 'active') then
     raise exception 'account_closed' using errcode = '42501';
   end if;
@@ -391,7 +404,6 @@ begin
   if not exists (select 1 from auth.users where id = me and phone_confirmed_at is not null) then
     perform private.fail('phone_required');
   end if;
-  return me;
 end $$;
 
 -- Nobody works under an agreement they have not read, even if they agreed to an earlier one.
@@ -441,6 +453,8 @@ begin
     completed_at = case when t.to_state = 'completed' then now() else completed_at end
   where id = job returning * into j;
   perform private.money_follows(j, act, move_job.actor, move_job.reason);
+  -- Where a worker is matters only while they are on the way.
+  if t.from_state = 'en_route' then delete from private.spots s where s.job_id = job; end if;
   if t.to_state in ('cancelled', 'expired', 'booked') then
     update public.offers o set state = 'lapsed' where o.job_id = job and o.state = 'sent';
     perform private.ping(o.worker_id, 'job', job) from (
@@ -448,6 +462,7 @@ begin
   end if;
   perform private.ping(j.customer_id, 'job', job);
   perform private.ping(j.worker_id, 'job', job);
+  perform private.tell_move(j, act, move_job.actor, move_job.reason);
   return j;
 end $$;
 
@@ -576,12 +591,12 @@ end $$;
 -- Posting --------------------------------------------------------------------------------------
 
 -- Creates the job in draft. Returns false when this phone already sent it.
-create function private.draft_job(new_id uuid, service text, title text, details text, answers jsonb, address uuid,
-  access_notes text, earliest timestamptz, latest timestamptz, pricing text, price int, job_hours numeric, first_come boolean, hash text)
+create function private.draft_job(me uuid, new_id uuid, service text, title text, details text, answers jsonb, address uuid,
+  access_notes text, earliest timestamptz, latest timestamptz, pricing text, price int, job_hours numeric, first_come boolean, hash text,
+  asap boolean default false, plan uuid default null)
 returns boolean
 language plpgsql security definer set search_path = '' as $$
 declare
-  me uuid := private.require_member();
   svc public.services;
   home public.addresses;
   place record;
@@ -593,7 +608,11 @@ begin
     if exists (select 1 from public.jobs where id = new_id and customer_id = me) then perform private.fail('already_sent'); end if;
     raise exception 'not_your_job' using errcode = '42501';
   end if;
-  if not private.within_limit('post:' || me, private.setting_int('posts_per_day'), '1 day') then perform private.fail('too_many'); end if;
+  if plan is null and not private.within_limit('post:' || me, private.setting_int('posts_per_day'), '1 day') then perform private.fail('too_many'); end if;
+  if asap then
+    earliest := now();
+    latest := now() + make_interval(hours => private.setting_int('now_hours'));
+  end if;
   select * into home from public.addresses a where a.id = address and a.user_id = me;
   if home.id is null then perform private.fail('address_required'); end if;
   -- The ZIP code decides which state's license rules apply, so it has to agree with the state.
@@ -619,13 +638,13 @@ begin
     perform private.fail('bad_price');
   end if;
   insert into public.jobs (id, customer_id, service_id, title, details, answers, tier, trade, pricing, price_cents, hours, asked_cents, asked_hours,
-    earliest, latest, city, in_state, zip, point, time_zone, first_come, fee_cents, sent_hash)
+    earliest, latest, city, in_state, zip, point, time_zone, first_come, fee_cents, sent_hash, asap, plan_id)
   values (new_id, me, service, coalesce(svc.name, trim(title)), trim(details),
     case when service is null then '{}' else private.check_answers(service, answers) end,
     svc.tier, svc.trade, pricing, price, job_hours, price, job_hours, greatest(earliest, now()), latest,
     home.city, home.state, home.zip, private.blurred(place.point, me || home.zip), place.time_zone, first_come,
     -- Taking it books it, so the price the customer agrees to now already includes our fee.
-    case when first_come then private.setting_int('customer_fee_cents') else 0 end, hash);
+    case when first_come then private.setting_int('customer_fee_cents') else 0 end, hash, asap, plan);
   insert into public.job_addresses values (new_id, home.line1, home.line2, nullif(trim(access_notes), ''));
   return true;
 end $$;
@@ -633,29 +652,15 @@ end $$;
 -- For hourly work, price is the total: rate times hours. Returns the job's state.
 create function public.post_job(new_id uuid, service text, title text, details text, answers jsonb, address uuid,
   access_notes text, earliest timestamptz, latest timestamptz, pricing text, price int, job_hours numeric,
-  first_come boolean default false, invite uuid[] default '{}') returns text
+  first_come boolean default false, invite uuid[] default '{}', soon boolean default false) returns text
 language plpgsql security definer set search_path = '' as $$
 declare
-  me uuid := auth.uid();
-  j public.jobs;
-  said int;
-  why text;
+  me uuid := private.require_member();
   asked uuid;
 begin
-  if private.draft_job(new_id, service, title, details, answers, address, access_notes, earliest, latest, pricing, price,
+  if private.draft_job(me, new_id, service, title, details, answers, address, access_notes, earliest, latest, pricing, price,
     job_hours, first_come, md5(jsonb_build_array(service, title, details, answers, address, access_notes, earliest, latest, pricing, price,
-      job_hours, first_come, invite)::text)) then
-    select * into j from public.jobs where id = new_id;
-    said := private.words_tier(case when service is null then j.title else private.typed_answers(service, j.answers) end || ' . ' || j.details);
-    if service is null then
-      -- Only clear words settle it. Everything else waits for a person.
-      if said = 2 then update public.jobs set tier = 2 where id = new_id; else why := 'tier'; end if;
-    elsif said > greatest(3, j.tier) then
-      why := 'words';
-    elsif j.trade is not null and not exists (select 1 from public.license_rules r where r.status = 'approved'
-      and r.state = j.in_state and r.trade = j.trade and (r.service_id is null or r.service_id = service)) then
-      why := 'license';
-    end if;
+      job_hours, first_come, invite, soon)::text), soon) then
     if cardinality(invite) > 5 then perform private.fail('too_many'); end if;
     foreach asked in array invite loop
       insert into public.job_invites (job_id, worker_id)
@@ -663,15 +668,38 @@ begin
       where w.user_id = asked and w.status = 'active' and w.user_id <> me and not private.blocked(me, asked)
       on conflict do nothing;
     end loop;
-    if why is null then
-      perform private.move_job(new_id, 'publish', 'customer', me);
-      perform private.tell_invited(new_id);
-    else
-      update public.jobs set held_for = why where id = new_id;
-      perform private.move_job(new_id, 'hold', 'system', null);
-    end if;
+    perform private.publish_job(new_id, 'customer', me);
   end if;
   return (select state from public.jobs where id = new_id);
+end $$;
+
+-- Shows a drafted job to workers, or holds it for a person first.
+create function private.publish_job(job uuid, actor text, me uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  j public.jobs;
+  said int;
+  why text;
+begin
+  select * into j from public.jobs where id = job;
+  said := private.words_tier(case when j.service_id is null then j.title else private.typed_answers(j.service_id, j.answers) end || ' . ' || j.details);
+  if j.service_id is null then
+    -- Only clear words settle it. Everything else waits for a person.
+    if said = 2 then update public.jobs set tier = 2 where id = job; else why := 'tier'; end if;
+  elsif said > greatest(3, j.tier) then
+    why := 'words';
+  elsif j.trade is not null and not exists (select 1 from public.license_rules r where r.status = 'approved'
+    and r.state = j.in_state and r.trade = j.trade and (r.service_id is null or r.service_id = j.service_id)) then
+    why := 'license';
+  end if;
+  if why is null then
+    perform private.move_job(job, 'publish', actor, me);
+    perform private.tell_invited(job);
+    perform private.tell_nearby(job);
+  else
+    update public.jobs set held_for = why where id = job;
+    perform private.move_job(job, 'hold', 'system', null);
+  end if;
 end $$;
 
 create function private.tell_invited(job uuid) returns void
@@ -683,7 +711,7 @@ begin
   where v.job_id = job and j.id = job and not private.may_do(v.worker_id, j);
   for i in select v.worker_id, j.customer_id from public.job_invites v join public.jobs j on j.id = v.job_id where v.job_id = job loop
     perform private.open_thread(job, i.worker_id, i.customer_id);
-    perform private.ping(i.worker_id, 'invite', job);
+    perform private.tell_invite(job, i.worker_id);
   end loop;
 end $$;
 
@@ -697,7 +725,7 @@ begin
   insert into public.job_invites (job_id, worker_id) values (job, worker) on conflict do nothing;
   if found then
     perform private.open_thread(job, worker, j.customer_id);
-    perform private.ping(worker, 'invite', job);
+    perform private.tell_invite(job, worker);
   end if;
 end $$;
 
@@ -722,6 +750,7 @@ begin
     end if;
     perform private.move_job(job, 'release_hold', 'admin', me, note => note);
     perform private.tell_invited(job);
+    perform private.tell_nearby(job);
   else
     perform private.move_job(job, 'reject_hold', 'admin', me, note => note);
   end if;
@@ -759,6 +788,8 @@ begin
   values (new_id, job, me, price, job_hours, start, minutes, stages, trim(coalesce(message, '')));
   perform private.open_thread(job, me, j.customer_id);
   perform private.ping(j.customer_id, 'offer', job);
+  perform private.notify(j.customer_id, 'jobs', j.title, private.first_name(me) || ' offered to do it for ' || private.dollars(price) || '.', '/job/' || job,
+    'offer:' || job, email => (select count(*) from public.offers o where o.job_id = job) = 1);
 end $$;
 
 create function public.withdraw_offer(offer uuid) returns void
@@ -842,7 +873,7 @@ begin
   if (s.pricing = 'hourly') <> (job_hours is not null) then perform private.fail('bad_price'); end if;
   price := case when s.pricing = 'hourly' then round(s.rate_cents * job_hours) else s.rate_cents end;
   mins := coalesce((job_hours * 60)::int, s.minutes);
-  if not private.draft_job(new_id, service, '', details, answers, address, access_notes, start, start, s.pricing, price, job_hours, false,
+  if not private.draft_job(private.require_member(), new_id, service, '', details, answers, address, access_notes, start, start, s.pricing, price, job_hours, false,
     md5(jsonb_build_array(worker, service, details, answers, address, access_notes, start, job_hours)::text)) then
     return;
   end if;
@@ -889,6 +920,7 @@ begin
   perform private.require_worker(j.worker_id);
   if not private.payment_ready(job) then perform private.fail('payment_not_ready'); end if;
   perform private.move_job(job, 'head_out', 'worker', j.worker_id);
+  perform private.find_door(job);
 end $$;
 
 create function public.start_job(job uuid) returns void
@@ -899,6 +931,7 @@ begin
   if not private.may_do(j.worker_id, j) then perform private.fail('worker_not_cleared'); end if;
   perform private.require_worker(j.worker_id);
   if not private.payment_ready(job) then perform private.fail('payment_not_ready'); end if;
+  perform private.check_arrival(job);
   perform private.move_job(job, case j.state when 'en_route' then 'start_arrived' else 'start_booked' end, 'worker', j.worker_id);
 end $$;
 
@@ -950,7 +983,8 @@ end $$;
 create function private.drop_worker(j public.jobs, actor text, me uuid, reason text, note text) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
-  if j.booked_by = 'direct' or j.latest < now() then
+  -- Someone booked by name is not swapped for a stranger, unless the customer's plan says others may step in.
+  if j.latest < now() or (j.booked_by = 'direct' and not coalesce((select p.backup from public.plans p where p.id = j.plan_id), false)) then
     perform private.move_job(j.id, 'cancel_' || j.state, actor, me, reason, note);
   else
     perform private.move_job(j.id, 'reopen_' || j.state, actor, me, reason, note);
@@ -958,6 +992,7 @@ begin
       fee_cents = case when first_come then fee_cents else 0 end, commission_bps = null, price_cents = asked_cents, hours = asked_hours
     where id = j.id;
     perform private.ping(j.worker_id, 'job', j.id);
+    perform private.tell_nearby(j.id);
   end if;
 end $$;
 
@@ -1022,6 +1057,7 @@ begin
     and ((j.customer_id = me and o.worker_id = member) or (j.customer_id = member and o.worker_id = me));
   delete from public.job_invites i using public.jobs j where j.id = i.job_id and j.state in ('draft', 'held', 'open')
     and ((j.customer_id = me and i.worker_id = member) or (j.customer_id = member and i.worker_id = me));
+  perform private.part_plans(me, member);
 end $$;
 
 -- The exact address, for the booked worker, from booking until shortly after the job ends.
@@ -1085,6 +1121,9 @@ begin
   where x.job_id = job and x.worker_id = worker;
   perform private.ping(t.customer_id, 'message', job);
   perform private.ping(t.worker_id, 'message', job);
+  -- The words stay in the app. A lock screen is read by whoever is near it.
+  perform private.notify(case when me = t.customer_id then t.worker_id else t.customer_id end, 'messages', private.first_name(me) || ' sent you a message',
+    'About ' || j.title, '/chat/' || job || '/' || worker, 'chat:' || job || ':' || worker, kept => false);
   return 'sent';
 end $$;
 
@@ -1119,6 +1158,7 @@ begin
   end if;
   if (select count(*) from public.reviews r where r.job_id = job) = 2 then
     update public.reviews r set shown_at = now() where r.job_id = job and r.shown_at is null;
+    perform private.notify(who, 'jobs', j.title, 'Both reviews are in. See what they said.', '/job/' || job) from unnest(array[j.customer_id, j.worker_id]) who where who <> me;
   end if;
   perform private.ping(case when me = j.customer_id then j.worker_id else j.customer_id end, 'review', job);
 exception when unique_violation then
@@ -1214,14 +1254,14 @@ $$;
 create function private.briefs(viewer uuid, ids uuid[])
 returns table (id uuid, title text, details text, answers jsonb, service_id text, category text, tier smallint, pricing text, price_cents int,
   hours numeric, earliest timestamptz, latest timestamptz, city text, miles int, first_come boolean, invited boolean,
-  customer_name text, customer_stars numeric, customer_reviews int, photos int, my_offer uuid, created_at timestamptz, time_zone text)
+  customer_name text, customer_stars numeric, customer_reviews int, photos int, my_offer uuid, created_at timestamptz, time_zone text, asap boolean)
 language sql stable security definer set search_path = '' as $$
   select j.id, j.title, j.details, j.answers, j.service_id, c.name, j.tier, j.pricing, j.price_cents, j.hours, j.earliest, j.latest, j.city,
     private.miles(j.point, w.location), j.first_come,
     exists (select 1 from public.job_invites i where i.job_id = j.id and i.worker_id = viewer),
     split_part(trim(p.display_name), ' ', 1), r.stars, r.reviews,
     (select count(*)::int from public.job_photos f where f.job_id = j.id and f.kind = 'job' and f.ready),
-    (select o.id from public.offers o where o.job_id = j.id and o.worker_id = viewer and o.state = 'sent'), j.created_at, j.time_zone
+    (select o.id from public.offers o where o.job_id = j.id and o.worker_id = viewer and o.state = 'sent'), j.created_at, j.time_zone, j.asap
   from public.jobs j
   join public.worker_profiles w on w.user_id = viewer
   join public.profiles p on p.user_id = j.customer_id
@@ -1234,7 +1274,7 @@ $$;
 create function public.job_brief(job uuid)
 returns table (id uuid, title text, details text, answers jsonb, service_id text, category text, tier smallint, pricing text, price_cents int,
   hours numeric, earliest timestamptz, latest timestamptz, city text, miles int, first_come boolean, invited boolean,
-  customer_name text, customer_stars numeric, customer_reviews int, photos int, my_offer uuid, created_at timestamptz, time_zone text)
+  customer_name text, customer_stars numeric, customer_reviews int, photos int, my_offer uuid, created_at timestamptz, time_zone text, asap boolean)
 language sql stable security definer set search_path = '' as $$
   select * from private.briefs(auth.uid(), array[job])
 $$;
@@ -1243,7 +1283,7 @@ $$;
 create function public.nearby_jobs(max_results int default 50)
 returns table (id uuid, title text, details text, answers jsonb, service_id text, category text, tier smallint, pricing text, price_cents int,
   hours numeric, earliest timestamptz, latest timestamptz, city text, miles int, first_come boolean, invited boolean,
-  customer_name text, customer_stars numeric, customer_reviews int, photos int, my_offer uuid, created_at timestamptz, time_zone text)
+  customer_name text, customer_stars numeric, customer_reviews int, photos int, my_offer uuid, created_at timestamptz, time_zone text, asap boolean)
 language sql stable security definer set search_path = '' as $$
   select b.* from private.briefs(auth.uid(), array(
     select j.id from public.jobs j join public.worker_profiles w on w.user_id = auth.uid()
@@ -1252,7 +1292,7 @@ language sql stable security definer set search_path = '' as $$
         or (extensions.st_dwithin(j.point, w.location, (w.radius_miles + 3) * 1609.344)
           and (j.service_id is null or exists (select 1 from public.worker_services s where s.worker_id = w.user_id and s.service_id = j.service_id))))
     order by j.created_at desc limit 300)) b
-  order by b.invited desc, b.latest, b.id
+  order by b.invited desc, b.asap desc, b.latest, b.id
   limit least(greatest(max_results, 1), 100)
 $$;
 

@@ -82,6 +82,9 @@ Written before the schema (S3). Method: STRIDE over the data flows below. Every 
 | TM45 | Job details left on a shared phone                             | Drafts, unsent messages, and waiting photos are deleted on sign-out; access notes are never saved; photo copies are deleted once sent; loaded data lives in memory only                                                  | 4               |
 | TM46 | Signed-out lookups used to map where workers live              | Distance steps from a blurred point only (TM4); no ZIP code, address, or coordinates; first name on the block; results capped. Rate limits: Phase 8                                                                      | 4               |
 | TM47 | Worker gives a friend's name to the background check           | The name and birthday on a clean report must match the checked ID; a mismatch goes to a person as urgent                                                                                                                 | 6               |
+| TM48 | Lock-screen text or a stolen push token gives something away   | Fixed wording with no address or message text; tokens tied to a live session and unreadable by members; sent through Expo with an access token                                                                           | 7               |
+| TM49 | A plan charges someone who forgot about it                     | Price, limit, and terms shown before; a notice for every visit; 2 hours to cancel free; pauses itself when the card, fee, or address changes                                                                             | 7               |
+| TM50 | Someone follows a worker, or learns where they live            | Points only while on the way to that customer, by the worker's choice, never before or after; one row, deleted at the start                                                                                              | 7               |
 
 ## Accepted risks
 

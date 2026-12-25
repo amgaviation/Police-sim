@@ -47,6 +47,12 @@ export default async function TermsPage() {
           ? 'We don’t add a fee to the customer’s price.'
           : `We add ${dollars(fee)} to the customer’s price.`}
       </p>
+      <p>
+        A repeating or weather plan books and charges visits by itself, at the price and limit you
+        agreed to, until you pause or end it in the app. We tell you about every visit. If we ever
+        offer a reward for inviting someone, the app shows the amount, the limits, and when it’s
+        paid. [For the attorney to review: automatic-renewal notices and reward terms, by state.]
+      </p>
       <h2>5. Paying</h2>
       <ul>
         <li>

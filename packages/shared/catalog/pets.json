@@ -9,7 +9,12 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "dogs", "ask": "How many dogs?", "type": "number", "unit": "dogs" },
+        {
+          "id": "dogs",
+          "ask": "How many dogs?",
+          "type": "number",
+          "unit": "dogs"
+        },
         {
           "id": "size",
           "ask": "How big is the largest?",
@@ -38,9 +43,23 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "breed", "ask": "What breed and age is your dog?", "type": "text" },
-        { "id": "miles", "ask": "How far should they go?", "type": "number", "unit": "miles" },
-        { "id": "used", "ask": "Is your dog used to that distance?", "type": "yes_no" },
+        {
+          "id": "breed",
+          "ask": "What breed and age is your dog?",
+          "type": "text",
+          "from": "pet.breed"
+        },
+        {
+          "id": "miles",
+          "ask": "How far should they go?",
+          "type": "number",
+          "unit": "miles"
+        },
+        {
+          "id": "used",
+          "ask": "Is your dog used to that distance?",
+          "type": "yes_no"
+        },
         {
           "id": "leash",
           "ask": "On or off leash?",
@@ -57,15 +76,28 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "pets", "ask": "What pets do you have?", "type": "text" },
-        { "id": "visits", "ask": "How many visits a day?", "type": "number", "unit": "visits" },
+        {
+          "id": "pets",
+          "ask": "What pets do you have?",
+          "type": "text"
+        },
+        {
+          "id": "visits",
+          "ask": "How many visits a day?",
+          "type": "number",
+          "unit": "visits"
+        },
         {
           "id": "tasks",
           "ask": "What should they do each time?",
           "type": "many",
           "options": ["Feed", "Fresh water", "Let out", "Play", "Scoop litter"]
         },
-        { "id": "hides", "ask": "Does any pet hide or try to slip out?", "type": "yes_no" }
+        {
+          "id": "hides",
+          "ask": "Does any pet hide or try to slip out?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Your pets", "Where the food and bowls are kept"]
     },
@@ -81,8 +113,17 @@
       "tier": 2,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "nights", "ask": "How many nights?", "type": "number", "unit": "nights" },
-        { "id": "pets", "ask": "What pets will they care for?", "type": "text" },
+        {
+          "id": "nights",
+          "ask": "How many nights?",
+          "type": "number",
+          "unit": "nights"
+        },
+        {
+          "id": "pets",
+          "ask": "What pets will they care for?",
+          "type": "text"
+        },
         {
           "id": "alone",
           "ask": "How long can the pets be left alone?",
@@ -105,12 +146,18 @@
       "tier": 2,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "nights", "ask": "How many nights?", "type": "number", "unit": "nights" },
+        {
+          "id": "nights",
+          "ask": "How many nights?",
+          "type": "number",
+          "unit": "nights"
+        },
         {
           "id": "weight",
           "ask": "How much does your dog weigh?",
           "type": "number",
-          "unit": "pounds"
+          "unit": "pounds",
+          "from": "pet.weight"
         },
         {
           "id": "ok",
@@ -118,7 +165,11 @@
           "type": "many",
           "options": ["Dogs", "Cats", "Neither", "Not sure"]
         },
-        { "id": "fixed", "ask": "Is your dog spayed or neutered?", "type": "yes_no" }
+        {
+          "id": "fixed",
+          "ask": "Is your dog spayed or neutered?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Your dog"]
     },
@@ -140,9 +191,23 @@
           "type": "one",
           "options": ["Cat", "Rabbit", "Guinea pig or hamster", "Bird", "Other"]
         },
-        { "id": "count", "ask": "How many?", "type": "number", "unit": "pets" },
-        { "id": "nights", "ask": "For how many nights?", "type": "number", "unit": "nights" },
-        { "id": "cage", "ask": "Will you send a cage or carrier?", "type": "yes_no" }
+        {
+          "id": "count",
+          "ask": "How many?",
+          "type": "number",
+          "unit": "pets"
+        },
+        {
+          "id": "nights",
+          "ask": "For how many nights?",
+          "type": "number",
+          "unit": "nights"
+        },
+        {
+          "id": "cage",
+          "ask": "Will you send a cage or carrier?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Your pet", "The cage or carrier"]
     },
@@ -158,14 +223,23 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "hours", "ask": "How many hours?", "type": "number", "unit": "hours" },
+        {
+          "id": "hours",
+          "ask": "How many hours?",
+          "type": "number",
+          "unit": "hours"
+        },
         {
           "id": "where",
           "ask": "Where should they watch your dog?",
           "type": "one",
           "options": ["My home", "Their home", "Either"]
         },
-        { "id": "anxious", "ask": "Does your dog get upset when left alone?", "type": "yes_no" }
+        {
+          "id": "anxious",
+          "ask": "Does your dog get upset when left alone?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Your dog"]
     },
@@ -176,8 +250,18 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "age", "ask": "How old is the puppy?", "type": "number", "unit": "weeks" },
-        { "id": "visits", "ask": "How many visits a day?", "type": "number", "unit": "visits" },
+        {
+          "id": "age",
+          "ask": "How old is the puppy?",
+          "type": "number",
+          "unit": "weeks"
+        },
+        {
+          "id": "visits",
+          "ask": "How many visits a day?",
+          "type": "number",
+          "unit": "visits"
+        },
         {
           "id": "shots",
           "ask": "Are the puppy shots finished?",
@@ -211,8 +295,17 @@
           "type": "one",
           "options": ["Wedding", "Photo session", "Party", "Other"]
         },
-        { "id": "hours", "ask": "How many hours?", "type": "number", "unit": "hours" },
-        { "id": "home", "ask": "Should they take your pet home after?", "type": "yes_no" },
+        {
+          "id": "hours",
+          "ask": "How many hours?",
+          "type": "number",
+          "unit": "hours"
+        },
+        {
+          "id": "home",
+          "ask": "Should they take your pet home after?",
+          "type": "yes_no"
+        },
         {
           "id": "crowds",
           "ask": "How does your pet do in crowds?",
@@ -234,14 +327,23 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "boxes", "ask": "How many boxes?", "type": "number", "unit": "boxes" },
+        {
+          "id": "boxes",
+          "ask": "How many boxes?",
+          "type": "number",
+          "unit": "boxes"
+        },
         {
           "id": "job",
           "ask": "What do you need?",
           "type": "one",
           "options": ["Scoop", "Full change and wash", "Both"]
         },
-        { "id": "litter", "ask": "Is there fresh litter on hand?", "type": "yes_no" }
+        {
+          "id": "litter",
+          "ask": "Is there fresh litter on hand?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The litter boxes"]
     },
@@ -252,7 +354,12 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit", "offers"],
       "questions": [
-        { "id": "dogs", "ask": "How many dogs use the yard?", "type": "number", "unit": "dogs" },
+        {
+          "id": "dogs",
+          "ask": "How many dogs use the yard?",
+          "type": "number",
+          "unit": "dogs"
+        },
         {
           "id": "since",
           "ask": "When was it last cleaned?",
@@ -265,7 +372,11 @@
           "type": "one",
           "options": ["Small run", "Average yard", "Large yard"]
         },
-        { "id": "loose", "ask": "Will a dog be loose in the yard?", "type": "yes_no" }
+        {
+          "id": "loose",
+          "ask": "Will a dog be loose in the yard?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The yard", "The gate they will use"]
     },
@@ -288,7 +399,11 @@
           "type": "one",
           "options": ["Concrete", "Gravel", "Dirt", "Crate tray"]
         },
-        { "id": "hose", "ask": "Is there a hose nearby?", "type": "yes_no" }
+        {
+          "id": "hose",
+          "ask": "Is there a hose nearby?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The kennel or run"]
     },
@@ -303,7 +418,8 @@
           "id": "weight",
           "ask": "How much does your dog weigh?",
           "type": "number",
-          "unit": "pounds"
+          "unit": "pounds",
+          "from": "pet.weight"
         },
         {
           "id": "coat",
@@ -317,7 +433,11 @@
           "type": "one",
           "options": ["My tub", "My yard", "Their place"]
         },
-        { "id": "nervous", "ask": "Is your dog scared of baths?", "type": "yes_no" }
+        {
+          "id": "nervous",
+          "ask": "Is your dog scared of baths?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Your dog and the coat"]
     },
@@ -334,7 +454,13 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "pet", "ask": "Dog or cat?", "type": "one", "options": ["Dog", "Cat", "Other"] },
+        {
+          "id": "pet",
+          "ask": "Dog or cat?",
+          "type": "one",
+          "options": ["Dog", "Cat", "Other"],
+          "from": "pet.kind"
+        },
         {
           "id": "mats",
           "ask": "Are there mats?",
@@ -363,7 +489,12 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit", "offers"],
       "questions": [
-        { "id": "breed", "ask": "What breed or mix is your dog?", "type": "text" },
+        {
+          "id": "breed",
+          "ask": "What breed or mix is your dog?",
+          "type": "text",
+          "from": "pet.breed"
+        },
         {
           "id": "cut",
           "ask": "What do you want?",
@@ -376,7 +507,11 @@
           "type": "one",
           "options": ["Under 2 months", "Longer ago", "Never"]
         },
-        { "id": "matted", "ask": "Is the coat matted?", "type": "yes_no" }
+        {
+          "id": "matted",
+          "ask": "Is the coat matted?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Your dog from the side", "The haircut you want"]
     },
@@ -392,15 +527,28 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "pets", "ask": "How many pets?", "type": "number", "unit": "pets" },
-        { "id": "kind", "ask": "What kind of pets are they?", "type": "text" },
+        {
+          "id": "pets",
+          "ask": "How many pets?",
+          "type": "number",
+          "unit": "pets"
+        },
+        {
+          "id": "kind",
+          "ask": "What kind of pets are they?",
+          "type": "text"
+        },
         {
           "id": "mood",
           "ask": "How do they handle nail trims?",
           "type": "one",
           "options": ["Fine", "Need two people", "May bite", "Never done"]
         },
-        { "id": "dark", "ask": "Are the nails dark?", "type": "yes_no" }
+        {
+          "id": "dark",
+          "ask": "Are the nails dark?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The nails up close"]
     },
@@ -417,7 +565,12 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "gallons", "ask": "How big is the tank?", "type": "number", "unit": "gallons" },
+        {
+          "id": "gallons",
+          "ask": "How big is the tank?",
+          "type": "number",
+          "unit": "gallons"
+        },
         {
           "id": "water",
           "ask": "What kind of water?",
@@ -451,9 +604,22 @@
           "type": "one",
           "options": ["New setup", "Move in the home", "Move to a new home"]
         },
-        { "id": "gallons", "ask": "How big is the tank?", "type": "number", "unit": "gallons" },
-        { "id": "fish", "ask": "Are there fish in it now?", "type": "yes_no" },
-        { "id": "equipment", "ask": "Do you have the stand, filter, and heater?", "type": "yes_no" }
+        {
+          "id": "gallons",
+          "ask": "How big is the tank?",
+          "type": "number",
+          "unit": "gallons"
+        },
+        {
+          "id": "fish",
+          "ask": "Are there fish in it now?",
+          "type": "yes_no"
+        },
+        {
+          "id": "equipment",
+          "ask": "Do you have the stand, filter, and heater?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The tank and equipment", "The spot where it will go"]
     },
@@ -475,7 +641,11 @@
           "type": "number",
           "unit": "gallons"
         },
-        { "id": "fish", "ask": "Are there fish in it?", "type": "yes_no" },
+        {
+          "id": "fish",
+          "ask": "Are there fish in it?",
+          "type": "yes_no"
+        },
         {
           "id": "problem",
           "ask": "What is wrong?",
@@ -503,9 +673,22 @@
           "type": "one",
           "options": ["Bird", "Rabbit", "Hamster or guinea pig", "Ferret", "Other"]
         },
-        { "id": "cages", "ask": "How many cages?", "type": "number", "unit": "cages" },
-        { "id": "bedding", "ask": "Is there fresh bedding or liner?", "type": "yes_no" },
-        { "id": "handle", "ask": "Will they need to move the animal out?", "type": "yes_no" }
+        {
+          "id": "cages",
+          "ask": "How many cages?",
+          "type": "number",
+          "unit": "cages"
+        },
+        {
+          "id": "bedding",
+          "ask": "Is there fresh bedding or liner?",
+          "type": "yes_no"
+        },
+        {
+          "id": "handle",
+          "ask": "Will they need to move the animal out?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The cage or hutch"]
     },
@@ -522,14 +705,22 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "animal", "ask": "What kind of animal is it?", "type": "text" },
+        {
+          "id": "animal",
+          "ask": "What kind of animal is it?",
+          "type": "text"
+        },
         {
           "id": "food",
           "ask": "What does it eat?",
           "type": "many",
           "options": ["Live insects", "Frozen rodents", "Greens", "Pellets", "Other"]
         },
-        { "id": "handle", "ask": "Will they need to handle it?", "type": "yes_no" },
+        {
+          "id": "handle",
+          "ask": "Will they need to handle it?",
+          "type": "yes_no"
+        },
         {
           "id": "days",
           "ask": "How many days do you need covered?",
@@ -552,8 +743,17 @@
           "type": "one",
           "options": ["There", "Back", "Both"]
         },
-        { "id": "miles", "ask": "About how far is it one way?", "type": "number", "unit": "miles" },
-        { "id": "stay", "ask": "Should they wait during the visit?", "type": "yes_no" },
+        {
+          "id": "miles",
+          "ask": "About how far is it one way?",
+          "type": "number",
+          "unit": "miles"
+        },
+        {
+          "id": "stay",
+          "ask": "Should they wait during the visit?",
+          "type": "yes_no"
+        },
         {
           "id": "ride",
           "ask": "How does your pet ride?",
@@ -576,7 +776,12 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit", "hourly", "offers"],
       "questions": [
-        { "id": "age", "ask": "How old is your dog?", "type": "number", "unit": "months" },
+        {
+          "id": "age",
+          "ask": "How old is your dog?",
+          "type": "number",
+          "unit": "months"
+        },
         {
           "id": "goals",
           "ask": "What do you want to work on?",
@@ -596,7 +801,11 @@
           "type": "one",
           "options": ["My home", "A park", "Their place"]
         },
-        { "id": "bitten", "ask": "Has your dog ever bitten anyone?", "type": "yes_no" }
+        {
+          "id": "bitten",
+          "ask": "Has your dog ever bitten anyone?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Your dog"]
     },
@@ -612,7 +821,12 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit", "offers"],
       "questions": [
-        { "id": "age", "ask": "How old is the puppy?", "type": "number", "unit": "weeks" },
+        {
+          "id": "age",
+          "ask": "How old is the puppy?",
+          "type": "number",
+          "unit": "weeks"
+        },
         {
           "id": "goal",
           "ask": "What do you need help with?",
@@ -639,7 +853,8 @@
           "id": "weight",
           "ask": "How much does your dog weigh?",
           "type": "number",
-          "unit": "pounds"
+          "unit": "pounds",
+          "from": "pet.weight"
         },
         {
           "id": "does",
@@ -653,7 +868,11 @@
             "Chases things"
           ]
         },
-        { "id": "gear", "ask": "What collar or harness do you use now?", "type": "text" }
+        {
+          "id": "gear",
+          "ask": "What collar or harness do you use now?",
+          "type": "text"
+        }
       ],
       "photos": ["Your dog wearing the walking gear"]
     },
@@ -703,8 +922,16 @@
       "tier": 2,
       "pricing": ["fixed", "hourly", "offers"],
       "questions": [
-        { "id": "pet", "ask": "What does your pet look like?", "type": "text" },
-        { "id": "seen", "ask": "Where and when was it last seen?", "type": "text" },
+        {
+          "id": "pet",
+          "ask": "What does your pet look like?",
+          "type": "text"
+        },
+        {
+          "id": "seen",
+          "ask": "Where and when was it last seen?",
+          "type": "text"
+        },
         {
           "id": "help",
           "ask": "What do you need?",

@@ -11,6 +11,9 @@ interface Extra {
   stripe?: { key: string; merchant: string };
   revenuecat?: { ios: string; android: string };
   attestation?: { playProject: string };
+  push?: { project: string };
+  /** This build carries a key for Google's map on Android. */
+  androidMap?: true;
   apple: boolean;
   google: boolean;
 }

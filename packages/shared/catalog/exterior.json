@@ -15,7 +15,11 @@
       "trade": "roofing",
       "pricing": ["fixed", "hourly", "offers"],
       "questions": [
-        { "id": "now", "ask": "Is water coming in right now?", "type": "yes_no" },
+        {
+          "id": "now",
+          "ask": "Is water coming in right now?",
+          "type": "yes_no"
+        },
         {
           "id": "where",
           "ask": "Where does it show up inside?",
@@ -32,7 +36,8 @@
           "id": "stories",
           "ask": "How many stories is the home?",
           "type": "one",
-          "options": ["One", "Two", "Three or more"]
+          "options": ["One", "Two", "Three or more"],
+          "from": "home.stories"
         }
       ],
       "photos": ["The stain or drip inside", "The roof above it from the ground"]
@@ -51,7 +56,11 @@
           "type": "one",
           "options": ["Under 10", "10 to 50", "More than 50", "Not sure"]
         },
-        { "id": "spare", "ask": "Do you have matching shingles?", "type": "yes_no" },
+        {
+          "id": "spare",
+          "ask": "Do you have matching shingles?",
+          "type": "yes_no"
+        },
         {
           "id": "steep",
           "ask": "How steep is the roof?",
@@ -75,14 +84,25 @@
           "type": "one",
           "options": ["Shingle", "Metal", "Tile", "Flat membrane", "Need advice"]
         },
-        { "id": "size", "ask": "How large is the home?", "type": "number", "unit": "square feet" },
+        {
+          "id": "size",
+          "ask": "How large is the home?",
+          "type": "number",
+          "unit": "square feet",
+          "from": "home.size"
+        },
         {
           "id": "layers",
           "ask": "How many layers are up there?",
           "type": "one",
           "options": ["One", "Two or more", "Not sure"]
         },
-        { "id": "age", "ask": "How old is the roof?", "type": "number", "unit": "years" }
+        {
+          "id": "age",
+          "ask": "How old is the roof?",
+          "type": "number",
+          "unit": "years"
+        }
       ],
       "photos": ["All sides of the roof from the ground"]
     },
@@ -105,7 +125,11 @@
           "type": "one",
           "options": ["Storm damage", "Buying or selling", "Insurance asked", "Old roof", "Other"]
         },
-        { "id": "report", "ask": "Do you need a report with photos?", "type": "yes_no" },
+        {
+          "id": "report",
+          "ask": "Do you need a report with photos?",
+          "type": "yes_no"
+        },
         {
           "id": "stories",
           "ask": "How tall is the building?",
@@ -134,7 +158,12 @@
           "type": "one",
           "options": ["Rubber", "Rolled asphalt", "Tar and gravel", "Metal", "Not sure"]
         },
-        { "id": "area", "ask": "How large is it?", "type": "number", "unit": "square feet" },
+        {
+          "id": "area",
+          "ask": "How large is it?",
+          "type": "number",
+          "unit": "square feet"
+        },
         {
           "id": "pool",
           "ask": "Does water sit on it after rain?",
@@ -163,7 +192,12 @@
           "type": "one",
           "options": ["Stop a leak", "Replace one", "Add a new one"]
         },
-        { "id": "count", "ask": "How many skylights?", "type": "number", "unit": "skylights" },
+        {
+          "id": "count",
+          "ask": "How many skylights?",
+          "type": "number",
+          "unit": "skylights"
+        },
         {
           "id": "opens",
           "ask": "Does it open?",
@@ -193,7 +227,11 @@
           "type": "one",
           "options": ["Shingle", "Wood shake", "Metal", "Tile", "Not sure"]
         },
-        { "id": "plants", "ask": "Are there plants right below?", "type": "yes_no" }
+        {
+          "id": "plants",
+          "ask": "Are there plants right below?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Each side of the roof from the ground"]
     },
@@ -213,7 +251,8 @@
           "id": "stories",
           "ask": "How many stories is the house?",
           "type": "one",
-          "options": ["One", "Two", "Three or more"]
+          "options": ["One", "Two", "Three or more"],
+          "from": "home.stories"
         },
         {
           "id": "length",
@@ -221,8 +260,16 @@
           "type": "one",
           "options": ["Under 100", "100 to 200", "Over 200", "Not sure"]
         },
-        { "id": "guards", "ask": "Are there gutter guards on?", "type": "yes_no" },
-        { "id": "flush", "ask": "Should they flush the downspouts?", "type": "yes_no" }
+        {
+          "id": "guards",
+          "ask": "Are there gutter guards on?",
+          "type": "yes_no"
+        },
+        {
+          "id": "flush",
+          "ask": "Should they flush the downspouts?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The gutters from the ground on each side"]
     },
@@ -245,7 +292,12 @@
           "type": "many",
           "options": ["Sagging", "Leaking at a seam", "Pulled off", "Dented", "Leaks behind"]
         },
-        { "id": "spots", "ask": "How many spots need repair?", "type": "number", "unit": "spots" },
+        {
+          "id": "spots",
+          "ask": "How many spots need repair?",
+          "type": "number",
+          "unit": "spots"
+        },
         {
           "id": "stories",
           "ask": "How high are the gutters?",
@@ -274,14 +326,23 @@
           "type": "number",
           "unit": "feet"
         },
-        { "id": "old", "ask": "Do old gutters need to come down?", "type": "yes_no" },
+        {
+          "id": "old",
+          "ask": "Do old gutters need to come down?",
+          "type": "yes_no"
+        },
         {
           "id": "material",
           "ask": "What material do you want?",
           "type": "one",
           "options": ["Aluminum", "Vinyl", "Steel", "Copper", "Need advice"]
         },
-        { "id": "down", "ask": "How many downspouts?", "type": "number", "unit": "downspouts" }
+        {
+          "id": "down",
+          "ask": "How many downspouts?",
+          "type": "number",
+          "unit": "downspouts"
+        }
       ],
       "photos": ["The roof edges that need gutters"]
     },
@@ -293,15 +354,28 @@
       "trade": "general_contracting",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "length", "ask": "How many feet of gutter?", "type": "number", "unit": "feet" },
-        { "id": "have", "ask": "Do you have the guards?", "type": "yes_no" },
+        {
+          "id": "length",
+          "ask": "How many feet of gutter?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "have",
+          "ask": "Do you have the guards?",
+          "type": "yes_no"
+        },
         {
           "id": "trees",
           "ask": "What falls in them?",
           "type": "many",
           "options": ["Large leaves", "Pine needles", "Seeds", "Roof grit"]
         },
-        { "id": "clean", "ask": "Do the gutters need cleaning first?", "type": "yes_no" }
+        {
+          "id": "clean",
+          "ask": "Do the gutters need cleaning first?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The gutters and trees nearby"]
     },
@@ -323,7 +397,12 @@
           "type": "many",
           "options": ["Clear a clog", "Add an extension", "Reattach", "Replace a piece"]
         },
-        { "id": "count", "ask": "How many downspouts?", "type": "number", "unit": "downspouts" },
+        {
+          "id": "count",
+          "ask": "How many downspouts?",
+          "type": "number",
+          "unit": "downspouts"
+        },
         {
           "id": "ends",
           "ask": "Where does the water go now?",
@@ -359,7 +438,11 @@
           "type": "number",
           "unit": "pieces"
         },
-        { "id": "spare", "ask": "Do you have matching pieces?", "type": "yes_no" },
+        {
+          "id": "spare",
+          "ask": "Do you have matching pieces?",
+          "type": "yes_no"
+        },
         {
           "id": "high",
           "ask": "How high up is the damage?",
@@ -383,8 +466,18 @@
           "type": "one",
           "options": ["Vinyl", "Fiber cement", "Wood", "Metal", "Need advice"]
         },
-        { "id": "sides", "ask": "How many sides of the house?", "type": "number", "unit": "sides" },
-        { "id": "stories", "ask": "How many stories?", "type": "number", "unit": "stories" },
+        {
+          "id": "sides",
+          "ask": "How many sides of the house?",
+          "type": "number",
+          "unit": "sides"
+        },
+        {
+          "id": "stories",
+          "ask": "How many stories?",
+          "type": "number",
+          "unit": "stories"
+        },
         {
           "id": "wrap",
           "ask": "Is there rot or damp behind the old siding?",
@@ -413,7 +506,12 @@
           "type": "many",
           "options": ["Boards behind the gutter", "Underside of the eave", "Vents", "Not sure"]
         },
-        { "id": "length", "ask": "How many feet are damaged?", "type": "number", "unit": "feet" },
+        {
+          "id": "length",
+          "ask": "How many feet are damaged?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "material",
           "ask": "What is it made of?",
@@ -442,7 +540,11 @@
           "type": "one",
           "options": ["One", "Two", "Three or more"]
         },
-        { "id": "spigot", "ask": "Is there a working outdoor faucet?", "type": "yes_no" }
+        {
+          "id": "spigot",
+          "ask": "Is there a working outdoor faucet?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The dirtiest side of the house"]
     },
@@ -476,7 +578,11 @@
           "type": "many",
           "options": ["Oil", "Rust", "Algae", "Leaves", "None"]
         },
-        { "id": "spigot", "ask": "Is there an outdoor faucet nearby?", "type": "yes_no" }
+        {
+          "id": "spigot",
+          "ask": "Is there an outdoor faucet nearby?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The surface and its worst stains"]
     },
@@ -499,7 +605,11 @@
           "type": "one",
           "options": ["Wood", "Vinyl", "Composite", "Metal"]
         },
-        { "id": "next", "ask": "Will it be stained afterward?", "type": "yes_no" },
+        {
+          "id": "next",
+          "ask": "Will it be stained afterward?",
+          "type": "yes_no"
+        },
         {
           "id": "length",
           "ask": "About how many feet long is it?",
@@ -551,9 +661,23 @@
       "tier": 1,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "length", "ask": "How long is the fence?", "type": "number", "unit": "feet" },
-        { "id": "height", "ask": "How tall is it?", "type": "number", "unit": "feet" },
-        { "id": "sides", "ask": "Should both sides be done?", "type": "yes_no" },
+        {
+          "id": "length",
+          "ask": "How long is the fence?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "height",
+          "ask": "How tall is it?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "sides",
+          "ask": "Should both sides be done?",
+          "type": "yes_no"
+        },
         {
           "id": "finish",
           "ask": "What finish do you want?",
@@ -583,9 +707,23 @@
           "type": "one",
           "options": ["Wood privacy", "Picket", "Vinyl", "Chain link", "Metal", "Not sure"]
         },
-        { "id": "length", "ask": "About how many feet?", "type": "number", "unit": "feet" },
-        { "id": "gates", "ask": "How many gates?", "type": "number", "unit": "gates" },
-        { "id": "old", "ask": "Does an old fence need to come out?", "type": "yes_no" }
+        {
+          "id": "length",
+          "ask": "About how many feet?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "gates",
+          "ask": "How many gates?",
+          "type": "number",
+          "unit": "gates"
+        },
+        {
+          "id": "old",
+          "ask": "Does an old fence need to come out?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The fence line from each corner"]
     },
@@ -649,7 +787,11 @@
           "type": "number",
           "unit": "square feet"
         },
-        { "id": "loose", "ask": "Are any bricks loose or missing?", "type": "yes_no" },
+        {
+          "id": "loose",
+          "ask": "Are any bricks loose or missing?",
+          "type": "yes_no"
+        },
         {
           "id": "height",
           "ask": "How high up is it?",
@@ -673,7 +815,12 @@
           "type": "one",
           "options": ["Hairline cracks", "Wide cracks", "Chunks missing", "Bulging or soft"]
         },
-        { "id": "spots", "ask": "How many spots are there?", "type": "number", "unit": "spots" },
+        {
+          "id": "spots",
+          "ask": "How many spots are there?",
+          "type": "number",
+          "unit": "spots"
+        },
         {
           "id": "color",
           "ask": "Does the patch need to match painted stucco?",
@@ -702,8 +849,18 @@
           "type": "one",
           "options": ["A new wall", "Repair one", "Replace one"]
         },
-        { "id": "height", "ask": "How tall is the wall?", "type": "number", "unit": "feet" },
-        { "id": "length", "ask": "How long is the wall?", "type": "number", "unit": "feet" },
+        {
+          "id": "height",
+          "ask": "How tall is the wall?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "length",
+          "ask": "How long is the wall?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "material",
           "ask": "What material do you want?",
@@ -727,8 +884,17 @@
           "type": "one",
           "options": ["New patio", "New walkway", "Reset sunken pavers"]
         },
-        { "id": "area", "ask": "How large is the area?", "type": "number", "unit": "square feet" },
-        { "id": "have", "ask": "Do you have the pavers?", "type": "yes_no" },
+        {
+          "id": "area",
+          "ask": "How large is the area?",
+          "type": "number",
+          "unit": "square feet"
+        },
+        {
+          "id": "have",
+          "ask": "Do you have the pavers?",
+          "type": "yes_no"
+        },
         {
           "id": "ground",
           "ask": "What is there now?",
@@ -745,7 +911,12 @@
       "tier": 1,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "area", "ask": "How many cars fit on it?", "type": "number", "unit": "cars" },
+        {
+          "id": "area",
+          "ask": "How many cars fit on it?",
+          "type": "number",
+          "unit": "cars"
+        },
         {
           "id": "cracks",
           "ask": "How bad are the cracks?",
@@ -814,14 +985,23 @@
           "type": "one",
           "options": ["Retractable", "Fixed fabric", "Metal", "Not sure"]
         },
-        { "id": "width", "ask": "How wide is it?", "type": "number", "unit": "feet" },
+        {
+          "id": "width",
+          "ask": "How wide is it?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "wall",
           "ask": "What will it attach to?",
           "type": "one",
           "options": ["Siding", "Brick", "Stucco", "Other"]
         },
-        { "id": "have", "ask": "Do you have the awning?", "type": "yes_no" }
+        {
+          "id": "have",
+          "ask": "Do you have the awning?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The wall where it will go"]
     },
@@ -845,7 +1025,12 @@
           "type": "one",
           "options": ["Crank", "Motor", "Does not move"]
         },
-        { "id": "width", "ask": "How wide is the awning?", "type": "number", "unit": "feet" }
+        {
+          "id": "width",
+          "ask": "How wide is the awning?",
+          "type": "number",
+          "unit": "feet"
+        }
       ],
       "photos": ["The awning open if possible", "The damaged part"]
     }

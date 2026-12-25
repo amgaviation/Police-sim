@@ -1,7 +1,7 @@
 import { iconSize, radius } from '@illdoit/shared';
 import { View } from 'react-native';
 import type { Brief } from '@/lib/jobs';
-import { windowWords } from '@/lib/time';
+import { clock, windowWords } from '@/lib/time';
 import { priceWords, within } from '@/lib/words';
 import { Hand } from '@/ui/drawings/hand';
 import { ListRow } from '@/ui/surfaces';
@@ -12,7 +12,9 @@ import { useTheme } from '@/ui/theme';
 export function JobRow({ job, onPress }: { job: Brief; onPress: () => void }) {
   const theme = useTheme();
   const price = priceWords(job.price_cents, job.hours);
-  const when = windowWords(job.earliest, job.latest, job.time_zone);
+  const when = job.asap
+    ? `Needed now, by ${clock(job.latest, job.time_zone)}`
+    : windowWords(job.earliest, job.latest, job.time_zone);
   const note = job.invited ? 'They asked for you' : job.my_offer ? 'You’ve offered' : null;
   return (
     <ListRow

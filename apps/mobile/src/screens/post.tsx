@@ -1,7 +1,8 @@
-import { space } from '@illdoit/shared';
+import { answersFrom, space, subjectOf, type Facts } from '@illdoit/shared';
 import { randomUUID } from 'expo-crypto';
 import { useRouter } from 'expo-router';
 import MapPin from 'lucide-react-native/icons/map-pin';
+import Plus from 'lucide-react-native/icons/plus';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { ask, rows } from '@/lib/ask';
@@ -14,8 +15,10 @@ import { useLoad } from '@/lib/load';
 import { cancelWords, useCards } from '@/lib/money';
 import { dropPhoto } from '@/lib/photo-files';
 import { sendPhoto } from '@/lib/photos';
+import { type RepeatTerms, type WeatherTerms } from '@/lib/plans';
 import { refusedFor } from '@/lib/problems';
 import { useDraft, useSaved } from '@/lib/saved';
+import { thingWords, useThings, type Thing } from '@/lib/things';
 import {
   addDays,
   at,
@@ -35,6 +38,7 @@ import { Text } from '@/ui/text';
 import { useAddresses } from './address';
 import { PayWith } from './cards';
 import { Page, PageTitle } from './form';
+import { firstWeather, PlanPromise, RepeatFields, WeatherFields } from './plan-terms';
 import { Questions } from './questions';
 
 const parts = [
@@ -43,7 +47,7 @@ const parts = [
   ['Evening', 17, 21],
   ['Any time', 8, 21],
 ] as const;
-type Part = (typeof parts)[number][0];
+type Part = (typeof parts)[number][0] | 'Now';
 const partOver = (day: Day, part: Part, zone?: string) => {
   const found = parts.find(([name]) => name === part);
   // Leave at least half an hour for someone to answer.
@@ -68,6 +72,15 @@ interface Draft {
   hours: number;
   firstCome: boolean;
   photos: string[];
+  /** The vehicle or pet it is about, and what we wrote about it, so picking another one replaces that. */
+  thing: string | null;
+  told: string;
+  often: 'once' | 'repeat' | 'weather';
+  repeat: RepeatTerms | null;
+  weather: WeatherTerms | null;
+  backup: boolean;
+  /** Answers from the saved home that they emptied, so those stay empty. */
+  cleared: string[];
 }
 
 const something: ServiceInfo = {
@@ -77,6 +90,8 @@ const something: ServiceInfo = {
   pricing: ['fixed', 'hourly', 'offers'],
   questions: [],
   photos: ['What needs doing', 'The space around it'],
+  category: null,
+  weather: [],
 };
 
 /** What someone charges for one service, and whether they can be booked on the spot. */
@@ -240,6 +255,13 @@ function PostForm({
       hours: 2,
       firstCome: false,
       photos: [],
+      thing: null,
+      told: '',
+      often: 'once',
+      repeat: null,
+      weather: null,
+      backup: true,
+      cleared: [],
       ...again,
     },
   );
@@ -250,6 +272,7 @@ function PostForm({
   const settings = useSettings();
   const cards = useCards();
   const addresses = useAddresses();
+  const things = useThings(gate.me);
   const near = useLoad(
     zip && !other && !book ? `doing:${service.id}:${zip}` : null,
     async () =>
@@ -282,12 +305,29 @@ function PostForm({
   const savedDay = value.day && value.day >= today ? value.day : null;
   const day = savedDay ?? firstDay(zone);
   const open = parts.filter(([name]) => !partOver(day, name, zone));
-  const part = open.some(([name]) => name === value.part) ? value.part : (open.at(-1)?.[0] ?? null);
+  const part =
+    day === today && value.part === 'Now'
+      ? 'Now'
+      : open.some(([name]) => name === value.part)
+        ? value.part
+        : (open.at(-1)?.[0] ?? null);
   const ways = service.pricing.includes('offers')
     ? service.pricing
     : [...service.pricing, 'offers'];
+  // Something else has no price list, so it can't come back by itself.
+  const often =
+    other || (value.often === 'weather' && !service.weather.length) ? 'once' : value.often;
+  const plan = often !== 'once';
+  // Each visit is booked and charged without asking again, so a plan needs a price.
+  const priced = plan
+    ? ways.filter((way) => way !== 'offers' && !(way === 'per_visit' && ways.includes('fixed')))
+    : ways;
   const pricing =
-    value.pricing && ways.includes(value.pricing) ? value.pricing : (ways[0] ?? 'offers');
+    book && plan
+      ? (worker?.rate?.pricing ?? 'fixed')
+      : value.pricing && priced.includes(value.pricing)
+        ? value.pricing
+        : (priced[0] ?? 'offers');
   const hourly = book ? worker?.rate?.pricing === 'hourly' : pricing === 'hourly';
   const each = book ? (worker?.rate?.rate_cents ?? 0) : value.price;
   const price =
@@ -300,6 +340,39 @@ function PostForm({
   const minutes = hourly ? value.hours * 60 : (worker?.rate?.minutes ?? 60);
   const range = goingRate(near.data ?? [], pricing);
 
+  const repeat: RepeatTerms = {
+    kind: 'repeat',
+    every_weeks: 1,
+    weekdays: [at(day, 12).getDay()],
+    last_day: null,
+    from_time: worker ? '09:00' : '08:00',
+    to_time: worker ? '09:00' : '12:00',
+    ...value.repeat,
+    first_day: value.repeat && value.repeat.first_day >= today ? value.repeat.first_day : day,
+  };
+  const weather = value.weather ?? firstWeather(service.weather[0] ?? 'snow');
+  const subject = subjectOf(service.category);
+  // What they saved about this home answers what it can. Anything they type wins.
+  const fromHome = answersFrom('home', place?.facts ?? {}, service.questions);
+  const answers: Answers = {
+    ...Object.fromEntries(Object.entries(fromHome).filter(([q]) => !value.cleared.includes(q))),
+    ...value.answers,
+  };
+  const pickThing = (thing: Thing) => {
+    const facts: Facts = thing.facts;
+    const words = thingWords(thing);
+    edit({
+      thing: thing.id,
+      told: words,
+      answers: {
+        ...value.answers,
+        ...(answersFrom(thing.kind, facts, service.questions) as Answers),
+      },
+      // What we wrote for the last one makes way. What they wrote stays.
+      details: value.details.trim() && value.details !== value.told ? value.details : words,
+    });
+  };
+
   if (!ready) {
     return (
       <Page>
@@ -309,7 +382,7 @@ function PostForm({
   }
 
   // These book someone right away, so there has to be a card. Otherwise it's asked for when they pick an offer.
-  const paying = book || (value.firstCome && price !== null);
+  const paying = plan || book || (value.firstCome && price !== null);
   const carded = cards.data?.some((c) => c.chosen) ?? false;
 
   const missing = (): string | null => {
@@ -320,8 +393,8 @@ function PostForm({
       clocks.again();
       return 'We’re still checking the time at that address. Try again in a moment.';
     }
-    if (book && !value.start) return 'Pick a start time.';
-    if (!book && !part) return 'Pick another day.';
+    if (!plan && book && !value.start) return 'Pick a start time.';
+    if (!plan && !book && !part) return 'Pick another day.';
     if (price === undefined) return 'Set your price, or pick Open to offers.';
     if (price !== null && price < 500) return 'The total has to be at least $5.';
     if (fee === undefined) return 'We’re still loading the full price. Try again in a moment.';
@@ -339,13 +412,46 @@ function PostForm({
       else cards.again();
       return;
     }
+    if (plan) {
+      const terms = often === 'repeat' ? repeat : weather;
+      const { kind, ...rest } = terms;
+      const made = await act('post', () =>
+        ask('make_plan', {
+          new_id: value.id,
+          service: service.id,
+          details: value.details,
+          answers: answers,
+          address: place?.id ?? '',
+          access_notes: access,
+          pricing,
+          price: price ?? null,
+          job_hours: hourly ? value.hours : null,
+          first_come: value.firstCome,
+          backup: value.backup,
+          worker: worker?.id ?? null,
+          kind,
+          terms: rest,
+          seen_total: (price ?? 0) + (fee ?? 0),
+        }).catch((error: unknown) => {
+          // It arrived earlier. Open what was sent.
+          if (!refusedFor(error, 'already_sent')) throw error;
+        }),
+      );
+      if (!made) return;
+      value.photos.forEach(dropPhoto);
+      await clear().catch(() => undefined);
+      noteDraft(null);
+      router.dismissTo('/');
+      router.push({ pathname: '/plan/[id]', params: { id: value.id } });
+      return;
+    }
     const result = { lost: 0, early: false, without: false };
     const sent = await act('post', async () => {
       const shared = {
         new_id: value.id,
         service: other ? null : service.id,
         details: value.details,
-        answers: value.answers as never,
+        answers: answers as never,
         address: place?.id ?? '',
         access_notes: access,
       };
@@ -364,16 +470,21 @@ function PostForm({
         }).catch(sentBefore);
       } else {
         const [, opens, closes] = parts.find(([name]) => name === part) ?? parts[3];
+        const now = part === 'Now';
         await ask('post_job', {
           ...shared,
           title: value.title,
-          earliest: at(day, opens, 0, zone).toISOString(),
-          latest: at(day, closes, 0, zone).toISOString(),
+          earliest: (now ? new Date() : at(day, opens, 0, zone)).toISOString(),
+          latest: (now
+            ? new Date(Date.now() + (settings.data?.now_hours ?? 4) * 3_600_000)
+            : at(day, closes, 0, zone)
+          ).toISOString(),
           pricing,
           price: price ?? null,
           job_hours: hourly ? value.hours : null,
           first_come: value.firstCome && price !== null,
           invite: worker ? [worker.id] : [],
+          soon: now,
         }).catch(sentBefore);
         if (worker) {
           const asked = await rows(
@@ -404,10 +515,15 @@ function PostForm({
   };
 
   const label = () => {
-    if (busy) return photos.length > 0 ? 'Sending it all' : 'Sending';
+    if (busy) return photos.length > 0 && !plan ? 'Sending it all' : 'Sending';
     if (!gate.joined) return book ? 'Sign in to book' : 'Sign in to post';
     if (!gate.ready) return 'Add your phone number';
-    if (paying && cards.data && !carded && price) return `Add a card to ${book ? 'book' : 'post'}`;
+    if (paying && cards.data && !carded && price)
+      return `Add a card to ${plan ? 'start' : book ? 'book' : 'post'}`;
+    if (plan) {
+      const each = price ? ` for ${usd(price + (fee ?? 0))} a visit` : '';
+      return worker ? `Ask ${worker.name}${each}` : `Start${each}`;
+    }
     const total = price ? ` for ${usd(price + (fee ?? 0))} total` : '';
     if (book) return `Book ${worker?.name ?? ''}${total}`;
     return price === null ? 'Post and get offers' : `Post${total}`;
@@ -435,11 +551,13 @@ function PostForm({
       <PageTitle
         title={other ? 'What do you need done?' : service.name}
         detail={
-          book
-            ? `Booking ${worker?.name ?? ''}. They’ve agreed to be booked at their open times.`
-            : worker
-              ? `${worker.name} will be asked first. Others nearby can offer too.`
-              : undefined
+          plan && worker
+            ? `${worker.name} has to agree to it before anything is booked.`
+            : book
+              ? `Booking ${worker?.name ?? ''}. They’ve agreed to be booked at their open times.`
+              : worker
+                ? `${worker.name} will be asked first. Others nearby can offer too.`
+                : undefined
         }
       />
       {other ? (
@@ -452,10 +570,43 @@ function PostForm({
           autoCapitalize="sentences"
         />
       ) : null}
+      {subject && gate.joined && things.data ? (
+        <Section
+          title={subject === 'pet' ? 'Which pet?' : 'Which vehicle?'}
+          detail={
+            things.data.some((t) => t.kind === subject)
+              ? undefined
+              : 'Save it once, and the next post fills itself in.'
+          }
+        >
+          <Choices label={subject === 'pet' ? 'Pet' : 'Vehicle'}>
+            {things.data
+              .filter((t) => t.kind === subject)
+              .map((t) => (
+                <Choice
+                  key={t.id}
+                  label={t.name}
+                  basis={110}
+                  selected={t.id === value.thing}
+                  onPress={() => pickThing(t)}
+                />
+              ))}
+          </Choices>
+          <Button
+            small
+            kind="secondary"
+            icon={Plus}
+            label={subject === 'pet' ? 'Add a pet' : 'Add a vehicle'}
+            onPress={() => router.push({ pathname: '/thing', params: { kind: subject } })}
+          />
+        </Section>
+      ) : null}
       <Questions
         questions={service.questions}
-        answers={value.answers}
-        onChange={(answers) => edit({ answers })}
+        answers={answers}
+        onChange={(next) =>
+          edit({ answers: next, cleared: Object.keys(fromHome).filter((q) => !(q in next)) })
+        }
       />
       <TextField
         label={other ? 'Tell them about it' : 'Anything else they should know?'}
@@ -466,27 +617,29 @@ function PostForm({
         maxLength={1000}
         autoCapitalize="sentences"
       />
-      <Section
-        title="Photos and video"
-        detail={
-          service.photos.length > 0
-            ? `Helpful to show: ${service.photos.join(', ').toLowerCase()}`
-            : 'A photo or short video gets you better offers'
-        }
-      >
-        <Photos
-          photos={photos}
-          onRemove={(gone) => {
-            dropPhoto(gone);
-            edit({ photos: value.photos.filter((id) => id !== gone) });
-          }}
-        />
-        <AddPhotos
-          room={10 - photos.length}
-          busy={Boolean(busy)}
-          onPicked={(ids) => change((now) => ({ photos: [...now.photos, ...ids] }))}
-        />
-      </Section>
+      {plan ? null : (
+        <Section
+          title="Photos and video"
+          detail={
+            service.photos.length > 0
+              ? `Helpful to show: ${service.photos.join(', ').toLowerCase()}`
+              : 'A photo or short video gets you better offers'
+          }
+        >
+          <Photos
+            photos={photos}
+            onRemove={(gone) => {
+              dropPhoto(gone);
+              edit({ photos: value.photos.filter((id) => id !== gone) });
+            }}
+          />
+          <AddPhotos
+            room={10 - photos.length}
+            busy={Boolean(busy)}
+            onPicked={(ids) => change((now) => ({ photos: [...now.photos, ...ids] }))}
+          />
+        </Section>
+      )}
 
       <Section title="Where?">
         {!gate.joined ? (
@@ -545,40 +698,86 @@ function PostForm({
         <Hours value={value.hours} onChange={(hours) => edit({ hours, start: null })} />
       ) : null}
 
-      <Section title="When?">
-        <DayPicker day={day} zone={zone} onChange={(next) => edit({ day: next, start: null })} />
-        {book && worker ? (
-          <OpenTimes
-            worker={worker}
-            day={day}
-            minutes={minutes}
-            zone={zone}
-            start={value.start}
-            onDay={(next) => edit({ day: next, start: null })}
-            onStart={(start) => edit({ start })}
-          />
-        ) : open.length > 0 ? (
-          <Choices label="Time of day">
-            {open.map(([name, from, to]) => (
+      {other ? null : (
+        <Section title="How often?">
+          <Choices label="How often">
+            <Choice label="Once" selected={!plan} onPress={() => edit({ often: 'once' })} />
+            <Choice
+              label="It repeats"
+              basis={110}
+              selected={often === 'repeat'}
+              onPress={() => edit({ often: 'repeat', repeat })}
+            />
+            {service.weather.length > 0 ? (
               <Choice
-                key={name}
-                label={name}
-                caption={`${clock(at(day, from))} to ${clock(at(day, to))}`}
+                label="With the weather"
                 basis={150}
-                selected={name === part}
-                onPress={() => edit({ day, part: name })}
+                selected={often === 'weather'}
+                onPress={() => edit({ often: 'weather', weather })}
               />
-            ))}
+            ) : null}
           </Choices>
-        ) : (
-          <Text color="muted">Today is nearly over. Pick another day.</Text>
-        )}
-        {zone && elsewhere(zone) ? (
-          <Text kind="detail" color="muted">
-            Times are on the clock at the address, not this phone’s.
-          </Text>
-        ) : null}
-      </Section>
+        </Section>
+      )}
+
+      {often === 'repeat' ? (
+        <RepeatFields
+          terms={repeat}
+          exact={worker !== null}
+          zone={zone}
+          onChange={(next) => edit({ repeat: { ...repeat, ...next } })}
+        />
+      ) : often === 'weather' ? (
+        <WeatherFields
+          terms={weather}
+          options={service.weather}
+          onChange={(next) => edit({ weather: { ...weather, ...next } })}
+        />
+      ) : (
+        <Section title="When?">
+          <DayPicker day={day} zone={zone} onChange={(next) => edit({ day: next, start: null })} />
+          {book && worker ? (
+            <OpenTimes
+              worker={worker}
+              day={day}
+              minutes={minutes}
+              zone={zone}
+              start={value.start}
+              onDay={(next) => edit({ day: next, start: null })}
+              onStart={(start) => edit({ start })}
+            />
+          ) : open.length > 0 || day === today ? (
+            <Choices label="Time of day">
+              {day === today ? (
+                <Choice
+                  label="As soon as possible"
+                  caption={`Within ${count(settings.data?.now_hours ?? 4, 'hour')}`}
+                  basis={200}
+                  selected={part === 'Now'}
+                  onPress={() => edit({ day, part: 'Now' })}
+                />
+              ) : null}
+              {open.map(([name, from, to]) => (
+                <Choice
+                  key={name}
+                  label={name}
+                  caption={`${clock(at(day, from))} to ${clock(at(day, to))}`}
+                  basis={150}
+                  selected={name === part}
+                  onPress={() => edit({ day, part: name })}
+                />
+              ))}
+            </Choices>
+          ) : (
+            <Text color="muted">Today is nearly over. Pick another day.</Text>
+          )}
+          {zone && elsewhere(zone) ? (
+            <Text kind="detail" color="muted">
+              Times are on the clock at the address, not this phone’s.
+            </Text>
+          ) : null}
+        </Section>
+      )}
 
       {book ? (
         <Section title="Price">
@@ -590,18 +789,20 @@ function PostForm({
           </Text>
         </Section>
       ) : (
-        <Section title="Your price">
-          <Choices label="How you’ll pay">
-            {ways.map((way) => (
-              <Choice
-                key={way}
-                label={pricingNames[way] ?? way}
-                basis={130}
-                selected={way === pricing}
-                onPress={() => edit({ pricing: way })}
-              />
-            ))}
-          </Choices>
+        <Section title={plan ? 'Your price for each visit' : 'Your price'}>
+          {priced.length > 1 ? (
+            <Choices label="How you’ll pay">
+              {priced.map((way) => (
+                <Choice
+                  key={way}
+                  label={pricingNames[way] ?? way}
+                  basis={130}
+                  selected={way === pricing}
+                  onPress={() => edit({ pricing: way })}
+                />
+              ))}
+            </Choices>
+          ) : null}
           {pricing === 'offers' ? (
             <Text color="muted">
               People nearby tell you their price. You compare them and pick, or pick nobody.
@@ -619,45 +820,77 @@ function PostForm({
                 }
               />
               {hourly ? <Hours value={value.hours} onChange={(hours) => edit({ hours })} /> : null}
-              <View style={{ gap: space.s, marginTop: space.s }}>
-                <Text kind="strong">Who gets the job?</Text>
-                <Choices label="Who gets the job">
-                  <Choice
-                    label="I’ll pick"
-                    caption="Compare offers"
-                    basis={150}
-                    selected={!value.firstCome}
-                    onPress={() => edit({ firstCome: false })}
-                  />
-                  <Choice
-                    label="First to say yes"
-                    caption="Booked right away"
-                    basis={150}
-                    selected={value.firstCome}
-                    onPress={() => edit({ firstCome: true })}
-                  />
-                </Choices>
-                {value.firstCome ? (
-                  <Text kind="detail" color="muted">
-                    Only people who’ve passed the checks for this job can take it. They see your
-                    address {settings.data?.address_reveal_hours ?? 24} hours before the start.
-                  </Text>
-                ) : null}
-              </View>
+              {plan && worker ? null : (
+                <View style={{ gap: space.s, marginTop: space.s }}>
+                  <Text kind="strong">{plan ? 'Who comes?' : 'Who gets the job?'}</Text>
+                  <Choices label="Who gets the job">
+                    <Choice
+                      label="I’ll pick"
+                      caption="Compare offers"
+                      basis={150}
+                      selected={!value.firstCome}
+                      onPress={() => edit({ firstCome: false })}
+                    />
+                    <Choice
+                      label="First to say yes"
+                      caption="Booked right away"
+                      basis={150}
+                      selected={value.firstCome}
+                      onPress={() => edit({ firstCome: true })}
+                    />
+                  </Choices>
+                  {value.firstCome ? (
+                    <Text kind="detail" color="muted">
+                      Only people who’ve passed the checks for this job can take it. They see your
+                      address {settings.data?.address_reveal_hours ?? 24} hours before the start.
+                    </Text>
+                  ) : null}
+                </View>
+              )}
             </>
           )}
         </Section>
       )}
+      {plan && worker ? (
+        <Section title={`If ${worker.name} can’t make one`}>
+          <Choices label="If they can’t make one">
+            <Choice
+              label="Let others take it"
+              basis={150}
+              selected={value.backup}
+              onPress={() => edit({ backup: true })}
+            />
+            <Choice
+              label="Skip that visit"
+              basis={150}
+              selected={!value.backup}
+              onPress={() => edit({ backup: false })}
+            />
+          </Choices>
+        </Section>
+      ) : null}
+      {plan && price ? (
+        <Section title="What you’re agreeing to">
+          <PlanPromise
+            terms={often === 'repeat' ? repeat : weather}
+            total={`${usd(price + (fee ?? 0))}${fee ? `, our ${usd(fee)} fee included` : ''}`}
+            who={worker?.name ?? null}
+            backup={value.backup}
+            zip={place?.zip ?? 'your ZIP code'}
+            skipHours={settings.data?.visit_skip_hours ?? 2}
+          />
+        </Section>
+      ) : null}
       {gate.ready && paying ? (
         <Section title="How you’ll pay">
           <PayWith cards={cards} />
           <Text kind="detail" color="muted">
             Your card is held shortly before the start and charged when the work is done.{' '}
-            {cancelWords(settings.data, book ? value.start : null, zone ?? '')}
+            {cancelWords(settings.data, book && !plan ? value.start : null, zone ?? '')}
           </Text>
         </Section>
       ) : null}
-      {book && value.start ? (
+      {book && !plan && value.start ? (
         <Text kind="strong" color="accent">
           {moment(value.start, zone)}
         </Text>

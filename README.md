@@ -27,6 +27,8 @@ No key is needed for payments. A test build asks how a made-up card should behav
 the bank's approval. Payouts and Pro are pretend too. The real card sheet and store purchase need a development
 build, because Expo Go does not contain them, and the keys listed in `.env.example`.
 
+To make it snow on a weather plan, run `pnpm forecast 48220 snow 3`. Rain, wind, and freeze work too.
+
 To use the app from a real phone, connect it to the same network as your computer.
 
 If image downloads are rate-limited, run `export SUPABASE_INTERNAL_IMAGE_REGISTRY=ghcr.io` first.
@@ -43,6 +45,7 @@ pnpm test:jobs
 pnpm test:trust # ID checks, picture checks, licenses, sharing a job, deleting an account
 pnpm test:staff # the admin console's functions, with a real second factor
 pnpm test:payments # post to payout, extras, stages, refunds, disputes; the ledger must balance
+pnpm test:plans    # repeating and weather jobs, watching someone arrive, notifications
 APP_ENV=development pnpm build:web && APP_ENV=development pnpm export:mobile
 bash scripts/check-fake-guard.sh
 bash scripts/secret-scan.sh

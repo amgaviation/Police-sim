@@ -17,4 +17,6 @@ function signal() {
 export const changed = signal();
 /** Something about the account itself may have changed: its standing, or the terms it is under. */
 export const accountChanged = signal();
+/** Someone on their way moved. Kept apart, because it happens every few seconds. */
+export const spotMoved = signal();
 export const signedOut = signal();

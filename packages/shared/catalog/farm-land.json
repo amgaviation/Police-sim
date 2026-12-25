@@ -21,8 +21,18 @@
           "type": "many",
           "options": ["Horses", "Cattle", "Goats or sheep", "Pigs", "Poultry", "Other"]
         },
-        { "id": "head", "ask": "How many animals?", "type": "number", "unit": "animals" },
-        { "id": "times", "ask": "How many feedings a day?", "type": "number", "unit": "feedings" },
+        {
+          "id": "head",
+          "ask": "How many animals?",
+          "type": "number",
+          "unit": "animals"
+        },
+        {
+          "id": "times",
+          "ask": "How many feedings a day?",
+          "type": "number",
+          "unit": "feedings"
+        },
         {
           "id": "feed",
           "ask": "What are they fed?",
@@ -39,9 +49,22 @@
       "tier": 2,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "days", "ask": "How many days?", "type": "number", "unit": "days" },
-        { "id": "animals", "ask": "What animals are there and how many?", "type": "text" },
-        { "id": "overnight", "ask": "Should they stay overnight?", "type": "yes_no" },
+        {
+          "id": "days",
+          "ask": "How many days?",
+          "type": "number",
+          "unit": "days"
+        },
+        {
+          "id": "animals",
+          "ask": "What animals are there and how many?",
+          "type": "text"
+        },
+        {
+          "id": "overnight",
+          "ask": "Should they stay overnight?",
+          "type": "yes_no"
+        },
         {
           "id": "chores",
           "ask": "What else needs doing?",
@@ -64,15 +87,29 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "stalls", "ask": "How many stalls?", "type": "number", "unit": "stalls" },
+        {
+          "id": "stalls",
+          "ask": "How many stalls?",
+          "type": "number",
+          "unit": "stalls"
+        },
         {
           "id": "bedding",
           "ask": "What bedding do you use?",
           "type": "one",
           "options": ["Shavings", "Straw", "Pellets", "Other"]
         },
-        { "id": "turned", "ask": "Will the animals be out of the stalls?", "type": "yes_no" },
-        { "id": "distance", "ask": "How far is the manure pile?", "type": "number", "unit": "feet" }
+        {
+          "id": "turned",
+          "ask": "Will the animals be out of the stalls?",
+          "type": "yes_no"
+        },
+        {
+          "id": "distance",
+          "ask": "How far is the manure pile?",
+          "type": "number",
+          "unit": "feet"
+        }
       ],
       "photos": ["One of the stalls", "The manure pile"]
     },
@@ -83,15 +120,28 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "birds", "ask": "How many birds?", "type": "number", "unit": "birds" },
+        {
+          "id": "birds",
+          "ask": "How many birds?",
+          "type": "number",
+          "unit": "birds"
+        },
         {
           "id": "last",
           "ask": "When was it last cleaned out?",
           "type": "one",
           "options": ["This month", "Within 6 months", "Longer ago"]
         },
-        { "id": "standup", "ask": "Can a person stand up inside?", "type": "yes_no" },
-        { "id": "bedding", "ask": "Is fresh bedding on hand?", "type": "yes_no" }
+        {
+          "id": "standup",
+          "ask": "Can a person stand up inside?",
+          "type": "yes_no"
+        },
+        {
+          "id": "bedding",
+          "ask": "Is fresh bedding on hand?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The inside of the coop"]
     },
@@ -108,14 +158,23 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "birds", "ask": "How many chickens?", "type": "number", "unit": "chickens" },
+        {
+          "id": "birds",
+          "ask": "How many chickens?",
+          "type": "number",
+          "unit": "chickens"
+        },
         {
           "id": "times",
           "ask": "When do they need a visit?",
           "type": "many",
           "options": ["Morning", "Midday", "Dusk"]
         },
-        { "id": "door", "ask": "Is there an automatic coop door?", "type": "yes_no" },
+        {
+          "id": "door",
+          "ask": "Is there an automatic coop door?",
+          "type": "yes_no"
+        },
         {
           "id": "eggs",
           "ask": "What about the eggs?",
@@ -138,14 +197,24 @@
           "type": "one",
           "options": ["Goats", "Cows", "Sheep"]
         },
-        { "id": "head", "ask": "How many?", "type": "number", "unit": "animals" },
+        {
+          "id": "head",
+          "ask": "How many?",
+          "type": "number",
+          "unit": "animals"
+        },
         {
           "id": "how",
           "ask": "How do you milk?",
           "type": "one",
           "options": ["By hand", "Machine"]
         },
-        { "id": "times", "ask": "How many times a day?", "type": "number", "unit": "milkings" }
+        {
+          "id": "times",
+          "ask": "How many times a day?",
+          "type": "number",
+          "unit": "milkings"
+        }
       ],
       "photos": ["The milking area"]
     },
@@ -161,15 +230,29 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "troughs", "ask": "How many troughs?", "type": "number", "unit": "troughs" },
-        { "id": "gallons", "ask": "How big is the largest?", "type": "number", "unit": "gallons" },
+        {
+          "id": "troughs",
+          "ask": "How many troughs?",
+          "type": "number",
+          "unit": "troughs"
+        },
+        {
+          "id": "gallons",
+          "ask": "How big is the largest?",
+          "type": "number",
+          "unit": "gallons"
+        },
         {
           "id": "water",
           "ask": "How do they get filled?",
           "type": "one",
           "options": ["Hose", "Automatic valve", "Hauled water"]
         },
-        { "id": "ice", "ask": "Do they ice over in winter?", "type": "yes_no" }
+        {
+          "id": "ice",
+          "ask": "Do they ice over in winter?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Each trough and its water source"]
     },
@@ -186,7 +269,12 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "horses", "ask": "How many horses?", "type": "number", "unit": "horses" },
+        {
+          "id": "horses",
+          "ask": "How many horses?",
+          "type": "number",
+          "unit": "horses"
+        },
         {
           "id": "work",
           "ask": "What do they need?",
@@ -215,14 +303,23 @@
           "type": "one",
           "options": ["Horse", "Donkey or mule", "Goat", "Sheep", "Other"]
         },
-        { "id": "head", "ask": "How many?", "type": "number", "unit": "animals" },
+        {
+          "id": "head",
+          "ask": "How many?",
+          "type": "number",
+          "unit": "animals"
+        },
         {
           "id": "job",
           "ask": "What do they need?",
           "type": "one",
           "options": ["Trim", "Front shoes", "All four shoes", "Not sure"]
         },
-        { "id": "stands", "ask": "Do they stand quietly?", "type": "yes_no" }
+        {
+          "id": "stands",
+          "ask": "Do they stand quietly?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The hooves from the side"]
     },
@@ -239,9 +336,22 @@
           "type": "one",
           "options": ["Sheep", "Alpacas", "Llamas", "Goats"]
         },
-        { "id": "head", "ask": "How many?", "type": "number", "unit": "animals" },
-        { "id": "penned", "ask": "Will they be penned and dry?", "type": "yes_no" },
-        { "id": "fleece", "ask": "Do you want to keep the fleece?", "type": "yes_no" }
+        {
+          "id": "head",
+          "ask": "How many?",
+          "type": "number",
+          "unit": "animals"
+        },
+        {
+          "id": "penned",
+          "ask": "Will they be penned and dry?",
+          "type": "yes_no"
+        },
+        {
+          "id": "fleece",
+          "ask": "Do you want to keep the fleece?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The animals", "The pen or shearing area"]
     },
@@ -258,10 +368,27 @@
       "tier": 2,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "animals", "ask": "What animals and how many?", "type": "text" },
-        { "id": "miles", "ask": "About how far?", "type": "number", "unit": "miles" },
-        { "id": "load", "ask": "Do they load easily?", "type": "yes_no" },
-        { "id": "trailer", "ask": "Do you have a trailer they can use?", "type": "yes_no" }
+        {
+          "id": "animals",
+          "ask": "What animals and how many?",
+          "type": "text"
+        },
+        {
+          "id": "miles",
+          "ask": "About how far?",
+          "type": "number",
+          "unit": "miles"
+        },
+        {
+          "id": "load",
+          "ask": "Do they load easily?",
+          "type": "yes_no"
+        },
+        {
+          "id": "trailer",
+          "ask": "Do you have a trailer they can use?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The animals", "The loading area"]
     },
@@ -278,15 +405,28 @@
       "tier": 2,
       "pricing": ["hourly", "offers"],
       "questions": [
-        { "id": "animals", "ask": "What animals and how many?", "type": "text" },
+        {
+          "id": "animals",
+          "ask": "What animals and how many?",
+          "type": "text"
+        },
         {
           "id": "now",
           "ask": "Where are they now?",
           "type": "one",
           "options": ["In a pasture", "Loose off the property", "In a pen"]
         },
-        { "id": "acres", "ask": "How big is the area?", "type": "number", "unit": "acres" },
-        { "id": "pens", "ask": "Are there pens or a chute ready?", "type": "yes_no" }
+        {
+          "id": "acres",
+          "ask": "How big is the area?",
+          "type": "number",
+          "unit": "acres"
+        },
+        {
+          "id": "pens",
+          "ask": "Are there pens or a chute ready?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The pasture and pens"]
     },
@@ -297,14 +437,23 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit", "offers"],
       "questions": [
-        { "id": "hives", "ask": "How many hives?", "type": "number", "unit": "hives" },
+        {
+          "id": "hives",
+          "ask": "How many hives?",
+          "type": "number",
+          "unit": "hives"
+        },
         {
           "id": "tasks",
           "ask": "What do you need?",
           "type": "many",
           "options": ["Inspection", "Feeding", "Honey harvest", "Winter prep", "Not sure"]
         },
-        { "id": "gear", "ask": "Do you have a suit and smoker?", "type": "yes_no" }
+        {
+          "id": "gear",
+          "ask": "Do you have a suit and smoker?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The hives from a safe distance"]
     },
@@ -322,7 +471,12 @@
           "type": "one",
           "options": ["Tree or bush", "Wall or roof", "Shed or box", "Ground"]
         },
-        { "id": "height", "ask": "How high up are they?", "type": "number", "unit": "feet" },
+        {
+          "id": "height",
+          "ask": "How high up are they?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "since",
           "ask": "How long have they been there?",
@@ -351,14 +505,23 @@
           "type": "one",
           "options": ["Barbed wire", "Woven wire", "Board", "Pipe", "High tensile"]
         },
-        { "id": "length", "ask": "About how much is damaged?", "type": "number", "unit": "feet" },
+        {
+          "id": "length",
+          "ask": "About how much is damaged?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "posts",
           "ask": "How many posts need replacing?",
           "type": "number",
           "unit": "posts"
         },
-        { "id": "animals", "ask": "Are animals in that field now?", "type": "yes_no" }
+        {
+          "id": "animals",
+          "ask": "Are animals in that field now?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The damaged fence"]
     },
@@ -386,7 +549,12 @@
           "type": "one",
           "options": ["No shock", "Weak shock", "Wire is down", "Not sure"]
         },
-        { "id": "length", "ask": "About how long is the fence?", "type": "number", "unit": "feet" }
+        {
+          "id": "length",
+          "ask": "About how long is the fence?",
+          "type": "number",
+          "unit": "feet"
+        }
       ],
       "photos": ["The charger", "Any broken wire"]
     },
@@ -398,7 +566,12 @@
       "trade": "general_contracting",
       "pricing": ["offers"],
       "questions": [
-        { "id": "length", "ask": "How many feet of fence?", "type": "number", "unit": "feet" },
+        {
+          "id": "length",
+          "ask": "How many feet of fence?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "for",
           "ask": "What does it need to hold?",
@@ -427,14 +600,23 @@
       "tier": 1,
       "pricing": ["fixed", "hourly", "offers"],
       "questions": [
-        { "id": "length", "ask": "About how many feet?", "type": "number", "unit": "feet" },
+        {
+          "id": "length",
+          "ask": "About how many feet?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "posts",
           "ask": "What are the posts?",
           "type": "one",
           "options": ["Wood", "Steel", "Set in concrete", "Mixed"]
         },
-        { "id": "grown", "ask": "Is brush grown into it?", "type": "yes_no" },
+        {
+          "id": "grown",
+          "ask": "Is brush grown into it?",
+          "type": "yes_no"
+        },
         {
           "id": "scrap",
           "ask": "What about the old material?",
@@ -457,9 +639,24 @@
       "tier": 1,
       "pricing": ["fixed", "hourly", "offers"],
       "questions": [
-        { "id": "holes", "ask": "How many holes?", "type": "number", "unit": "holes" },
-        { "id": "deep", "ask": "How deep?", "type": "number", "unit": "inches" },
-        { "id": "wide", "ask": "How wide?", "type": "number", "unit": "inches" },
+        {
+          "id": "holes",
+          "ask": "How many holes?",
+          "type": "number",
+          "unit": "holes"
+        },
+        {
+          "id": "deep",
+          "ask": "How deep?",
+          "type": "number",
+          "unit": "inches"
+        },
+        {
+          "id": "wide",
+          "ask": "How wide?",
+          "type": "number",
+          "unit": "inches"
+        },
         {
           "id": "soil",
           "ask": "What is the soil like?",
@@ -483,7 +680,12 @@
       "tier": 1,
       "pricing": ["hourly", "offers"],
       "questions": [
-        { "id": "acres", "ask": "About how many acres?", "type": "number", "unit": "acres" },
+        {
+          "id": "acres",
+          "ask": "About how many acres?",
+          "type": "number",
+          "unit": "acres"
+        },
         {
           "id": "thick",
           "ask": "How thick are the biggest stems?",
@@ -518,15 +720,30 @@
       "tier": 1,
       "pricing": ["fixed", "hourly", "per_visit", "offers"],
       "questions": [
-        { "id": "acres", "ask": "How many acres?", "type": "number", "unit": "acres" },
-        { "id": "height", "ask": "How tall is the growth?", "type": "number", "unit": "feet" },
+        {
+          "id": "acres",
+          "ask": "How many acres?",
+          "type": "number",
+          "unit": "acres"
+        },
+        {
+          "id": "height",
+          "ask": "How tall is the growth?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "hazards",
           "ask": "What is in the field?",
           "type": "many",
           "options": ["Rocks", "Stumps", "Ditches", "Steep slopes", "Wet spots", "None"]
         },
-        { "id": "gate", "ask": "How wide is the gate?", "type": "number", "unit": "feet" }
+        {
+          "id": "gate",
+          "ask": "How wide is the gate?",
+          "type": "number",
+          "unit": "feet"
+        }
       ],
       "photos": ["The field from the gate"]
     },
@@ -543,7 +760,12 @@
       "tier": 1,
       "pricing": ["offers"],
       "questions": [
-        { "id": "acres", "ask": "How many acres?", "type": "number", "unit": "acres" },
+        {
+          "id": "acres",
+          "ask": "How many acres?",
+          "type": "number",
+          "unit": "acres"
+        },
         {
           "id": "bales",
           "ask": "What kind of bales?",
@@ -556,7 +778,11 @@
           "type": "one",
           "options": ["Pay for all of it", "Share the hay", "They keep it", "Not sure"]
         },
-        { "id": "grass", "ask": "What is growing there?", "type": "text" }
+        {
+          "id": "grass",
+          "ask": "What is growing there?",
+          "type": "text"
+        }
       ],
       "photos": ["The hay field"]
     },
@@ -567,7 +793,12 @@
       "tier": 1,
       "pricing": ["fixed", "hourly", "offers"],
       "questions": [
-        { "id": "bales", "ask": "How many bales?", "type": "number", "unit": "bales" },
+        {
+          "id": "bales",
+          "ask": "How many bales?",
+          "type": "number",
+          "unit": "bales"
+        },
         {
           "id": "weight",
           "ask": "About how much does each weigh?",
@@ -580,7 +811,11 @@
           "type": "one",
           "options": ["Ground floor", "Loft", "Trailer"]
         },
-        { "id": "elevator", "ask": "Is there a hay elevator or loader?", "type": "yes_no" }
+        {
+          "id": "elevator",
+          "ask": "Is there a hay elevator or loader?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The bales", "The place to stack them"]
     },
@@ -597,15 +832,28 @@
       "tier": 1,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "size", "ask": "About how big is the plot?", "type": "text" },
+        {
+          "id": "size",
+          "ask": "About how big is the plot?",
+          "type": "text"
+        },
         {
           "id": "now",
           "ask": "What is there now?",
           "type": "one",
           "options": ["Old garden", "Grass", "Weeds", "Bare dirt"]
         },
-        { "id": "add", "ask": "Should they mix in compost or manure?", "type": "yes_no" },
-        { "id": "gate", "ask": "How wide is the way in?", "type": "number", "unit": "feet" }
+        {
+          "id": "add",
+          "ask": "Should they mix in compost or manure?",
+          "type": "yes_no"
+        },
+        {
+          "id": "gate",
+          "ask": "How wide is the way in?",
+          "type": "number",
+          "unit": "feet"
+        }
       ],
       "photos": ["The plot and the way in"]
     },
@@ -623,15 +871,28 @@
       "tier": 1,
       "pricing": ["hourly", "offers"],
       "questions": [
-        { "id": "acres", "ask": "How many acres?", "type": "number", "unit": "acres" },
+        {
+          "id": "acres",
+          "ask": "How many acres?",
+          "type": "number",
+          "unit": "acres"
+        },
         {
           "id": "work",
           "ask": "What work is needed?",
           "type": "many",
           "options": ["Plow", "Disc", "Seed", "Drag smooth", "Not sure"]
         },
-        { "id": "crop", "ask": "What will grow there?", "type": "text" },
-        { "id": "seed", "ask": "Do you have the seed?", "type": "yes_no" }
+        {
+          "id": "crop",
+          "ask": "What will grow there?",
+          "type": "text"
+        },
+        {
+          "id": "seed",
+          "ask": "Do you have the seed?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The field"]
     },
@@ -659,7 +920,11 @@
           "type": "number",
           "unit": "acres"
         },
-        { "id": "spreader", "ask": "Do you have a spreader?", "type": "yes_no" },
+        {
+          "id": "spreader",
+          "ask": "Do you have a spreader?",
+          "type": "yes_no"
+        },
         {
           "id": "water",
           "ask": "Is there a well, creek, or pond near the field?",
@@ -681,15 +946,28 @@
       "tier": 1,
       "pricing": ["hourly", "offers"],
       "questions": [
-        { "id": "crop", "ask": "What is being picked?", "type": "text" },
+        {
+          "id": "crop",
+          "ask": "What is being picked?",
+          "type": "text"
+        },
         {
           "id": "workers",
           "ask": "How many people do you need?",
           "type": "number",
           "unit": "people"
         },
-        { "id": "hours", "ask": "How many hours a day?", "type": "number", "unit": "hours" },
-        { "id": "pack", "ask": "Should they wash or pack it too?", "type": "yes_no" }
+        {
+          "id": "hours",
+          "ask": "How many hours a day?",
+          "type": "number",
+          "unit": "hours"
+        },
+        {
+          "id": "pack",
+          "ask": "Should they wash or pack it too?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The rows or trees to harvest"]
     },
@@ -700,14 +978,23 @@
       "tier": 1,
       "pricing": ["fixed", "hourly", "offers"],
       "questions": [
-        { "id": "cords", "ask": "About how many cords?", "type": "number", "unit": "cords" },
+        {
+          "id": "cords",
+          "ask": "About how many cords?",
+          "type": "number",
+          "unit": "cords"
+        },
         {
           "id": "now",
           "ask": "What shape is the wood in?",
           "type": "one",
           "options": ["Cut to length", "Long logs", "Already split"]
         },
-        { "id": "splitter", "ask": "Do you have a splitter?", "type": "yes_no" },
+        {
+          "id": "splitter",
+          "ask": "Do you have a splitter?",
+          "type": "yes_no"
+        },
         {
           "id": "distance",
           "ask": "How far away should it be stacked?",
@@ -731,14 +1018,23 @@
       "trade": "general_contracting",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "length", "ask": "How long is it?", "type": "number", "unit": "feet" },
+        {
+          "id": "length",
+          "ask": "How long is it?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "problem",
           "ask": "What is wrong?",
           "type": "many",
           "options": ["Potholes", "Ruts", "Washouts", "Water runs down it", "Thin gravel"]
         },
-        { "id": "gravel", "ask": "Do you need more gravel brought in?", "type": "yes_no" }
+        {
+          "id": "gravel",
+          "ask": "Do you need more gravel brought in?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The worst spots", "The whole length"]
     },
@@ -762,8 +1058,16 @@
           "type": "one",
           "options": ["Pond", "Trench", "Building pad", "Ditch", "Other"]
         },
-        { "id": "size", "ask": "How long, wide, and deep?", "type": "text" },
-        { "id": "marked", "ask": "Have buried lines been marked?", "type": "yes_no" },
+        {
+          "id": "size",
+          "ask": "How long, wide, and deep?",
+          "type": "text"
+        },
+        {
+          "id": "marked",
+          "ask": "Have buried lines been marked?",
+          "type": "yes_no"
+        },
         {
           "id": "soil",
           "ask": "What about the extra dirt?",
@@ -787,10 +1091,27 @@
       "trade": "pest_control",
       "pricing": ["fixed", "per_visit", "offers"],
       "questions": [
-        { "id": "weeds", "ask": "What weeds or brush, if you know?", "type": "text" },
-        { "id": "acres", "ask": "How many acres?", "type": "number", "unit": "acres" },
-        { "id": "grazing", "ask": "Are animals grazing there now?", "type": "yes_no" },
-        { "id": "organic", "ask": "Do you or a neighbor grow organic crops?", "type": "yes_no" }
+        {
+          "id": "weeds",
+          "ask": "What weeds or brush, if you know?",
+          "type": "text"
+        },
+        {
+          "id": "acres",
+          "ask": "How many acres?",
+          "type": "number",
+          "unit": "acres"
+        },
+        {
+          "id": "grazing",
+          "ask": "Are animals grazing there now?",
+          "type": "yes_no"
+        },
+        {
+          "id": "organic",
+          "ask": "Do you or a neighbor grow organic crops?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The weeds up close", "The pasture"]
     },
@@ -820,8 +1141,17 @@
           "type": "number",
           "unit": "holes"
         },
-        { "id": "acres", "ask": "How big is the area?", "type": "number", "unit": "acres" },
-        { "id": "pets", "ask": "Are there pets or livestock in the area?", "type": "yes_no" }
+        {
+          "id": "acres",
+          "ask": "How big is the area?",
+          "type": "number",
+          "unit": "acres"
+        },
+        {
+          "id": "pets",
+          "ask": "Are there pets or livestock in the area?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The holes or mounds"]
     },
@@ -839,8 +1169,16 @@
           "type": "one",
           "options": ["Home", "Livestock", "Irrigation", "Several uses"]
         },
-        { "id": "existing", "ask": "Is there a well on the land now?", "type": "yes_no" },
-        { "id": "neighbors", "ask": "Do you know how deep nearby wells are?", "type": "yes_no" },
+        {
+          "id": "existing",
+          "ask": "Is there a well on the land now?",
+          "type": "yes_no"
+        },
+        {
+          "id": "neighbors",
+          "ask": "Do you know how deep nearby wells are?",
+          "type": "yes_no"
+        },
         {
           "id": "access",
           "ask": "Can a large drill truck reach the spot?",
@@ -888,7 +1226,11 @@
           "type": "number",
           "unit": "years"
         },
-        { "id": "breaker", "ask": "Has the breaker tripped?", "type": "yes_no" }
+        {
+          "id": "breaker",
+          "ask": "Has the breaker tripped?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The well head", "The pressure tank and gauge"]
     },
@@ -918,7 +1260,11 @@
           "type": "many",
           "options": ["Smell", "Color", "Taste", "After a flood", "Nothing, just checking"]
         },
-        { "id": "sale", "ask": "Is this for a home sale?", "type": "yes_no" }
+        {
+          "id": "sale",
+          "ask": "Is this for a home sale?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The well head and cap"]
     },
@@ -948,8 +1294,16 @@
           "type": "one",
           "options": ["Within 3 years", "Longer ago", "Never", "Not sure"]
         },
-        { "id": "lid", "ask": "Is the lid uncovered and easy to find?", "type": "yes_no" },
-        { "id": "backup", "ask": "Is anything backing up inside?", "type": "yes_no" }
+        {
+          "id": "lid",
+          "ask": "Is the lid uncovered and easy to find?",
+          "type": "yes_no"
+        },
+        {
+          "id": "backup",
+          "ask": "Is anything backing up inside?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The tank lid or where you think it is"]
     },
@@ -976,7 +1330,8 @@
           "id": "bedrooms",
           "ask": "How many bedrooms does the home have?",
           "type": "number",
-          "unit": "bedrooms"
+          "unit": "bedrooms",
+          "from": "home.bedrooms"
         },
         {
           "id": "map",
@@ -1012,7 +1367,11 @@
           "type": "number",
           "unit": "years"
         },
-        { "id": "pumped", "ask": "Has it been pumped in the last year?", "type": "yes_no" }
+        {
+          "id": "pumped",
+          "ask": "Has it been pumped in the last year?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The wet or damaged area", "The tank lid or alarm box"]
     },
@@ -1028,7 +1387,8 @@
           "id": "bedrooms",
           "ask": "How many bedrooms will it serve?",
           "type": "number",
-          "unit": "bedrooms"
+          "unit": "bedrooms",
+          "from": "home.bedrooms"
         },
         {
           "id": "job",
@@ -1059,7 +1419,12 @@
       "trade": "land_survey",
       "pricing": ["offers"],
       "questions": [
-        { "id": "acres", "ask": "How many acres?", "type": "number", "unit": "acres" },
+        {
+          "id": "acres",
+          "ask": "How many acres?",
+          "type": "number",
+          "unit": "acres"
+        },
         {
           "id": "why",
           "ask": "What is it for?",
@@ -1095,7 +1460,12 @@
       "trade": "land_survey",
       "pricing": ["offers"],
       "questions": [
-        { "id": "acres", "ask": "How many acres need mapping?", "type": "number", "unit": "acres" },
+        {
+          "id": "acres",
+          "ask": "How many acres need mapping?",
+          "type": "number",
+          "unit": "acres"
+        },
         {
           "id": "for",
           "ask": "What will you use it for?",

@@ -27,6 +27,9 @@ interface Saved {
   /** The job someone started posting and has not finished. */
   draft: DraftNote | null;
   noteDraft: (draft: DraftNote | null) => void;
+  /** A code from an invite link someone opened before joining. */
+  invite: string | null;
+  keepInvite: (code: string | null) => void;
 }
 
 /** The next person on this phone must not see the last one's drafts. */
@@ -49,6 +52,7 @@ interface Prefs {
   zip: string | null;
   working: boolean;
   draft: DraftNote | null;
+  invite: string | null;
 }
 
 export function SavedProvider({ children }: { children: ReactNode }) {
@@ -57,6 +61,7 @@ export function SavedProvider({ children }: { children: ReactNode }) {
     zip: null,
     working: false,
     draft: null,
+    invite: null,
   });
   useEffect(() => {
     void AsyncStorage.getItem('prefs')
@@ -85,6 +90,7 @@ export function SavedProvider({ children }: { children: ReactNode }) {
     [change],
   );
   const noteDraft = useCallback((draft: DraftNote | null) => change({ draft }), [change]);
+  const keepInvite = useCallback((invite: string | null) => change({ invite }), [change]);
   return (
     <Context
       value={{
@@ -92,6 +98,7 @@ export function SavedProvider({ children }: { children: ReactNode }) {
         setZip: (zip) => change({ zip }),
         setWorking: (working) => change({ working }),
         noteDraft,
+        keepInvite,
       }}
     >
       {children}

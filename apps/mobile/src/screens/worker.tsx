@@ -1,12 +1,18 @@
 import { iconSize, space } from '@illdoit/shared';
 import { useRouter } from 'expo-router';
 import Flag from 'lucide-react-native/icons/flag';
+import Heart from 'lucide-react-native/icons/heart';
+import HeartOff from 'lucide-react-native/icons/heart-off';
 import ShieldCheck from 'lucide-react-native/icons/shield-check';
+import { useState } from 'react';
 import { View } from 'react-native';
+import { useAct } from '@/lib/act';
 import { ask, rows } from '@/lib/ask';
 import { backend } from '@/lib/backend';
+import { changed } from '@/lib/changes';
 import { useGate } from '@/lib/gate';
 import { useLoad } from '@/lib/load';
+import { usePeople } from '@/lib/people';
 import { useSaved } from '@/lib/saved';
 import { monthDay } from '@/lib/time';
 import { count, rateWords, within } from '@/lib/words';
@@ -25,6 +31,10 @@ export function WorkerScreen({ id, service }: { id: string; service?: string | u
   const router = useRouter();
   const gate = useGate();
   const { zip } = useSaved();
+  const people = usePeople(gate.me);
+  const { act, problem: refused } = useAct();
+  // Shown at once. The server hears about it right after.
+  const [kept, setKept] = useState<boolean>();
   const { data, problem, again } = useLoad(
     `worker:${id}:${zip ?? ''}:${gate.me ?? ''}`,
     async () => {
@@ -77,6 +87,27 @@ export function WorkerScreen({ id, service }: { id: string; service?: string | u
   const stars = page.stars as number | null;
   const miles = page.miles as number | null;
   const self = gate.me === id;
+  const saved = kept ?? people.data?.some((p) => p.worker_id === id && p.saved) ?? false;
+  const keep = () => {
+    if (!gate.me) {
+      gate.pass();
+      return;
+    }
+    setKept(!saved);
+    void act('keep', () =>
+      saved
+        ? rows(backend.from('favorites').delete().eq('worker_id', id).select('worker_id'))
+        : rows(
+            backend
+              .from('favorites')
+              .upsert({ worker_id: id }, { ignoreDuplicates: true })
+              .select('worker_id'),
+          ),
+    ).then((ok) => {
+      if (ok) changed.tell();
+      else setKept(saved);
+    });
+  };
   // The service they came for goes first and gets the main button.
   const sorted = [...rates].sort(
     (a, b) => Number(b.service_id === service) - Number(a.service_id === service),
@@ -123,6 +154,21 @@ export function WorkerScreen({ id, service }: { id: string; service?: string | u
           )}
         </View>
       </View>
+      {self ? null : (
+        <Button
+          small
+          kind="secondary"
+          icon={saved ? HeartOff : Heart}
+          label={saved ? 'Saved. Take off your list' : 'Save for next time'}
+          say={saved ? `Take ${page.name} off your list` : `Save ${page.name} for next time`}
+          onPress={keep}
+        />
+      )}
+      {refused ? (
+        <Text color="danger" announce={refused}>
+          {refused}
+        </Text>
+      ) : null}
       {page.about ? <Text>{page.about}</Text> : null}
       {page.id_checked ? (
         <View style={{ flexDirection: 'row', gap: space.s, alignItems: 'center' }}>

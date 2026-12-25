@@ -15,8 +15,17 @@
       "trade": "electrical",
       "pricing": ["fixed", "hourly", "offers"],
       "questions": [
-        { "id": "count", "ask": "How many outlets are dead?", "type": "number", "unit": "outlets" },
-        { "id": "reset", "ask": "Have you tried the breaker and reset button?", "type": "yes_no" },
+        {
+          "id": "count",
+          "ask": "How many outlets are dead?",
+          "type": "number",
+          "unit": "outlets"
+        },
+        {
+          "id": "reset",
+          "ask": "Have you tried the breaker and reset button?",
+          "type": "yes_no"
+        },
         {
           "id": "after",
           "ask": "Did it stop after something happened?",
@@ -40,8 +49,18 @@
       "trade": "electrical",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "outlets", "ask": "How many outlets?", "type": "number", "unit": "outlets" },
-        { "id": "switches", "ask": "How many switches?", "type": "number", "unit": "switches" },
+        {
+          "id": "outlets",
+          "ask": "How many outlets?",
+          "type": "number",
+          "unit": "outlets"
+        },
+        {
+          "id": "switches",
+          "ask": "How many switches?",
+          "type": "number",
+          "unit": "switches"
+        },
         {
           "id": "style",
           "ask": "What do you want put in?",
@@ -59,14 +78,23 @@
       "trade": "electrical",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "count", "ask": "How many new outlets?", "type": "number", "unit": "outlets" },
+        {
+          "id": "count",
+          "ask": "How many new outlets?",
+          "type": "number",
+          "unit": "outlets"
+        },
         {
           "id": "spot",
           "ask": "Where will they go?",
           "type": "many",
           "options": ["Inside wall", "Outside wall", "Garage", "Floor", "Kitchen island"]
         },
-        { "id": "near", "ask": "Is there a working outlet nearby?", "type": "yes_no" }
+        {
+          "id": "near",
+          "ask": "Is there a working outlet nearby?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The wall where the outlet should go"]
     },
@@ -89,7 +117,12 @@
           "type": "many",
           "options": ["Bathroom", "Kitchen", "Garage", "Outdoors", "Laundry"]
         },
-        { "id": "count", "ask": "How many outlets need it?", "type": "number", "unit": "outlets" },
+        {
+          "id": "count",
+          "ask": "How many outlets need it?",
+          "type": "number",
+          "unit": "outlets"
+        },
         {
           "id": "now",
           "ask": "What is there now?",
@@ -125,7 +158,11 @@
           "type": "number",
           "unit": "feet"
         },
-        { "id": "plug", "ask": "Do you know the plug shape or amps?", "type": "text" }
+        {
+          "id": "plug",
+          "ask": "Do you know the plug shape or amps?",
+          "type": "text"
+        }
       ],
       "photos": ["The breaker panel with the door open", "The plug or label on the machine"]
     },
@@ -165,14 +202,23 @@
       "trade": "electrical",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "count", "ask": "How many dimmers?", "type": "number", "unit": "dimmers" },
+        {
+          "id": "count",
+          "ask": "How many dimmers?",
+          "type": "number",
+          "unit": "dimmers"
+        },
         {
           "id": "bulbs",
           "ask": "What bulbs are in the lights?",
           "type": "one",
           "options": ["LED", "Older bulbs", "Not sure"]
         },
-        { "id": "ways", "ask": "Do two switches control the light?", "type": "yes_no" }
+        {
+          "id": "ways",
+          "ask": "Do two switches control the light?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The switch now", "The light it runs"]
     },
@@ -190,15 +236,29 @@
       "trade": "electrical",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "count", "ask": "How many fixtures?", "type": "number", "unit": "fixtures" },
+        {
+          "id": "count",
+          "ask": "How many fixtures?",
+          "type": "number",
+          "unit": "fixtures"
+        },
         {
           "id": "where",
           "ask": "Where do they go?",
           "type": "many",
           "options": ["Ceiling", "Bathroom vanity", "Over an island", "Hallway or stairs"]
         },
-        { "id": "height", "ask": "How high is the ceiling?", "type": "number", "unit": "feet" },
-        { "id": "have", "ask": "Do you have the new fixtures?", "type": "yes_no" }
+        {
+          "id": "height",
+          "ask": "How high is the ceiling?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "have",
+          "ask": "Do you have the new fixtures?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The current fixture", "The new fixture or its box"]
     },
@@ -221,8 +281,17 @@
           "type": "one",
           "options": ["Under 50 pounds", "50 pounds or more", "Not sure"]
         },
-        { "id": "height", "ask": "How high will it hang?", "type": "number", "unit": "feet" },
-        { "id": "assembled", "ask": "Does it need to be put together?", "type": "yes_no" }
+        {
+          "id": "height",
+          "ask": "How high will it hang?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "assembled",
+          "ask": "Does it need to be put together?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The ceiling where it will hang", "The chandelier"]
     },
@@ -234,14 +303,23 @@
       "trade": "electrical",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "count", "ask": "How many lights?", "type": "number", "unit": "lights" },
+        {
+          "id": "count",
+          "ask": "How many lights?",
+          "type": "number",
+          "unit": "lights"
+        },
         {
           "id": "above",
           "ask": "What is above the ceiling?",
           "type": "one",
           "options": ["Attic", "Another floor", "Flat roof", "Not sure"]
         },
-        { "id": "now", "ask": "Is there a ceiling light there now?", "type": "yes_no" }
+        {
+          "id": "now",
+          "ask": "Is there a ceiling light there now?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The whole ceiling"]
     },
@@ -258,14 +336,23 @@
       "trade": "electrical",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "length", "ask": "How many feet of cabinets?", "type": "number", "unit": "feet" },
+        {
+          "id": "length",
+          "ask": "How many feet of cabinets?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "power",
           "ask": "How should they be powered?",
           "type": "one",
           "options": ["Wired to a switch", "Plugged in", "Need advice"]
         },
-        { "id": "have", "ask": "Do you have the lights?", "type": "yes_no" }
+        {
+          "id": "have",
+          "ask": "Do you have the lights?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The underside of the cabinets and the counter"]
     },
@@ -322,9 +409,22 @@
           "type": "one",
           "options": ["A fan", "A light", "Nothing"]
         },
-        { "id": "height", "ask": "How high is the ceiling?", "type": "number", "unit": "feet" },
-        { "id": "slope", "ask": "Is the ceiling sloped?", "type": "yes_no" },
-        { "id": "have", "ask": "Do you have the fan?", "type": "yes_no" }
+        {
+          "id": "height",
+          "ask": "How high is the ceiling?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "slope",
+          "ask": "Is the ceiling sloped?",
+          "type": "yes_no"
+        },
+        {
+          "id": "have",
+          "ask": "Do you have the fan?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The ceiling where the fan goes", "The fan or its box"]
     },
@@ -354,7 +454,12 @@
             "Remote or chain is broken"
           ]
         },
-        { "id": "height", "ask": "How high is the fan?", "type": "number", "unit": "feet" },
+        {
+          "id": "height",
+          "ask": "How high is the fan?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "control",
           "ask": "How is it controlled?",
@@ -377,7 +482,11 @@
       "trade": "electrical",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "now", "ask": "Is there a fan there now?", "type": "yes_no" },
+        {
+          "id": "now",
+          "ask": "Is there a fan there now?",
+          "type": "yes_no"
+        },
         {
           "id": "vent",
           "ask": "Where does it blow the air?",
@@ -412,7 +521,11 @@
           "type": "one",
           "options": ["Right away", "When something runs", "Randomly"]
         },
-        { "id": "runs", "ask": "What is on that circuit?", "type": "text" },
+        {
+          "id": "runs",
+          "ask": "What is on that circuit?",
+          "type": "text"
+        },
         {
           "id": "type",
           "ask": "Does the breaker have a test button?",
@@ -475,7 +588,11 @@
       "trade": "electrical",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "for", "ask": "What is the circuit for?", "type": "text" },
+        {
+          "id": "for",
+          "ask": "What is the circuit for?",
+          "type": "text"
+        },
         {
           "id": "open",
           "ask": "Are there empty slots in the panel?",
@@ -504,7 +621,11 @@
       "trade": "electrical",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "have", "ask": "Do you have the charger?", "type": "yes_no" },
+        {
+          "id": "have",
+          "ask": "Do you have the charger?",
+          "type": "yes_no"
+        },
         {
           "id": "spot",
           "ask": "Where will the car park?",
@@ -551,7 +672,11 @@
           "type": "one",
           "options": ["Natural gas", "Propane", "Diesel", "Not sure"]
         },
-        { "id": "have", "ask": "Do you own the generator already?", "type": "yes_no" }
+        {
+          "id": "have",
+          "ask": "Do you own the generator already?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The spot outside for it", "The electric and gas meters"]
     },
@@ -618,7 +743,11 @@
           "type": "one",
           "options": ["Yes", "No", "Not sure"]
         },
-        { "id": "video", "ask": "Is it a video doorbell?", "type": "yes_no" }
+        {
+          "id": "video",
+          "ask": "Is it a video doorbell?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The doorbell button", "The chime box inside"]
     },
@@ -636,7 +765,12 @@
       "trade": "electrical",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "count", "ask": "How many lights?", "type": "number", "unit": "lights" },
+        {
+          "id": "count",
+          "ask": "How many lights?",
+          "type": "number",
+          "unit": "lights"
+        },
         {
           "id": "wire",
           "ask": "Is there wiring at each spot?",
@@ -660,14 +794,23 @@
       "trade": "electrical",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "count", "ask": "About how many lights?", "type": "number", "unit": "lights" },
+        {
+          "id": "count",
+          "ask": "About how many lights?",
+          "type": "number",
+          "unit": "lights"
+        },
         {
           "id": "areas",
           "ask": "What should be lit?",
           "type": "many",
           "options": ["Path", "Trees", "House front", "Patio or deck", "Steps"]
         },
-        { "id": "outlet", "ask": "Is there an outdoor outlet?", "type": "yes_no" }
+        {
+          "id": "outlet",
+          "ask": "Is there an outdoor outlet?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The yard areas to light"]
     },
@@ -684,7 +827,12 @@
       "trade": "electrical",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "count", "ask": "How many alarms?", "type": "number", "unit": "alarms" },
+        {
+          "id": "count",
+          "ask": "How many alarms?",
+          "type": "number",
+          "unit": "alarms"
+        },
         {
           "id": "now",
           "ask": "What is there now?",
@@ -754,7 +902,11 @@
           "type": "number",
           "unit": "feet"
         },
-        { "id": "placed", "ask": "Is the tub already in place?", "type": "yes_no" }
+        {
+          "id": "placed",
+          "ask": "Is the tub already in place?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The hot tub spot and nearest wall", "The breaker panel with the door open"]
     },
@@ -771,14 +923,22 @@
       "trade": "electrical",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "have", "ask": "Do you have the device?", "type": "yes_no" },
+        {
+          "id": "have",
+          "ask": "Do you have the device?",
+          "type": "yes_no"
+        },
         {
           "id": "space",
           "ask": "Are there two empty slots in the panel?",
           "type": "one",
           "options": ["Yes", "No", "Not sure"]
         },
-        { "id": "recent", "ask": "Has a surge damaged anything?", "type": "yes_no" }
+        {
+          "id": "recent",
+          "ask": "Has a surge damaged anything?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The breaker panel with the door open"]
     },
@@ -807,8 +967,18 @@
             "Other"
           ]
         },
-        { "id": "size", "ask": "How large is the home?", "type": "number", "unit": "square feet" },
-        { "id": "report", "ask": "Do you need a written report?", "type": "yes_no" }
+        {
+          "id": "size",
+          "ask": "How large is the home?",
+          "type": "number",
+          "unit": "square feet",
+          "from": "home.size"
+        },
+        {
+          "id": "report",
+          "ask": "Do you need a written report?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The breaker panel with the door open", "Any wiring that worries you"]
     },
@@ -831,8 +1001,17 @@
           "type": "one",
           "options": ["One room", "One floor", "The whole house", "Not sure"]
         },
-        { "id": "size", "ask": "How large is the area?", "type": "number", "unit": "square feet" },
-        { "id": "open", "ask": "Are any walls open now?", "type": "yes_no" },
+        {
+          "id": "size",
+          "ask": "How large is the area?",
+          "type": "number",
+          "unit": "square feet"
+        },
+        {
+          "id": "open",
+          "ask": "Are any walls open now?",
+          "type": "yes_no"
+        },
         {
           "id": "reach",
           "ask": "What can they get into?",

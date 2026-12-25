@@ -1,3 +1,4 @@
+import { factsAbout, type Facts } from '@illdoit/shared';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ask, rows } from '@/lib/ask';
@@ -7,8 +8,9 @@ import { useLoad } from '@/lib/load';
 import { useSaved } from '@/lib/saved';
 import { useSession } from '@/lib/session';
 import { Button, Choice, Choices, TextField } from '@/ui/controls';
-import { ListRow, Message, SkeletonRows } from '@/ui/surfaces';
+import { ListRow, Message, Section, SkeletonRows } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
+import { FactFields } from './facts';
 import { FormScreen, Page, PageTitle } from './form';
 
 export interface SavedAddress {
@@ -19,14 +21,19 @@ export interface SavedAddress {
   city: string;
   state: string;
   zip: string;
+  /** Things many jobs ask about a home. */
+  facts: Facts;
 }
 export function useAddresses() {
   const { session } = useSession();
   const me = session.state === 'member' ? session.member.id : null;
   return useLoad<SavedAddress[]>(me && `addresses:${me}`, () =>
     rows(
-      backend.from('addresses').select('id, label, line1, line2, city, state, zip').order('label'),
-    ),
+      backend
+        .from('addresses')
+        .select('id, label, line1, line2, city, state, zip, facts')
+        .order('label'),
+    ).then((found) => found as SavedAddress[]),
   );
 }
 
@@ -83,6 +90,8 @@ export function AddressScreen({ id }: { id?: string | undefined }) {
   const { data } = useAddresses();
   const known = data?.find((a) => a.id === id);
   const [typed, setTyped] = useState<Partial<typeof blank>>({});
+  const [told, setTold] = useState<Facts>();
+  const facts = told ?? known?.facts ?? {};
   const { act, busy, problem, setProblem } = useAct();
   const value = {
     ...blank,
@@ -113,6 +122,7 @@ export function AddressScreen({ id }: { id?: string | undefined }) {
         city: value.city.trim(),
         state: state || found,
         zip: value.zip,
+        facts,
       };
       await rows(
         id
@@ -205,6 +215,12 @@ export function AddressScreen({ id }: { id?: string | undefined }) {
         maxLength={40}
         autoCapitalize="words"
       />
+      <Section
+        title="About this home"
+        detail="Leave out what you like. What you add answers those questions when you post."
+      >
+        <FactFields facts={facts} fields={factsAbout('home')} onChange={setTold} />
+      </Section>
       {id ? (
         <Button
           small

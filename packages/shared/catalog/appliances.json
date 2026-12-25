@@ -33,7 +33,11 @@
           "type": "one",
           "options": ["Top", "Front"]
         },
-        { "id": "model", "ask": "What brand and model is the washer?", "type": "text" }
+        {
+          "id": "model",
+          "ask": "What brand and model is the washer?",
+          "type": "text"
+        }
       ],
       "photos": ["The washer", "The model label inside the lid or door"],
       "trade": "appliance_repair"
@@ -58,7 +62,11 @@
           "type": "one",
           "options": ["Gas", "Electric", "Not sure"]
         },
-        { "id": "model", "ask": "What brand and model is the dryer?", "type": "text" }
+        {
+          "id": "model",
+          "ask": "What brand and model is the dryer?",
+          "type": "text"
+        }
       ],
       "photos": ["The dryer", "The model label inside the door"]
     },
@@ -87,7 +95,11 @@
           "type": "one",
           "options": ["Top freezer", "Bottom freezer", "Side by side", "French door", "Built in"]
         },
-        { "id": "model", "ask": "What brand and model is the fridge?", "type": "text" }
+        {
+          "id": "model",
+          "ask": "What brand and model is the fridge?",
+          "type": "text"
+        }
       ],
       "photos": ["The fridge", "The model label inside"]
     },
@@ -110,8 +122,17 @@
           "type": "one",
           "options": ["Not freezing", "Frosting up", "Not running", "Alarm is on"]
         },
-        { "id": "type", "ask": "What type is it?", "type": "one", "options": ["Chest", "Upright"] },
-        { "id": "place", "ask": "Is it kept in an unheated space?", "type": "yes_no" }
+        {
+          "id": "type",
+          "ask": "What type is it?",
+          "type": "one",
+          "options": ["Chest", "Upright"]
+        },
+        {
+          "id": "place",
+          "ask": "Is it kept in an unheated space?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The freezer", "The model label"]
     },
@@ -235,8 +256,16 @@
           "type": "one",
           "options": ["Not draining", "Not cleaning", "Leaking", "Not starting", "Other"]
         },
-        { "id": "water", "ask": "Is there water in the bottom now?", "type": "yes_no" },
-        { "id": "model", "ask": "What brand and model is the dishwasher?", "type": "text" }
+        {
+          "id": "water",
+          "ask": "Is there water in the bottom now?",
+          "type": "yes_no"
+        },
+        {
+          "id": "model",
+          "ask": "What brand and model is the dishwasher?",
+          "type": "text"
+        }
       ],
       "photos": ["Inside the dishwasher", "The model label on the door edge"],
       "trade": "appliance_repair"
@@ -309,14 +338,22 @@
       "tier": 2,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "valves", "ask": "Are hot and cold valves already there?", "type": "yes_no" },
+        {
+          "id": "valves",
+          "ask": "Are hot and cold valves already there?",
+          "type": "yes_no"
+        },
         {
           "id": "drain",
           "ask": "Where will it drain?",
           "type": "one",
           "options": ["Pipe in the wall", "Laundry sink", "Not sure"]
         },
-        { "id": "hoses", "ask": "Do you have new hoses?", "type": "yes_no" },
+        {
+          "id": "hoses",
+          "ask": "Do you have new hoses?",
+          "type": "yes_no"
+        },
         {
           "id": "floor",
           "ask": "Which floor is the laundry on?",
@@ -344,8 +381,16 @@
           "type": "one",
           "options": ["Yes", "No", "Not sure"]
         },
-        { "id": "duct", "ask": "Do you have a new vent hose?", "type": "yes_no" },
-        { "id": "stairs", "ask": "Is the dryer already in the laundry area?", "type": "yes_no" }
+        {
+          "id": "duct",
+          "ask": "Do you have a new vent hose?",
+          "type": "yes_no"
+        },
+        {
+          "id": "stairs",
+          "ask": "Is the dryer already in the laundry area?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The outlet and vent behind the dryer", "The dryer plug"]
     },
@@ -374,7 +419,11 @@
           "type": "one",
           "options": ["Three", "Four"]
         },
-        { "id": "have", "ask": "Do you have the new cord?", "type": "yes_no" }
+        {
+          "id": "have",
+          "ask": "Do you have the new cord?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The wall outlet", "The current cord or cord connection"]
     },
@@ -397,7 +446,11 @@
           "type": "one",
           "options": ["Yes", "No", "Not sure"]
         },
-        { "id": "old", "ask": "Is an old gas dryer coming out?", "type": "yes_no" },
+        {
+          "id": "old",
+          "ask": "Is an old gas dryer coming out?",
+          "type": "yes_no"
+        },
         {
           "id": "vent",
           "ask": "Is the vent to outside ready?",
@@ -432,7 +485,12 @@
           "type": "one",
           "options": ["A gas range", "An electric range", "Nothing"]
         },
-        { "id": "width", "ask": "How wide is the opening?", "type": "number", "unit": "inches" }
+        {
+          "id": "width",
+          "ask": "How wide is the opening?",
+          "type": "number",
+          "unit": "inches"
+        }
       ],
       "photos": ["The wall behind the range", "The opening between the counters"]
     },
@@ -483,15 +541,27 @@
       "trade": "plumbing",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "now", "ask": "Is there a dishwasher there now?", "type": "yes_no" },
-        { "id": "home", "ask": "Is the new one at your home?", "type": "yes_no" },
+        {
+          "id": "now",
+          "ask": "Is there a dishwasher there now?",
+          "type": "yes_no"
+        },
+        {
+          "id": "home",
+          "ask": "Is the new one at your home?",
+          "type": "yes_no"
+        },
         {
           "id": "power",
           "ask": "How does the old one get power?",
           "type": "one",
           "options": ["Plug", "Wired in", "Not sure"]
         },
-        { "id": "haul", "ask": "Should they take the old one?", "type": "yes_no" }
+        {
+          "id": "haul",
+          "ask": "Should they take the old one?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The dishwasher opening", "Under the sink next to it"]
     },
@@ -514,7 +584,12 @@
           "type": "one",
           "options": ["Yes", "No", "Not sure"]
         },
-        { "id": "sink", "ask": "How far is the nearest sink?", "type": "number", "unit": "feet" },
+        {
+          "id": "sink",
+          "ask": "How far is the nearest sink?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "below",
           "ask": "What is under the kitchen?",
@@ -548,7 +623,11 @@
           "type": "one",
           "options": ["Yes", "No", "Not sure"]
         },
-        { "id": "have", "ask": "Do you have the new microwave?", "type": "yes_no" }
+        {
+          "id": "have",
+          "ask": "Do you have the new microwave?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The space above the range", "Inside the cabinet above it"]
     },
@@ -577,7 +656,11 @@
           "type": "one",
           "options": ["Yes", "No", "Not sure"]
         },
-        { "id": "have", "ask": "Do you have the hood?", "type": "yes_no" }
+        {
+          "id": "have",
+          "ask": "Do you have the hood?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The wall and cabinets above the stove"]
     },
@@ -606,7 +689,11 @@
           "type": "one",
           "options": ["Yes", "No", "Not sure"]
         },
-        { "id": "cut", "ask": "Can the cabinet be cut if needed?", "type": "yes_no" }
+        {
+          "id": "cut",
+          "ask": "Can the cabinet be cut if needed?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The current oven and cabinet", "The new oven label"]
     },
@@ -662,8 +749,17 @@
           "type": "one",
           "options": ["Yes", "No", "Not sure if they stack"]
         },
-        { "id": "match", "ask": "Are both the same brand?", "type": "yes_no" },
-        { "id": "height", "ask": "How tall is the space?", "type": "number", "unit": "inches" }
+        {
+          "id": "match",
+          "ask": "Are both the same brand?",
+          "type": "yes_no"
+        },
+        {
+          "id": "height",
+          "ask": "How tall is the space?",
+          "type": "number",
+          "unit": "inches"
+        }
       ],
       "photos": ["The washer and dryer", "The space where they will stack"]
     },
@@ -691,7 +787,11 @@
           "type": "one",
           "options": ["Concrete", "Wood", "Tile", "Vinyl"]
         },
-        { "id": "new", "ask": "Was it recently moved or delivered?", "type": "yes_no" }
+        {
+          "id": "new",
+          "ask": "Was it recently moved or delivered?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The feet and floor under the machine"]
     },
@@ -719,7 +819,11 @@
           "type": "number",
           "unit": "doors"
         },
-        { "id": "model", "ask": "What brand and model is it?", "type": "text" }
+        {
+          "id": "model",
+          "ask": "What brand and model is it?",
+          "type": "text"
+        }
       ],
       "photos": ["The door and its hinges"]
     },
@@ -741,7 +845,11 @@
           "type": "many",
           "options": ["Fridge", "Freezer", "Drawer"]
         },
-        { "id": "part", "ask": "Do you have the new seal?", "type": "yes_no" },
+        {
+          "id": "part",
+          "ask": "Do you have the new seal?",
+          "type": "yes_no"
+        },
         {
           "id": "state",
           "ask": "What is wrong with the old one?",
@@ -775,7 +883,12 @@
           "type": "one",
           "options": ["Yes", "No", "It is built in"]
         },
-        { "id": "pets", "ask": "Do pets live in the home?", "type": "yes_no" }
+        {
+          "id": "pets",
+          "ask": "Do pets live in the home?",
+          "type": "yes_no",
+          "from": "home.pets"
+        }
       ],
       "photos": ["The front of the fridge and the space around it"]
     }

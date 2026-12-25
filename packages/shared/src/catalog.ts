@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { fits } from './facts.ts';
 
 /** What a worker needs before taking a service. The database enforces it. */
 export const RISK_TIERS = {
@@ -53,15 +54,23 @@ export type Trade = (typeof TRADES)[number];
 const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 const phrase = z.string().trim().min(2).max(80);
 
-const base = { id: z.string().regex(/^[a-z0-9]+(_[a-z0-9]+)*$/), ask: phrase };
-export const questionSchema = z.discriminatedUnion('type', [
+const base = {
+  id: z.string().regex(/^[a-z0-9]+(_[a-z0-9]+)*$/),
+  ask: phrase,
+  /** What a member may have saved that answers it, such as home.bedrooms. See facts.ts. */
+  from: z.string().max(40).optional(),
+};
+const anyQuestion = z.discriminatedUnion('type', [
   z.strictObject({ ...base, type: z.literal('one'), options: z.array(phrase).min(2).max(8) }),
   z.strictObject({ ...base, type: z.literal('many'), options: z.array(phrase).min(2).max(8) }),
   z.strictObject({ ...base, type: z.literal('number'), unit: z.string().min(1).max(20) }),
   z.strictObject({ ...base, type: z.literal('yes_no') }),
   z.strictObject({ ...base, type: z.literal('text') }),
 ]);
-export type Question = z.infer<typeof questionSchema>;
+export type Question = z.infer<typeof anyQuestion>;
+export const questionSchema = anyQuestion.refine((q) => q.from === undefined || fits(q), {
+  error: 'The saved fact does not fit this question.',
+});
 
 export const serviceSchema = z
   .strictObject({

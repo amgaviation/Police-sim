@@ -31,7 +31,7 @@ create trigger wake_sender after insert on private.outbox for each statement exe
 
 -- Takes a batch. A message that is not finished comes back later, with longer waits, up to five times.
 create function public.claim_messages(sender_key text)
-returns table (id bigint, channel text, recipient text, subject text, body text)
+returns table (id bigint, channel text, recipient text, subject text, body text, link text, replaces text)
 language plpgsql security definer set search_path = '' as $$
 begin
   if not exists (select 1 from vault.decrypted_secrets v where v.name = 'sender_key' and v.decrypted_secret = claim_messages.sender_key) then
@@ -43,9 +43,8 @@ begin
   where o.id in (
     select w.id from private.outbox w
     where w.sent_at is null and w.next_try_at <= now() and w.expires_at > now() and w.attempts < 5
-      and w.channel in ('sms', 'email')
-    order by w.id limit 25 for update skip locked)
-  returning o.id, o.channel, o.recipient, o.subject, o.body;
+    order by w.id limit 100 for update skip locked)
+  returning o.id, o.channel, o.recipient, o.subject, o.body, o.link, o.replaces;
 end $$;
 
 create function public.finish_message(message_id bigint, problem text default null, keep_body boolean default false) returns void

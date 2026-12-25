@@ -3,8 +3,9 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { backend } from './backend';
 import { rows } from './ask';
-import { accountChanged, changed } from './changes';
+import { accountChanged, changed, spotMoved } from './changes';
 import { provePhone } from './phone-proof';
+import { registerPhone } from './notify';
 import { useSession } from './session';
 
 /** Listens to the member's own channel. A message says only that something changed, never what. */
@@ -16,8 +17,12 @@ export function Live() {
     const channel = backend
       .channel(`member:${id}`, { config: { private: true } })
       .on('broadcast', { event: 'changed' }, (message) => {
-        if ((message['payload'] as { about?: string } | undefined)?.about === 'account')
-          accountChanged.tell();
+        const about = (message['payload'] as { about?: string } | undefined)?.about;
+        if (about === 'spot') {
+          spotMoved.tell();
+          return;
+        }
+        if (about === 'account') accountChanged.tell();
         changed.tell();
       });
     let current = true;
@@ -36,6 +41,9 @@ export function Live() {
       front.remove();
       void backend.removeChannel(channel);
     };
+  }, [id]);
+  useEffect(() => {
+    if (id) void registerPhone();
   }, [id]);
   useEffect(() => {
     if (!id) return;

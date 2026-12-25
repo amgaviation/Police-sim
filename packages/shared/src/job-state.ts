@@ -36,7 +36,8 @@ export const JOB_TRANSITIONS = {
   accept_offer: { from: 'open', to: 'booked', actors: ['customer'] },
   // Only on jobs where the customer turned on "first qualified person can take it".
   take_open: { from: 'open', to: 'booked', actors: ['worker'] },
-  withdraw: { from: 'open', to: 'cancelled', actors: ['customer', 'admin'] },
+  // The system takes down a weather visit when the storm turns out smaller.
+  withdraw: { from: 'open', to: 'cancelled', actors: ['customer', 'system', 'admin'] },
   expire: { from: 'open', to: 'expired', actors: ['system'] },
   head_out: { from: 'booked', to: 'en_route', actors: ['worker'] },
   start_booked: { from: 'booked', to: 'in_progress', actors: ['worker'] },

@@ -20,6 +20,7 @@ import { ask } from '@/lib/ask';
 import type { FoundWorker } from '@/lib/catalog';
 import type { Brief } from '@/lib/jobs';
 import { useLoad } from '@/lib/load';
+import { usePeople } from '@/lib/people';
 import { useSaved } from '@/lib/saved';
 import { useServiceSearch } from '@/lib/search';
 import { useSession } from '@/lib/session';
@@ -160,6 +161,7 @@ export function HomeScreen() {
     !working && zip && words.length >= 2 ? `named:${zip}:${words}` : null,
     async () => (await ask('find_workers', { near_zip: zip, named: words })) as FoundWorker[],
   );
+  const yours = usePeople(working ? null : member);
   // Someone whose profile or checks aren't finished sees no jobs, and needs to know why.
   const ready = useLoad(working ? `ready:${member ?? ''}` : null, async () =>
     (await ask('my_live_services')).some((s) => s.live),
@@ -344,6 +346,37 @@ export function HomeScreen() {
                   trailing={<More />}
                   onPress={() => router.push('/browse')}
                 />
+              ) : null}
+              {!words && (yours.data ?? []).length > 0 ? (
+                <>
+                  <Text heading kind="heading">
+                    Your people
+                  </Text>
+                  <View>
+                    {(yours.data ?? []).slice(0, 5).map((p) => {
+                      const did = p.last_title ? `Last time: ${p.last_title}` : 'Saved by you';
+                      return (
+                        <ListRow
+                          key={p.worker_id}
+                          leading={<Avatar id={p.worker_id} name={p.name} size={48} />}
+                          title={p.name}
+                          detail={did}
+                          label={`${p.name}. ${did}. ${ratingWords(p.stars, p.reviews)}`}
+                          trailing={<Rating stars={p.stars} reviews={p.reviews} />}
+                          onPress={() =>
+                            router.push({
+                              pathname: '/worker/[id]',
+                              params: {
+                                id: p.worker_id,
+                                ...(p.last_service ? { service: p.last_service } : {}),
+                              },
+                            })
+                          }
+                        />
+                      );
+                    })}
+                  </View>
+                </>
               ) : null}
               {search.notYet ? (
                 <Text announce={`${search.notYet} isn’t offered yet`}>

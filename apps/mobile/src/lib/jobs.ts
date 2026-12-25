@@ -33,10 +33,12 @@ export interface Brief {
   created_at: string;
   /** The clock at the address. */
   time_zone: string;
+  /** Needed as soon as someone can come. */
+  asap: boolean;
 }
 
 const columns =
-  'id, customer_id, worker_id, service_id, title, details, answers, state, held_for, tier, pricing, price_cents, hours, fee_cents, earliest, latest, starts_at, ends_at, city, zip, time_zone, first_come, booked_by, created_at, booked_at, submitted_at, completed_at, state_since';
+  'id, customer_id, worker_id, service_id, title, details, answers, state, held_for, tier, pricing, price_cents, hours, fee_cents, earliest, latest, starts_at, ends_at, city, zip, time_zone, first_come, asap, plan_id, booked_by, created_at, booked_at, submitted_at, completed_at, state_since';
 export interface Job {
   id: string;
   customer_id: string;
@@ -59,6 +61,9 @@ export interface Job {
   zip: string;
   time_zone: string;
   first_come: boolean;
+  asap: boolean;
+  /** The repeating or weather plan it is a visit of. */
+  plan_id: string | null;
   booked_by: 'offer' | 'take' | 'direct' | null;
   created_at: string;
   submitted_at: string | null;

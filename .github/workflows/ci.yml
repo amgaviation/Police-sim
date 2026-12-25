@@ -49,6 +49,7 @@ jobs:
       - run: pnpm test:trust
       - run: pnpm test:staff
       - run: pnpm test:payments
+      - run: pnpm test:plans
 
   security:
     runs-on: ubuntu-24.04

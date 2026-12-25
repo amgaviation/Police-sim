@@ -43,6 +43,7 @@ export type Database = {
       addresses: {
         Row: {
           city: string;
+          facts: NonNullable<Json>;
           id: string;
           label: string;
           line1: string;
@@ -55,6 +56,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           city: string;
+          facts?: NonNullable<Json>;
           id?: string;
           label: string;
           line1: string;
@@ -66,6 +68,7 @@ export type Database = {
         };
         Update: {
           city?: string;
+          facts?: NonNullable<Json>;
           id?: string;
           label?: string;
           line1?: string;
@@ -148,6 +151,7 @@ export type Database = {
           id: string;
           name: string;
           position: number;
+          weather: string[];
         };
         ComputedFields: never;
         Insert: {
@@ -155,12 +159,14 @@ export type Database = {
           id: string;
           name: string;
           position: number;
+          weather?: string[];
         };
         Update: {
           enabled?: boolean;
           id?: string;
           name?: string;
           position?: number;
+          weather?: string[];
         };
         Relationships: [];
       };
@@ -332,6 +338,25 @@ export type Database = {
         };
         Relationships: [];
       };
+      favorites: {
+        Row: {
+          at: string;
+          user_id: string;
+          worker_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          at?: string;
+          user_id?: string;
+          worker_id: string;
+        };
+        Update: {
+          at?: string;
+          user_id?: string;
+          worker_id?: string;
+        };
+        Relationships: [];
+      };
       feature_flags: {
         Row: {
           enabled: boolean;
@@ -360,6 +385,8 @@ export type Database = {
       job_addresses: {
         Row: {
           access_notes: string | null;
+          door: unknown;
+          door_tries: number;
           job_id: string;
           line1: string;
           line2: string | null;
@@ -367,12 +394,16 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           access_notes?: string | null;
+          door?: unknown;
+          door_tries?: number;
           job_id: string;
           line1: string;
           line2?: string | null;
         };
         Update: {
           access_notes?: string | null;
+          door?: unknown;
+          door_tries?: number;
           job_id?: string;
           line1?: string;
           line2?: string | null;
@@ -552,6 +583,7 @@ export type Database = {
       jobs: {
         Row: {
           answers: NonNullable<Json>;
+          asap: boolean;
           asked_cents: number | null;
           asked_hours: number | null;
           booked_at: string | null;
@@ -572,6 +604,7 @@ export type Database = {
           id: string;
           in_state: string;
           latest: string;
+          plan_id: string | null;
           point: unknown;
           price_cents: number | null;
           pricing: string;
@@ -591,6 +624,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           answers?: NonNullable<Json>;
+          asap?: boolean;
           asked_cents?: number | null;
           asked_hours?: number | null;
           booked_at?: string | null;
@@ -611,6 +645,7 @@ export type Database = {
           id: string;
           in_state: string;
           latest: string;
+          plan_id?: string | null;
           point: unknown;
           price_cents?: number | null;
           pricing: string;
@@ -629,6 +664,7 @@ export type Database = {
         };
         Update: {
           answers?: NonNullable<Json>;
+          asap?: boolean;
           asked_cents?: number | null;
           asked_hours?: number | null;
           booked_at?: string | null;
@@ -649,6 +685,7 @@ export type Database = {
           id?: string;
           in_state?: string;
           latest?: string;
+          plan_id?: string | null;
           point?: unknown;
           price_cents?: number | null;
           pricing?: string;
@@ -666,6 +703,13 @@ export type Database = {
           zip?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'jobs_plan_id_fkey';
+            columns: ['plan_id'];
+            isOneToOne: false;
+            referencedRelation: 'plans';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'jobs_service_id_fkey';
             columns: ['service_id'];
@@ -787,6 +831,59 @@ export type Database = {
           },
         ];
       };
+      notice_prefs: {
+        Row: {
+          jobs: boolean;
+          messages: boolean;
+          nearby: boolean;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          jobs?: boolean;
+          messages?: boolean;
+          nearby?: boolean;
+          user_id?: string;
+        };
+        Update: {
+          jobs?: boolean;
+          messages?: boolean;
+          nearby?: boolean;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      notices: {
+        Row: {
+          at: string;
+          body: string;
+          id: number;
+          link: string;
+          read_at: string | null;
+          title: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          at?: string;
+          body: string;
+          id?: never;
+          link: string;
+          read_at?: string | null;
+          title: string;
+          user_id: string;
+        };
+        Update: {
+          at?: string;
+          body?: string;
+          id?: never;
+          link?: string;
+          read_at?: string | null;
+          title?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       offer_templates: {
         Row: {
           created_at: string;
@@ -885,6 +982,7 @@ export type Database = {
           part_id: string | null;
           problem: string | null;
           refunded_cents: number;
+          rewarded_cents: number;
           state: string;
           tried_at: string | null;
           tries: number;
@@ -912,6 +1010,7 @@ export type Database = {
           part_id?: string | null;
           problem?: string | null;
           refunded_cents?: number;
+          rewarded_cents?: number;
           state?: string;
           tried_at?: string | null;
           tries?: number;
@@ -938,6 +1037,7 @@ export type Database = {
           part_id?: string | null;
           problem?: string | null;
           refunded_cents?: number;
+          rewarded_cents?: number;
           state?: string;
           tried_at?: string | null;
           tries?: number;
@@ -998,6 +1098,185 @@ export type Database = {
         };
         Relationships: [];
       };
+      plan_visits: {
+        Row: {
+          at: string;
+          day: string | null;
+          estimate: number | null;
+          id: number;
+          job_id: string | null;
+          plan_id: string;
+          state: string;
+          storm: unknown;
+        };
+        ComputedFields: never;
+        Insert: {
+          at?: string;
+          day?: string | null;
+          estimate?: number | null;
+          id?: never;
+          job_id?: string | null;
+          plan_id: string;
+          state: string;
+          storm?: unknown;
+        };
+        Update: {
+          at?: string;
+          day?: string | null;
+          estimate?: number | null;
+          id?: never;
+          job_id?: string | null;
+          plan_id?: string;
+          state?: string;
+          storm?: unknown;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'plan_visits_job_id_fkey';
+            columns: ['job_id'];
+            isOneToOne: false;
+            referencedRelation: 'jobs';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'plan_visits_plan_id_fkey';
+            columns: ['plan_id'];
+            isOneToOne: false;
+            referencedRelation: 'plans';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      plans: {
+        Row: {
+          access_notes: string | null;
+          address_id: string;
+          amount: number | null;
+          answers: NonNullable<Json>;
+          asked_id: string | null;
+          backup: boolean;
+          created_at: string;
+          customer_id: string;
+          details: string;
+          every_weeks: number | null;
+          fee_cents: number;
+          finish_hours: number | null;
+          first_come: boolean;
+          first_day: string | null;
+          from_time: string | null;
+          hours: number | null;
+          id: string;
+          kind: string;
+          last_day: string | null;
+          minutes: number;
+          monthly_limit: number | null;
+          paused_for: string | null;
+          price_cents: number;
+          pricing: string;
+          sent_hash: string;
+          service_id: string;
+          state: string;
+          state_since: string;
+          time_zone: string;
+          title: string;
+          to_time: string | null;
+          weather: string | null;
+          weekdays: number[] | null;
+          worker_id: string | null;
+          zip: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          access_notes?: string | null;
+          address_id: string;
+          amount?: number | null;
+          answers?: NonNullable<Json>;
+          asked_id?: string | null;
+          backup?: boolean;
+          created_at?: string;
+          customer_id: string;
+          details?: string;
+          every_weeks?: number | null;
+          fee_cents: number;
+          finish_hours?: number | null;
+          first_come?: boolean;
+          first_day?: string | null;
+          from_time?: string | null;
+          hours?: number | null;
+          id: string;
+          kind: string;
+          last_day?: string | null;
+          minutes: number;
+          monthly_limit?: number | null;
+          paused_for?: string | null;
+          price_cents: number;
+          pricing: string;
+          sent_hash: string;
+          service_id: string;
+          state: string;
+          state_since?: string;
+          time_zone: string;
+          title: string;
+          to_time?: string | null;
+          weather?: string | null;
+          weekdays?: number[] | null;
+          worker_id?: string | null;
+          zip: string;
+        };
+        Update: {
+          access_notes?: string | null;
+          address_id?: string;
+          amount?: number | null;
+          answers?: NonNullable<Json>;
+          asked_id?: string | null;
+          backup?: boolean;
+          created_at?: string;
+          customer_id?: string;
+          details?: string;
+          every_weeks?: number | null;
+          fee_cents?: number;
+          finish_hours?: number | null;
+          first_come?: boolean;
+          first_day?: string | null;
+          from_time?: string | null;
+          hours?: number | null;
+          id?: string;
+          kind?: string;
+          last_day?: string | null;
+          minutes?: number;
+          monthly_limit?: number | null;
+          paused_for?: string | null;
+          price_cents?: number;
+          pricing?: string;
+          sent_hash?: string;
+          service_id?: string;
+          state?: string;
+          state_since?: string;
+          time_zone?: string;
+          title?: string;
+          to_time?: string | null;
+          weather?: string | null;
+          weekdays?: number[] | null;
+          worker_id?: string | null;
+          zip?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'plans_address_id_fkey';
+            columns: ['address_id'];
+            isOneToOne: false;
+            referencedRelation: 'addresses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'plans_service_id_fkey';
+            columns: ['service_id'];
+            isOneToOne: false;
+            referencedRelation: 'services';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profiles: {
         Row: {
           display_name: string | null;
@@ -1026,6 +1305,7 @@ export type Database = {
           id: string;
           payment_id: string;
           refund_ref: string | null;
+          reward: boolean;
           state: string;
         };
         ComputedFields: never;
@@ -1037,6 +1317,7 @@ export type Database = {
           id?: string;
           payment_id: string;
           refund_ref?: string | null;
+          reward?: boolean;
           state?: string;
         };
         Update: {
@@ -1047,6 +1328,7 @@ export type Database = {
           id?: string;
           payment_id?: string;
           refund_ref?: string | null;
+          reward?: boolean;
           state?: string;
         };
         Relationships: [
@@ -1154,6 +1436,73 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      rewards: {
+        Row: {
+          cents: number;
+          earned_at: string;
+          friend_id: string;
+          id: string;
+          member_id: string;
+          refund_id: string | null;
+          sent_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          cents: number;
+          earned_at?: string;
+          friend_id: string;
+          id?: string;
+          member_id: string;
+          refund_id?: string | null;
+          sent_at?: string | null;
+        };
+        Update: {
+          cents?: number;
+          earned_at?: string;
+          friend_id?: string;
+          id?: string;
+          member_id?: string;
+          refund_id?: string | null;
+          sent_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'rewards_refund_id_fkey';
+            columns: ['refund_id'];
+            isOneToOne: false;
+            referencedRelation: 'refunds';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      saved_things: {
+        Row: {
+          added_at: string;
+          facts: NonNullable<Json>;
+          id: string;
+          kind: string;
+          name: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          added_at?: string;
+          facts?: NonNullable<Json>;
+          id?: string;
+          kind: string;
+          name: string;
+          user_id?: string;
+        };
+        Update: {
+          added_at?: string;
+          facts?: NonNullable<Json>;
+          id?: string;
+          kind?: string;
+          name?: string;
+          user_id?: string;
+        };
+        Relationships: [];
       };
       services: {
         Row: {
@@ -1480,12 +1829,17 @@ export type Database = {
         Args: { approve: boolean; extra: string; seen_total?: number };
         Returns: undefined;
       };
+      answer_plan: {
+        Args: { agree: boolean; plan: string; seen_price?: number };
+        Returns: undefined;
+      };
       approve_job: { Args: { job: string }; Returns: undefined };
       approve_stage: { Args: { part: string }; Returns: undefined };
       ask_for_more: {
         Args: { cents: number; job: string; new_id: string; reason: string; title: string };
         Returns: undefined;
       };
+      ask_for_plan: { Args: { plan: string; worker: string }; Returns: undefined };
       block_member: { Args: { member: string }; Returns: undefined };
       book_worker: {
         Args: {
@@ -1504,6 +1858,16 @@ export type Database = {
       };
       cancel_job: { Args: { job: string; note?: string; reason: string }; Returns: undefined };
       choose_card: { Args: { card: string }; Returns: undefined };
+      claim_doors: {
+        Args: { sender_key: string };
+        Returns: {
+          city: string;
+          job: string;
+          line1: string;
+          state: string;
+          zip: string;
+        }[];
+      };
       claim_erasures: {
         Args: { sender_key: string };
         Returns: {
@@ -1518,11 +1882,23 @@ export type Database = {
           body: string;
           channel: string;
           id: number;
+          link: string;
           recipient: string;
+          replaces: string;
           subject: string;
         }[];
       };
       claim_money: { Args: { sender_key: string }; Returns: Json[] };
+      claim_receipts: { Args: { sender_key: string }; Returns: string[] };
+      claim_weather: {
+        Args: { sender_key: string };
+        Returns: {
+          grid: string;
+          lat: number;
+          lon: number;
+          zip: string;
+        }[];
+      };
       close_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       close_concern: { Args: { concern: number; note: string }; Returns: undefined };
       decide_approval: { Args: { approval: string; approve: boolean }; Returns: undefined };
@@ -1556,7 +1932,9 @@ export type Database = {
       };
       decline_offer: { Args: { offer: string }; Returns: undefined };
       dispute_job: { Args: { job: string; note: string }; Returns: undefined };
+      drop_push_token: { Args: { push_token: string }; Returns: undefined };
       drop_tip: { Args: { payment: string }; Returns: undefined };
+      end_plan: { Args: { plan: string }; Returns: undefined };
       event_done: { Args: { event: string; kind: string }; Returns: undefined };
       event_seen: { Args: { event: string }; Returns: boolean };
       fake_list: { Args: { of_kind: string; only_id?: string; since?: string }; Returns: Json[] };
@@ -1606,6 +1984,7 @@ export type Database = {
       };
       finish_money: { Args: { op: string; outcome: Json }; Returns: undefined };
       finish_photo: { Args: { photo: string; why?: string }; Returns: boolean };
+      finish_receipts: { Args: { arrived: string[]; gone: string[] }; Returns: undefined };
       go_live: { Args: Record<PropertyKey, never>; Returns: undefined };
       head_out: { Args: { job: string }; Returns: undefined };
       invite_worker: { Args: { job: string; worker: string }; Returns: undefined };
@@ -1625,6 +2004,7 @@ export type Database = {
         Args: { job: string };
         Returns: {
           answers: Json;
+          asap: boolean;
           category: string;
           city: string;
           created_at: string;
@@ -1677,6 +2057,7 @@ export type Database = {
         }[];
       };
       keep_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      leave_plan: { Args: { plan: string }; Returns: undefined };
       leave_review: { Args: { body: string; job: string; stars: number }; Returns: undefined };
       make_offer: {
         Args: {
@@ -1690,6 +2071,26 @@ export type Database = {
           start: string;
         };
         Returns: undefined;
+      };
+      make_plan: {
+        Args: {
+          access_notes: string;
+          address: string;
+          answers: Json;
+          backup: boolean;
+          details: string;
+          first_come: boolean;
+          job_hours: number;
+          kind: string;
+          new_id: string;
+          price: number;
+          pricing: string;
+          seen_total: number;
+          service: string;
+          terms: Json;
+          worker: string;
+        };
+        Returns: string;
       };
       may_add_card: { Args: Record<PropertyKey, never>; Returns: undefined };
       may_check: { Args: Record<PropertyKey, never>; Returns: undefined };
@@ -1707,6 +2108,15 @@ export type Database = {
         }[];
       };
       my_data: { Args: Record<PropertyKey, never>; Returns: Json };
+      my_invite: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          by_name: string;
+          can_use: boolean;
+          code: string;
+          joined: number;
+        }[];
+      };
       my_live_services: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1725,6 +2135,20 @@ export type Database = {
         }[];
       };
       my_open_check: { Args: { kind: string; member: string }; Returns: string };
+      my_people: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          last_at: string;
+          last_service: string;
+          last_title: string;
+          name: string;
+          reviews: number;
+          saved: boolean;
+          stars: number;
+          taking_work: boolean;
+          worker_id: string;
+        }[];
+      };
       my_staff_roles: { Args: Record<PropertyKey, never>; Returns: string[] };
       my_worker_area: {
         Args: Record<PropertyKey, never>;
@@ -1747,6 +2171,7 @@ export type Database = {
         Args: { max_results?: number };
         Returns: {
           answers: Json;
+          asap: boolean;
           category: string;
           city: string;
           created_at: string;
@@ -1772,6 +2197,15 @@ export type Database = {
         }[];
       };
       new_challenge: { Args: Record<PropertyKey, never>; Returns: string };
+      next_visits: {
+        Args: { plan: string };
+        Returns: {
+          day: string;
+          job_id: string;
+          starts: string;
+          state: string;
+        }[];
+      };
       not_offered_yet: { Args: { query: string }; Returns: string };
       note_bank_dispute: {
         Args: {
@@ -1786,6 +2220,7 @@ export type Database = {
         Returns: undefined;
       };
       note_check: { Args: { outcome: Json; ref: string }; Returns: undefined };
+      note_door: { Args: { job: string; lat: number; lon: number }; Returns: undefined };
       note_intent: { Args: { facts: Json; intent: string }; Returns: undefined };
       note_payout: {
         Args: { account: string; amount: number; arrives: string; now_is: string; payout: string };
@@ -1803,11 +2238,20 @@ export type Database = {
         };
         Returns: undefined;
       };
+      note_push: {
+        Args: { gone?: boolean; message_id: number; ticket?: string };
+        Returns: undefined;
+      };
       note_refund_failed: { Args: { entry: string; refund: string }; Returns: undefined };
+      note_weather: {
+        Args: { grid: string; hours: Json; issued: string; problem?: string; zip: string };
+        Returns: undefined;
+      };
       open_times: {
         Args: { days?: number; from_day: string; minutes: number; worker: string };
         Returns: string[];
       };
+      pause_plan: { Args: { plan: string }; Returns: undefined };
       payout_status: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1835,10 +2279,12 @@ export type Database = {
           price: number;
           pricing: string;
           service: string;
+          soon?: boolean;
           title: string;
         };
         Returns: string;
       };
+      read_notices: { Args: Record<PropertyKey, never>; Returns: undefined };
       read_thread: { Args: { job: string; worker: string }; Returns: undefined };
       reconcile: { Args: { for_day: string; rows: Json; sender_key: string }; Returns: number };
       refresh_payout_account: { Args: { account: Json }; Returns: undefined };
@@ -1863,6 +2309,10 @@ export type Database = {
       };
       request_fix: { Args: { job: string; note: string }; Returns: undefined };
       restore_member: { Args: { member: string; note: string }; Returns: undefined };
+      resume_plan: {
+        Args: { open_up?: boolean; plan: string; seen_total: number };
+        Returns: undefined;
+      };
       retry_money: { Args: { op: string }; Returns: undefined };
       retry_payment: { Args: { payment: string }; Returns: undefined };
       retry_refund: { Args: { refund: string }; Returns: undefined };
@@ -1881,6 +2331,7 @@ export type Database = {
       };
       save_payer: { Args: { customer: string; member: string }; Returns: string };
       save_payout_account: { Args: { account: Json; member: string }; Returns: undefined };
+      save_push_token: { Args: { platform: string; push_token: string }; Returns: undefined };
       save_rule: {
         Args: {
           in_state: string;
@@ -1917,6 +2368,7 @@ export type Database = {
         Returns: string;
       };
       share_job: { Args: { job: string }; Returns: string };
+      share_spot: { Args: { job: string; lat: number; lon: number }; Returns: boolean };
       shared_trip: {
         Args: { link: string };
         Returns: {
@@ -1933,6 +2385,7 @@ export type Database = {
         }[];
       };
       sharing: { Args: { job: string }; Returns: boolean };
+      skip_visit: { Args: { day: string; plan: string }; Returns: undefined };
       staff_audit: { Args: { about?: string; older_than?: number }; Returns: Json };
       staff_catalog: { Args: { category?: string; query?: string }; Returns: Json };
       staff_checks: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -1954,6 +2407,7 @@ export type Database = {
       };
       start_job: { Args: { job: string }; Returns: undefined };
       stop_sharing: { Args: { job: string }; Returns: undefined };
+      stop_spot: { Args: { job: string }; Returns: undefined };
       submit_job: { Args: { job: string; note?: string; worked?: number }; Returns: undefined };
       submit_stage: { Args: { part: string }; Returns: undefined };
       suspend_member: { Args: { member: string; note: string }; Returns: undefined };
@@ -1963,7 +2417,55 @@ export type Database = {
       take_down_words: { Args: { id: string; note: string; what: string }; Returns: undefined };
       take_job: { Args: { job: string; seen_price: number; start: string }; Returns: undefined };
       tip_job: { Args: { cents: number; job: string; new_id: string }; Returns: undefined };
+      unskip_visit: { Args: { day: string; plan: string }; Returns: undefined };
+      use_invite: { Args: { code: string }; Returns: string };
+      where_is: {
+        Args: { job: string };
+        Returns: {
+          at: string;
+          door_lat: number;
+          door_lon: number;
+          lat: number;
+          lon: number;
+          miles: number;
+          minutes: number;
+        }[];
+      };
       withdraw_offer: { Args: { offer: string }; Returns: undefined };
+      work_plans: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          amount: number;
+          answers: Json;
+          city: string;
+          customer_id: string;
+          customer_name: string;
+          customer_reviews: number;
+          customer_stars: number;
+          details: string;
+          every_weeks: number;
+          finish_hours: number;
+          first_day: string;
+          from_time: string;
+          hours: number;
+          id: string;
+          kind: string;
+          last_day: string;
+          miles: number;
+          mine: boolean;
+          minutes: number;
+          monthly_limit: number;
+          price_cents: number;
+          pricing: string;
+          service_id: string;
+          state: string;
+          time_zone: string;
+          title: string;
+          to_time: string;
+          weather: string;
+          weekdays: number[];
+        }[];
+      };
       worker_page: {
         Args: { near_zip?: string; worker: string };
         Returns: {

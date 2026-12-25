@@ -13,7 +13,8 @@
           "id": "cars",
           "ask": "How many cars fit in the driveway?",
           "type": "number",
-          "unit": "cars"
+          "unit": "cars",
+          "from": "home.driveway_cars"
         },
         {
           "id": "surface",
@@ -21,7 +22,11 @@
           "type": "one",
           "options": ["Asphalt", "Concrete", "Gravel", "Pavers"]
         },
-        { "id": "pile", "ask": "Where should the snow go?", "type": "text" }
+        {
+          "id": "pile",
+          "ask": "Where should the snow go?",
+          "type": "text"
+        }
       ],
       "photos": ["The driveway from the street"]
     },
@@ -38,7 +43,12 @@
           "type": "many",
           "options": ["Front walk", "Steps", "Public sidewalk", "Back patio", "Side path"]
         },
-        { "id": "depth", "ask": "About how deep is the snow?", "type": "number", "unit": "inches" }
+        {
+          "id": "depth",
+          "ask": "About how deep is the snow?",
+          "type": "number",
+          "unit": "inches"
+        }
       ],
       "photos": ["The walk and steps"]
     },
@@ -49,9 +59,23 @@
       "tier": 1,
       "pricing": ["fixed", "per_visit", "offers"],
       "questions": [
-        { "id": "length", "ask": "How long is the driveway?", "type": "number", "unit": "feet" },
-        { "id": "blower", "ask": "Is there a snow blower they can use?", "type": "yes_no" },
-        { "id": "packed", "ask": "Has anyone driven on the snow yet?", "type": "yes_no" }
+        {
+          "id": "length",
+          "ask": "How long is the driveway?",
+          "type": "number",
+          "unit": "feet",
+          "from": "home.driveway_feet"
+        },
+        {
+          "id": "blower",
+          "ask": "Is there a snow blower they can use?",
+          "type": "yes_no"
+        },
+        {
+          "id": "packed",
+          "ask": "Has anyone driven on the snow yet?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The driveway as it looks now"]
     },
@@ -90,7 +114,11 @@
           "type": "one",
           "options": ["Street", "Driveway", "Parking lot"]
         },
-        { "id": "move", "ask": "Do you need to leave right away?", "type": "yes_no" }
+        {
+          "id": "move",
+          "ask": "Do you need to leave right away?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The car and the snow around it"]
     },
@@ -101,8 +129,17 @@
       "tier": 1,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "vehicles", "ask": "How many vehicles?", "type": "number", "unit": "vehicles" },
-        { "id": "ready", "ask": "What time do you need to drive?", "type": "text" }
+        {
+          "id": "vehicles",
+          "ask": "How many vehicles?",
+          "type": "number",
+          "unit": "vehicles"
+        },
+        {
+          "id": "ready",
+          "ask": "What time do you need to drive?",
+          "type": "text"
+        }
       ],
       "photos": ["The vehicles where they are parked"]
     },
@@ -119,8 +156,16 @@
           "type": "one",
           "options": ["One", "Two", "Three or more"]
         },
-        { "id": "leak", "ask": "Is water coming in anywhere?", "type": "yes_no" },
-        { "id": "rake", "ask": "Do you have a roof rake?", "type": "yes_no" }
+        {
+          "id": "leak",
+          "ask": "Is water coming in anywhere?",
+          "type": "yes_no"
+        },
+        {
+          "id": "rake",
+          "ask": "Do you have a roof rake?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Each side of the roof from the ground"]
     },
@@ -132,7 +177,11 @@
       "trade": "roofing",
       "pricing": ["hourly", "offers"],
       "questions": [
-        { "id": "inside", "ask": "Is water getting inside?", "type": "yes_no" },
+        {
+          "id": "inside",
+          "ask": "Is water getting inside?",
+          "type": "yes_no"
+        },
         {
           "id": "run",
           "ask": "How much of the roof edge is iced?",
@@ -161,7 +210,12 @@
           "type": "many",
           "options": ["Mailbox", "Fire hydrant", "Trash bins", "Gas or electric meter"]
         },
-        { "id": "banks", "ask": "How high is the snowbank?", "type": "number", "unit": "feet" }
+        {
+          "id": "banks",
+          "ask": "How high is the snowbank?",
+          "type": "number",
+          "unit": "feet"
+        }
       ],
       "photos": ["The spot to clear"]
     },
@@ -172,9 +226,22 @@
       "tier": 1,
       "pricing": ["per_visit", "hourly", "offers"],
       "questions": [
-        { "id": "spaces", "ask": "How many parking spaces?", "type": "number", "unit": "spaces" },
-        { "id": "open", "ask": "When does the lot need to be clear?", "type": "text" },
-        { "id": "salt", "ask": "Should they salt it too?", "type": "yes_no" }
+        {
+          "id": "spaces",
+          "ask": "How many parking spaces?",
+          "type": "number",
+          "unit": "spaces"
+        },
+        {
+          "id": "open",
+          "ask": "When does the lot need to be clear?",
+          "type": "text"
+        },
+        {
+          "id": "salt",
+          "ask": "Should they salt it too?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The lot from the entrance"]
     },
@@ -185,8 +252,17 @@
       "tier": 1,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "to", "ask": "Where should the path lead?", "type": "text" },
-        { "id": "distance", "ask": "How long is the path?", "type": "number", "unit": "feet" }
+        {
+          "id": "to",
+          "ask": "Where should the path lead?",
+          "type": "text"
+        },
+        {
+          "id": "distance",
+          "ask": "How long is the path?",
+          "type": "number",
+          "unit": "feet"
+        }
       ],
       "photos": ["The yard where the path should go"]
     },
@@ -197,7 +273,11 @@
       "tier": 1,
       "pricing": ["fixed"],
       "questions": [
-        { "id": "have", "ask": "Do you have the markers?", "type": "yes_no" },
+        {
+          "id": "have",
+          "ask": "Do you have the markers?",
+          "type": "yes_no"
+        },
         {
           "id": "ground",
           "ask": "Is the ground frozen yet?",
@@ -220,7 +300,11 @@
           "type": "one",
           "options": ["Car door", "Gate", "Shed", "Garage door"]
         },
-        { "id": "key", "ask": "Do you have the key with you?", "type": "yes_no" }
+        {
+          "id": "key",
+          "ask": "Do you have the key with you?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The frozen lock or door"]
     },
@@ -237,7 +321,11 @@
           "type": "one",
           "options": ["A pickup load", "A dump truck load", "Several loads"]
         },
-        { "id": "access", "ask": "Can a truck or loader reach them?", "type": "yes_no" }
+        {
+          "id": "access",
+          "ask": "Can a truck or loader reach them?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The piles with something for scale"]
     }

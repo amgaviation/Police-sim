@@ -90,7 +90,11 @@
           "type": "one",
           "options": ["Kitchen", "Bathroom sink", "Laundry sink", "Bar sink"]
         },
-        { "id": "have", "ask": "Do you already have the new faucet?", "type": "yes_no" },
+        {
+          "id": "have",
+          "ask": "Do you already have the new faucet?",
+          "type": "yes_no"
+        },
         {
           "id": "holes",
           "ask": "How many holes does the sink have?",
@@ -155,8 +159,16 @@
           "type": "one",
           "options": ["Paper or waste", "A toy or other object", "Wipes", "Not sure"]
         },
-        { "id": "others", "ask": "Are other drains slow too?", "type": "yes_no" },
-        { "id": "tried", "ask": "Have you tried a plunger?", "type": "yes_no" }
+        {
+          "id": "others",
+          "ask": "Are other drains slow too?",
+          "type": "yes_no"
+        },
+        {
+          "id": "tried",
+          "ask": "Have you tried a plunger?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The toilet and the floor around it"]
     },
@@ -185,7 +197,11 @@
           "type": "one",
           "options": ["Yes", "No", "Not sure"]
         },
-        { "id": "chemical", "ask": "Have you poured in drain cleaner?", "type": "yes_no" }
+        {
+          "id": "chemical",
+          "ask": "Have you poured in drain cleaner?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The drain opening up close"]
     },
@@ -248,7 +264,11 @@
           "type": "one",
           "options": ["After a flush", "All the time", "Not sure"]
         },
-        { "id": "rock", "ask": "Does the toilet rock when you sit?", "type": "yes_no" },
+        {
+          "id": "rock",
+          "ask": "Does the toilet rock when you sit?",
+          "type": "yes_no"
+        },
         {
           "id": "floor",
           "ask": "Is the floor soft or stained?",
@@ -271,15 +291,28 @@
       "trade": "plumbing",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "have", "ask": "Do you have the new toilet?", "type": "yes_no" },
-        { "id": "count", "ask": "How many toilets?", "type": "number", "unit": "toilets" },
+        {
+          "id": "have",
+          "ask": "Do you have the new toilet?",
+          "type": "yes_no"
+        },
+        {
+          "id": "count",
+          "ask": "How many toilets?",
+          "type": "number",
+          "unit": "toilets"
+        },
         {
           "id": "rough",
           "ask": "How far is the floor bolt from the wall?",
           "type": "one",
           "options": ["About 10 inches", "About 12 inches", "About 14 inches", "Not sure"]
         },
-        { "id": "haul", "ask": "Should they take the old one away?", "type": "yes_no" }
+        {
+          "id": "haul",
+          "ask": "Should they take the old one away?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The toilet from the side with the wall showing"]
     },
@@ -308,7 +341,11 @@
           "type": "one",
           "options": ["Yes", "No", "Not sure"]
         },
-        { "id": "reset", "ask": "Have you pressed the reset button?", "type": "yes_no" }
+        {
+          "id": "reset",
+          "ask": "Have you pressed the reset button?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The disposal under the sink"]
     },
@@ -325,8 +362,16 @@
       "trade": "plumbing",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "now", "ask": "Is there a disposal there now?", "type": "yes_no" },
-        { "id": "unit", "ask": "Do you have the new unit?", "type": "yes_no" },
+        {
+          "id": "now",
+          "ask": "Is there a disposal there now?",
+          "type": "yes_no"
+        },
+        {
+          "id": "unit",
+          "ask": "Do you have the new unit?",
+          "type": "yes_no"
+        },
         {
           "id": "power",
           "ask": "Is there an outlet or switch for it?",
@@ -435,7 +480,8 @@
           "id": "baths",
           "ask": "How many bathrooms does it serve?",
           "type": "number",
-          "unit": "bathrooms"
+          "unit": "bathrooms",
+          "from": "home.bathrooms"
         },
         {
           "id": "fuel",
@@ -503,7 +549,11 @@
             "Alarm is going off"
           ]
         },
-        { "id": "water", "ask": "Is there water on the floor now?", "type": "yes_no" },
+        {
+          "id": "water",
+          "ask": "Is there water on the floor now?",
+          "type": "yes_no"
+        },
         {
           "id": "backup",
           "ask": "Is there a battery backup?",
@@ -526,7 +576,11 @@
       "trade": "plumbing",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "pit", "ask": "Is there already a pit in the floor?", "type": "yes_no" },
+        {
+          "id": "pit",
+          "ask": "Is there already a pit in the floor?",
+          "type": "yes_no"
+        },
         {
           "id": "want",
           "ask": "What do you want installed?",
@@ -601,7 +655,11 @@
           "type": "one",
           "options": ["Kitchen or bath", "Basement or crawl space", "Garage", "Not sure"]
         },
-        { "id": "temp", "ask": "Do you want hot water there too?", "type": "yes_no" }
+        {
+          "id": "temp",
+          "ask": "Do you want hot water there too?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The outside wall", "The inside of the same wall"]
     },
@@ -653,7 +711,11 @@
       "trade": "plumbing",
       "pricing": ["hourly", "offers"],
       "questions": [
-        { "id": "off", "ask": "Is the water shut off now?", "type": "yes_no" },
+        {
+          "id": "off",
+          "ask": "Is the water shut off now?",
+          "type": "yes_no"
+        },
         {
           "id": "place",
           "ask": "Where is the pipe?",
@@ -776,7 +838,11 @@
           "type": "one",
           "options": ["Before 1960", "1960 to 1990", "After 1990", "Not sure"]
         },
-        { "id": "video", "ask": "Do you want a copy of the video?", "type": "yes_no" }
+        {
+          "id": "video",
+          "ask": "Do you want a copy of the video?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The cleanout or the drain they can use"]
     },
@@ -793,7 +859,11 @@
       "trade": "plumbing",
       "pricing": ["offers"],
       "questions": [
-        { "id": "found", "ask": "Has a camera already found the damage?", "type": "yes_no" },
+        {
+          "id": "found",
+          "ask": "Has a camera already found the damage?",
+          "type": "yes_no"
+        },
         {
           "id": "over",
           "ask": "What is above the pipe?",
@@ -822,7 +892,11 @@
       "trade": "plumbing",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "have", "ask": "Have you bought the softener?", "type": "yes_no" },
+        {
+          "id": "have",
+          "ask": "Have you bought the softener?",
+          "type": "yes_no"
+        },
         {
           "id": "loop",
           "ask": "Is there a softener loop or old unit?",
@@ -891,7 +965,11 @@
           "type": "one",
           "options": ["Under the sink", "Whole house", "Reverse osmosis", "Need advice"]
         },
-        { "id": "have", "ask": "Do you have the filter already?", "type": "yes_no" },
+        {
+          "id": "have",
+          "ask": "Do you have the filter already?",
+          "type": "yes_no"
+        },
         {
           "id": "tap",
           "ask": "Does it need its own small faucet?",
@@ -1096,7 +1174,8 @@
           "id": "baths",
           "ask": "How many bathrooms are there?",
           "type": "number",
-          "unit": "bathrooms"
+          "unit": "bathrooms",
+          "from": "home.bathrooms"
         },
         {
           "id": "pipe",
@@ -1108,7 +1187,8 @@
           "id": "stories",
           "ask": "How many stories is the home?",
           "type": "one",
-          "options": ["One", "Two", "Three or more"]
+          "options": ["One", "Two", "Three or more"],
+          "from": "home.stories"
         }
       ],
       "photos": ["Any visible pipes", "The water heater connections"]
@@ -1126,12 +1206,17 @@
       "trade": "plumbing",
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "empty", "ask": "Will the home be empty all winter?", "type": "yes_no" },
+        {
+          "id": "empty",
+          "ask": "Will the home be empty all winter?",
+          "type": "yes_no"
+        },
         {
           "id": "baths",
           "ask": "How many bathrooms are there?",
           "type": "number",
-          "unit": "bathrooms"
+          "unit": "bathrooms",
+          "from": "home.bathrooms"
         },
         {
           "id": "extra",
@@ -1167,7 +1252,11 @@
           "type": "number",
           "unit": "devices"
         },
-        { "id": "tag", "ask": "Is there a tag from the last test?", "type": "yes_no" }
+        {
+          "id": "tag",
+          "ask": "Is there a tag from the last test?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The backflow device and any tag"]
     }

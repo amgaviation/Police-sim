@@ -15,10 +15,27 @@
       "tier": 2,
       "pricing": ["hourly", "offers"],
       "questions": [
-        { "id": "list", "ask": "What is on the list?", "type": "text" },
-        { "id": "jobs", "ask": "How many items?", "type": "number", "unit": "items" },
-        { "id": "parts", "ask": "Do you have the parts and materials?", "type": "yes_no" },
-        { "id": "ladder", "ask": "Is a ladder available?", "type": "yes_no" }
+        {
+          "id": "list",
+          "ask": "What is on the list?",
+          "type": "text"
+        },
+        {
+          "id": "jobs",
+          "ask": "How many items?",
+          "type": "number",
+          "unit": "items"
+        },
+        {
+          "id": "parts",
+          "ask": "Do you have the parts and materials?",
+          "type": "yes_no"
+        },
+        {
+          "id": "ladder",
+          "ask": "Is a ladder available?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Each thing that needs fixing"]
     },
@@ -35,7 +52,12 @@
       "tier": 2,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "holes", "ask": "How many holes?", "type": "number", "unit": "holes" },
+        {
+          "id": "holes",
+          "ask": "How many holes?",
+          "type": "number",
+          "unit": "holes"
+        },
         {
           "id": "size",
           "ask": "How big is the largest?",
@@ -48,7 +70,11 @@
           "type": "one",
           "options": ["Drywall", "Plaster", "Not sure"]
         },
-        { "id": "paint", "ask": "Should they paint the patch?", "type": "yes_no" }
+        {
+          "id": "paint",
+          "ask": "Should they paint the patch?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Each hole with something for scale"]
     },
@@ -70,8 +96,18 @@
           "type": "one",
           "options": ["A leak that is fixed", "A leak not fixed yet", "Settling", "Not sure"]
         },
-        { "id": "across", "ask": "How wide is the damage?", "type": "number", "unit": "inches" },
-        { "id": "height", "ask": "How high is the ceiling?", "type": "number", "unit": "feet" },
+        {
+          "id": "across",
+          "ask": "How wide is the damage?",
+          "type": "number",
+          "unit": "inches"
+        },
+        {
+          "id": "height",
+          "ask": "How high is the ceiling?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "texture",
           "ask": "What is the ceiling finish?",
@@ -94,14 +130,24 @@
       "tier": 2,
       "pricing": ["fixed", "hourly"],
       "questions": [
-        { "id": "rooms", "ask": "How many rooms?", "type": "number", "unit": "rooms" },
+        {
+          "id": "rooms",
+          "ask": "How many rooms?",
+          "type": "number",
+          "unit": "rooms"
+        },
         {
           "id": "match",
           "ask": "Do you have the matching paint?",
           "type": "one",
           "options": ["Yes", "No", "Not sure it matches"]
         },
-        { "id": "spots", "ask": "About how many spots?", "type": "number", "unit": "spots" }
+        {
+          "id": "spots",
+          "ask": "About how many spots?",
+          "type": "number",
+          "unit": "spots"
+        }
       ],
       "photos": ["The marks and holes", "The paint can label, if you have it"]
     },
@@ -118,7 +164,12 @@
           "type": "many",
           "options": ["Front door", "Inside doors", "Baseboards", "Window trim", "Other"]
         },
-        { "id": "count", "ask": "How many doors or windows?", "type": "number", "unit": "pieces" },
+        {
+          "id": "count",
+          "ask": "How many doors or windows?",
+          "type": "number",
+          "unit": "pieces"
+        },
         {
           "id": "state",
           "ask": "What shape is the old paint in?",
@@ -152,7 +203,12 @@
           "type": "one",
           "options": ["Outside door", "Inside door"]
         },
-        { "id": "doors", "ask": "How many doors?", "type": "number", "unit": "doors" }
+        {
+          "id": "doors",
+          "ask": "How many doors?",
+          "type": "number",
+          "unit": "doors"
+        }
       ],
       "photos": ["The door closed, showing the gaps", "The hinges and latch"]
     },
@@ -163,15 +219,28 @@
       "tier": 2,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "doors", "ask": "How many doors?", "type": "number", "unit": "doors" },
+        {
+          "id": "doors",
+          "ask": "How many doors?",
+          "type": "number",
+          "unit": "doors"
+        },
         {
           "id": "kind",
           "ask": "What are you hanging?",
           "type": "one",
           "options": ["Door only", "Door with frame", "Barn door", "Not sure"]
         },
-        { "id": "have", "ask": "Do you have the new door?", "type": "yes_no" },
-        { "id": "trim", "ask": "Does it need trimming to fit?", "type": "yes_no" }
+        {
+          "id": "have",
+          "ask": "Do you have the new door?",
+          "type": "yes_no"
+        },
+        {
+          "id": "trim",
+          "ask": "Does it need trimming to fit?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The doorway", "The new door, if you have it"]
     },
@@ -188,8 +257,17 @@
           "type": "one",
           "options": ["Bifold", "Sliding", "Mirrored sliding", "Pocket"]
         },
-        { "id": "parts", "ask": "Are all the rollers and pins there?", "type": "yes_no" },
-        { "id": "doors", "ask": "How many closets?", "type": "number", "unit": "closets" }
+        {
+          "id": "parts",
+          "ask": "Are all the rollers and pins there?",
+          "type": "yes_no"
+        },
+        {
+          "id": "doors",
+          "ask": "How many closets?",
+          "type": "number",
+          "unit": "closets"
+        }
       ],
       "photos": ["The door and its track"]
     },
@@ -211,8 +289,17 @@
           "type": "one",
           "options": ["Hard to slide", "Off the track", "Will not lock", "Drafty"]
         },
-        { "id": "wide", "ask": "How wide is the opening?", "type": "number", "unit": "feet" },
-        { "id": "cracked", "ask": "Is the glass cracked?", "type": "yes_no" }
+        {
+          "id": "wide",
+          "ask": "How wide is the opening?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "cracked",
+          "ask": "Is the glass cracked?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The whole door", "The bottom track"]
     },
@@ -233,9 +320,14 @@
           "id": "weight",
           "ask": "How much does your pet weigh?",
           "type": "number",
-          "unit": "pounds"
+          "unit": "pounds",
+          "from": "pet.weight"
         },
-        { "id": "have", "ask": "Do you have the pet door?", "type": "yes_no" }
+        {
+          "id": "have",
+          "ask": "Do you have the pet door?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Both sides of the door or wall"]
     },
@@ -252,7 +344,12 @@
       "tier": 2,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "windows", "ask": "How many windows?", "type": "number", "unit": "windows" },
+        {
+          "id": "windows",
+          "ask": "How many windows?",
+          "type": "number",
+          "unit": "windows"
+        },
         {
           "id": "problem",
           "ask": "What does it do?",
@@ -282,15 +379,29 @@
       "trade": "general_contracting",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "panes", "ask": "How many panes?", "type": "number", "unit": "panes" },
-        { "id": "size", "ask": "About how big is each pane?", "type": "text" },
+        {
+          "id": "panes",
+          "ask": "How many panes?",
+          "type": "number",
+          "unit": "panes"
+        },
+        {
+          "id": "size",
+          "ask": "About how big is each pane?",
+          "type": "text"
+        },
         {
           "id": "glass",
           "ask": "What kind of glass?",
           "type": "one",
           "options": ["Single pane", "Double pane", "Not sure"]
         },
-        { "id": "floor", "ask": "What floor is it on?", "type": "number", "unit": "floor" }
+        {
+          "id": "floor",
+          "ask": "What floor is it on?",
+          "type": "number",
+          "unit": "floor"
+        }
       ],
       "photos": ["The whole window", "The broken pane"]
     },
@@ -307,7 +418,12 @@
       "tier": 2,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "screens", "ask": "How many screens?", "type": "number", "unit": "screens" },
+        {
+          "id": "screens",
+          "ask": "How many screens?",
+          "type": "number",
+          "unit": "screens"
+        },
         {
           "id": "need",
           "ask": "What do they need?",
@@ -347,7 +463,11 @@
           "type": "many",
           "options": ["Mesh", "Closer", "Handle", "Hinges", "Frame", "Rollers"]
         },
-        { "id": "replace", "ask": "Would you rather replace the door?", "type": "yes_no" }
+        {
+          "id": "replace",
+          "ask": "Would you rather replace the door?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The door from the outside"]
     },
@@ -363,9 +483,22 @@
       "tier": 1,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "panels", "ask": "How many panels?", "type": "number", "unit": "panels" },
-        { "id": "size", "ask": "How big is the largest panel?", "type": "text" },
-        { "id": "high", "ask": "Are any panels overhead?", "type": "yes_no" },
+        {
+          "id": "panels",
+          "ask": "How many panels?",
+          "type": "number",
+          "unit": "panels"
+        },
+        {
+          "id": "size",
+          "ask": "How big is the largest panel?",
+          "type": "text"
+        },
+        {
+          "id": "high",
+          "ask": "Are any panels overhead?",
+          "type": "yes_no"
+        },
         {
           "id": "frame",
           "ask": "What is the frame made of?",
@@ -394,8 +527,16 @@
           "type": "many",
           "options": ["Tub", "Shower", "Sink", "Counter", "Toilet base"]
         },
-        { "id": "old", "ask": "Is there old caulk to remove?", "type": "yes_no" },
-        { "id": "soft", "ask": "Does the wall or floor feel soft there?", "type": "yes_no" },
+        {
+          "id": "old",
+          "ask": "Is there old caulk to remove?",
+          "type": "yes_no"
+        },
+        {
+          "id": "soft",
+          "ask": "Does the wall or floor feel soft there?",
+          "type": "yes_no"
+        },
         {
           "id": "color",
           "ask": "What color?",
@@ -429,7 +570,11 @@
           "type": "number",
           "unit": "openings"
         },
-        { "id": "ladder", "ask": "Does any of it need a tall ladder?", "type": "yes_no" }
+        {
+          "id": "ladder",
+          "ask": "Does any of it need a tall ladder?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The gaps up close"]
     },
@@ -446,8 +591,18 @@
       "tier": 2,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "doors", "ask": "How many doors?", "type": "number", "unit": "doors" },
-        { "id": "windows", "ask": "How many windows?", "type": "number", "unit": "windows" },
+        {
+          "id": "doors",
+          "ask": "How many doors?",
+          "type": "number",
+          "unit": "doors"
+        },
+        {
+          "id": "windows",
+          "ask": "How many windows?",
+          "type": "number",
+          "unit": "windows"
+        },
         {
           "id": "where",
           "ask": "Where do you feel air?",
@@ -464,14 +619,23 @@
       "tier": 2,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "tiles", "ask": "How many tiles?", "type": "number", "unit": "tiles" },
+        {
+          "id": "tiles",
+          "ask": "How many tiles?",
+          "type": "number",
+          "unit": "tiles"
+        },
         {
           "id": "where",
           "ask": "Where are they?",
           "type": "one",
           "options": ["Floor", "Wall", "Shower", "Counter"]
         },
-        { "id": "spare", "ask": "Do you have matching spare tiles?", "type": "yes_no" }
+        {
+          "id": "spare",
+          "ask": "Do you have matching spare tiles?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The broken tiles", "A wider view of the area"]
     },
@@ -499,8 +663,16 @@
           "type": "number",
           "unit": "square feet"
         },
-        { "id": "water", "ask": "Did water cause it?", "type": "yes_no" },
-        { "id": "spare", "ask": "Do you have leftover flooring?", "type": "yes_no" }
+        {
+          "id": "water",
+          "ask": "Did water cause it?",
+          "type": "yes_no"
+        },
+        {
+          "id": "spare",
+          "ask": "Do you have leftover flooring?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The damaged floor"]
     },
@@ -517,15 +689,28 @@
       "tier": 2,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "length", "ask": "About how many feet?", "type": "number", "unit": "feet" },
+        {
+          "id": "length",
+          "ask": "About how many feet?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "job",
           "ask": "What does it need?",
           "type": "one",
           "options": ["Reattach", "Fill and smooth", "Replace a few pieces", "Not sure"]
         },
-        { "id": "have", "ask": "Do you have matching trim?", "type": "yes_no" },
-        { "id": "paint", "ask": "Should they paint it?", "type": "yes_no" }
+        {
+          "id": "have",
+          "ask": "Do you have matching trim?",
+          "type": "yes_no"
+        },
+        {
+          "id": "paint",
+          "ask": "Should they paint it?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The damaged trim"]
     },
@@ -548,7 +733,11 @@
           "type": "one",
           "options": ["Wall", "Posts", "Concrete", "Not sure"]
         },
-        { "id": "missing", "ask": "Are any pieces broken or missing?", "type": "yes_no" }
+        {
+          "id": "missing",
+          "ask": "Are any pieces broken or missing?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The rail and where it attaches"]
     },
@@ -578,9 +767,22 @@
             "Advice on what is needed"
           ]
         },
-        { "id": "rooms", "ask": "How many rooms?", "type": "number", "unit": "rooms" },
-        { "id": "stairs", "ask": "Is there a gate needed at the top of stairs?", "type": "yes_no" },
-        { "id": "have", "ask": "Do you have the hardware?", "type": "yes_no" }
+        {
+          "id": "rooms",
+          "ask": "How many rooms?",
+          "type": "number",
+          "unit": "rooms"
+        },
+        {
+          "id": "stairs",
+          "ask": "Is there a gate needed at the top of stairs?",
+          "type": "yes_no"
+        },
+        {
+          "id": "have",
+          "ask": "Do you have the hardware?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The rooms and stairs to childproof"]
     },
@@ -596,14 +798,23 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "alarms", "ask": "How many alarms?", "type": "number", "unit": "alarms" },
+        {
+          "id": "alarms",
+          "ask": "How many alarms?",
+          "type": "number",
+          "unit": "alarms"
+        },
         {
           "id": "height",
           "ask": "How high is the highest ceiling?",
           "type": "number",
           "unit": "feet"
         },
-        { "id": "chirp", "ask": "Is one chirping now?", "type": "yes_no" }
+        {
+          "id": "chirp",
+          "ask": "Is one chirping now?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["One of the alarms"]
     },
@@ -619,10 +830,28 @@
       "tier": 2,
       "pricing": ["fixed"],
       "questions": [
-        { "id": "bulbs", "ask": "How many bulbs?", "type": "number", "unit": "bulbs" },
-        { "id": "height", "ask": "How high is the highest one?", "type": "number", "unit": "feet" },
-        { "id": "have", "ask": "Do you have the new bulbs?", "type": "yes_no" },
-        { "id": "tried", "ask": "Has a new bulb already failed to fix it?", "type": "yes_no" }
+        {
+          "id": "bulbs",
+          "ask": "How many bulbs?",
+          "type": "number",
+          "unit": "bulbs"
+        },
+        {
+          "id": "height",
+          "ask": "How high is the highest one?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "have",
+          "ask": "Do you have the new bulbs?",
+          "type": "yes_no"
+        },
+        {
+          "id": "tried",
+          "ask": "Has a new bulb already failed to fix it?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The lights to change"]
     },
@@ -639,15 +868,28 @@
       "tier": 1,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "boards", "ask": "How many boards or panels?", "type": "number", "unit": "pieces" },
+        {
+          "id": "boards",
+          "ask": "How many boards or panels?",
+          "type": "number",
+          "unit": "pieces"
+        },
         {
           "id": "kind",
           "ask": "What is the fence?",
           "type": "one",
           "options": ["Wood", "Vinyl", "Chain link", "Metal", "Other"]
         },
-        { "id": "posts", "ask": "Are any posts leaning or rotten?", "type": "yes_no" },
-        { "id": "match", "ask": "Do you have matching boards?", "type": "yes_no" }
+        {
+          "id": "posts",
+          "ask": "Are any posts leaning or rotten?",
+          "type": "yes_no"
+        },
+        {
+          "id": "match",
+          "ask": "Do you have matching boards?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The damaged part", "The fence from farther back"]
     },
@@ -669,7 +911,12 @@
           "type": "one",
           "options": ["Wood", "Metal", "Vinyl", "Chain link"]
         },
-        { "id": "wide", "ask": "How wide is it?", "type": "number", "unit": "feet" },
+        {
+          "id": "wide",
+          "ask": "How wide is it?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "wrong",
           "ask": "What is wrong?",
@@ -691,14 +938,23 @@
       "tier": 1,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "steps", "ask": "How many steps are damaged?", "type": "number", "unit": "steps" },
+        {
+          "id": "steps",
+          "ask": "How many steps are damaged?",
+          "type": "number",
+          "unit": "steps"
+        },
         {
           "id": "made",
           "ask": "What are they made of?",
           "type": "one",
           "options": ["Wood", "Concrete", "Brick or stone", "Metal"]
         },
-        { "id": "only", "ask": "Is this the only way into the home?", "type": "yes_no" }
+        {
+          "id": "only",
+          "ask": "Is this the only way into the home?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The damaged steps"]
     },
@@ -726,7 +982,11 @@
           "type": "one",
           "options": ["Dirt", "Concrete", "Brick", "Not sure"]
         },
-        { "id": "have", "ask": "Do you have the new parts?", "type": "yes_no" }
+        {
+          "id": "have",
+          "ask": "Do you have the new parts?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The mailbox and post"]
     },
@@ -757,7 +1017,11 @@
           "type": "many",
           "options": ["Kitchen", "Bathroom", "Bedroom", "Basement or garage", "Attic", "All over"]
         },
-        { "id": "pets", "ask": "Are there pets or small children at home?", "type": "yes_no" }
+        {
+          "id": "pets",
+          "ask": "Are there pets or small children at home?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The bugs, if you can catch one on camera", "Where they come in"]
     },
@@ -787,7 +1051,11 @@
           "type": "many",
           "options": ["Kitchen", "Bathroom", "Bedroom", "Basement or garage", "Attic", "All over"]
         },
-        { "id": "pets", "ask": "Are there pets or small children at home?", "type": "yes_no" }
+        {
+          "id": "pets",
+          "ask": "Are there pets or small children at home?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Droppings, holes, or chewed spots"]
     },
@@ -804,9 +1072,22 @@
       "trade": "pest_control",
       "pricing": ["fixed", "per_visit", "offers"],
       "questions": [
-        { "id": "rooms", "ask": "How many rooms are affected?", "type": "number", "unit": "rooms" },
-        { "id": "seen", "ask": "Have you seen a live one?", "type": "yes_no" },
-        { "id": "pets", "ask": "Are there pets or small children at home?", "type": "yes_no" }
+        {
+          "id": "rooms",
+          "ask": "How many rooms are affected?",
+          "type": "number",
+          "unit": "rooms"
+        },
+        {
+          "id": "seen",
+          "ask": "Have you seen a live one?",
+          "type": "yes_no"
+        },
+        {
+          "id": "pets",
+          "ask": "Are there pets or small children at home?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The mattress seams", "Any marks or bugs you found"]
     }

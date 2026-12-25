@@ -31,7 +31,8 @@
             "Large, up to 1/2 acre",
             "Bigger",
             "Not sure"
-          ]
+          ],
+          "from": "home.lawn"
         },
         {
           "id": "height",
@@ -39,7 +40,11 @@
           "type": "number",
           "unit": "inches"
         },
-        { "id": "mower", "ask": "Is there a mower they can use?", "type": "yes_no" },
+        {
+          "id": "mower",
+          "ask": "Is there a mower they can use?",
+          "type": "yes_no"
+        },
         {
           "id": "clippings",
           "ask": "What about the clippings?",
@@ -67,7 +72,12 @@
           "type": "many",
           "options": ["Front walk", "Driveway", "Public sidewalk", "Garden beds", "Patio"]
         },
-        { "id": "length", "ask": "About how many feet in all?", "type": "number", "unit": "feet" },
+        {
+          "id": "length",
+          "ask": "About how many feet in all?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "overgrown",
           "ask": "Has grass grown more than a few inches over the edge?",
@@ -95,8 +105,17 @@
           "type": "many",
           "options": ["Fence", "House walls", "Trees", "Ditch or slope", "Other"]
         },
-        { "id": "tool", "ask": "Do you have a trimmer they can use?", "type": "yes_no" },
-        { "id": "tall", "ask": "About how tall is it?", "type": "number", "unit": "inches" }
+        {
+          "id": "tool",
+          "ask": "Do you have a trimmer they can use?",
+          "type": "yes_no"
+        },
+        {
+          "id": "tall",
+          "ask": "About how tall is it?",
+          "type": "number",
+          "unit": "inches"
+        }
       ],
       "photos": ["The grass along the fence or wall"]
     },
@@ -219,14 +238,23 @@
       "tier": 1,
       "pricing": ["fixed", "hourly", "offers"],
       "questions": [
-        { "id": "beds", "ask": "How many beds?", "type": "number", "unit": "beds" },
+        {
+          "id": "beds",
+          "ask": "How many beds?",
+          "type": "number",
+          "unit": "beds"
+        },
         {
           "id": "tasks",
           "ask": "What needs doing?",
           "type": "many",
           "options": ["Clear dead plants", "Remove leaves", "Cut back perennials", "Reshape edges"]
         },
-        { "id": "keep", "ask": "Are there plants they must not touch?", "type": "yes_no" }
+        {
+          "id": "keep",
+          "ask": "Are there plants they must not touch?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Each bed as it looks now"]
     },
@@ -283,14 +311,22 @@
           "type": "number",
           "unit": "cubic yards"
         },
-        { "id": "have", "ask": "Is the mulch already there?", "type": "yes_no" },
+        {
+          "id": "have",
+          "ask": "Is the mulch already there?",
+          "type": "yes_no"
+        },
         {
           "id": "distance",
           "ask": "How far from the pile to the beds?",
           "type": "number",
           "unit": "feet"
         },
-        { "id": "weed", "ask": "Do the beds need weeding first?", "type": "yes_no" }
+        {
+          "id": "weed",
+          "ask": "Do the beds need weeding first?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The beds to mulch", "The mulch pile, if it is there"]
     },
@@ -313,9 +349,22 @@
           "type": "one",
           "options": ["Path", "Garden bed", "Patio base", "Other"]
         },
-        { "id": "tons", "ask": "How much rock, if you know?", "type": "number", "unit": "tons" },
-        { "id": "fabric", "ask": "Do you want weed fabric under it?", "type": "yes_no" },
-        { "id": "delivered", "ask": "Is the rock already there?", "type": "yes_no" }
+        {
+          "id": "tons",
+          "ask": "How much rock, if you know?",
+          "type": "number",
+          "unit": "tons"
+        },
+        {
+          "id": "fabric",
+          "ask": "Do you want weed fabric under it?",
+          "type": "yes_no"
+        },
+        {
+          "id": "delivered",
+          "ask": "Is the rock already there?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The area to cover", "The rock pile, if it is there"]
     },
@@ -331,14 +380,23 @@
       "tier": 1,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "length", "ask": "How many feet of edging?", "type": "number", "unit": "feet" },
+        {
+          "id": "length",
+          "ask": "How many feet of edging?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "material",
           "ask": "What kind?",
           "type": "one",
           "options": ["Metal", "Plastic", "Stone or brick", "Wood", "Not sure"]
         },
-        { "id": "bought", "ask": "Do you already have the edging?", "type": "yes_no" }
+        {
+          "id": "bought",
+          "ask": "Do you already have the edging?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The beds where edging will go"]
     },
@@ -355,14 +413,23 @@
       "tier": 1,
       "pricing": ["fixed", "hourly", "offers"],
       "questions": [
-        { "id": "plants", "ask": "How many plants or bulbs?", "type": "number", "unit": "plants" },
+        {
+          "id": "plants",
+          "ask": "How many plants or bulbs?",
+          "type": "number",
+          "unit": "plants"
+        },
         {
           "id": "where",
           "ask": "Where are they going?",
           "type": "one",
           "options": ["Beds", "Pots", "Both"]
         },
-        { "id": "bought", "ask": "Do you have the plants already?", "type": "yes_no" },
+        {
+          "id": "bought",
+          "ask": "Do you have the plants already?",
+          "type": "yes_no"
+        },
         {
           "id": "sun",
           "ask": "How much sun does the spot get?",
@@ -385,7 +452,12 @@
       "tier": 1,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "count", "ask": "How many trees or shrubs?", "type": "number", "unit": "plants" },
+        {
+          "id": "count",
+          "ask": "How many trees or shrubs?",
+          "type": "number",
+          "unit": "plants"
+        },
         {
           "id": "size",
           "ask": "How big are they?",
@@ -408,10 +480,28 @@
       "tier": 1,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "bushes", "ask": "How many bushes?", "type": "number", "unit": "bushes" },
-        { "id": "height", "ask": "How tall is the biggest?", "type": "number", "unit": "feet" },
-        { "id": "roots", "ask": "Do the roots need to come out too?", "type": "yes_no" },
-        { "id": "pipes", "ask": "Are there pipes, wires, or a wall close by?", "type": "yes_no" }
+        {
+          "id": "bushes",
+          "ask": "How many bushes?",
+          "type": "number",
+          "unit": "bushes"
+        },
+        {
+          "id": "height",
+          "ask": "How tall is the biggest?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "roots",
+          "ask": "Do the roots need to come out too?",
+          "type": "yes_no"
+        },
+        {
+          "id": "pipes",
+          "ask": "Are there pipes, wires, or a wall close by?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Each bush and what is around it"]
     },
@@ -428,8 +518,17 @@
           "type": "number",
           "unit": "feet or bushes"
         },
-        { "id": "tall", "ask": "How tall is it?", "type": "number", "unit": "feet" },
-        { "id": "ladder", "ask": "Will they need a ladder?", "type": "yes_no" },
+        {
+          "id": "tall",
+          "ask": "How tall is it?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "ladder",
+          "ask": "Will they need a ladder?",
+          "type": "yes_no"
+        },
         {
           "id": "waste",
           "ask": "What about the clippings?",
@@ -446,8 +545,17 @@
       "tier": 1,
       "pricing": ["fixed", "hourly", "per_visit"],
       "questions": [
-        { "id": "kinds", "ask": "What plants are they, if you know?", "type": "text" },
-        { "id": "plants", "ask": "How many plants?", "type": "number", "unit": "plants" },
+        {
+          "id": "kinds",
+          "ask": "What plants are they, if you know?",
+          "type": "text"
+        },
+        {
+          "id": "plants",
+          "ask": "How many plants?",
+          "type": "number",
+          "unit": "plants"
+        },
         {
           "id": "state",
           "ask": "When were they last pruned?",
@@ -476,8 +584,17 @@
           "type": "many",
           "options": ["House wall", "Fence", "Trees", "Ground"]
         },
-        { "id": "high", "ask": "How high do they reach?", "type": "number", "unit": "feet" },
-        { "id": "roots", "ask": "Should they dig out the roots?", "type": "yes_no" },
+        {
+          "id": "high",
+          "ask": "How high do they reach?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "roots",
+          "ask": "Should they dig out the roots?",
+          "type": "yes_no"
+        },
         {
           "id": "itchy",
           "ask": "Could any of it be poison ivy or oak?",
@@ -500,15 +617,28 @@
       "tier": 1,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "area", "ask": "How big is the area?", "type": "number", "unit": "square feet" },
+        {
+          "id": "area",
+          "ask": "How big is the area?",
+          "type": "number",
+          "unit": "square feet"
+        },
         {
           "id": "old",
           "ask": "What is there now?",
           "type": "one",
           "options": ["Bare dirt", "Dead grass", "Living grass", "Weeds"]
         },
-        { "id": "sod", "ask": "Do you need them to supply the sod?", "type": "yes_no" },
-        { "id": "water", "ask": "Is there a faucet or sprinkler nearby?", "type": "yes_no" }
+        {
+          "id": "sod",
+          "ask": "Do you need them to supply the sod?",
+          "type": "yes_no"
+        },
+        {
+          "id": "water",
+          "ask": "Is there a faucet or sprinkler nearby?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The area to cover"]
     },
@@ -564,7 +694,11 @@
           "ask": "Are there sprinkler heads or a buried dog fence?",
           "type": "yes_no"
         },
-        { "id": "gate", "ask": "Is there a gate at least 3 feet wide?", "type": "yes_no" }
+        {
+          "id": "gate",
+          "ask": "Is there a gate at least 3 feet wide?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The lawn and the gate into it"]
     },
@@ -587,7 +721,11 @@
           "type": "number",
           "unit": "square feet"
         },
-        { "id": "haul", "ask": "Should they take the thatch away?", "type": "yes_no" }
+        {
+          "id": "haul",
+          "ask": "Should they take the thatch away?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["A close-up of the grass at soil level"]
     },
@@ -598,9 +736,23 @@
       "tier": 1,
       "pricing": ["fixed", "hourly", "offers"],
       "questions": [
-        { "id": "spots", "ask": "How many low spots?", "type": "number", "unit": "spots" },
-        { "id": "deep", "ask": "How deep is the worst one?", "type": "number", "unit": "inches" },
-        { "id": "soil", "ask": "Is there soil on site already?", "type": "yes_no" },
+        {
+          "id": "spots",
+          "ask": "How many low spots?",
+          "type": "number",
+          "unit": "spots"
+        },
+        {
+          "id": "deep",
+          "ask": "How deep is the worst one?",
+          "type": "number",
+          "unit": "inches"
+        },
+        {
+          "id": "soil",
+          "ask": "Is there soil on site already?",
+          "type": "yes_no"
+        },
         {
           "id": "cause",
           "ask": "What made them?",
@@ -636,7 +788,11 @@
           "type": "one",
           "options": ["A day", "Several days", "Always wet"]
         },
-        { "id": "inside", "ask": "Does water get into the house or basement?", "type": "yes_no" }
+        {
+          "id": "inside",
+          "ask": "Does water get into the house or basement?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The wet area, after rain if you can", "The slope of the yard"]
     },
@@ -647,10 +803,27 @@
       "tier": 1,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "beds", "ask": "How many beds?", "type": "number", "unit": "beds" },
-        { "id": "size", "ask": "What size should each one be?", "type": "text" },
-        { "id": "kit", "ask": "Do you have a kit or lumber?", "type": "yes_no" },
-        { "id": "fill", "ask": "Should they fill the beds with soil?", "type": "yes_no" }
+        {
+          "id": "beds",
+          "ask": "How many beds?",
+          "type": "number",
+          "unit": "beds"
+        },
+        {
+          "id": "size",
+          "ask": "What size should each one be?",
+          "type": "text"
+        },
+        {
+          "id": "kit",
+          "ask": "Do you have a kit or lumber?",
+          "type": "yes_no"
+        },
+        {
+          "id": "fill",
+          "ask": "Should they fill the beds with soil?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The spot for the beds"]
     },
@@ -667,7 +840,11 @@
       "tier": 1,
       "pricing": ["fixed", "hourly", "per_visit"],
       "questions": [
-        { "id": "crops", "ask": "What do you want to grow?", "type": "text" },
+        {
+          "id": "crops",
+          "ask": "What do you want to grow?",
+          "type": "text"
+        },
         {
           "id": "stage",
           "ask": "What do you have now?",
@@ -695,14 +872,23 @@
       "tier": 1,
       "pricing": ["fixed", "hourly"],
       "questions": [
-        { "id": "pots", "ask": "How many pots?", "type": "number", "unit": "pots" },
+        {
+          "id": "pots",
+          "ask": "How many pots?",
+          "type": "number",
+          "unit": "pots"
+        },
         {
           "id": "largest",
           "ask": "How wide is the largest pot?",
           "type": "number",
           "unit": "inches"
         },
-        { "id": "supplies", "ask": "Do you have new pots and soil?", "type": "yes_no" }
+        {
+          "id": "supplies",
+          "ask": "Do you have new pots and soil?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The plants and the new pots"]
     },
@@ -718,10 +904,27 @@
       "tier": 1,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "plants", "ask": "How many plants or beds?", "type": "number", "unit": "plants" },
-        { "id": "covers", "ask": "Do you have covers or old sheets?", "type": "yes_no" },
-        { "id": "uncover", "ask": "Should they come back to uncover them?", "type": "yes_no" },
-        { "id": "move", "ask": "Do any heavy pots need moving?", "type": "yes_no" }
+        {
+          "id": "plants",
+          "ask": "How many plants or beds?",
+          "type": "number",
+          "unit": "plants"
+        },
+        {
+          "id": "covers",
+          "ask": "Do you have covers or old sheets?",
+          "type": "yes_no"
+        },
+        {
+          "id": "uncover",
+          "ask": "Should they come back to uncover them?",
+          "type": "yes_no"
+        },
+        {
+          "id": "move",
+          "ask": "Do any heavy pots need moving?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The plants to protect"]
     },
@@ -737,9 +940,22 @@
       "tier": 1,
       "pricing": ["fixed", "hourly", "offers"],
       "questions": [
-        { "id": "fruit", "ask": "What kind of fruit?", "type": "text" },
-        { "id": "trees", "ask": "How many trees?", "type": "number", "unit": "trees" },
-        { "id": "ground", "ask": "Should they clear fallen fruit too?", "type": "yes_no" },
+        {
+          "id": "fruit",
+          "ask": "What kind of fruit?",
+          "type": "text"
+        },
+        {
+          "id": "trees",
+          "ask": "How many trees?",
+          "type": "number",
+          "unit": "trees"
+        },
+        {
+          "id": "ground",
+          "ask": "Should they clear fallen fruit too?",
+          "type": "yes_no"
+        },
         {
           "id": "share",
           "ask": "Who keeps the fruit?",
@@ -775,8 +991,16 @@
           "type": "one",
           "options": ["This season", "Last year", "Never", "Not sure"]
         },
-        { "id": "kids_pets", "ask": "Do children or pets use the lawn?", "type": "yes_no" },
-        { "id": "water", "ask": "Is there a pond, creek, or well close by?", "type": "yes_no" }
+        {
+          "id": "kids_pets",
+          "ask": "Do children or pets use the lawn?",
+          "type": "yes_no"
+        },
+        {
+          "id": "water",
+          "ask": "Is there a pond, creek, or well close by?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The lawn, including any yellow areas"]
     },
@@ -800,7 +1024,11 @@
           "type": "number",
           "unit": "square feet"
         },
-        { "id": "garden", "ask": "Is there a vegetable garden nearby?", "type": "yes_no" },
+        {
+          "id": "garden",
+          "ask": "Is there a vegetable garden nearby?",
+          "type": "yes_no"
+        },
         {
           "id": "type",
           "ask": "Any preference on product?",
@@ -830,8 +1058,16 @@
           "type": "one",
           "options": ["Under 1/4 acre", "1/4 to 1/2 acre", "Bigger"]
         },
-        { "id": "water", "ask": "Is there standing water anywhere?", "type": "yes_no" },
-        { "id": "bees", "ask": "Are there beehives or a fish pond close by?", "type": "yes_no" }
+        {
+          "id": "water",
+          "ask": "Is there standing water anywhere?",
+          "type": "yes_no"
+        },
+        {
+          "id": "bees",
+          "ask": "Are there beehives or a fish pond close by?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The yard, including shady and wet spots"]
     },
@@ -843,14 +1079,23 @@
       "trade": "pest_control",
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "mounds", "ask": "About how many mounds?", "type": "number", "unit": "mounds" },
+        {
+          "id": "mounds",
+          "ask": "About how many mounds?",
+          "type": "number",
+          "unit": "mounds"
+        },
         {
           "id": "kind",
           "ask": "Are they fire ants?",
           "type": "one",
           "options": ["Yes", "No", "Not sure"]
         },
-        { "id": "play", "ask": "Are any near a play area or pet run?", "type": "yes_no" }
+        {
+          "id": "play",
+          "ask": "Are any near a play area or pet run?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The mounds from a safe distance"]
     },
@@ -868,7 +1113,11 @@
       "trade": "pest_control",
       "pricing": ["fixed", "per_visit", "offers"],
       "questions": [
-        { "id": "plant", "ask": "Which plants are sick?", "type": "text" },
+        {
+          "id": "plant",
+          "ask": "Which plants are sick?",
+          "type": "text"
+        },
         {
           "id": "signs",
           "ask": "What do you see?",
@@ -897,14 +1146,23 @@
       "trade": "irrigation",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "zones", "ask": "How many zones?", "type": "number", "unit": "zones" },
+        {
+          "id": "zones",
+          "ask": "How many zones?",
+          "type": "number",
+          "unit": "zones"
+        },
         {
           "id": "valve",
           "ask": "Do you know where the shutoff is?",
           "type": "one",
           "options": ["Yes", "No", "Not sure"]
         },
-        { "id": "backflow", "ask": "Is there a backflow device above ground?", "type": "yes_no" }
+        {
+          "id": "backflow",
+          "ask": "Is there a backflow device above ground?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The control box", "The shutoff or backflow device"]
     },
@@ -935,8 +1193,17 @@
             "Not sure"
           ]
         },
-        { "id": "zones", "ask": "How many zones have trouble?", "type": "number", "unit": "zones" },
-        { "id": "off", "ask": "Is the water to the system off now?", "type": "yes_no" }
+        {
+          "id": "zones",
+          "ask": "How many zones have trouble?",
+          "type": "number",
+          "unit": "zones"
+        },
+        {
+          "id": "off",
+          "ask": "Is the water to the system off now?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The broken head or wet spot", "The controller"]
     },
@@ -965,7 +1232,11 @@
           "type": "one",
           "options": ["City water", "Well", "Pond", "Not sure"]
         },
-        { "id": "lawn", "ask": "Is there a finished lawn there now?", "type": "yes_no" },
+        {
+          "id": "lawn",
+          "ask": "Is there a finished lawn there now?",
+          "type": "yes_no"
+        },
         {
           "id": "timer",
           "ask": "Is there a power outlet near where the controller would go?",
@@ -987,14 +1258,23 @@
       "trade": "irrigation",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "beds", "ask": "How many beds or pots?", "type": "number", "unit": "beds" },
+        {
+          "id": "beds",
+          "ask": "How many beds or pots?",
+          "type": "number",
+          "unit": "beds"
+        },
         {
           "id": "run",
           "ask": "How far is the farthest bed from a faucet?",
           "type": "number",
           "unit": "feet"
         },
-        { "id": "timer", "ask": "Do you want it on a timer?", "type": "yes_no" }
+        {
+          "id": "timer",
+          "ask": "Do you want it on a timer?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The beds and the nearest faucet"]
     },
@@ -1012,15 +1292,29 @@
       "trade": "tree_work",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "trees", "ask": "How many trees?", "type": "number", "unit": "trees" },
-        { "id": "height", "ask": "How high are the branches?", "type": "number", "unit": "feet" },
+        {
+          "id": "trees",
+          "ask": "How many trees?",
+          "type": "number",
+          "unit": "trees"
+        },
+        {
+          "id": "height",
+          "ask": "How high are the branches?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "near",
           "ask": "What are the branches close to?",
           "type": "many",
           "options": ["Roof", "Power lines", "Fence", "Street", "Nothing"]
         },
-        { "id": "haul", "ask": "Should they take the branches away?", "type": "yes_no" }
+        {
+          "id": "haul",
+          "ask": "Should they take the branches away?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The whole tree", "The branches to cut"]
     },
@@ -1032,10 +1326,28 @@
       "trade": "tree_work",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "palms", "ask": "How many palms?", "type": "number", "unit": "palms" },
-        { "id": "height", "ask": "How tall is the tallest?", "type": "number", "unit": "feet" },
-        { "id": "fruit", "ask": "Should seed pods or coconuts come off too?", "type": "yes_no" },
-        { "id": "truck", "ask": "Can a lift or truck get close?", "type": "yes_no" }
+        {
+          "id": "palms",
+          "ask": "How many palms?",
+          "type": "number",
+          "unit": "palms"
+        },
+        {
+          "id": "height",
+          "ask": "How tall is the tallest?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "fruit",
+          "ask": "Should seed pods or coconuts come off too?",
+          "type": "yes_no"
+        },
+        {
+          "id": "truck",
+          "ask": "Can a lift or truck get close?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Each palm from the ground up"]
     },
@@ -1053,7 +1365,12 @@
       "trade": "tree_work",
       "pricing": ["offers"],
       "questions": [
-        { "id": "height", "ask": "About how tall is it?", "type": "number", "unit": "feet" },
+        {
+          "id": "height",
+          "ask": "About how tall is it?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "trunk",
           "ask": "How wide is the trunk at chest height?",
@@ -1088,15 +1405,29 @@
       "trade": "tree_work",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "stumps", "ask": "How many stumps?", "type": "number", "unit": "stumps" },
-        { "id": "wide", "ask": "How wide is the largest?", "type": "number", "unit": "inches" },
+        {
+          "id": "stumps",
+          "ask": "How many stumps?",
+          "type": "number",
+          "unit": "stumps"
+        },
+        {
+          "id": "wide",
+          "ask": "How wide is the largest?",
+          "type": "number",
+          "unit": "inches"
+        },
         {
           "id": "gate",
           "ask": "How wide is the narrowest gate?",
           "type": "number",
           "unit": "inches"
         },
-        { "id": "fill", "ask": "Should they fill the hole after?", "type": "yes_no" }
+        {
+          "id": "fill",
+          "ask": "Should they fill the hole after?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Each stump with something for scale"]
     },

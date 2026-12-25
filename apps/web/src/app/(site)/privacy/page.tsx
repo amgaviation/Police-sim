@@ -24,6 +24,10 @@ export default async function PrivacyPage() {
           access notes, messages, photos, and reviews.
         </li>
         <li>
+          <strong>Homes, vehicles, and pets:</strong> what you choose to save so posts fill
+          themselves in. A worker sees only what goes into a job.
+        </li>
+        <li>
           <strong>Work:</strong> services, rates, area, hours, license numbers, and the miles and
           expenses you record.
         </li>
@@ -41,6 +45,12 @@ export default async function PrivacyPage() {
           that it runs our real app, and technical records that keep the service safe.
         </li>
       </ul>
+      <p>
+        If you work, you can choose to show a customer how far away you are while you’re on the way
+        to their job. Your phone then sends us its location, also while the app is in the
+        background. It stops when you start the job or tap stop, only that customer sees it, and we
+        delete it then. We never ask for location otherwise.
+      </p>
       <p>
         We use your ZIP code or saved address to match nearby jobs. Location details are removed
         from photos and videos before anyone sees them.
@@ -78,6 +88,11 @@ export default async function PrivacyPage() {
         <li>RevenueCat: Pro membership status.</li>
       </ul>
       <p>
+        We also ask two public services. The US Census Bureau turns a job’s street address into a
+        point on the map once a worker is on the way. The National Weather Service gives us the
+        forecast for the middle of a ZIP code that has a weather plan. Neither learns who asked.
+      </p>
+      <p>
         We also share data when the law requires it, or to prevent serious harm. If we find child
         sexual abuse material we report it to the National Center for Missing &amp; Exploited
         Children.
@@ -111,7 +126,7 @@ export default async function PrivacyPage() {
         <li>
           <a href="/delete-account">Delete your account</a> in the app or on this site.
         </li>
-        <li>Turn notifications off in your phone’s settings.</li>
+        <li>Choose what to be notified about in the app, or turn it all off in your phone.</li>
       </ul>
       <p>
         Depending on your state you may have more rights, such as appealing our answer to a request.

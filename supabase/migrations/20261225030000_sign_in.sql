@@ -35,7 +35,10 @@ create table private.outbox (
   attempts int not null default 0,
   next_try_at timestamptz not null default now(),
   sent_at timestamptz,
-  problem text
+  problem text,
+  -- For a notification: where a tap goes, and which earlier one it replaces.
+  link text,
+  replaces text
 );
 create index on private.outbox (next_try_at) where sent_at is null;
 alter table private.outbox enable row level security;

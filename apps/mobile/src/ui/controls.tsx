@@ -143,7 +143,7 @@ export function Choice({
   say,
   selected,
   onPress,
-  basis = 72,
+  basis = 84,
 }: {
   label: string;
   /** What a screen reader says when the visible words are too short on their own. */

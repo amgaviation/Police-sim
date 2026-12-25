@@ -15,15 +15,29 @@
       "tier": 1,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "bins", "ask": "How many bins go out?", "type": "number", "unit": "bins" },
-        { "id": "day", "ask": "Which days and times are they collected?", "type": "text" },
+        {
+          "id": "bins",
+          "ask": "How many bins go out?",
+          "type": "number",
+          "unit": "bins"
+        },
+        {
+          "id": "day",
+          "ask": "Which days and times are they collected?",
+          "type": "text"
+        },
         {
           "id": "do",
           "ask": "What do you need done?",
           "type": "one",
           "options": ["Out only", "Back in only", "Both"]
         },
-        { "id": "distance", "ask": "How far is it to the curb?", "type": "number", "unit": "feet" }
+        {
+          "id": "distance",
+          "ask": "How far is it to the curb?",
+          "type": "number",
+          "unit": "feet"
+        }
       ],
       "photos": ["The bins where you keep them", "The spot at the curb where they go"]
     },
@@ -39,9 +53,22 @@
       "tier": 1,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "bins", "ask": "How many bins need washing?", "type": "number", "unit": "bins" },
-        { "id": "hose", "ask": "Is there an outdoor faucet and hose?", "type": "yes_no" },
-        { "id": "empty", "ask": "Will the bins be empty?", "type": "yes_no" }
+        {
+          "id": "bins",
+          "ask": "How many bins need washing?",
+          "type": "number",
+          "unit": "bins"
+        },
+        {
+          "id": "hose",
+          "ask": "Is there an outdoor faucet and hose?",
+          "type": "yes_no"
+        },
+        {
+          "id": "empty",
+          "ask": "Will the bins be empty?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The inside of each bin"]
     },
@@ -52,7 +79,11 @@
       "tier": 1,
       "pricing": ["fixed", "hourly"],
       "questions": [
-        { "id": "what", "ask": "What is the line for?", "type": "text" },
+        {
+          "id": "what",
+          "ask": "What is the line for?",
+          "type": "text"
+        },
         {
           "id": "hours",
           "ask": "How long do you expect the wait to be?",
@@ -65,7 +96,11 @@
           "type": "one",
           "options": ["You swap in", "They buy or pick up the item", "Not sure"]
         },
-        { "id": "overnight", "ask": "Will they need to wait overnight?", "type": "yes_no" }
+        {
+          "id": "overnight",
+          "ask": "Will they need to wait overnight?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The entrance or a map of where to line up"]
     },
@@ -88,7 +123,11 @@
           "type": "number",
           "unit": "people"
         },
-        { "id": "gear", "ask": "Will you supply chairs or blankets to mark it?", "type": "yes_no" }
+        {
+          "id": "gear",
+          "ask": "Will you supply chairs or blankets to mark it?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["A map or view of the spot you want"]
     },
@@ -104,15 +143,28 @@
       "tier": 2,
       "pricing": ["fixed", "hourly"],
       "questions": [
-        { "id": "who", "ask": "Who is coming and what will they work on?", "type": "text" },
+        {
+          "id": "who",
+          "ask": "Who is coming and what will they work on?",
+          "type": "text"
+        },
         {
           "id": "window",
           "ask": "How long is the arrival window?",
           "type": "number",
           "unit": "hours"
         },
-        { "id": "stay", "ask": "Should they stay until the work is done?", "type": "yes_no" },
-        { "id": "pets", "ask": "Are there pets at home?", "type": "yes_no" }
+        {
+          "id": "stay",
+          "ask": "Should they stay until the work is done?",
+          "type": "yes_no"
+        },
+        {
+          "id": "pets",
+          "ask": "Are there pets at home?",
+          "type": "yes_no",
+          "from": "home.pets"
+        }
       ],
       "photos": ["The thing being repaired"]
     },
@@ -127,7 +179,11 @@
       "tier": 2,
       "pricing": ["fixed", "hourly"],
       "questions": [
-        { "id": "item", "ask": "What is being delivered?", "type": "text" },
+        {
+          "id": "item",
+          "ask": "What is being delivered?",
+          "type": "text"
+        },
         {
           "id": "window",
           "ask": "How long is the delivery window?",
@@ -156,8 +212,16 @@
           "type": "one",
           "options": ["Street", "Parking lot", "Highway shoulder", "Driveway"]
         },
-        { "id": "called", "ask": "Is the tow already booked?", "type": "yes_no" },
-        { "id": "unlock", "ask": "Does the driver need the car unlocked?", "type": "yes_no" }
+        {
+          "id": "called",
+          "ask": "Is the tow already booked?",
+          "type": "yes_no"
+        },
+        {
+          "id": "unlock",
+          "ask": "Does the driver need the car unlocked?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The car where it is parked"]
     },
@@ -180,13 +244,22 @@
           "type": "number",
           "unit": "items"
         },
-        { "id": "stores", "ask": "How many stores?", "type": "number", "unit": "stores" },
+        {
+          "id": "stores",
+          "ask": "How many stores?",
+          "type": "number",
+          "unit": "stores"
+        },
         {
           "id": "receipt",
           "ask": "Do you have a receipt or return code for each one?",
           "type": "yes_no"
         },
-        { "id": "packed", "ask": "Are they boxed and ready to go?", "type": "yes_no" }
+        {
+          "id": "packed",
+          "ask": "Are they boxed and ready to go?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The items to return"]
     },
@@ -203,9 +276,22 @@
       "tier": 1,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "packages", "ask": "How many packages?", "type": "number", "unit": "packages" },
-        { "id": "labels", "ask": "Are the shipping labels already on them?", "type": "yes_no" },
-        { "id": "box", "ask": "Do any still need a box and tape?", "type": "yes_no" },
+        {
+          "id": "packages",
+          "ask": "How many packages?",
+          "type": "number",
+          "unit": "packages"
+        },
+        {
+          "id": "labels",
+          "ask": "Are the shipping labels already on them?",
+          "type": "yes_no"
+        },
+        {
+          "id": "box",
+          "ask": "Do any still need a box and tape?",
+          "type": "yes_no"
+        },
         {
           "id": "weight",
           "ask": "About how heavy is the heaviest one?",
@@ -234,7 +320,11 @@
           "type": "one",
           "options": ["Bring it to you", "Hold it", "Forward it"]
         },
-        { "id": "parcels", "ask": "Do you usually get large parcels?", "type": "yes_no" }
+        {
+          "id": "parcels",
+          "ask": "Do you usually get large parcels?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The front of the building where the box is"]
     },
@@ -256,8 +346,17 @@
           "type": "one",
           "options": ["Drop off", "Pick up", "Both"]
         },
-        { "id": "pieces", "ask": "How many pieces?", "type": "number", "unit": "pieces" },
-        { "id": "paid", "ask": "Is the cleaner already paid?", "type": "yes_no" }
+        {
+          "id": "pieces",
+          "ask": "How many pieces?",
+          "type": "number",
+          "unit": "pieces"
+        },
+        {
+          "id": "paid",
+          "ask": "Is the cleaner already paid?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The clothes, or the storefront for a pickup"]
     },
@@ -273,14 +372,23 @@
       "tier": 1,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "loads", "ask": "About how many loads?", "type": "number", "unit": "loads" },
+        {
+          "id": "loads",
+          "ask": "About how many loads?",
+          "type": "number",
+          "unit": "loads"
+        },
         {
           "id": "finish",
           "ask": "How should it come back?",
           "type": "one",
           "options": ["Folded", "On hangers", "Bagged"]
         },
-        { "id": "care", "ask": "Anything to wash cold, air dry, or keep separate?", "type": "text" }
+        {
+          "id": "care",
+          "ask": "Anything to wash cold, air dry, or keep separate?",
+          "type": "text"
+        }
       ],
       "photos": ["The bags of laundry"]
     },
@@ -296,7 +404,11 @@
       "tier": 1,
       "pricing": ["fixed", "hourly"],
       "questions": [
-        { "id": "item", "ask": "What is the item and what is wrong with it?", "type": "text" },
+        {
+          "id": "item",
+          "ask": "What is the item and what is wrong with it?",
+          "type": "text"
+        },
         {
           "id": "shop",
           "ask": "Have you picked a shop?",
@@ -318,9 +430,22 @@
       "tier": 1,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "books", "ask": "How many books or discs?", "type": "number", "unit": "items" },
-        { "id": "holds", "ask": "Are there holds to pick up too?", "type": "yes_no" },
-        { "id": "branch", "ask": "Which library branch?", "type": "text" }
+        {
+          "id": "books",
+          "ask": "How many books or discs?",
+          "type": "number",
+          "unit": "items"
+        },
+        {
+          "id": "holds",
+          "ask": "Are there holds to pick up too?",
+          "type": "yes_no"
+        },
+        {
+          "id": "branch",
+          "ask": "Which library branch?",
+          "type": "text"
+        }
       ],
       "photos": ["The stack of books"]
     },
@@ -331,14 +456,23 @@
       "tier": 1,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "bags", "ask": "How many bags of empties?", "type": "number", "unit": "bags" },
+        {
+          "id": "bags",
+          "ask": "How many bags of empties?",
+          "type": "number",
+          "unit": "bags"
+        },
         {
           "id": "money",
           "ask": "Who keeps the deposit money?",
           "type": "one",
           "options": ["You", "The worker", "Split it"]
         },
-        { "id": "sorted", "ask": "Are they sorted and rinsed?", "type": "yes_no" }
+        {
+          "id": "sorted",
+          "ask": "Are they sorted and rinsed?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The bags of bottles and cans"]
     },
@@ -360,8 +494,17 @@
           "type": "many",
           "options": ["Cardboard", "Glass", "Plastic", "Metal", "Paper", "Mixed"]
         },
-        { "id": "bins", "ask": "About how many bins full?", "type": "number", "unit": "bins" },
-        { "id": "sorted", "ask": "Is it already sorted?", "type": "yes_no" }
+        {
+          "id": "bins",
+          "ask": "About how many bins full?",
+          "type": "number",
+          "unit": "bins"
+        },
+        {
+          "id": "sorted",
+          "ask": "Is it already sorted?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Everything to be recycled"]
     },
@@ -385,8 +528,17 @@
             "Other"
           ]
         },
-        { "id": "count", "ask": "How many items in all?", "type": "number", "unit": "items" },
-        { "id": "wiped", "ask": "Have you erased your data from them?", "type": "yes_no" },
+        {
+          "id": "count",
+          "ask": "How many items in all?",
+          "type": "number",
+          "unit": "items"
+        },
+        {
+          "id": "wiped",
+          "ask": "Have you erased your data from them?",
+          "type": "yes_no"
+        },
         {
           "id": "screen",
           "ask": "How big is the largest screen, if any?",
@@ -403,7 +555,12 @@
       "tier": 2,
       "pricing": ["fixed", "hourly"],
       "questions": [
-        { "id": "boxes", "ask": "About how many boxes?", "type": "number", "unit": "boxes" },
+        {
+          "id": "boxes",
+          "ask": "About how many boxes?",
+          "type": "number",
+          "unit": "boxes"
+        },
         {
           "id": "where",
           "ask": "Where are they now?",
@@ -432,15 +589,28 @@
       "tier": 2,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "items", "ask": "What needs to go out?", "type": "text" },
+        {
+          "id": "items",
+          "ask": "What needs to go out?",
+          "type": "text"
+        },
         {
           "id": "where",
           "ask": "Where are the items now?",
           "type": "one",
           "options": ["Ground floor", "Upstairs", "Basement", "Garage or yard"]
         },
-        { "id": "distance", "ask": "How far is it to the curb?", "type": "number", "unit": "feet" },
-        { "id": "booked", "ask": "Is the city pickup already scheduled?", "type": "yes_no" }
+        {
+          "id": "distance",
+          "ask": "How far is it to the curb?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "booked",
+          "ask": "Is the city pickup already scheduled?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Each bulky item", "The path to the curb"]
     },
@@ -456,9 +626,23 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "floor", "ask": "What floor are you on?", "type": "number", "unit": "floor" },
-        { "id": "elevator", "ask": "Is there a working elevator?", "type": "yes_no" },
-        { "id": "bags", "ask": "How many bags each time?", "type": "number", "unit": "bags" }
+        {
+          "id": "floor",
+          "ask": "What floor are you on?",
+          "type": "number",
+          "unit": "floor"
+        },
+        {
+          "id": "elevator",
+          "ask": "Is there a working elevator?",
+          "type": "yes_no"
+        },
+        {
+          "id": "bags",
+          "ask": "How many bags each time?",
+          "type": "number",
+          "unit": "bags"
+        }
       ],
       "photos": ["The bags where they will be waiting", "The dumpster area"]
     },
@@ -475,7 +659,11 @@
           "type": "number",
           "unit": "gallons"
         },
-        { "id": "site", "ask": "Which compost site, if you have one?", "type": "text" },
+        {
+          "id": "site",
+          "ask": "Which compost site, if you have one?",
+          "type": "text"
+        },
         {
           "id": "container",
           "ask": "Should they rinse and bring back your container?",
@@ -531,8 +719,16 @@
           "type": "one",
           "options": ["Apartments", "Restaurant", "Store or office", "Other"]
         },
-        { "id": "room", "ask": "Is there room in the dumpster for loose trash?", "type": "yes_no" },
-        { "id": "wash", "ask": "Should they rinse the ground too?", "type": "yes_no" }
+        {
+          "id": "room",
+          "ask": "Is there room in the dumpster for loose trash?",
+          "type": "yes_no"
+        },
+        {
+          "id": "wash",
+          "ask": "Should they rinse the ground too?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The dumpster and the ground around it"]
     },
@@ -554,7 +750,11 @@
           "type": "number",
           "unit": "grates"
         },
-        { "id": "water", "ask": "Is water standing there now?", "type": "yes_no" },
+        {
+          "id": "water",
+          "ask": "Is water standing there now?",
+          "type": "yes_no"
+        },
         {
           "id": "cover",
           "ask": "What is covering it?",
@@ -571,15 +771,28 @@
       "tier": 1,
       "pricing": ["fixed", "hourly"],
       "questions": [
-        { "id": "signs", "ask": "How many signs?", "type": "number", "unit": "signs" },
+        {
+          "id": "signs",
+          "ask": "How many signs?",
+          "type": "number",
+          "unit": "signs"
+        },
         {
           "id": "job",
           "ask": "What do you need?",
           "type": "one",
           "options": ["Put up", "Take down", "Both"]
         },
-        { "id": "spots", "ask": "Which streets or corners?", "type": "text" },
-        { "id": "stakes", "ask": "Do the signs have stakes?", "type": "yes_no" }
+        {
+          "id": "spots",
+          "ask": "Which streets or corners?",
+          "type": "text"
+        },
+        {
+          "id": "stakes",
+          "ask": "Do the signs have stakes?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["One of the signs"]
     },
@@ -600,8 +813,16 @@
           "ask": "What kind of office is it and when does it close?",
           "type": "text"
         },
-        { "id": "stamp", "ask": "Do you need a stamped copy or receipt back?", "type": "yes_no" },
-        { "id": "sealed", "ask": "Will the papers be in a sealed envelope?", "type": "yes_no" }
+        {
+          "id": "stamp",
+          "ask": "Do you need a stamped copy or receipt back?",
+          "type": "yes_no"
+        },
+        {
+          "id": "sealed",
+          "ask": "Will the papers be in a sealed envelope?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The entrance to the office, if you have a picture"]
     },
@@ -617,8 +838,16 @@
       "tier": 1,
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "item", "ask": "What did you leave and where?", "type": "text" },
-        { "id": "confirmed", "ask": "Has the place confirmed they have it?", "type": "yes_no" },
+        {
+          "id": "item",
+          "ask": "What did you leave and where?",
+          "type": "text"
+        },
+        {
+          "id": "confirmed",
+          "ask": "Has the place confirmed they have it?",
+          "type": "yes_no"
+        },
         {
           "id": "back",
           "ask": "How should it get back to you?",
@@ -652,8 +881,16 @@
             "Other"
           ]
         },
-        { "id": "look", "ask": "What do you want them to check?", "type": "text" },
-        { "id": "video", "ask": "Do you want a live video call?", "type": "yes_no" }
+        {
+          "id": "look",
+          "ask": "What do you want them to check?",
+          "type": "text"
+        },
+        {
+          "id": "video",
+          "ask": "Do you want a live video call?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["The listing picture or a map of the place"]
     },
@@ -669,10 +906,27 @@
       "tier": 1,
       "pricing": ["hourly", "fixed"],
       "questions": [
-        { "id": "stops", "ask": "How many stops?", "type": "number", "unit": "stops" },
-        { "id": "list", "ask": "What needs doing at each stop?", "type": "text" },
-        { "id": "buy", "ask": "Will they need to pay for anything?", "type": "yes_no" },
-        { "id": "big", "ask": "Is anything too big for a small car?", "type": "yes_no" }
+        {
+          "id": "stops",
+          "ask": "How many stops?",
+          "type": "number",
+          "unit": "stops"
+        },
+        {
+          "id": "list",
+          "ask": "What needs doing at each stop?",
+          "type": "text"
+        },
+        {
+          "id": "buy",
+          "ask": "Will they need to pay for anything?",
+          "type": "yes_no"
+        },
+        {
+          "id": "big",
+          "ask": "Is anything too big for a small car?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Anything they need to take along"]
     }

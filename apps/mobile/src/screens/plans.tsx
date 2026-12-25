@@ -1,16 +1,19 @@
 import { iconSize, radius } from '@illdoit/shared';
 import { useRouter } from 'expo-router';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
+import CloudSnow from 'lucide-react-native/icons/cloud-snow';
+import Repeat from 'lucide-react-native/icons/repeat';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useMyJobs, type Job, type Mine } from '@/lib/jobs';
+import { usePlans, whenWords, type Plan, type WorkPlan } from '@/lib/plans';
 import { useSession } from '@/lib/session';
 import { clock, dayOf, dayWords, monthDay, windowWords } from '@/lib/time';
 import { count, stateWords, usd } from '@/lib/words';
 import { Button } from '@/ui/controls';
 import { Hand } from '@/ui/drawings/hand';
 import { Avatar } from '@/ui/person';
-import { ListRow, Message, Section, SkeletonRows, StaleNote } from '@/ui/surfaces';
+import { Banner, ListRow, Message, Section, SkeletonRows, StaleNote } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
 import { useTheme } from '@/ui/theme';
 import { EmptyTab } from './empty-tab';
@@ -26,8 +29,15 @@ export function PlansScreen() {
   const { session } = useSession();
   const me = session.state === 'member' ? session.member.id : null;
   const { data, problem, again } = useMyJobs(me);
+  const plans = usePlans(me);
   if (session.state === 'unreachable') return <Unreachable />;
-  if (session.state === 'guest' || (data && data.jobs.length + data.sent.length === 0)) {
+  if (
+    session.state === 'guest' ||
+    (data &&
+      data.jobs.length + data.sent.length === 0 &&
+      plans.data &&
+      plans.data.hired.length + plans.data.work.length === 0)
+  ) {
     return (
       <EmptyTab
         picture={<CalendarDays size={iconSize.feature} color={theme.accent} />}
@@ -41,7 +51,27 @@ export function PlansScreen() {
     <TabPage title="Plans">
       {problem && data ? <StaleNote /> : null}
       {data ? (
-        <Lists mine={data} me={me ?? ''} />
+        <>
+          {(plans.data?.work ?? [])
+            .filter((p) => !p.mine)
+            .map((p) => (
+              <Banner
+                key={p.id}
+                icon={Repeat}
+                title={`${p.customer_name} asks you for more than once`}
+                detail={`${p.title}, ${usd(p.price_cents)} a visit`}
+                onPress={() => router.push({ pathname: '/plan/[id]', params: { id: p.id } })}
+              />
+            ))}
+          <Lists
+            mine={data}
+            me={me ?? ''}
+            plans={[
+              ...(plans.data?.hired ?? []),
+              ...(plans.data?.work ?? []).filter((p) => p.mine),
+            ]}
+          />
+        </>
       ) : problem ? (
         <Message
           title="We can’t load your plans"
@@ -55,7 +85,7 @@ export function PlansScreen() {
   );
 }
 
-function Lists({ mine, me }: { mine: Mine; me: string }) {
+function Lists({ mine, me, plans }: { mine: Mine; me: string; plans: (Plan | WorkPlan)[] }) {
   const theme = useTheme();
   const router = useRouter();
   const [all, setAll] = useState(false);
@@ -128,6 +158,43 @@ function Lists({ mine, me }: { mine: Mine; me: string }) {
   return (
     <>
       {now.length > 0 ? <Section title="Needs you">{now.map(row)}</Section> : null}
+      {plans.length > 0 ? (
+        <Section title="Again and again">
+          {plans.map((p) => {
+            const said =
+              p.state === 'paused'
+                ? 'Paused'
+                : p.state === 'asked'
+                  ? 'Waiting for an answer'
+                  : whenWords(p);
+            const Icon = p.kind === 'weather' ? CloudSnow : Repeat;
+            return (
+              <ListRow
+                key={p.id}
+                leading={
+                  <View
+                    style={{
+                      width: 48,
+                      height: 48,
+                      borderRadius: radius.full,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: theme.fill,
+                    }}
+                  >
+                    <Icon size={iconSize.control} color={theme.ink} />
+                  </View>
+                }
+                title={p.title}
+                detail={said}
+                label={`${p.title}. ${said}. ${usd(p.price_cents)} a visit`}
+                trailing={<Text kind="strong">{usd(p.price_cents)}</Text>}
+                onPress={() => router.push({ pathname: '/plan/[id]', params: { id: p.id } })}
+              />
+            );
+          })}
+        </Section>
+      ) : null}
       {days.map((d) => {
         const those = coming.filter((j) => dayFor(j) === d);
         return (

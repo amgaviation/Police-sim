@@ -75,7 +75,11 @@ export const cancelReasons = {
   no_show: 'They didn’t show up',
   other: 'Something else',
 } as const;
-const reasonWords: Record<string, string> = { ...cancelReasons, stalled: 'It was never started' };
+const reasonWords: Record<string, string> = {
+  ...cancelReasons,
+  stalled: 'It was never started',
+  weather: 'The forecast changed',
+};
 const happened: Record<string, string> = {
   publish: 'Posted',
   hold: 'Sent to be checked',

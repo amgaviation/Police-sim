@@ -52,7 +52,13 @@
       "trade": "hvac",
       "pricing": ["offers"],
       "questions": [
-        { "id": "size", "ask": "How large is the home?", "type": "number", "unit": "square feet" },
+        {
+          "id": "size",
+          "ask": "How large is the home?",
+          "type": "number",
+          "unit": "square feet",
+          "from": "home.size"
+        },
         {
           "id": "ducts",
           "ask": "Does the home have ducts?",
@@ -116,7 +122,11 @@
           "type": "one",
           "options": ["By the indoor unit", "Coming through a ceiling", "Drip pan only", "Not sure"]
         },
-        { "id": "shut", "ask": "Did the AC shut itself off?", "type": "yes_no" },
+        {
+          "id": "shut",
+          "ask": "Did the AC shut itself off?",
+          "type": "yes_no"
+        },
         {
           "id": "place",
           "ask": "Where is the indoor unit?",
@@ -186,7 +196,13 @@
           "type": "one",
           "options": ["Natural gas", "Propane", "Oil", "Electric", "Not sure"]
         },
-        { "id": "size", "ask": "How large is the home?", "type": "number", "unit": "square feet" },
+        {
+          "id": "size",
+          "ask": "How large is the home?",
+          "type": "number",
+          "unit": "square feet",
+          "from": "home.size"
+        },
         {
           "id": "place",
           "ask": "Where is the furnace?",
@@ -243,8 +259,17 @@
       "tier": 2,
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "count", "ask": "How many filters?", "type": "number", "unit": "filters" },
-        { "id": "have", "ask": "Do you have the new filters?", "type": "yes_no" },
+        {
+          "id": "count",
+          "ask": "How many filters?",
+          "type": "number",
+          "unit": "filters"
+        },
+        {
+          "id": "have",
+          "ask": "Do you have the new filters?",
+          "type": "yes_no"
+        },
         {
           "id": "place",
           "ask": "Where do they go?",
@@ -273,7 +298,11 @@
           "type": "many",
           "options": ["Furnace", "Air conditioner", "Heat pump", "Boiler or radiators", "Not sure"]
         },
-        { "id": "have", "ask": "Do you have the new thermostat?", "type": "yes_no" },
+        {
+          "id": "have",
+          "ask": "Do you have the new thermostat?",
+          "type": "yes_no"
+        },
         {
           "id": "kind",
           "ask": "What kind is going in?",
@@ -291,7 +320,12 @@
       "trade": "hvac",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "vents", "ask": "How many vents are there?", "type": "number", "unit": "vents" },
+        {
+          "id": "vents",
+          "ask": "How many vents are there?",
+          "type": "number",
+          "unit": "vents"
+        },
         {
           "id": "systems",
           "ask": "How many heating or cooling systems?",
@@ -344,7 +378,12 @@
       "trade": "hvac",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "count", "ask": "How many vents?", "type": "number", "unit": "vents" },
+        {
+          "id": "count",
+          "ask": "How many vents?",
+          "type": "number",
+          "unit": "vents"
+        },
         {
           "id": "room",
           "ask": "What kind of room is it?",
@@ -373,7 +412,12 @@
       "trade": "hvac",
       "pricing": ["hourly", "offers"],
       "questions": [
-        { "id": "rooms", "ask": "How many rooms are affected?", "type": "number", "unit": "rooms" },
+        {
+          "id": "rooms",
+          "ask": "How many rooms are affected?",
+          "type": "number",
+          "unit": "rooms"
+        },
         {
           "id": "feel",
           "ask": "What is wrong in them?",
@@ -402,15 +446,29 @@
       "trade": "hvac",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "rooms", "ask": "How many rooms need a unit?", "type": "number", "unit": "rooms" },
-        { "id": "have", "ask": "Do you have the equipment?", "type": "yes_no" },
+        {
+          "id": "rooms",
+          "ask": "How many rooms need a unit?",
+          "type": "number",
+          "unit": "rooms"
+        },
+        {
+          "id": "have",
+          "ask": "Do you have the equipment?",
+          "type": "yes_no"
+        },
         {
           "id": "wall",
           "ask": "Is it going on an outside wall?",
           "type": "one",
           "options": ["Yes", "No", "Not sure"]
         },
-        { "id": "size", "ask": "How large is the space?", "type": "number", "unit": "square feet" }
+        {
+          "id": "size",
+          "ask": "How large is the space?",
+          "type": "number",
+          "unit": "square feet"
+        }
       ],
       "photos": ["The wall for the indoor unit", "The spot outside for the other unit"]
     },
@@ -445,7 +503,11 @@
           "type": "number",
           "unit": "units"
         },
-        { "id": "code", "ask": "What code or blinking light do you see?", "type": "text" }
+        {
+          "id": "code",
+          "ask": "What code or blinking light do you see?",
+          "type": "text"
+        }
       ],
       "photos": ["The indoor unit and any lights", "The outdoor unit label"]
     },
@@ -468,7 +530,12 @@
           "type": "number",
           "unit": "units"
         },
-        { "id": "height", "ask": "How high are they mounted?", "type": "number", "unit": "feet" },
+        {
+          "id": "height",
+          "ask": "How high are they mounted?",
+          "type": "number",
+          "unit": "feet"
+        },
         {
           "id": "last",
           "ask": "Have they been deep cleaned before?",
@@ -537,7 +604,13 @@
           "type": "one",
           "options": ["Yes", "Need work", "No ducts", "Not sure"]
         },
-        { "id": "size", "ask": "How large is the home?", "type": "number", "unit": "square feet" }
+        {
+          "id": "size",
+          "ask": "How large is the home?",
+          "type": "number",
+          "unit": "square feet",
+          "from": "home.size"
+        }
       ],
       "photos": ["The current heating unit", "The breaker panel with the door open"]
     },
@@ -559,7 +632,12 @@
           "type": "one",
           "options": ["Put in", "Take out", "Swap for a new one"]
         },
-        { "id": "count", "ask": "How many units?", "type": "number", "unit": "units" },
+        {
+          "id": "count",
+          "ask": "How many units?",
+          "type": "number",
+          "unit": "units"
+        },
         {
           "id": "floor",
           "ask": "Which floor are the windows on?",
@@ -593,8 +671,17 @@
           "type": "one",
           "options": ["Side wall", "Roof", "Garage", "Not sure"]
         },
-        { "id": "length", "ask": "About how long is the vent?", "type": "number", "unit": "feet" },
-        { "id": "stack", "ask": "Is the dryer stacked or built in?", "type": "yes_no" }
+        {
+          "id": "length",
+          "ask": "About how long is the vent?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "stack",
+          "ask": "Is the dryer stacked or built in?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["Behind the dryer", "The vent opening outside"]
     },
@@ -617,7 +704,11 @@
           "type": "one",
           "options": ["Outside", "Into the garage", "Into the attic", "No vent yet"]
         },
-        { "id": "wall", "ask": "Is the dryer on an outside wall?", "type": "yes_no" },
+        {
+          "id": "wall",
+          "ask": "Is the dryer on an outside wall?",
+          "type": "yes_no"
+        },
         {
           "id": "outer",
           "ask": "What is the outside wall made of?",
@@ -742,14 +833,23 @@
       "trade": "hvac",
       "pricing": ["fixed", "per_visit"],
       "questions": [
-        { "id": "count", "ask": "How many radiators?", "type": "number", "unit": "radiators" },
+        {
+          "id": "count",
+          "ask": "How many radiators?",
+          "type": "number",
+          "unit": "radiators"
+        },
         {
           "id": "type",
           "ask": "What kind of system is it?",
           "type": "one",
           "options": ["Hot water", "Steam", "Not sure"]
         },
-        { "id": "leak", "ask": "Do any of them leak?", "type": "yes_no" }
+        {
+          "id": "leak",
+          "ask": "Do any of them leak?",
+          "type": "yes_no"
+        }
       ],
       "photos": ["One radiator with its valve showing"]
     },
@@ -766,8 +866,16 @@
       "trade": "hvac",
       "pricing": ["fixed", "offers"],
       "questions": [
-        { "id": "now", "ask": "Is there one on the system now?", "type": "yes_no" },
-        { "id": "have", "ask": "Do you have the new humidifier?", "type": "yes_no" },
+        {
+          "id": "now",
+          "ask": "Is there one on the system now?",
+          "type": "yes_no"
+        },
+        {
+          "id": "have",
+          "ask": "Do you have the new humidifier?",
+          "type": "yes_no"
+        },
         {
           "id": "water",
           "ask": "Is there a water pipe near the furnace?",

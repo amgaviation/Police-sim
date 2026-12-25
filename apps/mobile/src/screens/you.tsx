@@ -1,6 +1,9 @@
 import { iconSize, space } from '@illdoit/shared';
 import { useRouter } from 'expo-router';
 import Ban from 'lucide-react-native/icons/ban';
+import Bell from 'lucide-react-native/icons/bell';
+import Gift from 'lucide-react-native/icons/gift';
+import PawPrint from 'lucide-react-native/icons/paw-print';
 import BriefcaseBusiness from 'lucide-react-native/icons/briefcase-business';
 import LifeBuoy from 'lucide-react-native/icons/life-buoy';
 import LogOut from 'lucide-react-native/icons/log-out';
@@ -125,6 +128,13 @@ export function YouScreen() {
               onPress={() => router.push('/places')}
             />
             <ListRow
+              leading={<PawPrint size={iconSize.control} color={theme.ink} />}
+              title="Vehicles and pets"
+              detail="Save them once, and posts fill themselves in"
+              label="Vehicles and pets. Save them once, and posts fill themselves in"
+              onPress={() => router.push('/things')}
+            />
+            <ListRow
               leading={<CreditCard size={iconSize.control} color={theme.ink} />}
               title="How you pay"
               detail="The cards you hire with"
@@ -147,6 +157,20 @@ export function YouScreen() {
                 onPress={() => router.push('/phone')}
               />
             )}
+            <ListRow
+              leading={<Bell size={iconSize.control} color={theme.ink} />}
+              title="Notifications"
+              detail="What to hear about"
+              label="Notifications. What to hear about"
+              onPress={() => router.push('/notices')}
+            />
+            <ListRow
+              leading={<Gift size={iconSize.control} color={theme.ink} />}
+              title="Bring a neighbor"
+              detail="Your invite link and code"
+              label="Bring a neighbor. Your invite link and code"
+              onPress={() => router.push('/invite')}
+            />
             <ListRow
               leading={<Settings size={iconSize.control} color={theme.ink} />}
               title="Your account"

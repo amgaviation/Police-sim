@@ -96,6 +96,10 @@ a {
   display: grid;
   gap: 0.4rem;
 }
+.code {
+  font: 700 2.25rem/1.2 var(--display);
+  letter-spacing: 0.04em;
+}
 .notice {
   background: var(--fill);
   border-radius: 14px;
