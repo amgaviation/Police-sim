@@ -63,6 +63,8 @@ const words = ['mow', 'my sink is leaking', 'walk my dog', 'couch', 'take the bi
 const columns = 'id,title,state,starts_at,price_cents,worker_id,customer_id';
 const get = (path: string, token: string) => call(`/rest/v1/${path}`, { method: 'GET', token });
 
+/** Guests come from many places, and each may look only so often. */
+const guest = () => `10.${between(0, 255)}.${between(0, 255)}.${between(1, 254)}`;
 const offersOf = (n: number) =>
   get(`offers?select=*&worker_id=eq.${person(n)}&state=eq.sent&limit=200`, as(n).token);
 
@@ -85,20 +87,30 @@ const doing: [string, number, () => Promise<{ status: number; body: Json }>][] =
   [
     'search for a service',
     20,
-    () => call('/rest/v1/rpc/search_services', { body: { query: any(words) } }),
+    () => call('/rest/v1/rpc/search_services', { from: guest(), body: { query: any(words) } }),
   ],
-  ['people nearby', 10, () => call('/rest/v1/rpc/find_workers', { body: { near_zip: any(zips) } })],
+  [
+    'people nearby',
+    10,
+    () => call('/rest/v1/rpc/find_workers', { from: guest(), body: { near_zip: any(zips) } }),
+  ],
   [
     'people for a service',
     12,
     () =>
-      call('/rest/v1/rpc/find_workers', { body: { near_zip: any(zips), service: any(services) } }),
+      call('/rest/v1/rpc/find_workers', {
+        from: guest(),
+        body: { near_zip: any(zips), service: any(services) },
+      }),
   ],
   [
     'a worker’s page',
     8,
     () =>
-      call('/rest/v1/rpc/worker_page', { body: { worker: person(worker()), near_zip: any(zips) } }),
+      call('/rest/v1/rpc/worker_page', {
+        from: guest(),
+        body: { worker: person(worker()), near_zip: any(zips) },
+      }),
   ],
   ['jobs near a worker', 14, () => rpc(as(worker()), 'nearby_jobs', {})],
   [

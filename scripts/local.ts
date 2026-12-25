@@ -15,13 +15,20 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)/.test(api)) throw new Error('Local back
 export type Json = Record<string, unknown>;
 export async function call(
   path: string,
-  options: { method?: string; token?: string | undefined; body?: Json } = {},
+  options: {
+    method?: string;
+    token?: string | undefined;
+    body?: Json;
+    /** Pretends to come from another internet address. */
+    from?: string;
+  } = {},
 ) {
   const response = await fetch(api + path, {
     method: options.method ?? 'POST',
     headers: {
       apikey: key,
       'content-type': 'application/json',
+      ...(options.from ? { 'x-forwarded-for': options.from } : {}),
       ...(options.token ? { authorization: `Bearer ${options.token}` } : {}),
     },
     ...(options.body ? { body: JSON.stringify(options.body) } : {}),
