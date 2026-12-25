@@ -2,18 +2,24 @@ import { iconSize, space } from '@illdoit/shared';
 import { useRouter } from 'expo-router';
 import Ban from 'lucide-react-native/icons/ban';
 import BriefcaseBusiness from 'lucide-react-native/icons/briefcase-business';
+import LifeBuoy from 'lucide-react-native/icons/life-buoy';
 import LogOut from 'lucide-react-native/icons/log-out';
 import MapPin from 'lucide-react-native/icons/map-pin';
 import CreditCard from 'lucide-react-native/icons/credit-card';
 import Phone from 'lucide-react-native/icons/phone';
+import Settings from 'lucide-react-native/icons/settings';
 import UserRound from 'lucide-react-native/icons/user-round';
 import Wallet from 'lucide-react-native/icons/wallet';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ask } from '@/lib/ask';
+import { useAct } from '@/lib/act';
 import { backend } from '@/lib/backend';
 import { explain } from '@/lib/problems';
 import { useSession } from '@/lib/session';
+import { supportEmail, writeToSupport } from '@/lib/site';
+import { fullDay } from '@/lib/time';
 import { Button } from '@/ui/controls';
 import { column, ListRow, SkeletonRows } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
@@ -25,7 +31,8 @@ export function YouScreen() {
   const theme = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { session } = useSession();
+  const { session, refresh } = useSession();
+  const { act, busy, problem: refused } = useAct();
   const [problem, setProblem] = useState<string>();
 
   if (session.state === 'guest') {
@@ -39,8 +46,8 @@ export function YouScreen() {
     );
   }
   if (session.state === 'unreachable') return <Unreachable />;
-  const signOut = async (scope: 'local' | 'global') => {
-    const { error } = await backend.auth.signOut({ scope });
+  const signOut = async () => {
+    const { error } = await backend.auth.signOut({ scope: 'local' });
     setProblem(error ? explain(error) : undefined);
   };
   return (
@@ -63,8 +70,38 @@ export function YouScreen() {
               </Text>
               <Text color="muted">{session.member.email}</Text>
             </View>
-            {session.ready ? null : (
-              <Button label="Finish joining" onPress={() => router.push('/sign-in')} />
+            {session.member.standing === 'closing' ? (
+              <View style={{ gap: space.s }}>
+                <Text>
+                  Your account will be deleted
+                  {session.member.closingAt ? ` ${fullDay(session.member.closingAt)}` : ' soon'}.
+                  Until then you can change your mind.
+                </Text>
+                {refused ? (
+                  <Text color="danger" announce={refused}>
+                    {refused}
+                  </Text>
+                ) : null}
+                <Button
+                  label="Keep my account"
+                  busy={busy === 'keep'}
+                  onPress={() => void act('keep', () => ask('keep_account')).then(refresh)}
+                />
+              </View>
+            ) : session.member.standing === 'suspended' ? (
+              <Text color="danger">
+                Your account is on hold, so you can’t post or take jobs. Email {supportEmail} if you
+                think that’s wrong.
+              </Text>
+            ) : session.ready ? null : (
+              <Button
+                label={
+                  session.member.name && session.member.adult
+                    ? 'Read our new terms'
+                    : 'Finish joining'
+                }
+                onPress={() => router.push('/sign-in')}
+              />
             )}
             <ListRow
               leading={<BriefcaseBusiness size={iconSize.control} color={theme.ink} />}
@@ -94,16 +131,21 @@ export function YouScreen() {
               label="What you’ve earned. Earnings, payouts, miles, and expenses"
               onPress={() => router.push('/earnings')}
             />
+            {session.member.phone ? null : (
+              <ListRow
+                leading={<Phone size={iconSize.control} color={theme.ink} />}
+                title="Add your phone number"
+                detail="Needed before you post or take a job"
+                label="Add your phone number. Needed before you post or take a job"
+                onPress={() => router.push('/phone')}
+              />
+            )}
             <ListRow
-              leading={<Phone size={iconSize.control} color={theme.ink} />}
-              title={session.member.phone ? 'Phone number verified' : 'Add your phone number'}
-              detail={
-                session.member.phone
-                  ? `Ends in ${session.member.phone.slice(-4)}. Change it`
-                  : 'Needed before you post or take a job'
-              }
-              label={session.member.phone ? 'Change your phone number' : 'Add your phone number'}
-              onPress={() => router.push('/phone')}
+              leading={<Settings size={iconSize.control} color={theme.ink} />}
+              title="Your account"
+              detail="Email, phone, your data, and the fine print"
+              label="Your account. Email, phone, your data, and the fine print"
+              onPress={() => router.push('/account')}
             />
             <ListRow
               leading={<Ban size={iconSize.control} color={theme.ink} />}
@@ -112,17 +154,17 @@ export function YouScreen() {
               onPress={() => router.push('/blocked')}
             />
             <ListRow
-              leading={<LogOut size={iconSize.control} color={theme.ink} />}
-              title="Sign out"
-              label="Sign out"
-              onPress={() => void signOut('local')}
+              leading={<LifeBuoy size={iconSize.control} color={theme.ink} />}
+              title="Get help"
+              detail={`Email ${supportEmail}`}
+              label={`Get help. Email ${supportEmail}`}
+              onPress={writeToSupport}
             />
             <ListRow
               leading={<LogOut size={iconSize.control} color={theme.ink} />}
-              title="Sign out everywhere"
-              detail="Every phone and browser, including this one"
-              label="Sign out on every device"
-              onPress={() => void signOut('global')}
+              title="Sign out"
+              label="Sign out"
+              onPress={() => void signOut()}
             />
             {problem ? (
               <Text color="danger" announce={problem}>

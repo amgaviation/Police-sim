@@ -1,4 +1,5 @@
-// Messages from the payment and membership providers. Each one is only a hint to go and read the record again.
+// Messages from the payment, membership, and checking providers. Each one is only a hint to go and read the record again.
+import { checkers } from '../../../packages/shared/src/server/checks.ts';
 import { memberships } from '../../../packages/shared/src/server/membership.ts';
 import { payments } from '../../../packages/shared/src/server/payments/index.ts';
 import type { Notice } from '../../../packages/shared/src/server/payments/types.ts';
@@ -6,6 +7,7 @@ import { env, must, providers, server, store } from '../_shared/server.ts';
 
 const money = payments(providers, env, store);
 const pro = memberships(providers, env, store);
+const checks = checkers(providers, env, store);
 const largest = 1024 * 1024;
 
 async function followUp({ about, ref, account }: Notice): Promise<void> {
@@ -99,9 +101,22 @@ Deno.serve(async (request) => {
         }
       });
     }
+    if (from === 'identity' || from === 'background') {
+      const event = await checks[from].verify(body, request.headers);
+      if (!event) return new Response(null, { status: 400 });
+      return await once(event.id, event.type, async () => {
+        for (const any_ref of event.refs) {
+          const [found] = (await must(server.rpc('find_check', { any_ref }))) ?? [];
+          if (found?.kind !== from) continue;
+          const outcome = { ...(await checks[from].read(found.ref, found.report)) };
+          await must(server.rpc('note_check', { ref: found.ref, outcome }));
+          return;
+        }
+      });
+    }
     return new Response(null, { status: 404 });
   } catch (error) {
-    // Both providers send it again after an error.
+    // Every provider sends it again after an error.
     console.error('A provider message was not handled:', error);
     return new Response(null, { status: 500 });
   }

@@ -7,7 +7,7 @@ const release = loadReleaseConfig(process.cwd());
 const { appEnv } = release;
 
 const backend = resolveBackend(process.env, appEnv);
-const { stripe, revenuecat } = resolveStoreKeys(process.env, release);
+const { stripe, revenuecat, attestation } = resolveStoreKeys(process.env, release);
 
 const config: ExpoConfig = {
   name: identity.name,
@@ -16,7 +16,15 @@ const config: ExpoConfig = {
   version: '0.1.0',
   orientation: 'default',
   userInterfaceStyle: 'automatic',
-  ios: { bundleIdentifier: identity.bundleId, supportsTablet: false, usesAppleSignIn: true },
+  ios: {
+    bundleIdentifier: identity.bundleId,
+    supportsTablet: false,
+    usesAppleSignIn: true,
+    entitlements: {
+      'com.apple.developer.devicecheck.appattest-environment':
+        appEnv === 'production' ? 'production' : 'development',
+    },
+  },
   android: { package: identity.bundleId },
   web: { output: 'single' },
   plugins: [
@@ -51,6 +59,7 @@ const config: ExpoConfig = {
     ...(backend ? { backend } : {}),
     ...(stripe ? { stripe } : {}),
     ...(revenuecat ? { revenuecat } : {}),
+    ...(attestation ? { attestation } : {}),
     apple: process.env['APPLE_SIGN_IN'] === 'on',
     google: process.env['GOOGLE_SIGN_IN'] === 'on',
   },

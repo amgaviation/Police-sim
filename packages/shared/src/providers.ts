@@ -13,6 +13,8 @@ export const PROVIDERS = {
   weather: ['fake', 'nws'],
   image_moderation: ['fake', 'rekognition'],
   membership: ['fake', 'revenuecat'],
+  // Whether a phone runs our real app: App Attest on iPhone, Play Integrity on Android.
+  attestation: ['fake', 'platform'],
 } as const;
 
 export type ProviderName = keyof typeof PROVIDERS;
@@ -119,6 +121,11 @@ export function resolveStoreKeys(
             ios: need('REVENUECAT_IOS_KEY', /^(appl|test)_/),
             android: need('REVENUECAT_ANDROID_KEY', /^(goog|test)_/),
           }
+        : null,
+    /** Google Play's proof that a phone runs our app. Apple's needs nothing here. */
+    attestation:
+      providers.attestation === 'platform'
+        ? { playProject: need('GOOGLE_CLOUD_PROJECT_NUMBER', /^\d+$/) }
         : null,
   };
 }

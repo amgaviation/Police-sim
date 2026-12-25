@@ -1,5 +1,6 @@
 import { iconSize, space } from '@illdoit/shared';
 import { useRouter } from 'expo-router';
+import Flag from 'lucide-react-native/icons/flag';
 import ShieldCheck from 'lucide-react-native/icons/shield-check';
 import { View } from 'react-native';
 import { ask, rows } from '@/lib/ask';
@@ -178,7 +179,21 @@ export function WorkerScreen({ id, service }: { id: string; service?: string | u
         )}
       </Section>
       {self ? null : gate.joined ? (
-        <BlockPerson id={id} name={page.name} onDone={() => router.dismissTo('/')} />
+        <>
+          <Button
+            small
+            kind="secondary"
+            icon={Flag}
+            label={`Report ${page.name}`}
+            onPress={() =>
+              router.push({
+                pathname: '/report',
+                params: { about: 'person', name: page.name, member: id },
+              })
+            }
+          />
+          <BlockPerson id={id} name={page.name} onDone={() => router.dismissTo('/')} />
+        </>
       ) : null}
     </Page>
   );

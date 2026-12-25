@@ -14,6 +14,8 @@ export function useGate() {
     me: member?.id ?? null,
     joined,
     ready: joined && member?.phone !== null,
+    /** They agreed to the worker agreement in force. */
+    worksUnder: session.state === 'member' && session.worksUnder,
     /** True when they may go on. Otherwise opens the next step. */
     pass: () => {
       if (!joined) router.push('/sign-in');

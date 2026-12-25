@@ -43,6 +43,7 @@ export interface Settings {
   new_worker_hold_hours: number;
   payout_change_hold_hours: number;
   free_history_days: number;
+  deletion_wait_days: number;
   commission_pro_bps: number;
   pro_monthly_cents: number;
 }

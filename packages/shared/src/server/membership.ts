@@ -17,6 +17,8 @@ export interface Memberships {
   ): Promise<{ id: string; type: string; members: string[] } | null>;
   /** What the stores say now. Null when there is no membership. */
   read(member: string): Promise<Membership | null>;
+  /** Removes what the provider keeps about someone who deleted their account. It does not cancel a store subscription. */
+  erase(member: string): Promise<void>;
 }
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -79,6 +81,18 @@ export function revenueCat(env: Env, send: typeof fetch = fetch): Memberships {
         renews: !bought['unsubscribe_detected_at'],
       };
     },
+    async erase(member) {
+      const response = await send(
+        `https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(member)}`,
+        {
+          method: 'DELETE',
+          headers: { authorization: `Bearer ${key}` },
+          signal: AbortSignal.timeout(15_000),
+        },
+      );
+      if (!response.ok && response.status !== 404)
+        throw new Error(`RevenueCat answered ${response.status}`);
+    },
   };
 }
 
@@ -102,6 +116,7 @@ export function fakeMemberships(store: FakeStore): Memberships {
         renews: found['renews'] === true,
       };
     },
+    erase: () => Promise.resolve(),
   };
 }
 

@@ -92,7 +92,11 @@ describe('store keys', () => {
     REVENUECAT_ANDROID_KEY: 'goog_x',
   };
   it('needs none for fakes, and all of them otherwise', () => {
-    expect(resolveStoreKeys({}, resolveProviders({}))).toEqual({ stripe: null, revenuecat: null });
+    expect(resolveStoreKeys({}, resolveProviders({}))).toEqual({
+      stripe: null,
+      revenuecat: null,
+      attestation: null,
+    });
     expect(resolveStoreKeys(keys, resolveProviders(keys)).stripe?.key).toBe('pk_test_x');
     expect(() => resolveStoreKeys(env, resolveProviders(env))).toThrow('STRIPE_PUBLISHABLE_KEY');
   });

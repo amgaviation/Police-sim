@@ -1,8 +1,10 @@
-import { radius, space, type JobState } from '@illdoit/shared';
+import { iconSize, radius, space, type JobState } from '@illdoit/shared';
 import * as Linking from 'expo-linking';
 import { Stack, useRouter } from 'expo-router';
+import Flag from 'lucide-react-native/icons/flag';
 import MapPin from 'lucide-react-native/icons/map-pin';
 import MessageCircle from 'lucide-react-native/icons/message-circle';
+import ShieldCheck from 'lucide-react-native/icons/shield-check';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { ask } from '@/lib/ask';
@@ -14,6 +16,7 @@ import { useLoad } from '@/lib/load';
 import { useNow } from '@/lib/now';
 import { dropPhoto } from '@/lib/photo-files';
 import { sendPhoto } from '@/lib/photos';
+import { refusedFor } from '@/lib/problems';
 import { useDraft } from '@/lib/saved';
 import { clock, dayOf, dayWords, elsewhere, lengthWords, moment, windowWords } from '@/lib/time';
 import {
@@ -29,7 +32,7 @@ import {
 import { Button, Choice, Choices } from '@/ui/controls';
 import { Avatar, Rating, ratingWords } from '@/ui/person';
 import { AddPhotos, localPhotos, Photos } from '@/ui/pickers';
-import { ListRow, Message, Section, SkeletonRows, StaleNote } from '@/ui/surfaces';
+import { ListRow, Message, More, Section, SkeletonRows, StaleNote } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
 import { useTheme } from '@/ui/theme';
 import { BlockPerson } from './block';
@@ -146,6 +149,54 @@ function Head({
       {detail ? <Text color="muted">{detail}</Text> : null}
     </View>
   );
+}
+
+/** What the checking of photos means for each side, and a way to report one. */
+function PhotoNotes({ view, name }: { view: JobView; name: string }) {
+  const router = useRouter();
+  const held = view.photos.filter((p) => p.held && p.mine).length;
+  const id = (view.job ?? view.brief)?.id;
+  return (
+    <>
+      {held > 0 ? (
+        <Text kind="detail" color="muted">
+          A person is checking {count(held, 'of your photos', 'of your photos')}. Only you can see{' '}
+          {held === 1 ? 'it' : 'them'} until then.
+        </Text>
+      ) : null}
+      {id && view.photos.some((p) => !p.mine) ? (
+        <Button
+          small
+          kind="secondary"
+          icon={Flag}
+          label="Report a photo"
+          onPress={() =>
+            router.push({ pathname: '/report', params: { about: 'photo', name, job: id } })
+          }
+        />
+      ) : null}
+    </>
+  );
+}
+
+/** Opens 911, sharing, and reporting while two people are meeting. */
+function Safety({ job, state }: { job: string; state: JobState }) {
+  const router = useRouter();
+  if (!['booked', 'en_route', 'in_progress'].includes(state)) return null;
+  return (
+    <ListRow
+      leading={<ShieldCheckIcon />}
+      title="Safety"
+      detail="Share this job with someone, or call 911"
+      label="Safety. Share this job with someone, or call 911"
+      trailing={<More />}
+      onPress={() => router.push({ pathname: '/safety/[job]', params: { job } })}
+    />
+  );
+}
+function ShieldCheckIcon() {
+  const theme = useTheme();
+  return <ShieldCheck size={iconSize.control} color={theme.accent} />;
 }
 
 function Problem({ text }: { text: string | undefined }) {
@@ -274,6 +325,7 @@ function Proof({ view }: { view: JobView }) {
 }
 
 function Reviews({ view, onReview }: { view: JobView; onReview: () => void }) {
+  const router = useRouter();
   const { data: settings } = useSettings();
   const { myReview, theirReview } = view;
   return (
@@ -283,6 +335,20 @@ function Reviews({ view, onReview }: { view: JobView; onReview: () => void }) {
           They gave you {count(theirReview.stars, 'star')}
           {theirReview.body ? `: ${theirReview.body}` : '.'}
         </Text>
+      ) : null}
+      {theirReview?.body && view.job ? (
+        <Button
+          small
+          kind="secondary"
+          icon={Flag}
+          label="Report this review"
+          onPress={() =>
+            router.push({
+              pathname: '/report',
+              params: { about: 'review', name: 'them', job: view.job?.id ?? '' },
+            })
+          }
+        />
       ) : null}
       {myReview ? (
         <Text color="muted">
@@ -439,6 +505,7 @@ function CustomerJob({
           onMessage={() => chat(worker.user_id)}
         />
       ) : null}
+      <Safety job={job.id} state={state} />
       <PaymentProblem job={job} view={view} />
       {state === 'in_progress' ? <Timer since={job.state_since} zone={job.time_zone} /> : null}
       {['en_route', 'in_progress'].includes(state)
@@ -476,6 +543,7 @@ function CustomerJob({
         }}
         priced={view.money.length > 0}
       />
+      <PhotoNotes view={view} name={worker?.name ?? 'them'} />
       {['held', 'open', 'booked'].includes(state) ? (
         <AddJobPhotos job={job.id} kind="job" have={view} again={again} />
       ) : null}
@@ -731,7 +799,13 @@ function AddJobPhotos({
   const send = (ids: string[]) =>
     act('photos', async () => {
       for (const id of ids) {
-        await sendPhoto(id, job, kind);
+        try {
+          await sendPhoto(id, job, kind);
+        } catch (error) {
+          // One we will never accept is not kept to try again.
+          if (refusedFor(error, 'photo_refused')) forget(id);
+          throw error;
+        }
         forget(id);
       }
     }).then(again);
@@ -875,6 +949,7 @@ function WorkerJob({ view, job, again, stale }: Shared & { job: Job }) {
           }
         />
       ) : null}
+      <Safety job={job.id} state={state} />
       {state === 'in_progress' ? <Timer since={job.state_since} zone={job.time_zone} /> : null}
       <Stages job={job} view={view} again={again} mine="worker" />
       {state === 'en_route' || state === 'in_progress' ? (
@@ -934,6 +1009,7 @@ function WorkerJob({ view, job, again, stale }: Shared & { job: Job }) {
         }}
         priced={view.money.length > 0}
       />
+      <PhotoNotes view={view} name={customer?.name ?? 'them'} />
       {state === 'completed' ? <Reviews view={view} onReview={() => note('review')} /> : null}
       <Story view={view} />
       {state === 'booked' || state === 'en_route' ? (
@@ -1018,6 +1094,19 @@ function OpenJob({ view, me, brief, again, stale }: Shared & { brief: Brief }) {
           when: windowWords(brief.earliest, brief.latest, brief.time_zone),
           where: `${brief.city}. You get the address once you’re booked.`,
         }}
+      />
+      <PhotoNotes view={view} name={brief.customer_name} />
+      <Button
+        small
+        kind="secondary"
+        icon={Flag}
+        label="Report this job"
+        onPress={() =>
+          router.push({
+            pathname: '/report',
+            params: { about: 'job', name: brief.customer_name, job: brief.id },
+          })
+        }
       />
       {mine ? (
         <Button

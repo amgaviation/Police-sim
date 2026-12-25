@@ -69,7 +69,7 @@ const known = (id: string) => sql(`select count(*) from services where id = ${q(
 
 const ready = (id: string, name: string, n: number) =>
   sql(`update auth.users set phone = '1555010${String(n).padStart(4, '0')}', phone_confirmed_at = now() where id = '${id}';
-    update accounts set adult_attested_at = now() where user_id = '${id}';
+    update accounts set adult_attested_at = now(), terms_version = private.setting_text('terms_version'), work_terms_version = private.setting_text('work_terms_version') where user_id = '${id}';
     update profiles set display_name = ${q(name)} where user_id = '${id}';`);
 
 const customer = await join('demo.customer@example.com');

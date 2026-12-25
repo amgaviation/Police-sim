@@ -51,3 +51,9 @@ test('no entitlement is no membership, and an error is not an answer', async () 
   expect(await answers({ entitlements: {} }).read(member)).toBeNull();
   await expect(answers({}, 500).read(member)).rejects.toThrow('500');
 });
+
+test('erasing someone who is already gone is fine, and a failure is not hidden', async () => {
+  await answers({}, 200).erase(member);
+  await answers({}, 404).erase(member);
+  await expect(answers({}, 500).erase(member)).rejects.toThrow('500');
+});

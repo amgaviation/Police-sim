@@ -111,6 +111,9 @@ export interface JobPhoto {
   id: string;
   kind: 'job' | 'before' | 'after';
   uri: string;
+  mine: boolean;
+  /** A person is checking it first. Only the member who added it can see it. */
+  held: boolean;
 }
 interface Review {
   stars: number;
@@ -159,7 +162,13 @@ async function loadJob(id: string, me: string): Promise<JobView> {
           .eq('job_id', id)
           .order('id'),
       ),
-      rows(backend.from('job_photos').select('id, kind').eq('job_id', id).order('added_at')),
+      rows(
+        backend
+          .from('job_photos')
+          .select('id, kind, added_by, held')
+          .eq('job_id', id)
+          .order('added_at'),
+      ),
       ask('job_reviews', { job: id }),
       rows(backend.from('job_invites').select('worker_id').eq('job_id', id)),
       service
@@ -191,7 +200,17 @@ async function loadJob(id: string, me: string): Promise<JobView> {
     events: events as JobEvent[],
     photos: photos.flatMap((p) => {
       const uri = links[p.id];
-      return uri ? [{ id: p.id, kind: p.kind as JobPhoto['kind'], uri }] : [];
+      return uri
+        ? [
+            {
+              id: p.id,
+              kind: p.kind as JobPhoto['kind'],
+              uri,
+              mine: p.added_by === me,
+              held: p.held,
+            },
+          ]
+        : [];
     }),
     people: await people(others.filter((other) => other !== me)),
     address,

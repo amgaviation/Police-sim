@@ -11,12 +11,14 @@ import { useAct } from '@/lib/act';
 import { backend } from '@/lib/backend';
 import { useService } from '@/lib/catalog';
 import { changed } from '@/lib/changes';
+import type { CheckKind } from '@/lib/checks';
 import { useGate } from '@/lib/gate';
 import { useLoad } from '@/lib/load';
+import { provePhone } from '@/lib/phone-proof';
 import { usePro } from '@/lib/pro';
 import { useSaved } from '@/lib/saved';
 import { useServiceSearch } from '@/lib/search';
-import { clock, lengthWords } from '@/lib/time';
+import { clock, lengthWords, monthDay } from '@/lib/time';
 import { count, pricingNames, rateWords, workDays } from '@/lib/words';
 import {
   Button,
@@ -46,7 +48,7 @@ function useWork() {
   const { me } = useGate();
   return useLoad(me && `work:${me}`, async () => {
     const mine = me ?? '';
-    const [profiles, area, services, live, hours, passed] = await Promise.all([
+    const [profiles, area, services, live, hours, passed, licenses] = await Promise.all([
       rows(
         backend
           .from('worker_profiles')
@@ -57,7 +59,9 @@ function useWork() {
       rows(
         backend
           .from('worker_services')
-          .select('service_id, pricing, rate_cents, instant_book, minutes, services(name, tier)')
+          .select(
+            'service_id, pricing, rate_cents, instant_book, minutes, services(name, tier, trade)',
+          )
           .eq('worker_id', mine),
       ),
       ask('my_live_services'),
@@ -69,7 +73,13 @@ function useWork() {
           .order('weekday')
           .order('starts'),
       ),
-      rows(backend.from('verifications').select('kind, status').eq('user_id', mine)),
+      rows(
+        backend
+          .from('verifications')
+          .select('kind, status, problem, recheck_by')
+          .eq('user_id', mine),
+      ),
+      rows(backend.from('worker_licenses').select('status, expires_on').eq('worker_id', mine)),
     ]);
     const on = new Set(live.filter((l) => l.live).map((l) => l.service_id));
     return {
@@ -77,7 +87,10 @@ function useWork() {
       zip: area[0]?.zip ?? null,
       services: services.map((s) => ({ ...s, live: on.has(s.service_id) })),
       hours,
-      checks: Object.fromEntries(passed.map((v) => [v.kind, v.status])),
+      checks: Object.fromEntries(passed.map((v) => [v.kind, v])),
+      licensed: licenses.some(
+        (l) => l.status === 'approved' && l.expires_on >= new Date().toISOString().slice(0, 10),
+      ),
     };
   });
 }
@@ -141,7 +154,6 @@ export function WorkScreen() {
   }
   const live = services.filter((s) => s.live);
   const active = profile.status === 'active';
-  const id = work.data.checks['identity'];
   const status =
     profile.status === 'suspended'
       ? 'Your work page is paused. Contact support for help.'
@@ -158,21 +170,56 @@ export function WorkScreen() {
     ) : (
       <Circle size={iconSize.control} color={theme.muted} />
     );
-  const checkWords: Record<string, string> = {
-    pending: 'We’re checking it now',
-    review: 'A person is taking a look',
-    passed: 'Passed',
-    failed: 'Didn’t pass. Contact support for help',
+  const agreed = gate.worksUnder;
+  const tiers = services.map((s) => s.services.tier);
+  const licensed = services.some((s) => s.services.trade);
+  const checkRow = (kind: CheckKind, title: string, idle: string) => {
+    const found = work.data?.checks[kind];
+    const face = found?.status === 'passed' && found.recheck_by;
+    const detail = face
+      ? `Show it’s still you by ${monthDay(found.recheck_by ?? '')}`
+      : found?.status === 'passed'
+        ? 'Passed'
+        : found?.status === 'review'
+          ? found.problem === 'pre_adverse'
+            ? 'Something needs your answer'
+            : 'A person is taking a look'
+          : found?.status === 'failed'
+            ? 'Didn’t go through. See why'
+            : found?.status === 'pending' && found.problem !== 'needs_you'
+              ? 'We’re waiting to hear back'
+              : found
+                ? 'Started, not finished'
+                : idle;
+    return (
+      <ListRow
+        leading={step(found?.status === 'passed' && !face)}
+        title={title}
+        detail={detail}
+        label={`${title}: ${detail}`}
+        trailing={<More />}
+        onPress={() => router.push({ pathname: '/check/[kind]', params: { kind } })}
+      />
+    );
   };
   return (
     <Page
       action={
-        !active && live.length > 0 && profile.status === 'draft' ? (
+        !active && live.length > 0 && !agreed && profile.status === 'draft' ? (
+          <Button
+            label="Read the worker agreement"
+            onPress={() => router.push('/work/agreement')}
+          />
+        ) : !active && live.length > 0 && profile.status === 'draft' ? (
           <Button
             label="Go live"
             busy={busy === 'live'}
             onPress={() =>
-              void act('live', () => ask('go_live')).then((ok) => {
+              void act('live', async () => {
+                // A phone we have not seen before asks for a quick face check later.
+                await provePhone();
+                await ask('go_live');
+              }).then((ok) => {
                 if (!ok) return;
                 saved.setWorking(true);
                 changed.tell();
@@ -208,27 +255,32 @@ export function WorkScreen() {
           label="When you work. Change it"
           onPress={() => router.push('/work/hours')}
         />
-        <ListRow
-          leading={step(id === 'passed')}
-          title="ID check"
-          detail={
-            id
-              ? (checkWords[id] ?? 'Not started')
-              : 'Not open yet. We’ll ask you for it here, and nobody can book you until it’s done'
-          }
-          label={`ID check: ${id ? (checkWords[id] ?? 'not started') : 'not open yet'}`}
-        />
-        {services.some((s) => s.services.tier > 1) ? (
+        {checkRow('identity', 'ID check', 'About two minutes. Needed before anyone can book you')}
+        {tiers.some((t) => t > 1)
+          ? checkRow('background', 'Background check', 'Needed for work in homes and with pets')
+          : null}
+        {licensed ? (
           <ListRow
-            leading={step(work.data.checks['background'] === 'passed')}
-            title="Background check"
+            leading={step(work.data.licensed)}
+            title="Licenses"
             detail={
-              checkWords[work.data.checks['background'] ?? ''] ??
-              'Needed for work in homes and with pets. It comes after your ID check'
+              work.data.licensed
+                ? 'Confirmed'
+                : 'Some of what you do can need one, depending on your state'
             }
-            label="Background check"
+            label="Your licenses"
+            trailing={<More />}
+            onPress={() => router.push('/licenses')}
           />
         ) : null}
+        <ListRow
+          leading={step(agreed)}
+          title="Worker agreement"
+          detail={agreed ? 'Agreed' : 'You work for yourself here. Read and agree'}
+          label={`Worker agreement: ${agreed ? 'agreed' : 'read and agree'}`}
+          trailing={<More />}
+          onPress={() => router.push('/work/agreement')}
+        />
       </View>
       <Section title="What you do">
         {services.length === 0 ? (

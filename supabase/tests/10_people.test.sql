@@ -42,7 +42,7 @@ select pg_temp.as_user('a');
 select is((select count(*)::int from accounts), 1, 'a member sees only their own account');
 select is((select count(*)::int from profiles where user_id in (pg_temp.id('a'), pg_temp.id('b'), pg_temp.id('c'))), 1, 'a member sees no profile of someone who is not a worker');
 select throws_ok($$ update accounts set status = 'active' $$, '42501', null, 'a member cannot write their account status');
-select lives_ok($$ select confirm_adult() $$, 'a member confirms they are an adult');
+select lives_ok($$ select agree('2026-12-25') $$, 'a member confirms they are an adult and agrees to the terms');
 select lives_ok($$ update profiles set display_name = 'Ana' $$, 'a member names themselves');
 update profiles set display_name = 'Hacked' where user_id = pg_temp.id('b');
 select pg_temp.as_server();
@@ -66,7 +66,8 @@ select is((select city from addresses where user_id = pg_temp.id('a')), 'Testvil
 
 -- Becoming a worker
 select pg_temp.as_user('b');
-select confirm_adult();
+select agree('2026-12-25');
+select agree('2026-12-25', true);
 update profiles set display_name = 'Ben';
 insert into worker_profiles (state, zip) values ('MI', '48220');
 select throws_ok($$ update worker_profiles set status = 'active' $$, '42501', null, 'a worker cannot switch themselves live');

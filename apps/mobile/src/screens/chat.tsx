@@ -3,7 +3,9 @@ import { randomUUID } from 'expo-crypto';
 import { Stack, useRouter } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import Ban from 'lucide-react-native/icons/ban';
+import Flag from 'lucide-react-native/icons/flag';
 import SendHorizontal from 'lucide-react-native/icons/send-horizontal';
+import ShieldAlert from 'lucide-react-native/icons/shield-alert';
 import { useEffect, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,9 +18,9 @@ import { useLoad } from '@/lib/load';
 import { explain } from '@/lib/problems';
 import { useDraft } from '@/lib/saved';
 import { clock, dayOf, dayWords } from '@/lib/time';
-import { IconButton } from '@/ui/controls';
+import { Button, IconButton } from '@/ui/controls';
 import { feel } from '@/ui/haptics';
-import { column, Message as Notice, SkeletonRows, StaleNote } from '@/ui/surfaces';
+import { column, Message as Notice, Note, SkeletonRows, StaleNote } from '@/ui/surfaces';
 import { Tap } from '@/ui/tap';
 import { Text } from '@/ui/text';
 import { useTextScale, useTheme } from '@/ui/theme';
@@ -30,10 +32,14 @@ interface Line {
   body: string;
   sender_id: string;
   sent_at: string;
+  /** What our server noticed in it. */
+  flag: 'payment' | 'contact' | null;
 }
 /** A message on its way, or one that did not make it. */
 interface Waiting extends Line {
   problem?: string;
+  /** Our server will never send it, so trying again is not offered. */
+  refused?: boolean;
 }
 
 export function ChatScreen({ job, worker }: { job: string; worker: string }) {
@@ -51,13 +57,14 @@ export function ChatScreen({ job, worker }: { job: string; worker: string }) {
   const { text, waiting } = value;
   const [going, setGoing] = useState<string[]>([]);
   const [blocking, setBlocking] = useState(false);
+  const [picked, setPicked] = useState<string>();
   const { data, problem, again } = useLoad(me && `chat:${job}:${worker}:${me}`, async () => {
     const [threads, lines] = await Promise.all([
       rows(backend.from('threads').select('*').eq('job_id', job).eq('worker_id', worker)),
       rows(
         backend
           .from('messages')
-          .select('id, body, sender_id, sent_at')
+          .select('id, body, sender_id, sent_at, flag')
           .eq('job_id', job)
           .eq('worker_id', worker)
           .order('sent_at', { ascending: false })
@@ -68,7 +75,7 @@ export function ChatScreen({ job, worker }: { job: string; worker: string }) {
     const other = thread && (thread.customer_id === me ? thread.worker_id : thread.customer_id);
     return {
       thread,
-      lines: lines,
+      lines: lines as Line[],
       them: other ? (await people([other]))[other] : undefined,
     };
   });
@@ -114,7 +121,15 @@ export function ChatScreen({ job, worker }: { job: string; worker: string }) {
     }));
     try {
       // The id is chosen here, so sending again after a lost answer never doubles it.
-      await ask('send_message', { new_id: line.id, job, worker, body: line.body });
+      const answer = await ask('send_message', { new_id: line.id, job, worker, body: line.body });
+      if (answer === 'refused') {
+        feel('refuse');
+        setGoing((now) => now.filter((id) => id !== line.id));
+        change((now) => ({
+          waiting: now.waiting.map((w) => (w.id === line.id ? { ...line, refused: true } : w)),
+        }));
+        return;
+      }
       feel('select');
       again();
     } catch (error) {
@@ -131,18 +146,25 @@ export function ChatScreen({ job, worker }: { job: string; worker: string }) {
     const body = text.trim();
     if (!body) return;
     change({ text: '' });
-    void send({ id: randomUUID(), body, sender_id: me, sent_at: new Date().toISOString() });
+    void send({
+      id: randomUUID(),
+      body,
+      sender_id: me,
+      sent_at: new Date().toISOString(),
+      flag: null,
+    });
   };
   const all: Waiting[] = [
     // One left over from before the app closed never got an answer, so it is offered again.
     ...waiting
       .filter((w) => !here.has(w.id))
-      .map((w) => (w.problem || going.includes(w.id) ? w : { ...w, problem: '' })),
+      .map((w) => (w.refused || w.problem || going.includes(w.id) ? w : { ...w, problem: '' })),
     ...data.lines,
   ];
   const seenAt =
     data.thread.customer_id === me ? data.thread.worker_read_at : data.thread.customer_read_at;
   const name = data.them?.name ?? 'Chat';
+  const other = data.thread.customer_id === me ? data.thread.worker_id : data.thread.customer_id;
   return (
     <KeyboardAvoidingView
       behavior="padding"
@@ -153,14 +175,26 @@ export function ChatScreen({ job, worker }: { job: string; worker: string }) {
         options={{
           title: name,
           headerRight: () => (
-            <IconButton icon={Ban} label={`Block ${name}`} onPress={() => setBlocking(true)} />
+            <View style={{ flexDirection: 'row' }}>
+              <IconButton
+                icon={Flag}
+                label={`Report ${name}`}
+                onPress={() =>
+                  router.push({
+                    pathname: '/report',
+                    params: { about: 'person', name, member: other, job },
+                  })
+                }
+              />
+              <IconButton icon={Ban} label={`Block ${name}`} onPress={() => setBlocking(true)} />
+            </View>
           ),
         }}
       />
       {blocking ? (
         <View style={[column, { padding: space.l }]}>
           <ConfirmBlock
-            id={data.thread.customer_id === me ? data.thread.worker_id : data.thread.customer_id}
+            id={other}
             name={name}
             onDone={() => router.dismissTo('/')}
             onCancel={() => setBlocking(false)}
@@ -196,14 +230,17 @@ export function ChatScreen({ job, worker }: { job: string; worker: string }) {
           const newDay =
             !before || dayOf(new Date(before.sent_at)) !== dayOf(new Date(item.sent_at));
           const pending = !here.has(item.id);
-          const failed = item.problem !== undefined;
-          const under = failed
-            ? ['Not sent.', item.problem, 'Tap to try again.'].filter(Boolean).join(' ')
-            : pending
-              ? 'Sending'
-              : index === 0
-                ? `${clock(item.sent_at)}${mine && seenAt >= item.sent_at ? '. Seen' : ''}`
-                : null;
+          const refused = 'refused' in item && item.refused === true;
+          const failed = !refused && item.problem !== undefined;
+          const under = refused
+            ? 'Not sent. We don’t deliver threats or sexual messages.'
+            : failed
+              ? ['Not sent.', item.problem, 'Tap to try again.'].filter(Boolean).join(' ')
+              : pending
+                ? 'Sending'
+                : index === 0
+                  ? `${clock(item.sent_at)}${mine && seenAt >= item.sent_at ? '. Seen' : ''}`
+                  : null;
           const bubble = (
             <View
               accessible
@@ -239,20 +276,53 @@ export function ChatScreen({ job, worker }: { job: string; worker: string }) {
                 <Tap
                   label={`Not sent: ${item.body}. Try again`}
                   onPress={() => {
-                    const { id, body, sender_id, sent_at } = item;
-                    void send({ id, body, sender_id, sent_at });
+                    const { id, body, sender_id, sent_at, flag } = item;
+                    void send({ id, body, sender_id, sent_at, flag });
                   }}
                 >
                   {bubble}
                 </Tap>
-              ) : (
+              ) : mine || pending ? (
                 bubble
+              ) : (
+                <Tap
+                  label={`${name}, ${clock(item.sent_at)}: ${item.body}`}
+                  hint="Shows a way to report it"
+                  onPress={() => setPicked(picked === item.id ? undefined : item.id)}
+                  style={{ maxWidth: '100%' }}
+                >
+                  {bubble}
+                </Tap>
               )}
+              {picked === item.id ? (
+                <Button
+                  small
+                  kind="secondary"
+                  icon={Flag}
+                  label="Report this message"
+                  onPress={() =>
+                    router.push({
+                      pathname: '/report',
+                      params: { about: 'message', name, item: item.id },
+                    })
+                  }
+                />
+              ) : null}
+              {item.flag ? (
+                <Note
+                  icon={ShieldAlert}
+                  text={
+                    item.flag === 'contact'
+                      ? 'We took out a phone number or email. Keep talking here, so there’s a record if something goes wrong.'
+                      : 'Keep payment in the app. If money changes hands outside it, we can’t refund it or step in.'
+                  }
+                />
+              ) : null}
               {under ? (
                 <Text
                   kind="detail"
-                  color={failed ? 'danger' : 'muted'}
-                  announce={failed ? under : undefined}
+                  color={failed || refused ? 'danger' : 'muted'}
+                  announce={failed || refused ? under : undefined}
                   style={{ textAlign: mine ? 'right' : 'left' }}
                 >
                   {under}

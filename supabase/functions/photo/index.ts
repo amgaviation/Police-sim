@@ -1,17 +1,11 @@
 // Takes a job photo, removes its hidden data, and stores the clean copy. The original is never written anywhere.
-import { createClient } from '@supabase/supabase-js';
-import type { Database } from '../../../packages/shared/src/database.ts';
-import { needed } from '../../../packages/shared/src/server/config.ts';
 import { cleanJpeg } from '../../../packages/shared/src/server/jpeg.ts';
+import { moderation } from '../../../packages/shared/src/server/moderation.ts';
+import { env, memberFrom, must, providers, refuse, server, store } from '../_shared/server.ts';
 
-const env = Deno.env.toObject();
-const url = needed(env, 'SUPABASE_URL');
-const keyIn = (name: string) => (JSON.parse(needed(env, name)) as { default: string }).default;
-const server = createClient<Database>(url, keyIn('SUPABASE_SECRET_KEYS'), {
-  auth: { persistSession: false },
-});
-const largest = 10 * 1024 * 1024;
-const refuse = (status: number, message: string) => Response.json({ message }, { status });
+const looker = moderation(providers, env, store);
+// As much as the picture check takes.
+const largest = 5 * 1024 * 1024;
 
 /** Reads no more than the limit, whatever the caller says the size is. */
 async function read(request: Request): Promise<Uint8Array | null> {
@@ -41,20 +35,32 @@ Deno.serve(async (request) => {
   if (!clean) return refuse(415, 'not_a_photo');
 
   // Asked as the member, so the database decides whether they may add it.
-  const member = createClient<Database>(url, keyIn('SUPABASE_PUBLISHABLE_KEYS'), {
-    auth: { persistSession: false },
-    global: { headers: { authorization: request.headers.get('authorization') ?? '' } },
-  });
+  const member = memberFrom(request);
   const allowed = await member.rpc('add_photo', { new_id: id, job, kind });
   if (allowed.error) {
     return refuse(allowed.error.code === 'P0001' ? 409 : 403, allowed.error.message);
+  }
+  let seen;
+  try {
+    seen = await looker.look(clean, id.toLowerCase());
+  } catch (error) {
+    // Nobody sees a picture that was not checked. The phone tries again.
+    console.error('A picture was not checked:', error);
+    return refuse(503, 'not_checked');
+  }
+  if (seen.verdict === 'refuse') {
+    await must(server.rpc('refuse_photo', { photo: id, why: seen.why ?? '' }));
+    return refuse(422, 'photo_refused');
   }
   // Written again if an earlier try stopped before the row was finished.
   const stored = await server.storage
     .from('job-photos')
     .upload(id.toLowerCase(), clean, { contentType: 'image/jpeg', upsert: true });
   if (stored.error) return refuse(500, 'not_stored');
-  const done = await server.rpc('finish_photo', { photo: id });
+  const done = await server.rpc('finish_photo', {
+    photo: id,
+    ...(seen.verdict === 'hold' ? { why: seen.why ?? 'Unknown' } : {}),
+  });
   if (done.error) return refuse(500, 'not_stored');
-  return Response.json({ id });
+  return Response.json({ id, held: seen.verdict === 'hold' });
 });

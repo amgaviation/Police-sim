@@ -18,12 +18,22 @@ interface Member {
   /** Null until they verify a number. */
   phone: string | null;
   name: string | null;
+  standing: 'active' | 'suspended' | 'closing';
+  /** When a closing account is erased. */
+  closingAt: string | null;
+  /** They have said they are 18 or older, under some version of the terms. */
+  adult: boolean;
+}
+/** The versions in force. They can change, and then people agree again. */
+export interface Terms {
+  member: string;
+  work: string;
 }
 type Session =
   | { state: 'loading' }
   | { state: 'guest' }
-  /** ready is false until they have given a name and confirmed their age. */
-  | { state: 'member'; member: Member; ready: boolean }
+  /** ready is false until they have given a name, confirmed their age, and agreed to the terms in force. */
+  | { state: 'member'; member: Member; ready: boolean; terms: Terms; worksUnder: boolean }
   | { state: 'unreachable' };
 
 const SessionContext = createContext<{ session: Session; refresh: () => Promise<void> }>({
@@ -35,20 +45,39 @@ export const useSession = () => use(SessionContext);
 async function load(user: User | undefined): Promise<Session> {
   // Offline with an expired token, Auth reports nobody but keeps the saved session.
   if (!user) return { state: (await hasSavedSession()) ? 'unreachable' : 'guest' };
-  const [profile, account] = await Promise.all([
+  const [profile, account, settings] = await Promise.all([
     backend.from('profiles').select('display_name').eq('user_id', user.id).single(),
-    backend.from('accounts').select('adult_attested_at').eq('user_id', user.id).single(),
+    backend
+      .from('accounts')
+      .select('adult_attested_at, terms_version, work_terms_version, status, closing_at')
+      .eq('user_id', user.id)
+      .single(),
+    backend
+      .from('settings')
+      .select('key, value')
+      .in('key', ['terms_version', 'work_terms_version']),
   ]);
-  if (profile.error || account.error) return { state: 'unreachable' };
+  if (profile.error || account.error || settings.error) return { state: 'unreachable' };
   const name = profile.data.display_name;
+  const version = (key: string) => {
+    const found = settings.data.find((s) => s.key === key)?.value;
+    return typeof found === 'string' ? found : '';
+  };
+  const terms = { member: version('terms_version'), work: version('work_terms_version') };
+  const adult = account.data.adult_attested_at !== null;
   return {
     state: 'member',
-    ready: name !== null && account.data.adult_attested_at !== null,
+    ready: name !== null && adult && account.data.terms_version === terms.member,
+    terms,
+    worksUnder: account.data.work_terms_version === terms.work,
     member: {
       id: user.id,
       email: user.email ?? '',
       phone: user.phone_confirmed_at && user.phone ? user.phone : null,
       name,
+      standing: account.data.status as Member['standing'],
+      closingAt: account.data.closing_at,
+      adult,
     },
   };
 }

@@ -6,28 +6,37 @@ export type Database = {
       accounts: {
         Row: {
           adult_attested_at: string | null;
+          closing_at: string | null;
           created_at: string;
           status: string;
           terms_accepted_at: string | null;
           terms_version: string | null;
           user_id: string;
+          work_terms_accepted_at: string | null;
+          work_terms_version: string | null;
         };
         ComputedFields: never;
         Insert: {
           adult_attested_at?: string | null;
+          closing_at?: string | null;
           created_at?: string;
           status?: string;
           terms_accepted_at?: string | null;
           terms_version?: string | null;
           user_id: string;
+          work_terms_accepted_at?: string | null;
+          work_terms_version?: string | null;
         };
         Update: {
           adult_attested_at?: string | null;
+          closing_at?: string | null;
           created_at?: string;
           status?: string;
           terms_accepted_at?: string | null;
           terms_version?: string | null;
           user_id?: string;
+          work_terms_accepted_at?: string | null;
+          work_terms_version?: string | null;
         };
         Relationships: [];
       };
@@ -502,27 +511,33 @@ export type Database = {
         Row: {
           added_at: string;
           added_by: string;
+          held: boolean;
           id: string;
           job_id: string;
           kind: string;
           ready: boolean;
+          video: boolean;
         };
         ComputedFields: never;
         Insert: {
           added_at?: string;
           added_by: string;
+          held?: boolean;
           id: string;
           job_id: string;
           kind: string;
           ready?: boolean;
+          video?: boolean;
         };
         Update: {
           added_at?: string;
           added_by?: string;
+          held?: boolean;
           id?: string;
           job_id?: string;
           kind?: string;
           ready?: boolean;
+          video?: boolean;
         };
         Relationships: [
           {
@@ -736,6 +751,7 @@ export type Database = {
       messages: {
         Row: {
           body: string;
+          flag: string | null;
           id: string;
           job_id: string;
           sender_id: string;
@@ -745,6 +761,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           body: string;
+          flag?: string | null;
           id: string;
           job_id: string;
           sender_id: string;
@@ -753,6 +770,7 @@ export type Database = {
         };
         Update: {
           body?: string;
+          flag?: string | null;
           id?: string;
           job_id?: string;
           sender_id?: string;
@@ -1041,6 +1059,54 @@ export type Database = {
           },
         ];
       };
+      reports: {
+        Row: {
+          about: string;
+          at: string;
+          closed_at: string | null;
+          id: string;
+          item: string | null;
+          job_id: string | null;
+          kind: string;
+          member_id: string;
+          note: string;
+          reporter_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          about: string;
+          at?: string;
+          closed_at?: string | null;
+          id: string;
+          item?: string | null;
+          job_id?: string | null;
+          kind: string;
+          member_id: string;
+          note?: string;
+          reporter_id: string;
+        };
+        Update: {
+          about?: string;
+          at?: string;
+          closed_at?: string | null;
+          id?: string;
+          item?: string | null;
+          job_id?: string | null;
+          kind?: string;
+          member_id?: string;
+          note?: string;
+          reporter_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'reports_job_id_fkey';
+            columns: ['job_id'];
+            isOneToOne: false;
+            referencedRelation: 'jobs';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       reviews: {
         Row: {
           author_id: string;
@@ -1205,8 +1271,10 @@ export type Database = {
         Row: {
           expires_at: string | null;
           kind: string;
-          provider_ref: string | null;
+          problem: string | null;
+          recheck_by: string | null;
           status: string;
+          told_days: number | null;
           updated_at: string;
           user_id: string;
         };
@@ -1214,16 +1282,20 @@ export type Database = {
         Insert: {
           expires_at?: string | null;
           kind: string;
-          provider_ref?: string | null;
+          problem?: string | null;
+          recheck_by?: string | null;
           status: string;
+          told_days?: number | null;
           updated_at?: string;
           user_id: string;
         };
         Update: {
           expires_at?: string | null;
           kind?: string;
-          provider_ref?: string | null;
+          problem?: string | null;
+          recheck_by?: string | null;
           status?: string;
+          told_days?: number | null;
           updated_at?: string;
           user_id?: string;
         };
@@ -1264,30 +1336,39 @@ export type Database = {
       };
       worker_licenses: {
         Row: {
+          added_at: string;
           expires_on: string;
           id: string;
           number: string;
+          problem: string | null;
           state: string;
           status: string;
+          told_days: number | null;
           trade: string;
           worker_id: string;
         };
         ComputedFields: never;
         Insert: {
+          added_at?: string;
           expires_on: string;
           id?: string;
           number: string;
+          problem?: string | null;
           state: string;
           status?: string;
+          told_days?: number | null;
           trade: string;
           worker_id?: string;
         };
         Update: {
+          added_at?: string;
           expires_on?: string;
           id?: string;
           number?: string;
+          problem?: string | null;
           state?: string;
           status?: string;
+          told_days?: number | null;
           trade?: string;
           worker_id?: string;
         };
@@ -1383,6 +1464,7 @@ export type Database = {
     Functions: {
       accept_offer: { Args: { offer: string; seen_total: number }; Returns: undefined };
       add_photo: { Args: { job: string; kind: string; new_id: string }; Returns: undefined };
+      agree: { Args: { seen: string; to_work?: boolean }; Returns: undefined };
       allow_contact_change: { Args: Record<PropertyKey, never>; Returns: undefined };
       am_pro: { Args: Record<PropertyKey, never>; Returns: boolean };
       answer_extra: {
@@ -1413,6 +1495,14 @@ export type Database = {
       };
       cancel_job: { Args: { job: string; note?: string; reason: string }; Returns: undefined };
       choose_card: { Args: { card: string }; Returns: undefined };
+      claim_erasures: {
+        Args: { sender_key: string };
+        Returns: {
+          id: number;
+          kind: string;
+          ref: string;
+        }[];
+      };
       claim_messages: {
         Args: { sender_key: string };
         Returns: {
@@ -1424,8 +1514,10 @@ export type Database = {
         }[];
       };
       claim_money: { Args: { sender_key: string }; Returns: Json[] };
-      confirm_adult: { Args: Record<PropertyKey, never>; Returns: undefined };
-      decide_dispute: { Args: { back: number; job: string; note: string }; Returns: undefined };
+      close_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      close_concern: { Args: { concern: number; note: string }; Returns: undefined };
+      decide_approval: { Args: { approval: string; approve: boolean }; Returns: undefined };
+      decide_dispute: { Args: { back: number; job: string; note: string }; Returns: string };
       decide_held: {
         Args: {
           job: string;
@@ -1436,6 +1528,19 @@ export type Database = {
         };
         Returns: undefined;
       };
+      decide_identity: {
+        Args: { member: string; note: string; pass: boolean };
+        Returns: undefined;
+      };
+      decide_license: {
+        Args: { approve: boolean; license: string; note: string; problem: string };
+        Returns: undefined;
+      };
+      decide_photo: { Args: { note: string; photo: string; show: boolean }; Returns: undefined };
+      decide_rule: {
+        Args: { approve: boolean; read_source?: boolean; rule: number };
+        Returns: undefined;
+      };
       decline_offer: { Args: { offer: string }; Returns: undefined };
       dispute_job: { Args: { job: string; note: string }; Returns: undefined };
       drop_tip: { Args: { payment: string }; Returns: undefined };
@@ -1443,9 +1548,28 @@ export type Database = {
       event_seen: { Args: { event: string }; Returns: boolean };
       fake_list: { Args: { of_kind: string; only_id?: string; since?: string }; Returns: Json[] };
       fake_put: { Args: { data: Json; id: string; kind: string }; Returns: undefined };
+      find_check: {
+        Args: { any_ref: string };
+        Returns: {
+          kind: string;
+          member: string;
+          person: string;
+          ref: string;
+          report: string;
+          state: string;
+        }[];
+      };
       find_intent: { Args: { member: string; payment: string }; Returns: string };
       find_payer: { Args: { member: string }; Returns: string };
       find_payout_account: { Args: { member: string }; Returns: string };
+      find_phone: {
+        Args: { member: string; phone: string };
+        Returns: {
+          key_id: string;
+          public_key: string;
+          used_count: number;
+        }[];
+      };
       find_workers: {
         Args: { max_results?: number; named?: string; near_zip: string; service?: string };
         Returns: {
@@ -1462,12 +1586,13 @@ export type Database = {
           worker_id: string;
         }[];
       };
+      finish_erasure: { Args: { erasure: number; problem?: string }; Returns: undefined };
       finish_message: {
         Args: { keep_body?: boolean; message_id: number; problem?: string };
         Returns: undefined;
       };
       finish_money: { Args: { op: string; outcome: Json }; Returns: undefined };
-      finish_photo: { Args: { photo: string }; Returns: undefined };
+      finish_photo: { Args: { photo: string; why?: string }; Returns: undefined };
       go_live: { Args: Record<PropertyKey, never>; Returns: undefined };
       head_out: { Args: { job: string }; Returns: undefined };
       invite_worker: { Args: { job: string; worker: string }; Returns: undefined };
@@ -1538,6 +1663,7 @@ export type Database = {
           stars: number;
         }[];
       };
+      keep_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       leave_review: { Args: { body: string; job: string; stars: number }; Returns: undefined };
       make_offer: {
         Args: {
@@ -1554,7 +1680,9 @@ export type Database = {
       };
       may_add_card: { Args: Record<PropertyKey, never>; Returns: undefined };
       may_check: { Args: Record<PropertyKey, never>; Returns: undefined };
+      may_pay_for_check: { Args: Record<PropertyKey, never>; Returns: undefined };
       may_set_up_payouts: { Args: Record<PropertyKey, never>; Returns: undefined };
+      may_start_check: { Args: { kind: string }; Returns: string };
       my_clients: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1565,6 +1693,7 @@ export type Database = {
           net_cents: number;
         }[];
       };
+      my_data: { Args: Record<PropertyKey, never>; Returns: Json };
       my_live_services: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1582,6 +1711,8 @@ export type Database = {
           won: number;
         }[];
       };
+      my_open_check: { Args: { kind: string; member: string }; Returns: string };
+      my_staff_roles: { Args: Record<PropertyKey, never>; Returns: string[] };
       my_worker_area: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1627,6 +1758,7 @@ export type Database = {
           title: string;
         }[];
       };
+      new_challenge: { Args: Record<PropertyKey, never>; Returns: string };
       not_offered_yet: { Args: { query: string }; Returns: string };
       note_bank_dispute: {
         Args: {
@@ -1640,9 +1772,22 @@ export type Database = {
         };
         Returns: undefined;
       };
+      note_check: { Args: { outcome: Json; ref: string }; Returns: undefined };
       note_intent: { Args: { facts: Json; intent: string }; Returns: undefined };
       note_payout: {
         Args: { account: string; amount: number; arrives: string; now_is: string; payout: string };
+        Returns: undefined;
+      };
+      note_phone: {
+        Args: {
+          key?: string;
+          member: string;
+          phone: string;
+          platform: string;
+          proved: boolean;
+          public_key?: string;
+          used?: number;
+        };
         Returns: undefined;
       };
       note_refund_failed: { Args: { entry: string; refund: string }; Returns: undefined };
@@ -1684,19 +1829,66 @@ export type Database = {
       read_thread: { Args: { job: string; worker: string }; Returns: undefined };
       reconcile: { Args: { for_day: string; rows: Json; sender_key: string }; Returns: number };
       refresh_payout_account: { Args: { account: Json }; Returns: undefined };
-      refund_payment: { Args: { back: number; note: string; payment: string }; Returns: undefined };
+      refund_payment: { Args: { back: number; note: string; payment: string }; Returns: string };
+      refuse_photo: { Args: { photo: string; why: string }; Returns: undefined };
       remove_card: { Args: { card: string }; Returns: undefined };
+      remove_review: {
+        Args: { about: string; job: string; note: string; rule: string };
+        Returns: undefined;
+      };
+      report: {
+        Args: {
+          about: string;
+          item?: string;
+          job?: string;
+          kind: string;
+          member?: string;
+          new_id: string;
+          note: string;
+        };
+        Returns: undefined;
+      };
       request_fix: { Args: { job: string; note: string }; Returns: undefined };
+      restore_member: { Args: { member: string; note: string }; Returns: undefined };
       retry_money: { Args: { op: string }; Returns: undefined };
       retry_payment: { Args: { payment: string }; Returns: undefined };
       retry_refund: { Args: { refund: string }; Returns: undefined };
       save_card: { Args: { card: Json; member: string }; Returns: string };
+      save_category: {
+        Args: { category: string; enabled: boolean; name: string; place: number };
+        Returns: undefined;
+      };
+      save_flag: {
+        Args: { in_state: string; in_zip: string; name: string; on_now: boolean };
+        Returns: undefined;
+      };
       save_membership: {
         Args: { ends?: string; from_store?: string; member: string; will_renew?: boolean };
         Returns: undefined;
       };
       save_payer: { Args: { customer: string; member: string }; Returns: string };
       save_payout_account: { Args: { account: Json; member: string }; Returns: undefined };
+      save_rule: {
+        Args: {
+          in_state: string;
+          name: string;
+          of_trade: string;
+          required: boolean;
+          service: string;
+          url: string;
+        };
+        Returns: number;
+      };
+      save_service: { Args: { fields: Json; service: string }; Returns: undefined };
+      save_setting: { Args: { name: string; now_is: string }; Returns: undefined };
+      save_staff: {
+        Args: { member_email: string; on_team: boolean; role: string };
+        Returns: undefined;
+      };
+      save_words: {
+        Args: { about: string; for_jobs: boolean; old_id: number; pattern: string; says: string };
+        Returns: undefined;
+      };
       search_services: {
         Args: { max_results?: number; query: string };
         Returns: {
@@ -1709,12 +1901,51 @@ export type Database = {
       };
       send_message: {
         Args: { body: string; job: string; new_id: string; worker: string };
-        Returns: undefined;
+        Returns: string;
+      };
+      share_job: { Args: { job: string }; Returns: string };
+      shared_trip: {
+        Args: { link: string };
+        Returns: {
+          changed_at: string;
+          city: string;
+          ends_at: string;
+          from_name: string;
+          in_state: string;
+          starts_at: string;
+          state: string;
+          time_zone: string;
+          title: string;
+          with_name: string;
+        }[];
+      };
+      sharing: { Args: { job: string }; Returns: boolean };
+      staff_audit: { Args: { about?: string; older_than?: number }; Returns: Json };
+      staff_catalog: { Args: { category?: string; query?: string }; Returns: Json };
+      staff_checks: { Args: Record<PropertyKey, never>; Returns: Json };
+      staff_concerns: { Args: { closed?: boolean; max_results?: number }; Returns: Json };
+      staff_find_members: { Args: { query: string }; Returns: Json };
+      staff_home: { Args: { days?: number }; Returns: Json };
+      staff_job: { Args: { job: string; reason: string }; Returns: Json };
+      staff_jobs: { Args: { of_state?: string; query?: string }; Returns: Json };
+      staff_licenses: { Args: { of_status?: string }; Returns: Json };
+      staff_member: { Args: { member: string; reason: string }; Returns: Json };
+      staff_money: { Args: Record<PropertyKey, never>; Returns: Json };
+      staff_rules: { Args: { in_state?: string }; Returns: Json };
+      staff_settings: { Args: Record<PropertyKey, never>; Returns: Json };
+      staff_team: { Args: Record<PropertyKey, never>; Returns: Json };
+      staff_words: { Args: Record<PropertyKey, never>; Returns: Json };
+      start_check: {
+        Args: { kind: string; member: string; person?: string; ref: string };
+        Returns: string;
       };
       start_job: { Args: { job: string }; Returns: undefined };
+      stop_sharing: { Args: { job: string }; Returns: undefined };
       submit_job: { Args: { job: string; note?: string; worked?: number }; Returns: undefined };
       submit_stage: { Args: { part: string }; Returns: undefined };
+      suspend_member: { Args: { member: string; note: string }; Returns: undefined };
       take_back_extra: { Args: { extra: string }; Returns: undefined };
+      take_challenge: { Args: { member: string }; Returns: string };
       take_job: { Args: { job: string; seen_price: number; start: string }; Returns: undefined };
       tip_job: { Args: { cents: number; job: string; new_id: string }; Returns: undefined };
       withdraw_offer: { Args: { offer: string }; Returns: undefined };

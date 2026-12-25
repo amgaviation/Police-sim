@@ -221,3 +221,25 @@ test('reads what a message is about, in both of Stripe’s forms', () => {
     readNotice({ id: 'evt_3', type: 'product.created', data: { object: { id: 'x' } } }),
   ).toMatchObject({ about: null });
 });
+
+test('payouts pause and start again on the worker’s own account', async () => {
+  const { pay, asked } = provider([200, {}], [200, {}], [400, { error: { code: 'x' } }]);
+  expect(await pay.perform(op({ kind: 'pause_payouts', ref: 'acct_1' }))).toEqual({ done: {} });
+  expect(await pay.perform(op({ kind: 'resume_payouts', ref: 'acct_1' }))).toEqual({ done: {} });
+  expect(await pay.perform(op({ kind: 'pause_payouts', ref: 'acct_1' }))).toHaveProperty('again');
+  expect(asked[0]?.path).toBe('/v1/balance_settings');
+  expect(asked[0]?.headers.get('stripe-account')).toBe('acct_1');
+  expect(asked.map((a) => a.body.get('payments[payouts][schedule][interval]'))).toEqual([
+    'manual',
+    'daily',
+    'manual',
+  ]);
+});
+
+test('a customer is erased once, and a real failure is not hidden', async () => {
+  const { pay, asked } = provider([200, {}], [404, {}], [500, {}]);
+  await pay.eraseCustomer('cus_1');
+  await pay.eraseCustomer('cus_1');
+  await expect(pay.eraseCustomer('cus_1')).rejects.toThrow('500');
+  expect(asked[0]).toMatchObject({ method: 'DELETE', path: '/v1/customers/cus_1' });
+});

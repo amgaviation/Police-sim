@@ -56,7 +56,7 @@ export function stripe(env: Env, send: typeof fetch = fetch): Payments {
   }
 
   async function ask(
-    method: 'GET' | 'POST',
+    method: 'GET' | 'POST' | 'DELETE',
     path: string,
     fields: Fields = {},
     options: { once?: string; account?: string } = {},
@@ -306,6 +306,19 @@ export function stripe(env: Env, send: typeof fetch = fetch): Payments {
         // An error here means it was already gone.
         await ask('POST', `/v1/payment_methods/${encodeURIComponent(ref)}/detach`, {}, once);
         return { done: {} };
+      case 'pause_payouts':
+      case 'resume_payouts': {
+        const interval = op.kind === 'pause_payouts' ? 'manual' : 'daily';
+        const answer = await ask(
+          'POST',
+          '/v1/balance_settings',
+          { payments: { payouts: { schedule: { interval } } } },
+          { ...once, account: ref },
+        );
+        return answer.status < 400
+          ? { done: {} }
+          : { again: `Stripe refused the payout schedule: ${code(answer)}` };
+      }
     }
   }
 
@@ -350,6 +363,11 @@ export function stripe(env: Env, send: typeof fetch = fetch): Payments {
         { once: `customer:${member}` },
       );
       return idOf(made) ?? '';
+    },
+    async eraseCustomer(customer) {
+      const { status } = await ask('DELETE', `/v1/customers/${encodeURIComponent(customer)}`);
+      // 404 means an earlier try worked.
+      if (status >= 400 && status !== 404) throw new Error(`Stripe answered ${status}`);
     },
     async startCard(customer) {
       const setup = await get('POST', '/v1/setup_intents', {

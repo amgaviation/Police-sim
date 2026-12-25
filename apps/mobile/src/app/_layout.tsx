@@ -82,6 +82,10 @@ export default function RootLayout() {
               <Stack.Screen name="cards" options={{ title: '', presentation: 'modal' }} />
               <Stack.Screen name="sign-in" options={{ title: '', presentation: 'modal' }} />
               <Stack.Screen name="phone" options={{ title: '', presentation: 'modal' }} />
+              <Stack.Screen name="email" options={{ title: '', presentation: 'modal' }} />
+              <Stack.Screen name="report" options={{ title: '', presentation: 'modal' }} />
+              <Stack.Screen name="delete" options={{ title: '', presentation: 'modal' }} />
+              <Stack.Screen name="work/agreement" options={{ title: '', presentation: 'modal' }} />
               <Stack.Screen name="dev/components" options={{ title: 'Components' }} />
             </Stack>
           </PreviewTextScale>

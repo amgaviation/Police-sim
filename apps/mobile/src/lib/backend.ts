@@ -1,4 +1,4 @@
-import type { Database } from '@illdoit/shared';
+import { identity, type Database } from '@illdoit/shared';
 import { createClient } from '@supabase/supabase-js';
 import Constants from 'expo-constants';
 import { AppState, Platform } from 'react-native';
@@ -10,6 +10,7 @@ interface Extra {
   /** Left out when this build uses the stand-ins. */
   stripe?: { key: string; merchant: string };
   revenuecat?: { ios: string; android: string };
+  attestation?: { playProject: string };
   apple: boolean;
   google: boolean;
 }
@@ -18,11 +19,17 @@ export const extra = Constants.expoConfig?.extra as Extra;
 /** Which outside accounts this build is set up for. Buttons for the others are not shown. */
 export const signInWith = { apple: extra.apple && Platform.OS === 'ios', google: extra.google };
 
+/** The computer this development build was served from. */
+const computer = () => Constants.expoConfig?.hostUri?.split(':')[0] ?? '127.0.0.1';
+
+/** A page on our website. */
+export const site = (page: string) =>
+  `${extra.backend ? `https://${identity.domain}` : `http://${computer()}:3000`}/${page}`;
+
 /** The Supabase CLI gives every local install this same address and public key. */
 function localBackend() {
-  const computer = Constants.expoConfig?.hostUri?.split(':')[0] ?? '127.0.0.1';
   return {
-    url: `http://${computer}:54321`,
+    url: `http://${computer()}:54321`,
     key: 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH',
   };
 }

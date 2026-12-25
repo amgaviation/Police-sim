@@ -30,6 +30,10 @@ insert into public.settings (key, value, about) values
   ('review_reveal_days', '14', 'Days until reviews appear if only one side has written one.'),
   ('referral_reward_cents', '0', 'Reward for a referral. Zero turns rewards off.');
 
+insert into public.settings (key, value, about) values
+  ('terms_version', '"2026-12-25"', 'The version of the terms members agree to. Changing it asks everyone to agree again.'),
+  ('work_terms_version', '"2026-12-25"', 'The version of the worker agreement. Changing it asks every worker to agree again.');
+
 create table public.feature_flags (
   id bigint generated always as identity primary key,
   key text not null check (key ~ '^[a-z0-9-]+$'),
@@ -164,10 +168,15 @@ grant select on public.license_rules to service_role;
 -- What only the member and the server see.
 create table public.accounts (
   user_id uuid primary key references auth.users on delete cascade,
-  status text not null default 'active' check (status in ('active', 'suspended', 'closing')),
+  -- Erased means the member closed it: the row stays because money records point at it, and nothing in it says who they were.
+  status text not null default 'active' check (status in ('active', 'suspended', 'closing', 'erased')),
   adult_attested_at timestamptz,
   terms_version text,
   terms_accepted_at timestamptz,
+  -- The agreement for people who work.
+  work_terms_version text,
+  work_terms_accepted_at timestamptz,
+  closing_at timestamptz,
   created_at timestamptz not null default now()
 );
 alter table public.accounts enable row level security;
@@ -195,13 +204,28 @@ end $$;
 create trigger new_member after insert on auth.users
   for each row execute function private.on_new_member();
 
-create function public.confirm_adult() returns void
+create function private.setting_text(name text) returns text
+language sql stable set search_path = '' as $$
+  select value #>> '{}' from public.settings where key = name
+$$;
+
+-- "I'm 18 or older and I agree to the terms." seen is the version on the member's screen.
+create function public.agree(seen text, to_work boolean default false) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if auth.uid() is null then raise exception 'sign_in_required' using errcode = '42501'; end if;
-  update public.accounts set adult_attested_at = coalesce(adult_attested_at, now()) where user_id = auth.uid();
+  if seen is distinct from private.setting_text(case when to_work then 'work_terms_version' else 'terms_version' end) then
+    raise exception 'terms_changed' using errcode = 'P0001';
+  end if;
+  if to_work then
+    update public.accounts set work_terms_version = seen, work_terms_accepted_at = now()
+    where user_id = auth.uid() and work_terms_version is distinct from seen;
+  else
+    update public.accounts set adult_attested_at = coalesce(adult_attested_at, now()), terms_version = seen, terms_accepted_at = now()
+    where user_id = auth.uid() and (adult_attested_at is null or terms_version is distinct from seen);
+  end if;
 end $$;
-grant execute on function public.confirm_adult to authenticated;
+grant execute on function public.agree to authenticated;
 
 create table public.addresses (
   id uuid primary key default gen_random_uuid(),
@@ -246,14 +270,19 @@ create table public.verifications (
   kind text not null check (kind in ('identity', 'background')),
   status text not null check (status in ('pending', 'passed', 'review', 'failed')),
   expires_at timestamptz,
-  provider_ref text,
+  -- What the member can do about it, as one of our own words. Never what a report says.
+  problem text check (problem in ('under_18', 'document', 'document_expired', 'document_type', 'selfie', 'declined', 'stopped', 'unsure',
+    'needs_you', 'review', 'pre_adverse', 'disputed', 'adverse')),
+  -- The date by which the member has to show their face again. Work stops then if they have not.
+  recheck_by timestamptz,
+  told_days smallint,
   updated_at timestamptz not null default now(),
   primary key (user_id, kind)
 );
 alter table public.verifications enable row level security;
 create policy "members read their checks" on public.verifications for select to authenticated
   using (user_id = (select auth.uid()));
-grant select (user_id, kind, status, expires_at, updated_at) on public.verifications to authenticated;
+grant select (user_id, kind, status, problem, recheck_by, expires_at, updated_at) on public.verifications to authenticated;
 grant select, insert, update on public.verifications to service_role;
 
 create table public.worker_licenses (
@@ -264,6 +293,9 @@ create table public.worker_licenses (
   number text not null check (length(trim(number)) between 2 and 40),
   expires_on date not null,
   status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  problem text check (problem in ('not_found', 'other_name', 'expired', 'wrong_trade', 'not_active', 'other')),
+  added_at timestamptz not null default now(),
+  told_days smallint,
   unique (worker_id, trade, state, number)
 );
 alter table public.worker_licenses enable row level security;
@@ -328,7 +360,7 @@ begin
   if not exists (select 1 from public.accounts a where a.user_id = worker and a.status = 'active') then
     return null;
   end if;
-  select coalesce(v.expires_at, 'infinity') into until from public.verifications v
+  select least(coalesce(v.expires_at, 'infinity'), coalesce(v.recheck_by, 'infinity')) into until from public.verifications v
   where v.user_id = worker and v.kind = 'identity' and v.status = 'passed';
   if until is null then return null; end if;
 
@@ -497,6 +529,12 @@ begin
   if me is null then raise exception 'sign_in_required' using errcode = '42501'; end if;
   if not exists (select 1 from public.accounts where user_id = me and status = 'active' and adult_attested_at is not null) then
     raise exception 'adult_required' using errcode = 'P0001';
+  end if;
+  if not exists (select 1 from public.accounts where user_id = me and terms_version = private.setting_text('terms_version')) then
+    raise exception 'terms_required' using errcode = 'P0001';
+  end if;
+  if not exists (select 1 from public.accounts where user_id = me and work_terms_version = private.setting_text('work_terms_version')) then
+    raise exception 'work_terms_required' using errcode = 'P0001';
   end if;
   if not exists (select 1 from auth.users where id = me and phone_confirmed_at is not null) then
     raise exception 'phone_required' using errcode = 'P0001';

@@ -285,7 +285,7 @@ $$;
 create table private.money_ops (
   -- Also the key that stops the provider doing it twice.
   id uuid primary key default gen_random_uuid(),
-  kind text not null check (kind in ('authorize', 'capture', 'void', 'transfer', 'reverse', 'refund', 'forget_card')),
+  kind text not null check (kind in ('authorize', 'capture', 'void', 'transfer', 'reverse', 'refund', 'forget_card', 'pause_payouts', 'resume_payouts')),
   payment_id uuid references public.payments on delete restrict,
   earning_id uuid references public.earnings on delete restrict,
   refund_id uuid references public.refunds on delete restrict,
@@ -446,6 +446,8 @@ create table private.payout_accounts (
   -- Changes when the worker changes where they are paid.
   bank_key text,
   hold_until timestamptz,
+  -- The provider has been told to stop sending this worker's balance to their bank.
+  paused boolean not null default false,
   checked_at timestamptz not null default now()
 );
 alter table private.payout_accounts enable row level security;
@@ -1038,6 +1040,10 @@ declare me uuid := private.require_member();
 begin
   if not private.signed_in_recently() then raise exception 'sign_in_again' using errcode = '42501'; end if;
   if not exists (select 1 from public.worker_profiles w where w.user_id = me) then perform private.fail('not_a_worker'); end if;
+  if not private.proved_lately(me) and not exists (select 1 from private.concerns c where c.kind = 'unproven_payout' and c.member_id = me
+    and c.closed_at is null) then
+    insert into private.concerns (kind, member_id, detail) values ('unproven_payout', me, 'Opened payout details from an app we could not confirm is ours');
+  end if;
 end $$;
 
 create function public.payout_status() returns table (started boolean, ready boolean, needs_more boolean, bank_last4 text, hold_until timestamptz,
@@ -1078,7 +1084,8 @@ begin
     returning o.*)
   select jsonb_build_object('id', o.id, 'kind', o.kind, 'again', o.tries > 1, 'cents', o.cents, 'ref', o.ref,
     'payment', o.payment_id, 'group', coalesce(o.payment_id, e.payment_id, r.payment_id),
-    'customer', b.customer_ref, 'method', c.method_ref, 'account', a.account_ref)
+    'customer', b.customer_ref, 'method', c.method_ref,
+    'account', case when o.kind in ('pause_payouts', 'resume_payouts') then o.ref else a.account_ref end)
   from taken o
   left join public.cards c on c.id = o.card_id
   left join public.payments p on p.id = o.payment_id
@@ -1245,9 +1252,13 @@ begin
   moved := was.bank_key is not null and account ->> 'bank_key' is distinct from was.bank_key;
   update private.payout_accounts a set ready = (account ->> 'ready')::boolean, needs_more = (account ->> 'needs_more')::boolean,
     bank_last4 = account ->> 'bank_last4', bank_key = coalesce(account ->> 'bank_key', a.bank_key), checked_at = now(),
-    hold_until = case when moved then now() + make_interval(hours => private.setting_int('payout_change_hold_hours')) else a.hold_until end
+    -- Twice as long when the change did not come from a phone we could confirm.
+    hold_until = case when moved then now() + make_interval(hours => private.setting_int('payout_change_hold_hours')
+      * case when private.proved_lately(was.user_id) then 1 else 2 end) else a.hold_until end,
+    paused = a.paused or moved
   where a.user_id = was.user_id;
   if moved then
+    insert into private.money_ops (kind, ref) values ('pause_payouts', was.account_ref);
     perform private.mail(was.user_id, 'Your payout account changed',
       'The bank account or card where I''ll Do It pays you was just changed. Payouts are paused for a short time as a precaution.' || E'\n\n'
       || 'If this was not you, open the app, go to You, choose "Sign out everywhere", and contact support.');
@@ -1340,10 +1351,9 @@ end $$;
 -- Staff ----------------------------------------------------------------------------------------
 
 -- Ends a dispute. back is what the customer gets; the worker is paid for the rest.
-create function public.decide_dispute(job uuid, back int, note text) returns void
+create function private.settle_dispute(me uuid, job uuid, back int, note text) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
-  me uuid := private.require_staff('support');
   j public.jobs;
   p public.payments;
   total int;
@@ -1382,14 +1392,82 @@ begin
   values (me, 'decide_dispute', 'jobs:' || job, jsonb_build_object('back', back, 'of', total, 'note', note));
 end $$;
 
-create function public.refund_payment(payment uuid, back int, note text) returns void
+create function private.refund_by_staff(me uuid, payment uuid, back int, note text) returns void
 language plpgsql security definer set search_path = '' as $$
-declare me uuid := private.require_staff('finance');
 begin
   if length(trim(coalesce(note, ''))) < 10 then perform private.fail('note_required'); end if;
   perform private.give_back(payment, back, me);
   insert into private.audit_log (actor, action, target, after)
   values (me, 'refund_payment', 'payments:' || payment, jsonb_build_object('back', back, 'note', note));
+end $$;
+
+-- Large amounts wait for a second person.
+create table private.approvals (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('dispute', 'refund')),
+  target uuid not null,
+  cents int not null,
+  note text not null,
+  asked_by uuid not null,
+  asked_at timestamptz not null default now(),
+  state text not null default 'waiting' check (state in ('waiting', 'approved', 'refused')),
+  decided_by uuid,
+  decided_at timestamptz,
+  check (decided_by <> asked_by)
+);
+create unique index one_waiting on private.approvals (target) where state = 'waiting';
+alter table private.approvals enable row level security;
+
+create function private.ask_approval(me uuid, of_kind text, of_target uuid, amount int, why text, most bigint) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  if amount > most then perform private.fail('bad_amount'); end if;
+  if amount is null or amount < private.setting_int('second_approver_cents') then return false; end if;
+  if length(trim(coalesce(why, ''))) < 10 then perform private.fail('note_required'); end if;
+  if exists (select 1 from private.approvals a where a.target = of_target and a.state = 'waiting') then perform private.fail('already_waiting'); end if;
+  insert into private.approvals (kind, target, cents, note, asked_by) values (of_kind, of_target, amount, why, me);
+  insert into private.audit_log (actor, action, target, after) values (me, 'ask_approval', of_kind || ':' || of_target,
+    jsonb_build_object('cents', amount, 'note', why));
+  return true;
+end $$;
+
+-- These return 'done', or 'waiting' when a second person has to agree.
+create function public.decide_dispute(job uuid, back int, note text) returns text
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := private.require_staff('support');
+begin
+  if private.ask_approval(me, 'dispute', job, back, note, (select coalesce(sum(q.cents - q.refunded_cents), 0) from public.payments q
+    where q.job_id = job and q.kind = 'work' and q.state <> 'cancelled' and q.goal <> 'void')) then return 'waiting'; end if;
+  perform private.settle_dispute(me, job, back, note);
+  return 'done';
+end $$;
+create function public.refund_payment(payment uuid, back int, note text) returns text
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := private.require_staff('finance');
+begin
+  if private.ask_approval(me, 'refund', payment, back, note, (select q.cents - q.refunded_cents from public.payments q where q.id = payment)) then return 'waiting'; end if;
+  perform private.refund_by_staff(me, payment, back, note);
+  return 'done';
+end $$;
+create function public.decide_approval(approval uuid, approve boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := private.require_staff('finance');
+  a private.approvals;
+begin
+  select * into a from private.approvals x where x.id = approval for update;
+  if a.id is null or a.state <> 'waiting' then perform private.fail('not_possible_now'); end if;
+  -- Turning down your own is fine.
+  if a.asked_by = me then
+    if approve then perform private.fail('second_person_needed'); end if;
+    delete from private.approvals x where x.id = approval;
+  else
+    update private.approvals x set state = case when approve then 'approved' else 'refused' end, decided_by = me, decided_at = now() where x.id = approval;
+    if approve and a.kind = 'dispute' then perform private.settle_dispute(me, a.target, a.cents, a.note);
+    elsif approve then perform private.refund_by_staff(me, a.target, a.cents, a.note); end if;
+  end if;
+  insert into private.audit_log (actor, action, target, after) values (me, 'decide_approval', a.kind || ':' || a.target,
+    jsonb_build_object('approve', approve, 'cents', a.cents, 'asked_by', a.asked_by));
 end $$;
 
 -- Sends a refund that failed once more, or settles it when the customer's bank has paid them since.
@@ -1534,6 +1612,8 @@ begin
       raise warning 'earning % was not sent: %', p.id, sqlerrm;
     end;
   end loop;
+  with over as (update private.payout_accounts a set paused = false where a.paused and a.hold_until <= now() returning a.account_ref)
+  insert into private.money_ops (kind, ref) select 'resume_payouts', account_ref from over;
   delete from private.provider_events where at < now() - interval '60 days';
 end $$;
 select cron.schedule('advance-money', '*/5 * * * *', 'select private.advance_money()');

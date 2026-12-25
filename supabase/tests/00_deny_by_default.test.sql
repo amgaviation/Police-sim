@@ -37,7 +37,8 @@ select is_empty(
   $$ select oid::regprocedure from app_proc where prosecdef and has_function_privilege('anon', oid, 'execute')
      -- These return only what a worker's public page shows, the states of a ZIP code, or a category name.
      and oid not in ('public.find_workers(text, text, text, integer)'::regprocedure, 'public.worker_page(uuid, text)'::regprocedure,
-       'public.zip_states(text)'::regprocedure, 'public.zip_zone(text)'::regprocedure, 'public.not_offered_yet(text)'::regprocedure) $$,
+       'public.zip_states(text)'::regprocedure, 'public.zip_zone(text)'::regprocedure, 'public.not_offered_yet(text)'::regprocedure,
+       'public.shared_trip(text)'::regprocedure) $$,
   'signed-out users can call no definer function that is not on the list');
 
 -- Prove the defaults on objects created the way a migration creates them.

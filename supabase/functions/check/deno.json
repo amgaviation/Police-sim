@@ -1,0 +1,7 @@
+{
+  "imports": {
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.121.0",
+    "node-app-attest": "npm:node-app-attest@1.0.1",
+    "zod": "npm:zod@4.6.7"
+  }
+}

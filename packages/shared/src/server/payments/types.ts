@@ -1,7 +1,16 @@
 /** What the database asks the payment provider for. See private.money_ops. */
 export interface MoneyOp {
   id: string;
-  kind: 'authorize' | 'capture' | 'void' | 'transfer' | 'reverse' | 'refund' | 'forget_card';
+  kind:
+    | 'authorize'
+    | 'capture'
+    | 'void'
+    | 'transfer'
+    | 'reverse'
+    | 'refund'
+    | 'forget_card'
+    | 'pause_payouts'
+    | 'resume_payouts';
   /** True when an earlier try may have worked without us hearing back. Look before doing it again. */
   again: boolean;
   cents: number | null;
@@ -92,6 +101,8 @@ export interface Payments {
   perform(op: MoneyOp): Promise<Outcome>;
 
   createCustomer(member: string): Promise<string>;
+  /** Removes the customer and every saved card. For a member who deleted their account. */
+  eraseCustomer(customer: string): Promise<void>;
   startCard(customer: string): Promise<{ setup: string; secret: string; session: string }>;
   /** Null when the card was not saved, or belongs to someone else. `test` picks a fake card. */
   finishCard(setup: string, customer: string, test?: string): Promise<Card | null>;

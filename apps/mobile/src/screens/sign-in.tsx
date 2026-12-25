@@ -2,6 +2,8 @@ import { useRouter } from 'expo-router';
 import * as Apple from 'expo-apple-authentication';
 import { radius } from '@illdoit/shared';
 import { useState } from 'react';
+import { ask } from '@/lib/ask';
+import { useAct } from '@/lib/act';
 import { backend, signInWith } from '@/lib/backend';
 import { signInWithApple, signInWithGoogle } from '@/lib/outside-accounts';
 import { explain } from '@/lib/problems';
@@ -10,16 +12,23 @@ import { Button, Choice, Choices, TextField } from '@/ui/controls';
 import { SkeletonRows } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
 import { useTheme } from '@/ui/theme';
+import { Agree } from './agree';
 import { CodeStep } from './code-step';
 import { FormScreen } from './form';
 import { Unreachable } from './unreachable';
 
-const looksLikeEmail = (text: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(text);
+export const looksLikeEmail = (text: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(text);
 
 export function SignInScreen() {
   const { session } = useSession();
   const [sentTo, setSentTo] = useState<string>();
-  if (session.state === 'member') return <AboutYou name={session.member.name ?? ''} />;
+  if (session.state === 'member') {
+    return session.member.name && session.member.adult && !session.ready ? (
+      <NewTerms />
+    ) : (
+      <AboutYou name={session.member.name ?? ''} />
+    );
+  }
   if (session.state === 'unreachable') return <Unreachable />;
   if (session.state === 'loading') return <SkeletonRows count={2} label="Loading" />;
   if (!sentTo) return <EmailStep onSent={setSentTo} />;
@@ -105,11 +114,55 @@ function EmailStep({ onSent }: { onSent: (email: string) => void }) {
   );
 }
 
+/** Shown once to someone who joined under an earlier version. */
+function NewTerms() {
+  const router = useRouter();
+  const { session, refresh } = useSession();
+  const { act, busy, problem } = useAct();
+  const [agreed, setAgreed] = useState(false);
+  return (
+    <FormScreen
+      title="Our terms changed"
+      detail="Read what’s new. You need to agree before you post, book, or take a job."
+      action={
+        <>
+          {problem ? (
+            <Text kind="detail" color="danger" announce={problem}>
+              {problem}
+            </Text>
+          ) : null}
+          <Button
+            label={busy ? 'Saving' : 'Agree'}
+            busy={Boolean(busy)}
+            disabled={!agreed}
+            onPress={() =>
+              void act('agree', () =>
+                ask('agree', { seen: session.state === 'member' ? session.terms.member : '' }),
+              ).then(async (ok) => {
+                await refresh();
+                if (ok && router.canGoBack()) router.back();
+              })
+            }
+          />
+        </>
+      }
+    >
+      <Agree
+        show={['terms', 'privacy']}
+        label="I agree to the new terms"
+        agreed={agreed}
+        onChange={setAgreed}
+      />
+    </FormScreen>
+  );
+}
+
 function AboutYou({ name: known }: { name: string }) {
   const router = useRouter();
   const { session, refresh } = useSession();
   const [name, setName] = useState(known);
   const [adult, setAdult] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const [problem, setProblem] = useState<string>();
   const [busy, setBusy] = useState(false);
   const leave = () => {
@@ -144,7 +197,8 @@ function AboutYou({ name: known }: { name: string }) {
       .from('profiles')
       .update({ display_name: shown })
       .eq('user_id', session.member.id);
-    const confirmed = named.error ?? (await backend.rpc('confirm_adult')).error;
+    const confirmed =
+      named.error ?? (await backend.rpc('agree', { seen: session.terms.member })).error;
     if (confirmed) setProblem(explain(confirmed));
     else await refresh();
     setBusy(false);
@@ -157,7 +211,7 @@ function AboutYou({ name: known }: { name: string }) {
         <Button
           label={busy ? 'Saving' : 'Continue'}
           busy={busy}
-          disabled={!adult}
+          disabled={!adult || !agreed}
           onPress={() => void save()}
         />
       }
@@ -176,6 +230,12 @@ function AboutYou({ name: known }: { name: string }) {
       <Choices many label="Age">
         <Choice label="I’m 18 or older" selected={adult} onPress={() => setAdult(!adult)} />
       </Choices>
+      <Agree
+        show={['terms', 'privacy']}
+        label="I agree to the terms"
+        agreed={agreed}
+        onChange={setAgreed}
+      />
     </FormScreen>
   );
 }

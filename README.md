@@ -37,6 +37,7 @@ pnpm db:test       # these five need pnpm db:start
 pnpm test:sign-in
 pnpm test:sender
 pnpm test:jobs
+pnpm test:trust # ID checks, picture checks, licenses, sharing a job, deleting an account
 pnpm test:payments # post to payout, extras, stages, refunds, disputes; the ledger must balance
 APP_ENV=development pnpm build:web && APP_ENV=development pnpm export:mobile
 bash scripts/check-fake-guard.sh

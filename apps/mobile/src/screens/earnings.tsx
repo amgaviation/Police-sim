@@ -13,6 +13,7 @@ import { useSettings } from '@/lib/catalog';
 import { csv, dollars } from '@/lib/csv';
 import { useGate } from '@/lib/gate';
 import { useLoad } from '@/lib/load';
+import { provePhone } from '@/lib/phone-proof';
 import { shareFile } from '@/lib/share-file';
 import { dayOf, monthDay, moment, monthYear } from '@/lib/time';
 import { needsSignIn } from '@/lib/problems';
@@ -308,6 +309,8 @@ export function PayoutsScreen() {
   const open = () =>
     act('open', async () => {
       let link: string | null;
+      // Without this, a new bank waits longer before we pay into it.
+      await provePhone();
       try {
         ({ link } = await wallet<{ link: string | null }>({ do: 'open_payouts' }));
       } catch (error) {

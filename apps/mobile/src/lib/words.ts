@@ -115,6 +115,14 @@ export function eventWords(e: { action: string; actor: string; reason: string | 
   return { what, why: (e.reason && reasonWords[e.reason]) ?? null };
 }
 
+const tradeNames: Record<string, string> = {
+  hvac: 'HVAC',
+  appliance_gas: 'Gas appliances',
+};
+/** A license family, such as general_contracting, in words. */
+export const tradeWords = (trade: string) =>
+  tradeNames[trade] ?? (trade.charAt(0).toUpperCase() + trade.slice(1)).replaceAll('_', ' ');
+
 const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 /** Every day, Monday to Friday, or the days by name, Monday first. */
 export function workDays(weekdays: number[]): string {

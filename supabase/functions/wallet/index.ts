@@ -2,7 +2,17 @@
 import { z } from 'zod';
 import { memberships } from '../../../packages/shared/src/server/membership.ts';
 import { payments } from '../../../packages/shared/src/server/payments/index.ts';
-import { env, memberFrom, must, providers, server, store } from '../_shared/server.ts';
+import {
+  env,
+  explain,
+  memberFrom,
+  must,
+  providers,
+  refuse,
+  server,
+  store,
+  whoAsks,
+} from '../_shared/server.ts';
 
 const money = payments(providers, env, store);
 const pro = memberships(providers, env, store);
@@ -22,7 +32,6 @@ const asked = z.discriminatedUnion('do', [
   z.object({ do: z.literal('check_pro') }),
   z.object({ do: z.literal('fake_pro'), on: z.boolean() }),
 ]);
-const refuse = (status: number, message: string) => Response.json({ message }, { status });
 
 async function refreshAccount(account: string) {
   await must(
@@ -46,10 +55,9 @@ Deno.serve(async (request) => {
   if (request.method !== 'POST' || !parsed.success) return refuse(400, 'bad_request');
   const body = parsed.data;
   const as = memberFrom(request);
-  const token = request.headers.get('authorization')?.replace(/^Bearer /i, '') ?? '';
-  const { data } = await server.auth.getUser(token);
-  if (!data.user) return refuse(401, 'sign_in');
-  const member = data.user.id;
+  const user = await whoAsks(request);
+  if (!user) return refuse(401, 'sign_in');
+  const member = user.id;
 
   try {
     if (['confirm', 'confirmed', 'check_payouts', 'check_pro'].includes(body.do)) {
@@ -89,7 +97,7 @@ Deno.serve(async (request) => {
         await must(as.rpc('may_set_up_payouts'));
         let account = await must(server.rpc('find_payout_account', { member }));
         if (!account) {
-          account = await money.createPayoutAccount(member, data.user.email ?? '');
+          account = await money.createPayoutAccount(member, user.email ?? '');
           await must(
             server.rpc('save_payout_account', {
               member,
@@ -118,10 +126,6 @@ Deno.serve(async (request) => {
       }
     }
   } catch (error) {
-    const { code, message } = error as { code?: string; message: string };
-    if (code === 'P0001') return refuse(409, message);
-    if (code === '42501') return refuse(403, message);
-    console.error(`${body.do}:`, error);
-    return refuse(502, 'provider_problem');
+    return explain(body.do, error);
   }
 });

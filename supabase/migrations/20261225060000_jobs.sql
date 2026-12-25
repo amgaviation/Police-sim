@@ -194,15 +194,22 @@ create table private.address_views (
 create index on private.address_views (worker_id, dropped_at);
 alter table private.address_views enable row level security;
 
--- For moderators. The console that reads it comes with the admin tools.
+-- What staff should look at.
 create table private.concerns (
   id bigint generated always as identity primary key,
   at timestamptz not null default now(),
   kind text not null,
   member_id uuid references auth.users on delete cascade,
   job_id uuid references public.jobs on delete cascade,
-  detail text
+  -- The photo, message, or report it is about.
+  item uuid,
+  detail text,
+  urgent boolean not null default false,
+  closed_at timestamptz,
+  closed_by uuid,
+  note text
 );
+create index on private.concerns (urgent desc, at) where closed_at is null;
 create index on private.concerns (member_id);
 create index on private.concerns (job_id);
 alter table private.concerns enable row level security;
@@ -226,7 +233,9 @@ create policy "both sides read the job's history" on public.job_events for selec
     and (j.customer_id = (select auth.uid()) or (j.worker_id = (select auth.uid()) and job_events.worker_id = j.worker_id))));
 grant select (id, job_id, at, action, actor, reason, note) on public.job_events to authenticated;
 grant select on public.job_events to service_role;
-create trigger append_only before update on public.job_events for each row execute function private.refuse_change();
+-- Only a note can go, when the person who wrote it deletes their account.
+create trigger append_only before update on public.job_events for each row
+  when (new.note is not null or to_jsonb(new) - 'note' <> to_jsonb(old) - 'note') execute function private.refuse_change();
 
 create table public.offers (
   id uuid primary key,
@@ -290,6 +299,8 @@ create table public.messages (
   worker_id uuid not null,
   sender_id uuid not null references auth.users on delete cascade,
   body text not null check (length(trim(body)) between 1 and 2000),
+  -- Shown to both sides with a warning: it mentions paying outside the app, or had contact details taken out.
+  flag text check (flag in ('payment', 'contact')),
   sent_at timestamptz not null default clock_timestamp(),
   foreign key (job_id, worker_id) references public.threads on delete cascade
 );
@@ -337,6 +348,9 @@ create table public.job_photos (
   kind text not null check (kind in ('job', 'before', 'after')),
   -- Pending until the server has removed the hidden data and stored the clean copy.
   ready boolean not null default false,
+  -- Stored, and waiting for a person to look at it.
+  held boolean not null default false,
+  video boolean not null default false,
   added_at timestamptz not null default now()
 );
 create index on public.job_photos (job_id);
@@ -362,6 +376,9 @@ begin
   end if;
   if not exists (select 1 from public.accounts where user_id = me and adult_attested_at is not null) then
     perform private.fail('adult_required');
+  end if;
+  if not exists (select 1 from public.accounts where user_id = me and terms_version = private.setting_text('terms_version')) then
+    perform private.fail('terms_required');
   end if;
   if not exists (select 1 from public.profiles where user_id = me and display_name is not null) then
     perform private.fail('name_required');
@@ -572,6 +589,7 @@ begin
   elsif private.words_tier(title || ' . ' || details) = 5 then
     perform private.fail('not_allowed');
   end if;
+  perform private.keep_it_here(concat_ws(' . ', title, details, private.typed_answers(service, answers)));
   -- Someone may take it at any moment, so it has to be ready to pay for, and short enough for one payment.
   if first_come then
     perform private.check_payer(me);
@@ -712,6 +730,7 @@ begin
   if (j.pricing = 'hourly') <> (job_hours is not null) then perform private.fail('bad_price'); end if;
   if stages is null then minutes := coalesce((job_hours * 60)::int, minutes); end if;
   perform private.check_stages(stages, price, start, minutes);
+  perform private.keep_it_here(message);
   -- A new offer replaces the last one.
   update public.offers o set state = 'withdrawn' where o.job_id = job and o.worker_id = me and o.state = 'sent';
   insert into public.offers (id, job_id, worker_id, price_cents, hours, starts_at, minutes, stages, message)
@@ -903,6 +922,21 @@ begin
   perform private.move_job(job, 'dispute_' || j.state, side, auth.uid(), note => note);
 end $$;
 
+-- A posted job goes back to other people if there is still time.
+create function private.drop_worker(j public.jobs, actor text, me uuid, reason text, note text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if j.booked_by = 'direct' or j.latest < now() then
+    perform private.move_job(j.id, 'cancel_' || j.state, actor, me, reason, note);
+  else
+    perform private.move_job(j.id, 'reopen_' || j.state, actor, me, reason, note);
+    update public.jobs set worker_id = null, starts_at = null, ends_at = null, booked_at = null, booked_by = null,
+      fee_cents = case when first_come then fee_cents else 0 end, commission_bps = null, price_cents = asked_cents, hours = asked_hours
+    where id = j.id;
+    perform private.ping(j.worker_id, 'job', j.id);
+  end if;
+end $$;
+
 -- Either side ends the arrangement. What happens next depends on who, when, and how it was booked.
 create function public.cancel_job(job uuid, reason text, note text default null) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -942,16 +976,7 @@ begin
     insert into private.concerns (kind, member_id, job_id, detail)
     values ('address_drops', me, job, private.recent_drops(me) || ' jobs dropped in 30 days after seeing the address');
   end if;
-  -- A posted job goes back to other people if there is still time.
-  if j.booked_by = 'direct' or j.latest < now() then
-    perform private.move_job(job, 'cancel_' || j.state, 'worker', me, reason, note);
-  else
-    perform private.move_job(job, 'reopen_' || j.state, 'worker', me, reason, note);
-    update public.jobs set worker_id = null, starts_at = null, ends_at = null, booked_at = null, booked_by = null, fee_cents = case when first_come then fee_cents else 0 end, commission_bps = null,
-      price_cents = asked_cents, hours = asked_hours
-    where id = job;
-    perform private.ping(me, 'job', job);
-  end if;
+  perform private.drop_worker(j, 'worker', me, reason, note);
 end $$;
 
 -- Ends everything the two have not started yet. Work under way stays, so it can be finished, approved, or reported.
@@ -999,14 +1024,17 @@ end $$;
 
 -- Chat ----------------------------------------------------------------------------------------
 
-create function public.send_message(new_id uuid, job uuid, worker uuid, body text) returns void
+-- Returns 'sent', or 'refused' for a threat or a sexual demand, which nobody but staff sees.
+create function public.send_message(new_id uuid, job uuid, worker uuid, body text) returns text
 language plpgsql security definer set search_path = '' as $$
 declare
   me uuid := private.require_member();
+  said text := private.without_contacts(trim(body));
+  about text := private.message_about(trim(body));
   t public.threads;
   j public.jobs;
 begin
-  if exists (select 1 from public.messages m where m.id = new_id and m.sender_id = me) then return; end if;
+  if exists (select 1 from public.messages m where m.id = new_id and m.sender_id = me) then return 'sent'; end if;
   select * into t from public.threads x where x.job_id = job and x.worker_id = worker and me in (x.customer_id, x.worker_id);
   if t.job_id is null then raise exception 'not_your_job' using errcode = '42501'; end if;
   select * into j from public.jobs where id = job;
@@ -1019,13 +1047,20 @@ begin
     perform private.fail('chat_closed');
   end if;
   if not private.within_limit('message:' || me, private.setting_int('messages_per_hour'), '1 hour') then perform private.fail('too_many'); end if;
-  insert into public.messages (id, job_id, worker_id, sender_id, body) values (new_id, job, worker, me, trim(body));
-  update public.threads x set last_at = clock_timestamp(), last_body = left(trim(body), 120), last_from = me,
+  if about = 'abuse' then
+    insert into private.concerns (kind, member_id, job_id, detail, urgent) values ('abusive_message', me, job, left(trim(body), 500), true);
+    return 'refused';
+  end if;
+  if said is distinct from trim(body) then about := coalesce(about, 'contact'); end if;
+  insert into public.messages (id, job_id, worker_id, sender_id, body, flag) values (new_id, job, worker, me, said, about);
+  if about is not null then perform private.count_flagged(me, job); end if;
+  update public.threads x set last_at = clock_timestamp(), last_body = left(said, 120), last_from = me,
     customer_read_at = case when me = x.customer_id then clock_timestamp() else x.customer_read_at end,
     worker_read_at = case when me = x.worker_id then clock_timestamp() else x.worker_read_at end
   where x.job_id = job and x.worker_id = worker;
   perform private.ping(t.customer_id, 'message', job);
   perform private.ping(t.worker_id, 'message', job);
+  return 'sent';
 end $$;
 
 create function public.read_thread(job uuid, worker uuid) returns void
@@ -1049,7 +1084,7 @@ begin
   if j.state <> 'completed' then perform private.fail('not_possible_now'); end if;
   if j.completed_at < now() - make_interval(days => private.setting_int('review_reveal_days')) then perform private.fail('window_closed'); end if;
   insert into public.reviews (job_id, author_id, subject_id, of_worker, stars, body)
-  values (job, me, case when me = j.customer_id then j.worker_id else j.customer_id end, me = j.customer_id, leave_review.stars, trim(coalesce(leave_review.body, '')));
+  values (job, me, case when me = j.customer_id then j.worker_id else j.customer_id end, me = j.customer_id, leave_review.stars, private.without_contacts(trim(coalesce(leave_review.body, ''))));
   if (select count(*) from public.reviews r where r.job_id = job) = 2 then
     update public.reviews r set shown_at = now() where r.job_id = job and r.shown_at is null;
   end if;
@@ -1240,11 +1275,15 @@ begin
   insert into public.job_photos (id, job_id, added_by, kind) values (new_id, job, me, kind);
 end $$;
 
-create function public.finish_photo(photo uuid) returns void
+-- why is what the picture check noticed. The picture then waits for a person.
+create function public.finish_photo(photo uuid, why text default null) returns void
 language plpgsql security definer set search_path = '' as $$
 declare p public.job_photos;
 begin
-  update public.job_photos x set ready = true where x.id = photo returning * into p;
+  update public.job_photos x set ready = why is null, held = why is not null where x.id = photo returning * into p;
+  if why is not null then
+    insert into private.concerns (kind, member_id, job_id, item, detail) values ('photo_check', p.added_by, p.job_id, p.id, left(why, 200));
+  end if;
   perform private.ping(j.customer_id, 'photo', j.id), private.ping(j.worker_id, 'photo', j.id) from public.jobs j where j.id = p.job_id;
 end $$;
 grant execute on function public.finish_photo to service_role;

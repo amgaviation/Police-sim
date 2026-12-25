@@ -1,6 +1,7 @@
 begin;
 set local search_path = public, extensions;
-select plan(201);
+select plan(205);
+update settings set value = '1000000' where key = 'second_approver_cents';
 
 -- Starts from empty books, whatever this database was used for before. All of it comes back at the end.
 set local session_replication_role = replica;
@@ -26,7 +27,7 @@ end $$;
 
 insert into auth.users (id, email, phone, phone_confirmed_at)
 select pg_temp.id(who), who || '-pay@example.com', '1555555020' || n, now() from unnest(array['a', 'b', 'd', 'e', 'f']) with ordinality t(who, n);
-update accounts set adult_attested_at = now() where user_id in (select pg_temp.id(w) from unnest(array['a', 'b', 'd', 'e', 'f']) w);
+update accounts set adult_attested_at = now(), terms_version = private.setting_text('terms_version'), work_terms_version = private.setting_text('work_terms_version') where user_id in (select pg_temp.id(w) from unnest(array['a', 'b', 'd', 'e', 'f']) w);
 update profiles set display_name = 'Test ' || right(user_id::text, 1) where user_id in (select pg_temp.id(w) from unnest(array['a', 'b', 'd', 'e', 'f']) w);
 insert into private.staff (user_id, role) values (pg_temp.id('f'), 'owner');
 insert into services (id, category_id, name, tier, pricing, questions) values ('t-pay', 'lawn-garden', 'Test paid work', 1, '{fixed,hourly,offers}', '[]');
@@ -175,6 +176,7 @@ select throws_ok($$ select transfer_ref from earnings $$, '42501', null, 'withou
 select pg_temp.as_user('a');
 select is((select count(*)::int from earnings), 0, 'the customer cannot');
 select pg_temp.as_server();
+select note_phone(pg_temp.job(700), pg_temp.id('b'), 'ios', true);
 select save_payout_account(pg_temp.id('b'), '{"ref": "acct_b", "ready": true, "needs_more": false, "bank_last4": "1111", "bank_key": "k2"}');
 select is((select hold_until from private.payout_accounts where user_id = pg_temp.id('b')), now() + interval '72 hours', 'a new bank account pauses payouts');
 select isnt_empty($$ select 1 from private.outbox where recipient = 'b-pay@example.com' and subject = 'Your payout account changed' $$, 'and the worker is told by email');
@@ -370,7 +372,19 @@ select pg_temp.as_user('f');
 select throws_ok($$ select decide_dispute(pg_temp.job(12), 100, 'Without a second factor') $$, '42501', 'not_allowed', 'and only with a second factor');
 select pg_temp.as_user('f', 'aal2');
 select throws_ok($$ select decide_dispute(pg_temp.job(12), 50001, 'More than was paid') $$, 'P0001', 'bad_amount', 'nobody gets back more than they paid');
-select lives_ok($$ select decide_dispute(pg_temp.job(12), 40000, 'Photos show it is out of line') $$, 'part is given back');
+select pg_temp.as_server();
+insert into auth.users (id, email) values (pg_temp.id('9'), 'nine-pay@example.com');
+insert into private.staff (user_id, role) values (pg_temp.id('9'), 'finance');
+update settings set value = '20000' where key = 'second_approver_cents';
+select pg_temp.as_user('f', 'aal2');
+select is(decide_dispute(pg_temp.job(12), 40000, 'Photos show it is out of line'), 'waiting', 'a large amount waits for a second person');
+select throws_ok($$ select decide_approval((staff_money() -> 'approvals' -> 0 ->> 'id')::uuid, true) $$, 'P0001', 'second_person_needed', 'who is not the first');
+select pg_temp.as_server();
+select is((select state from jobs where id = pg_temp.job(12)), 'disputed', 'and nothing has moved');
+select pg_temp.as_user('9', 'aal2');
+select lives_ok($$ select decide_approval((staff_money() -> 'approvals' -> 0 ->> 'id')::uuid, true) $$, 'part is given back once they agree');
+select throws_ok($$ select decide_dispute(pg_temp.job(12), 40000, 'Photos show it is out of line') $$, '42501', 'not_allowed', 'the second person cannot start a dispute decision without that role');
+select pg_temp.as_user('f', 'aal2');
 select pg_temp.settle();
 select pg_temp.as_server();
 select results_eq($$ select p.cents, p.refunded_cents from payments p where p.job_id = pg_temp.job(12) order by p.cents $$,
@@ -400,6 +414,7 @@ select pg_temp.worked(14);
 select pg_temp.approved(14);
 select is((pg_temp.earned(14)).state, 'sent', 'paid out');
 select pg_temp.as_user('f', 'aal2');
+select pg_temp.as_server(); update settings set value = '1000000' where key = 'second_approver_cents'; select pg_temp.as_user('f', 'aal2');
 select refund_payment((pg_temp.pay(14)).id, 4000, 'Customer was right after all');
 select pg_temp.as_server();
 select is((select count(*)::int from claim_money((select decrypted_secret from vault.decrypted_secrets where name = 'sender_key'))), 1,

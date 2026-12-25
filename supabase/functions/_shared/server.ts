@@ -28,6 +28,21 @@ export async function must<T>(
   return data;
 }
 
+/** The member who sent the request, or null when their sign-in is not good. */
+export async function whoAsks(request: Request) {
+  const token = request.headers.get('authorization')?.replace(/^Bearer /i, '') ?? '';
+  return (await server.auth.getUser(token)).data.user;
+}
+export const refuse = (status: number, message: string) => Response.json({ message }, { status });
+/** Turns what the database refused into an answer the app has words for. */
+export function explain(what: string, error: unknown): Response {
+  const { code, message } = error as { code?: string; message: string };
+  if (code === 'P0001') return refuse(409, message);
+  if (code === '42501') return refuse(403, message);
+  console.error(`${what}:`, error);
+  return refuse(502, 'provider_problem');
+}
+
 /** These two functions exist only on a developer's computer. */
 export const store: FakeStore = {
   async put(id, kind, data) {

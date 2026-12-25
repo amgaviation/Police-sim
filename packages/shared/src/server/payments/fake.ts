@@ -134,6 +134,12 @@ export function fakePayments(store: FakeStore): Payments {
       }
       case 'forget_card':
         return { done: {} };
+      case 'pause_payouts':
+      case 'resume_payouts':
+        await store.put(`fake_payouts_${ref}`, 'payout_schedule', {
+          paused: op.kind === 'pause_payouts',
+        });
+        return { done: {} };
     }
   }
 
@@ -160,6 +166,7 @@ export function fakePayments(store: FakeStore): Payments {
       }
     },
     createCustomer: (member) => Promise.resolve(`fake_cus_${member}`),
+    eraseCustomer: () => Promise.resolve(),
     startCard: (customer) =>
       Promise.resolve({
         setup: `fake_seti_${customer}_${crypto.randomUUID()}`,

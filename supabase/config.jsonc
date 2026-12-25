@@ -459,7 +459,10 @@
     "pay": { "verify_jwt": false },
     // Payment and membership providers call it. Every message has to be signed.
     "hook": { "verify_jwt": false },
-    "wallet": { "verify_jwt": true }
+    "wallet": { "verify_jwt": true },
+    "check": { "verify_jwt": true },
+    // Called by the database, with the same key as send.
+    "erase": { "verify_jwt": false }
   },
 
   "edge_runtime": {

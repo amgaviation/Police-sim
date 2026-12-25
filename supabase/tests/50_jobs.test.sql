@@ -25,7 +25,7 @@ grant execute on function pg_temp.id, pg_temp.job, pg_temp.as_user, pg_temp.as_g
 insert into auth.users (id, email, phone, phone_confirmed_at)
 select pg_temp.id(who), who || '-jobs@example.com', '1555555010' || n, now()
 from unnest(array['a', 'b', 'c', 'd']) with ordinality t(who, n);
-update accounts set adult_attested_at = now() where user_id in (pg_temp.id('a'), pg_temp.id('b'), pg_temp.id('c'), pg_temp.id('d'));
+update accounts set adult_attested_at = now(), terms_version = private.setting_text('terms_version'), work_terms_version = private.setting_text('work_terms_version') where user_id in (pg_temp.id('a'), pg_temp.id('b'), pg_temp.id('c'), pg_temp.id('d'));
 update profiles set display_name = case user_id when pg_temp.id('a') then 'Ana Example' when pg_temp.id('b') then 'Ben Example'
   when pg_temp.id('c') then 'Cy Example' else 'Dee Example' end
 where user_id in (pg_temp.id('a'), pg_temp.id('b'), pg_temp.id('c'), pg_temp.id('d'));
