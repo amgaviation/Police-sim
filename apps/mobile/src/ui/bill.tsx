@@ -39,7 +39,7 @@ export function Bill({ lines, total }: { lines: BillLine[]; total?: BillLine | u
         style={{
           textAlign: large ? 'left' : 'right',
           fontVariant: ['tabular-nums'],
-          flexShrink: 1,
+          flexShrink: large ? 1 : 0,
         }}
       >
         {line.amount}
