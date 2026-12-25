@@ -1,4 +1,4 @@
-import { Directory, File, Paths } from 'expo-file-system';
+import { Directory, File, FileMode, Paths } from 'expo-file-system';
 
 // Photos and videos waiting to be sent. The cache folder survives a restart, is never backed up, and belongs to this app alone.
 const folder = () => new Directory(Paths.cache, 'waiting-photos');
@@ -26,8 +26,52 @@ export function videoParts(id: string): { uri: string; stills: string[] } | null
   const kept = video(id);
   return kept.exists ? { uri: kept.uri, stills: stills(id).map((f) => f.uri) } : null;
 }
+/** The most of a video that is ever in memory at once. */
+const chunk = 1024 * 1024;
+/**
+ * Sends a video behind its stills in one body, straight from disk. A phone short on memory would otherwise close the app halfway.
+ * `ask` gets the stills' sizes, which say where each one ends, and gives where to send it.
+ */
+export async function sendVideo(
+  id: string,
+  ask: (sizes: number[]) => { url: string; headers: Record<string, string> },
+): Promise<{ status: number; body: string }> {
+  const pictures = stills(id);
+  const whole = new File(folder(), `${id}.send`);
+  if (whole.exists) whole.delete();
+  whole.create();
+  const to = whole.open(FileMode.ReadWrite);
+  try {
+    for (const part of [...pictures, video(id)]) {
+      const from = part.open(FileMode.ReadOnly);
+      try {
+        for (;;) {
+          const bytes = await from.readBytes(chunk);
+          if (bytes.byteLength === 0) break;
+          await to.writeBytes(bytes);
+          if (bytes.byteLength < chunk) break;
+        }
+      } finally {
+        from.close();
+      }
+    }
+  } finally {
+    to.close();
+  }
+  try {
+    const { url, headers } = ask(pictures.map((f) => f.size));
+    return await whole.upload(url, {
+      headers,
+      mimeType: 'application/octet-stream',
+      sessionType: 'foreground',
+    });
+  } finally {
+    if (whole.exists) whole.delete();
+  }
+}
 export function dropPhoto(id: string): void {
-  for (const kept of [...stills(id), video(id)]) if (kept.exists) kept.delete();
+  for (const kept of [...stills(id), video(id), new File(folder(), `${id}.send`)])
+    if (kept.exists) kept.delete();
 }
 export function dropAllPhotos(): void {
   if (folder().exists) folder().delete();

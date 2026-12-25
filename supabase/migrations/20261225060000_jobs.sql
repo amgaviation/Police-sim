@@ -9,6 +9,7 @@ insert into public.settings (key, value, about) values
 insert into public.settings (key, value, about, shown) values
   ('stalled_job_hours', '48', 'Hours after the planned end before unfinished work becomes a dispute, or a job that never started is cancelled.', false),
   ('worker_drop_limit', '3', 'Jobs a worker can drop in 30 days after seeing the address before instant taking is turned off for them.', false),
+  ('guest_lookups_per_hour', '600', 'Searches for workers from one internet address in an hour without signing in. A phone company can put thousands of phones behind one.', false),
   ('posts_per_day', '20', 'Jobs one member can post or book in a day.', false),
   ('offers_per_day', '60', 'Offers one worker can send in a day.', false),
   ('messages_per_hour', '200', 'Messages one member can send in an hour.', false),
@@ -1214,8 +1215,8 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- People near a ZIP code who can take work there. Pro membership plays no part in the order.
--- Open to signed-out visitors on purpose: it returns only what a worker's public page shows, and a distance in steps from a blurred spot.
-create function public.find_workers(near_zip text, service text default null, named text default null, max_results int default 20)
+-- It gives only what a worker's public page shows, and a distance in steps from a blurred spot.
+create function private.find_workers(near_zip text, service text, named text, max_results int)
 returns table (worker_id uuid, name text, about text, miles int, stars numeric, reviews int, jobs_done int, does text[],
   pricing text, rate_cents int, instant_book boolean)
 language sql stable security definer set search_path = '' as $$
@@ -1249,7 +1250,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- A worker's public page. Nothing for someone who is not taking work, or where either side blocked the other.
-create function public.worker_page(worker uuid, near_zip text default null)
+create function private.worker_page(worker uuid, near_zip text)
 returns table (name text, about text, miles int, stars numeric, reviews int, jobs_done int, id_checked boolean, background_checked boolean, accepting boolean)
 language sql stable security definer set search_path = '' as $$
   select n.display_name, w.about, private.miles(w.location, (select p.point from private.zip_place(near_zip) p)), r.stars, r.reviews,
@@ -1262,6 +1263,35 @@ language sql stable security definer set search_path = '' as $$
     from public.verifications v where v.user_id = w.user_id and v.status = 'passed' and (v.expires_at is null or v.expires_at > now())) c
   where w.user_id = worker and w.status = 'active' and not coalesce(private.blocked(auth.uid(), w.user_id), false)
 $$;
+
+-- Open to signed-out visitors on purpose, but not without end: asking from many ZIP codes is how someone would try to work out where a worker lives.
+create function private.count_guest() returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  sent jsonb := nullif(current_setting('request.headers', true), '')::jsonb;
+  -- Cloudflare stands in front of the hosted backend and sets the first one itself. The other can hold what the caller made up.
+  network text := coalesce(sent ->> 'cf-connecting-ip', trim(split_part(sent ->> 'x-forwarded-for', ',', 1)));
+begin
+  if auth.uid() is null and network is not null
+    and not private.within_limit('guest:' || private.scrambled(network), private.setting_int('guest_lookups_per_hour'), '1 hour') then
+    perform private.fail('too_many');
+  end if;
+end $$;
+create function public.find_workers(near_zip text, service text default null, named text default null, max_results int default 20)
+returns table (worker_id uuid, name text, about text, miles int, stars numeric, reviews int, jobs_done int, does text[],
+  pricing text, rate_cents int, instant_book boolean)
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform private.count_guest();
+  return query select * from private.find_workers(near_zip, find_workers.service, named, max_results);
+end $$;
+create function public.worker_page(worker uuid, near_zip text default null)
+returns table (name text, about text, miles int, stars numeric, reviews int, jobs_done int, id_checked boolean, background_checked boolean, accepting boolean)
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform private.count_guest();
+  return query select * from private.worker_page(worker, near_zip);
+end $$;
 
 -- The states a ZIP code reaches into, so nobody has to pick one from a list of fifty.
 create function public.zip_states(zip text) returns text[]

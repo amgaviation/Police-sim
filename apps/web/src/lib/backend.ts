@@ -1,10 +1,18 @@
 import 'server-only';
-import { resolveBackend, resolveReleaseConfig, type Database } from '@illdoit/shared';
+import {
+  resolveBackend,
+  resolveCaptcha,
+  resolveReleaseConfig,
+  type Database,
+} from '@illdoit/shared';
 import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 
-export const { appEnv } = resolveReleaseConfig(process.env);
+const release = resolveReleaseConfig(process.env);
+export const { appEnv } = release;
+/** For the check that a person is asking for a code. Null when it is off. */
+export const siteKey = resolveCaptcha(process.env, release.providers);
 /** The Supabase CLI gives every local install this same address and public key. */
 export const place = resolveBackend(process.env, appEnv) ?? {
   url: 'http://127.0.0.1:54321',

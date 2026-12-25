@@ -472,5 +472,28 @@ create or replace function private.still_owed(worker uuid) returns bigint langua
 select private.erase_member(pg_temp.id('c'));
 select results_eq($$ select kind, why from private.kept_out where member_id = pg_temp.id('c') $$, $$ values ('person', 'owes') $$, 'someone who owes us can leave, and is recognized if they come back');
 
+-- Ending Sign in with Apple, and guests who ask too much
+select pg_temp.as_user('b');
+select throws_ok($$ select keep_apple(pg_temp.id('b'), 'x') $$, '42501', null, 'only our server keeps what ends a link with Apple');
+select throws_ok($$ select * from private.apple_links $$, '42501', null, 'and nobody reads it');
+reset role;
+select keep_apple(pg_temp.id('b'), 'token-1');
+select keep_apple(pg_temp.id('b'), 'token-2');
+delete from private.erasures;
+select private.erase_member(pg_temp.id('b'));
+select is((select ref from private.erasures where kind = 'apple'), 'token-2', 'deleting the account ends the link');
+select is_empty($$ select 1 from private.apple_links where user_id = pg_temp.id('b') $$, 'and our copy goes');
+select finish_erasure((select id from private.erasures where kind = 'apple'));
+select is((select ref from private.erasures where kind = 'apple'), '', 'everywhere');
+update settings set value = '2' where key = 'guest_lookups_per_hour';
+select set_config('request.jwt.claims', '', true), set_config('request.headers', '{"cf-connecting-ip":"203.0.113.9","x-forwarded-for":"1.1.1.1"}', true);
+set local role anon;
+select lives_ok($$ select * from find_workers('48220') $$, 'a guest can look around');
+select lives_ok($$ select * from worker_page(pg_temp.id('b'), '48220') $$, 'and open a page');
+select set_config('request.headers', '{"cf-connecting-ip":"203.0.113.9","x-forwarded-for":"2.2.2.2"}', true);
+select throws_ok($$ select * from find_workers('48220') $$, 'P0001', 'too_many', 'but not without end, whatever address they claim');
+select set_config('request.headers', '{"cf-connecting-ip":"203.0.113.10"}', true);
+select lives_ok($$ select * from find_workers('48220') $$, 'and it stops nobody else');
+reset role;
 select * from finish();
 rollback;

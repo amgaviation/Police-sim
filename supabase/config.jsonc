@@ -464,7 +464,8 @@
     // Called by the database, with the same key as send.
     "erase": { "verify_jwt": false },
     "weather": { "verify_jwt": false },
-    "place": { "verify_jwt": false }
+    "place": { "verify_jwt": false },
+    "apple": { "verify_jwt": false }
   },
 
   "edge_runtime": {

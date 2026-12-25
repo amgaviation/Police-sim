@@ -2062,6 +2062,7 @@ export type Database = {
         }[];
       };
       keep_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      keep_apple: { Args: { member: string; token: string }; Returns: undefined };
       leave_plan: { Args: { plan: string }; Returns: undefined };
       leave_review: { Args: { body: string; job: string; stars: number }; Returns: undefined };
       make_offer: {

@@ -1,4 +1,5 @@
 // Removes what is kept outside the database about someone who deleted their account. Woken by the database: see 20261225080000_trust.sql.
+import { appleLink } from '../../../packages/shared/src/server/apple.ts';
 import { checkers } from '../../../packages/shared/src/server/checks.ts';
 import { memberships } from '../../../packages/shared/src/server/membership.ts';
 import { payments } from '../../../packages/shared/src/server/payments/index.ts';
@@ -6,6 +7,7 @@ import { env, must, providers, server, store } from '../_shared/server.ts';
 
 const money = payments(providers, env, store);
 const pro = memberships(providers, env, store);
+const apple = appleLink(env);
 const checks = checkers(providers, env, store);
 
 async function erase(kind: string, ref: string): Promise<void> {
@@ -22,6 +24,9 @@ async function erase(kind: string, ref: string): Promise<void> {
     case 'identity':
     case 'background':
       return checks[kind].erase(ref);
+    case 'apple':
+      if (!apple) throw new Error('No key for Sign in with Apple');
+      return apple.revoke(ref);
     default:
       throw new Error(`Nothing erases ${kind}`);
   }

@@ -1,11 +1,16 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
-import { place, sessionCookie } from '@/lib/backend';
+import { place, sessionCookie, siteKey } from '@/lib/backend';
 
 /** Only scripts we sent run, on every page. Keeps the console's session fresh too. */
 export async function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const dev = process.env.NODE_ENV === 'development';
+  // Where Cloudflare's check runs, on the pages that ask for one.
+  const check =
+    siteKey && /^\/(human|delete-account|admin\/sign-in)$/.test(request.nextUrl.pathname)
+      ? ' https://challenges.cloudflare.com'
+      : '';
   const policy = [
     "default-src 'none'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''}`,
@@ -13,7 +18,8 @@ export async function proxy(request: NextRequest) {
     "img-src 'self' data:",
     "media-src 'self'",
     "font-src 'self'",
-    "connect-src 'self'",
+    `connect-src 'self'${check}`,
+    ...(check ? [`frame-src${check}`] : []),
     "form-action 'self'",
     "frame-ancestors 'none'",
     "base-uri 'none'",

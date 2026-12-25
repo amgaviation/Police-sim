@@ -646,7 +646,7 @@ end $$;
 -- Records held outside the database that go when an account does.
 create table private.erasures (
   id bigint generated always as identity primary key,
-  kind text not null check (kind in ('photo', 'customer', 'membership', 'identity', 'background')),
+  kind text not null check (kind in ('photo', 'customer', 'membership', 'identity', 'background', 'apple')),
   ref text not null,
   tries int not null default 0,
   next_try_at timestamptz not null default now(),
@@ -697,6 +697,18 @@ language sql stable security definer set search_path = '' as $$
       and c.at > now() - make_interval(days => private.setting_int('report_wait_days')))
 $$;
 
+-- What ends someone's Sign in with Apple. Apple asks for it to be used when they delete their account.
+create table private.apple_links (
+  user_id uuid primary key references auth.users on delete cascade,
+  token text not null
+);
+alter table private.apple_links enable row level security;
+create function public.keep_apple(member uuid, token text) returns void
+language sql security definer set search_path = '' as $$
+  insert into private.apple_links values (member, keep_apple.token) on conflict (user_id) do update set token = excluded.token
+$$;
+grant execute on function public.keep_apple to service_role;
+
 -- What stays is money: amounts, dates, the town, and the kind of work, with nothing that says who it was.
 create function private.erase_member(member uuid) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -708,9 +720,11 @@ begin
   insert into private.erasures (kind, ref)
   select 'photo', p.id::text from public.job_photos p join public.jobs j on j.id = p.job_id where p.added_by = member or j.customer_id = member
   union all select 'customer', b.customer_ref from private.payers b where b.user_id = member
+  union all select 'apple', a.token from private.apple_links a where a.user_id = member
   union all select 'membership', member::text from public.memberships m where m.user_id = member
   union all select r.kind, case r.kind when 'identity' then r.ref else r.person_ref end from private.check_runs r
     where r.user_id = member and (r.kind = 'identity' or r.person_ref is not null);
+  delete from private.apple_links where user_id = member;
   if keep_why is not null then
     insert into private.kept_out (key, kind, why, member_id)
     select p.person_key, 'person', keep_why, member from private.persons p where p.user_id = member
@@ -808,7 +822,7 @@ create function public.finish_erasure(erasure bigint, problem text default null)
 language plpgsql security definer set search_path = '' as $$
 declare e private.erasures;
 begin
-  update private.erasures x set done_at = case when finish_erasure.problem is null then now() end, problem = left(finish_erasure.problem, 200)
+  update private.erasures x set done_at = case when finish_erasure.problem is null then now() end, ref = case when x.kind = 'apple' and finish_erasure.problem is null then '' else x.ref end, problem = left(finish_erasure.problem, 200)
   where x.id = erasure returning * into e;
   if e.done_at is null and e.tries = 10 then
     insert into private.concerns (kind, detail) values ('erase_stuck', e.kind || ' ' || e.id || ': ' || e.problem);

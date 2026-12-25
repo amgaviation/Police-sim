@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { staff } from '@/lib/backend';
+import { siteKey, staff } from '@/lib/backend';
 import { signOut } from '../actions';
 import { EmailSteps, FactorStep, NewFactor } from './steps';
 
@@ -17,7 +17,7 @@ export default async function SignInPage() {
     <main className="narrow card">
       <h1>Console</h1>
       {!data ? (
-        <EmailSteps />
+        <EmailSteps siteKey={siteKey} />
       ) : !roles?.length ? (
         <p>This account isn’t on the team. An owner can add it.</p>
       ) : factors?.totp.length ? (

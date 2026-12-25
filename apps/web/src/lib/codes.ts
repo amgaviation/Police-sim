@@ -17,12 +17,16 @@ export async function emailCode(client: SupabaseClient, form: FormData): Promise
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { problem: 'That email doesn’t look right. Check it for a typo.' };
   }
+  const captchaToken = given(form, 'cf-turnstile-response');
   const { error } = await client.auth.signInWithOtp({
     email,
-    options: { shouldCreateUser: false },
+    options: { shouldCreateUser: false, ...(captchaToken ? { captchaToken } : {}) },
   });
   if (error && /rate limit|only request this after/i.test(error.message)) {
     return { problem: refusal(error.message) };
+  }
+  if (error?.code === 'captcha_failed') {
+    return { problem: 'We couldn’t tell that a person is asking. Wait a second, then try again.' };
   }
   return { email };
 }

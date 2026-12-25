@@ -12,6 +12,7 @@ import { Live } from '@/lib/live';
 import { Notifier } from '@/lib/notifier';
 import { SavedProvider } from '@/lib/saved';
 import { SessionProvider } from '@/lib/session';
+import { HumanCheck } from '@/ui/human';
 import { PreviewTextScale, useTheme } from '@/ui/theme';
 
 /** A link straight to a screen still gets a way back to the tabs. */
@@ -57,6 +58,7 @@ export default function RootLayout() {
           <Notifier />
           <PreviewTextScale value={previewScale}>
             <StatusBar style="auto" />
+            <HumanCheck />
             <Stack
               screenOptions={{
                 headerTintColor: theme.ink,

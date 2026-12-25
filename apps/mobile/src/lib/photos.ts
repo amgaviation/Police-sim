@@ -1,8 +1,8 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { randomUUID } from 'expo-crypto';
 import * as Picker from 'expo-image-picker';
-import { answerOf, backend } from './backend';
-import { dropPicked, keepPhoto, keepVideo, photoUri, videoParts } from './photo-files';
+import { answerOf, backend, key, url } from './backend';
+import { dropPicked, keepPhoto, keepVideo, photoUri, sendVideo, videoParts } from './photo-files';
 import { stillsOf } from './stills';
 
 /** Longest side in pixels: enough to see a leak, small enough for a weak signal. */
@@ -88,42 +88,42 @@ export async function pickPhotos(
   return local;
 }
 
-function join(files: ArrayBuffer[]): ArrayBuffer {
-  if (files.length === 1 && files[0]) return files[0];
-  const whole = new Uint8Array(files.reduce((sum, f) => sum + f.byteLength, 0));
-  let at = 0;
-  for (const f of files) {
-    whole.set(new Uint8Array(f), at);
-    at += f.byteLength;
-  }
-  return whole.buffer;
-}
-
 export async function sendPhoto(id: string, job: string, kind: 'job' | 'before' | 'after') {
-  const video = videoParts(id);
   const uri = photoUri(id);
   if (!uri) throw new Error('not_stored');
-  const files = await Promise.all(
-    (video ? [...video.stills, video.uri] : [uri]).map(async (from) =>
-      (await fetch(from)).arrayBuffer(),
-    ),
-  );
-  // A video travels behind its stills, whose sizes say where each one ends.
-  const stills = files.slice(0, -1).map((f) => f.byteLength);
-  const asked = new URLSearchParams({
-    id,
-    job,
-    kind,
-    ...(video ? { stills: stills.join(',') } : {}),
-  }).toString();
-  const result = await backend.functions.invoke(`photo?${asked}`, {
-    body: join(files),
-    headers: { 'content-type': video ? 'application/octet-stream' : 'image/jpeg' },
-  });
-  if (!result.error) return;
-  const message = await answerOf(result.error);
+  const message = videoParts(id)
+    ? await sendWhole(id, { id, job, kind })
+    : await sendOne(uri, { id, job, kind });
   // Already there from an earlier try that lost its answer.
-  if (message !== 'already_added') throw new Error(message || 'not_stored');
+  if (message !== null && message !== 'already_added') throw new Error(message || 'not_stored');
+}
+/** Null when it arrived, or why it did not. */
+async function sendOne(uri: string, asked: Record<string, string>): Promise<string | null> {
+  const result = await backend.functions.invoke<unknown>(
+    `photo?${new URLSearchParams(asked).toString()}`,
+    {
+      body: await (await fetch(uri)).arrayBuffer(),
+      headers: { 'content-type': 'image/jpeg' },
+    },
+  );
+  return result.error ? answerOf(result.error) : null;
+}
+async function sendWhole(id: string, asked: Record<string, string>): Promise<string | null> {
+  const { data } = await backend.auth.getSession();
+  const { status, body } = await sendVideo(id, (sizes) => ({
+    url: `${url}/functions/v1/photo?${new URLSearchParams({ ...asked, stills: sizes.join() }).toString()}`,
+    headers: {
+      apikey: key,
+      authorization: `Bearer ${data.session?.access_token ?? ''}`,
+      'content-type': 'application/octet-stream',
+    },
+  }));
+  if (status >= 200 && status < 300) return null;
+  try {
+    return (JSON.parse(body) as { message?: string }).message ?? '';
+  } catch {
+    return '';
+  }
 }
 
 /** Links to private photos, good for an hour. */

@@ -2,7 +2,7 @@ import * as Apple from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
-import { backend } from './backend';
+import { answerOf, backend } from './backend';
 
 /** Resolves to false when the person backs out. */
 export async function signInWithApple(): Promise<boolean> {
@@ -10,21 +10,30 @@ export async function signInWithApple(): Promise<boolean> {
   const nonce = Crypto.randomUUID();
   const hashed = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, nonce);
   let token: string | null;
+  let code: string | null;
   try {
     const credential = await Apple.signInAsync({
       requestedScopes: [Apple.AppleAuthenticationScope.EMAIL],
       nonce: hashed,
     });
     token = credential.identityToken;
+    code = credential.authorizationCode;
   } catch (error) {
     if (error instanceof Error && 'code' in error && error.code === 'ERR_REQUEST_CANCELED') {
       return false;
     }
     throw error;
   }
-  if (!token) throw new Error('Apple returned no token');
+  if (!token || !code) throw new Error('Apple returned no token');
   const { error } = await backend.auth.signInWithIdToken({ provider: 'apple', token, nonce });
   if (error) throw error;
+  // Apple wants the link ended when the account is deleted, and this code, good for five minutes, is what makes that possible.
+  const kept = await backend.functions.invoke('apple', { body: { code } });
+  if (kept.error) {
+    const why = await answerOf(kept.error);
+    await backend.auth.signOut({ scope: 'local' });
+    throw new Error(why);
+  }
   return true;
 }
 

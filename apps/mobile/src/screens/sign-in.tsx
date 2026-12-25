@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { ask } from '@/lib/ask';
 import { useAct } from '@/lib/act';
 import { backend, signInWith } from '@/lib/backend';
+import { proof } from '@/lib/human';
 import { signInWithApple, signInWithGoogle } from '@/lib/outside-accounts';
 import { explain } from '@/lib/problems';
 import { useSession } from '@/lib/session';
@@ -38,7 +39,14 @@ export function SignInScreen() {
       check={async (token) =>
         (await backend.auth.verifyOtp({ type: 'email', email: sentTo, token })).error
       }
-      resend={async () => (await backend.auth.signInWithOtp({ email: sentTo })).error}
+      resend={async () => {
+        try {
+          return (await backend.auth.signInWithOtp({ email: sentTo, options: await proof() }))
+            .error;
+        } catch (error) {
+          return error instanceof Error ? error : new Error('not_stored');
+        }
+      }}
       change={{ label: 'Use a different email', onPress: () => setSentTo(undefined) }}
     />
   );
@@ -66,7 +74,10 @@ function EmailStep({ onSent }: { onSent: (email: string) => void }) {
       return;
     }
     void attempt(async () => {
-      const { error } = await backend.auth.signInWithOtp({ email: address });
+      const { error } = await backend.auth.signInWithOtp({
+        email: address,
+        options: await proof(),
+      });
       if (error) throw error;
       onSent(address);
     });

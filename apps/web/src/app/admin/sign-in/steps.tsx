@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react';
 import { Field, Said } from '@/ui/form';
+import { Human } from '@/ui/human';
 import { confirmFactor, enterCode, sendCode, startFactor, type Step } from './actions';
 
 const none: Step = {};
@@ -14,12 +15,13 @@ const code = {
   autoFocus: true,
 } as const;
 
-export function EmailSteps() {
+export function EmailSteps({ siteKey }: { siteKey: string | null }) {
   const [step, act, busy] = useActionState(sendCode, {});
   if (step.email) return <EmailCode email={step.email} />;
   return (
     <form action={act} className="stack">
       <Field label="Work email" name="email" type="email" required autoFocus />
+      <Human siteKey={siteKey} after={step.problem ? step : undefined} />
       {step.problem ? <Said problem={step.problem} /> : null}
       <div className="buttons">
         <button className="main" disabled={busy}>

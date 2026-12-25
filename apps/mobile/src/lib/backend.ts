@@ -14,6 +14,8 @@ interface Extra {
   push?: { project: string };
   /** This build carries a key for Google's map on Android. */
   androidMap?: true;
+  /** Asking for a code needs proof that a person is asking. */
+  captcha?: true;
   apple: boolean;
   google: boolean;
 }
@@ -36,7 +38,7 @@ function localBackend() {
     key: 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH',
   };
 }
-const { url, key } = extra.backend ?? localBackend();
+export const { url, key } = extra.backend ?? localBackend();
 
 const SESSION_KEY = 'session';
 

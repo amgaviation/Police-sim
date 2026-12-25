@@ -1,6 +1,7 @@
 import { isAuthError, isAuthRetryableFetchError } from '@supabase/supabase-js';
 
 const words: Record<string, string> = {
+  captcha_failed: 'We couldn’t tell that a person is asking. Try again.',
   otp_expired: 'That code is wrong or has expired. Check it, or send a new one.',
   over_email_send_rate_limit: 'Too many codes sent. Wait a few minutes, then try again.',
   over_sms_send_rate_limit: 'Too many codes sent. Wait a minute, then try again.',
@@ -19,6 +20,7 @@ const sentence = new Set([
 /** What the server's own refusals mean. Each says what to do next. */
 const refusals: Record<string, string> = {
   sign_in_required: 'Sign in first.',
+  not_a_person: 'We need that check before we can send a code. Try again.',
   account_closed: 'This account is closed. Contact support for help.',
   adult_required: 'Confirm that you’re 18 or older first, under You.',
   terms_required: 'Our terms changed. Read and agree to them first, under You.',

@@ -2,9 +2,10 @@
 
 import { useActionState } from 'react';
 import { Field, Said } from '@/ui/form';
+import { Human } from '@/ui/human';
 import { deleteAccount, sendCode } from './actions';
 
-export function DeleteForm() {
+export function DeleteForm({ siteKey }: { siteKey: string | null }) {
   const [step, act, busy] = useActionState(sendCode, {});
   if (step.email) return <Confirm email={step.email} />;
   return (
@@ -16,6 +17,7 @@ export function DeleteForm() {
         autoComplete="email"
         required
       />
+      <Human siteKey={siteKey} after={step.problem ? step : undefined} />
       {step.problem ? <Said problem={step.problem} /> : null}
       <div className="buttons">
         <button className="main" disabled={busy}>

@@ -16,6 +16,8 @@ export const PROVIDERS = {
   membership: ['fake', 'revenuecat'],
   // Whether a phone runs our real app: App Attest on iPhone, Play Integrity on Android.
   attestation: ['fake', 'platform'],
+  // Whether a person is asking for a sign-in code, not a script.
+  captcha: ['fake', 'turnstile'],
 } as const;
 
 export type ProviderName = keyof typeof PROVIDERS;
@@ -134,6 +136,19 @@ export function resolveStoreKeys(
         ? { playProject: need('GOOGLE_CLOUD_PROJECT_NUMBER', /^\d+$/) }
         : null,
   };
+}
+
+/** The website's public key for the check that a person is asking. Null for the fake. Auth holds the secret half and does the checking. */
+export function resolveCaptcha(
+  env: Readonly<Record<string, string | undefined>>,
+  providers: ProviderConfig,
+): string | null {
+  if (providers.captcha === 'fake') return null;
+  const key = env['TURNSTILE_SITE_KEY'];
+  if (!key || !/^[0-9]x[\w-]{10,}$/.test(key)) {
+    throw new ProviderConfigError('TURNSTILE_SITE_KEY is missing or is the wrong kind of key.');
+  }
+  return key;
 }
 
 export function requireNamedRelease(env: Readonly<Record<string, string | undefined>>) {

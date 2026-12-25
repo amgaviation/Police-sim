@@ -86,6 +86,7 @@ const config: ExpoConfig = {
     ...(attestation ? { attestation } : {}),
     ...(push ? { push } : {}),
     ...(maps ? { androidMap: true } : {}),
+    ...(release.providers.captcha === 'turnstile' ? { captcha: true } : {}),
     apple: process.env['APPLE_SIGN_IN'] === 'on',
     google: process.env['GOOGLE_SIGN_IN'] === 'on',
   },
