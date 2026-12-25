@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { AppState } from 'react-native';
 import { backend, hasSavedSession } from './backend';
+import { signedOut } from './changes';
 
 interface Member {
   id: string;
@@ -75,6 +76,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const { data } = backend.auth.onAuthStateChange((event, current) => {
       if (event === 'TOKEN_REFRESHED' && state.current === 'member') return;
+      if (event === 'SIGNED_OUT') signedOut.tell();
       // Auth holds a lock while this runs, so read the database after it returns.
       setTimeout(() => void show(() => load(current?.user)), 0);
     });

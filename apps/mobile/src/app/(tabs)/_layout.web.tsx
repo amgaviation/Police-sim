@@ -6,6 +6,7 @@ import Map from 'lucide-react-native/icons/map';
 import UserRound from 'lucide-react-native/icons/user-round';
 import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, type PressableProps } from 'react-native';
+import { useUnread } from '@/lib/inbox';
 import { Text } from '@/ui/text';
 import { useTheme } from '@/ui/theme';
 
@@ -35,6 +36,7 @@ function Tab({
 
 export default function TabLayout() {
   const theme = useTheme();
+  const unread = useUnread();
   return (
     <Tabs style={{ flex: 1 }}>
       <TabSlot style={{ flex: 1, minHeight: 0 }} />
@@ -48,7 +50,7 @@ export default function TabLayout() {
           <Tab icon={CalendarDays} label="Plans" />
         </TabTrigger>
         <TabTrigger name="inbox" href="/inbox" asChild>
-          <Tab icon={Inbox} label="Inbox" />
+          <Tab icon={Inbox} label={unread > 0 ? `Inbox (${unread})` : 'Inbox'} />
         </TabTrigger>
         <TabTrigger name="you" href="/you" asChild>
           <Tab icon={UserRound} label="You" />

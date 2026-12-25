@@ -1,3 +1,4 @@
+import { radius } from '@illdoit/shared';
 import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium';
 import { Figtree_700Bold } from '@expo-google-fonts/figtree/700Bold';
 import { Gabarito_700Bold } from '@expo-google-fonts/gabarito/700Bold';
@@ -7,6 +8,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
+import { Live } from '@/lib/live';
+import { SavedProvider } from '@/lib/saved';
 import { SessionProvider } from '@/lib/session';
 import { PreviewTextScale, useTheme } from '@/ui/theme';
 
@@ -48,32 +51,39 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={navigation}>
       <SessionProvider>
-        <PreviewTextScale value={previewScale}>
-          <StatusBar style="auto" />
-          <Stack
-            screenOptions={{
-              headerTintColor: theme.ink,
-              headerStyle: { backgroundColor: theme.bg },
-              headerShadowVisible: false,
-              headerBackButtonDisplayMode: 'minimal',
-              contentStyle: { backgroundColor: theme.bg },
-            }}
-          >
-            <Stack.Screen name="(tabs)" options={{ title: 'Block', headerShown: false }} />
-            <Stack.Screen name="post" options={{ title: 'Mowing' }} />
-            <Stack.Screen
-              name="worker/[id]"
-              options={{
+        <SavedProvider>
+          <Live />
+          <PreviewTextScale value={previewScale}>
+            <StatusBar style="auto" />
+            <Stack
+              screenOptions={{
+                headerTintColor: theme.ink,
+                headerStyle: { backgroundColor: theme.bg },
+                headerShadowVisible: false,
+                headerBackButtonDisplayMode: 'minimal',
+                contentStyle: { backgroundColor: theme.bg },
                 title: '',
-                headerStyle: { backgroundColor: theme.map.land },
               }}
-            />
-            <Stack.Screen name="service/[id]" options={{ title: '' }} />
-            <Stack.Screen name="sign-in" options={{ title: '', presentation: 'modal' }} />
-            <Stack.Screen name="phone" options={{ title: '', presentation: 'modal' }} />
-            <Stack.Screen name="dev/components" options={{ title: 'Components' }} />
-          </Stack>
-        </PreviewTextScale>
+            >
+              <Stack.Screen name="(tabs)" options={{ title: 'Block', headerShown: false }} />
+              <Stack.Screen
+                name="accept/[offer]"
+                options={{
+                  title: '',
+                  presentation: 'formSheet',
+                  headerShown: false,
+                  sheetAllowedDetents: [0.7, 1],
+                  sheetGrabberVisible: true,
+                  sheetCornerRadius: radius.sheet,
+                  contentStyle: { backgroundColor: theme.raised },
+                }}
+              />
+              <Stack.Screen name="sign-in" options={{ title: '', presentation: 'modal' }} />
+              <Stack.Screen name="phone" options={{ title: '', presentation: 'modal' }} />
+              <Stack.Screen name="dev/components" options={{ title: 'Components' }} />
+            </Stack>
+          </PreviewTextScale>
+        </SavedProvider>
       </SessionProvider>
     </ThemeProvider>
   );

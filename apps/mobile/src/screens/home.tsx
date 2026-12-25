@@ -1,11 +1,14 @@
-import { motion, elevation, radius, space, iconSize } from '@illdoit/shared';
+import { elevation, iconSize, motion, radius, space } from '@illdoit/shared';
 import { useRouter } from 'expo-router';
-import Snowflake from 'lucide-react-native/icons/snowflake';
-import Star from 'lucide-react-native/icons/star';
-import { useEffect, useRef, useState } from 'react';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import LayoutList from 'lucide-react-native/icons/layout-list';
+import MapPin from 'lucide-react-native/icons/map-pin';
+import PencilLine from 'lucide-react-native/icons/pencil-line';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Keyboard,
   Platform,
+  RefreshControl,
   ScrollView,
   useWindowDimensions,
   View,
@@ -14,33 +17,48 @@ import {
 } from 'react-native';
 import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { workers, type Worker } from '@/samples';
-import { SearchField } from '@/ui/controls';
-import { Hand } from '@/ui/drawings/hand';
-import { Portrait, type SamplePerson } from '@/ui/drawings/portrait';
-import { Street } from '@/ui/drawings/street';
-import { Banner, column, ListRow, Message, SkeletonRows } from '@/ui/surfaces';
+import { ask } from '@/lib/ask';
+import type { FoundWorker } from '@/lib/catalog';
+import type { Brief } from '@/lib/jobs';
+import { useLoad } from '@/lib/load';
+import { useSaved } from '@/lib/saved';
 import { useServiceSearch } from '@/lib/search';
+import { useSession } from '@/lib/session';
+import { count, rateWords, usd } from '@/lib/words';
+import { Choice, Choices, SearchField } from '@/ui/controls';
+import { Hand } from '@/ui/drawings/hand';
+import { Street } from '@/ui/drawings/street';
+import { Avatar, Rating, ratingWords } from '@/ui/person';
+import { Banner, column, ListRow, Message, SkeletonRows, StaleNote } from '@/ui/surfaces';
 import { Tap } from '@/ui/tap';
 import { Text } from '@/ui/text';
 import { useTheme } from '@/ui/theme';
+import { JobRow } from './job-row';
 
-const spots: Record<SamplePerson, { left?: DimensionValue; right?: DimensionValue; top: number }> =
-  {
-    ruth: { left: '11%', top: 0.24 },
-    theo: { right: '7%', top: 0.16 },
-    dana: { left: '39%', top: 0.5 },
-    luis: { left: '20%', top: 0.5 },
-  };
+const spots: { left?: DimensionValue; right?: DimensionValue; top: number }[] = [
+  { left: '11%', top: 0.24 },
+  { right: '7%', top: 0.16 },
+  { left: '39%', top: 0.48 },
+  { right: '12%', top: 0.52 },
+];
 
-function Pin({ worker, top, onPress }: { worker: Worker; top: number; onPress: () => void }) {
+/** Where a pin sits is part of the drawing. It never shows where anyone is. */
+function Pin({
+  spot,
+  label,
+  note,
+  onPress,
+  children,
+}: {
+  spot: number;
+  label: string;
+  note: string;
+  onPress: () => void;
+  children: ReactNode;
+}) {
   const theme = useTheme();
   return (
-    <Tap
-      label={`${worker.name}, ${worker.free}`}
-      onPress={onPress}
-      style={{ alignItems: 'center' }}
-    >
+    <Tap label={label} onPress={onPress} style={{ alignItems: 'center' }}>
       <View
         style={{
           padding: 3,
@@ -48,8 +66,9 @@ function Pin({ worker, top, onPress }: { worker: Worker; top: number; onPress: (
           backgroundColor: theme.raised,
           boxShadow: elevation.floating,
         }}
+        key={spot}
       >
-        <Portrait who={worker.id} size={top > 300 ? 56 : 52} />
+        {children}
       </View>
       <View
         style={{
@@ -61,7 +80,7 @@ function Pin({ worker, top, onPress }: { worker: Worker; top: number; onPress: (
         }}
       >
         <Text kind="label" color="bg">
-          {worker.free}
+          {note}
         </Text>
       </View>
     </Tap>
@@ -84,11 +103,35 @@ function useKeyboardHeight() {
   return height;
 }
 
+export function WorkerRow({ worker, onPress }: { worker: FoundWorker; onPress: () => void }) {
+  const rate = worker.pricing ? rateWords(worker.pricing, worker.rate_cents) : null;
+  const does = worker.does.join(', ');
+  return (
+    <ListRow
+      label={`${worker.name}, ${rate ?? does}, ${ratingWords(worker.stars, worker.reviews)}, about ${count(worker.miles, 'mile')} away`}
+      leading={<Avatar id={worker.worker_id} name={worker.name} size={48} />}
+      title={worker.name}
+      detail={rate ?? does}
+      onPress={onPress}
+      trailing={
+        <View style={{ alignItems: 'flex-end' }}>
+          <Rating stars={worker.stars} reviews={worker.reviews} />
+          <Text kind="detail" color="muted">
+            {worker.miles} mi
+          </Text>
+        </View>
+      }
+    />
+  );
+}
+
 export function HomeScreen() {
   const theme = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
+  const { session } = useSession();
+  const saved = useSaved();
   const [query, setQuery] = useState('');
   const map = Math.round(Math.min(420, Math.max(230, height * 0.4))) + insets.top;
   const keyboard = useKeyboardHeight();
@@ -101,10 +144,39 @@ export function HomeScreen() {
     const top = map - pulledUp - radius.sheet + space.xl + field.current;
     page.current?.scrollTo({ y: top - insets.top - space.s });
   }, [keyboard, map, insets.top]);
-  const search = useServiceSearch(query);
-  const words = query.trim().toLowerCase();
-  const found = workers.filter((w) => `${w.name} ${w.does}`.toLowerCase().includes(words));
-  const open = (id: string) => router.push({ pathname: '/worker/[id]', params: { id } });
+
+  const member = session.state === 'member' ? session.member.id : null;
+  const area = useLoad(member && `area:${member}`, () => ask('my_worker_area'));
+  const isWorker = (area.data?.length ?? 0) > 0;
+  const working = saved.working && isWorker;
+  const { zip } = saved;
+
+  const words = query.trim();
+  const search = useServiceSearch(working ? '' : query);
+  const people = useLoad(
+    !working && zip ? `people:${zip}:${member ?? ''}` : null,
+    async () => (await ask('find_workers', { near_zip: zip })) as FoundWorker[],
+  );
+  const named = useLoad(
+    !working && zip && words.length >= 2 ? `named:${zip}:${words}` : null,
+    async () => (await ask('find_workers', { near_zip: zip, named: words })) as FoundWorker[],
+  );
+  const jobs = useLoad(
+    working ? `nearby:${member ?? ''}` : null,
+    async () => (await ask('nearby_jobs', {})) as Brief[],
+    20_000,
+  );
+  const openWorker = (id: string) => router.push({ pathname: '/worker/[id]', params: { id } });
+  const openJob = (id: string) => router.push({ pathname: '/job/[id]', params: { id } });
+  const shownPeople = words.length >= 2 ? (named.data ?? []) : (people.data ?? []);
+  const active = working ? jobs : people;
+  const [pulling, setPulling] = useState(false);
+  const pull = () => {
+    setPulling(true);
+    active.again();
+    // The list itself shows whether it worked. The control only confirms the pull.
+    setTimeout(() => setPulling(false), 700);
+  };
 
   return (
     <ScrollView
@@ -113,41 +185,84 @@ export function HomeScreen() {
       style={{ flex: 1, backgroundColor: theme.raised }}
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
+      refreshControl={
+        <RefreshControl refreshing={pulling} onRefresh={pull} tintColor={theme.muted} />
+      }
     >
       {/* iOS insets the content below the status bar. Pull the drawing back up behind it. */}
       <View style={{ height: map, marginTop: Platform.OS === 'ios' ? -insets.top : 0 }}>
         <Street height={map} />
-        {workers.map((w, i) => (
-          <Animated.View
-            key={w.id}
-            entering={FadeInDown.delay(i * motion.stagger).reduceMotion(ReduceMotion.System)}
+        {(working ? (jobs.data ?? []) : (people.data ?? [])).slice(0, spots.length).map((it, i) => {
+          const spot = spots[i];
+          return (
+            <Animated.View
+              key={'worker_id' in it ? it.worker_id : it.id}
+              entering={FadeInDown.delay(i * motion.stagger).reduceMotion(ReduceMotion.System)}
+              style={{
+                position: 'absolute',
+                left: spot?.left,
+                right: spot?.right,
+                top: insets.top + (map - insets.top) * (spot?.top ?? 0),
+              }}
+            >
+              {'worker_id' in it ? (
+                <Pin
+                  spot={i}
+                  label={`${it.name}, about ${count(it.miles, 'mile')} away`}
+                  note={it.name.split(' ')[0] ?? ''}
+                  onPress={() => openWorker(it.worker_id)}
+                >
+                  <Avatar id={it.worker_id} name={it.name} size={map > 300 ? 56 : 48} />
+                </Pin>
+              ) : (
+                <Pin
+                  spot={i}
+                  label={`${it.title}, ${it.price_cents === null ? 'open to offers' : usd(it.price_cents)}`}
+                  note={it.price_cents === null ? 'Offers' : usd(it.price_cents)}
+                  onPress={() => openJob(it.id)}
+                >
+                  <View
+                    style={{
+                      width: 48,
+                      height: 48,
+                      borderRadius: radius.full,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: theme.map.yard,
+                    }}
+                  >
+                    <Hand size={iconSize.control} color={theme.accent} />
+                  </View>
+                </Pin>
+              )}
+            </Animated.View>
+          );
+        })}
+        <View style={{ position: 'absolute', top: insets.top + space.s, left: space.l }}>
+          <Tap
+            label={
+              working
+                ? 'Your work area. Change it'
+                : zip
+                  ? `Looking near ${zip}. Change it`
+                  : 'Set your ZIP code'
+            }
+            onPress={() => router.push(working ? '/work/area' : '/area')}
             style={{
-              position: 'absolute',
-              left: spots[w.id].left,
-              right: spots[w.id].right,
-              top: insets.top + (map - insets.top) * spots[w.id].top,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: space.s,
+              borderRadius: radius.full,
+              boxShadow: elevation.floating,
+              backgroundColor: theme.raised,
+              paddingHorizontal: space.l,
             }}
           >
-            <Pin worker={w} top={map} onPress={() => open(w.id)} />
-          </Animated.View>
-        ))}
-        <View
-          style={{
-            position: 'absolute',
-            top: insets.top + space.s,
-            left: space.l,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: space.s,
-            borderRadius: radius.full,
-            boxShadow: elevation.floating,
-            backgroundColor: theme.raised,
-            paddingHorizontal: space.m,
-            paddingVertical: space.s,
-          }}
-        >
-          <Hand size={iconSize.inline} color={theme.accent} />
-          <Text kind="strong">Ferndale</Text>
+            <MapPin size={iconSize.inline} color={theme.accent} />
+            <Text kind="strong">
+              {working ? 'Your area' : zip ? `Near ${zip}` : 'Set your ZIP code'}
+            </Text>
+          </Tap>
         </View>
       </View>
       <View
@@ -160,91 +275,216 @@ export function HomeScreen() {
         }}
       >
         <View style={[column, { gap: space.m }]}>
+          {isWorker ? (
+            <Choices label="What you’re here for">
+              <Choice
+                label="Get help"
+                selected={!working}
+                onPress={() => saved.setWorking(false)}
+              />
+              <Choice label="Find work" selected={working} onPress={() => saved.setWorking(true)} />
+            </Choices>
+          ) : null}
           <Text heading kind="hero">
-            What needs doing?
+            {working ? 'Jobs near you' : 'What needs doing?'}
           </Text>
-          <View onLayout={(e) => (field.current = e.nativeEvent.layout.y)}>
-            <SearchField
-              label="Search for a job or a person"
-              hint="My sink is leaking"
-              value={query}
-              onChange={setQuery}
-            />
-          </View>
-          {words ? null : (
-            <Banner
-              icon={Snowflake}
-              title="3 inches due Thursday"
-              detail="Have your drive plowed when it lands"
-              onPress={() => open('dana')}
-            />
-          )}
-          {search.waiting && search.services.length === 0 ? (
-            <SkeletonRows count={3} label="Searching" />
-          ) : null}
-          {search.failed ? (
-            <Message
-              announce
-              title="Search isn’t loading"
-              detail="Check your signal, then try again."
-              action={{ label: 'Try again', onPress: search.retry }}
-            />
-          ) : null}
-          {search.services.length > 0 ? (
-            <View>
-              {search.services.map((s) => (
-                <ListRow
-                  key={s.id}
-                  title={s.name}
-                  detail={s.category}
-                  label={`${s.name}, ${s.category}`}
-                  onPress={() => router.push({ pathname: '/service/[id]', params: { id: s.id } })}
+          {working ? (
+            <NearbyJobs jobs={jobs} onOpen={openJob} />
+          ) : (
+            <>
+              <View onLayout={(e) => (field.current = e.nativeEvent.layout.y)}>
+                <SearchField
+                  label="Search for a job or a person"
+                  hint="My sink is leaking"
+                  value={query}
+                  onChange={setQuery}
                 />
-              ))}
-            </View>
-          ) : null}
-          {search.services.length > 0 && found.length > 0 ? (
-            <Text heading kind="heading">
-              People nearby
-            </Text>
-          ) : null}
-          <View>
-            {found.map((w) => (
-              <ListRow
-                key={w.id}
-                label={`${w.name}, ${w.does}, ${w.rating} stars, ${w.away} away`}
-                leading={<Portrait who={w.id} size={48} />}
-                title={w.name}
-                detail={w.does}
-                onPress={() => open(w.id)}
-                trailing={
-                  <View style={{ alignItems: 'flex-end' }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-                      <Star size={iconSize.inline} color={theme.ink} fill={theme.ink} />
-                      <Text kind="detailStrong">{w.rating}</Text>
+              </View>
+              {!words && saved.draft ? (
+                <Banner
+                  icon={PencilLine}
+                  title={`Finish posting: ${saved.draft.title}`}
+                  detail="Saved on this phone, ready when you are"
+                  onPress={() =>
+                    router.push({
+                      pathname: '/post/[service]',
+                      params: {
+                        service: saved.draft?.service ?? 'other',
+                        ...(saved.draft?.worker ? { worker: saved.draft.worker } : {}),
+                      },
+                    })
+                  }
+                />
+              ) : null}
+              {!words ? (
+                <ListRow
+                  leading={
+                    <View
+                      style={{
+                        width: 48,
+                        height: 48,
+                        borderRadius: radius.m,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backgroundColor: theme.fill,
+                      }}
+                    >
+                      <LayoutList size={iconSize.control} color={theme.ink} />
                     </View>
-                    <Text kind="detail" color="muted">
-                      {w.away}
-                    </Text>
+                  }
+                  title="Browse every kind of job"
+                  detail="From taking the bins out to fixing a car"
+                  label="Browse every kind of job"
+                  trailing={<ChevronRight size={iconSize.inline} color={theme.muted} />}
+                  onPress={() => router.push('/browse')}
+                />
+              ) : null}
+              {search.notYet ? (
+                <Text announce={`${search.notYet} isn’t offered yet`}>
+                  <Text kind="strong">{search.notYet}</Text> isn’t offered yet. We’ll open it once
+                  the extra checks it needs are in place.
+                </Text>
+              ) : null}
+              {search.waiting && search.services.length === 0 ? (
+                <SkeletonRows count={3} label="Searching" />
+              ) : null}
+              {search.failed ? (
+                <Message
+                  announce
+                  title="Search isn’t loading"
+                  detail="Check your signal, then try again."
+                  action={{ label: 'Try again', onPress: search.retry }}
+                />
+              ) : null}
+              {search.services.length > 0 ? (
+                <View>
+                  {search.services.map((s) => (
+                    <ListRow
+                      key={s.id}
+                      title={s.name}
+                      detail={s.category}
+                      label={`${s.name}, ${s.category}`}
+                      onPress={() =>
+                        router.push({ pathname: '/service/[id]', params: { id: s.id } })
+                      }
+                    />
+                  ))}
+                </View>
+              ) : null}
+              {words && !search.waiting && !search.failed ? (
+                <ListRow
+                  title={search.services.length > 0 ? 'None of these fit?' : 'Nothing by that name'}
+                  detail="Describe it in your own words and post it"
+                  label="Describe the job in your own words"
+                  trailing={<ChevronRight size={iconSize.inline} color={theme.muted} />}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/post/[service]',
+                      params: { service: 'other', title: words },
+                    })
+                  }
+                />
+              ) : null}
+              {shownPeople.length > 0 ? (
+                <>
+                  <Text heading kind="heading">
+                    {words ? 'People by that name' : 'People nearby'}
+                  </Text>
+                  <View>
+                    {shownPeople.map((w) => (
+                      <WorkerRow
+                        key={w.worker_id}
+                        worker={w}
+                        onPress={() => openWorker(w.worker_id)}
+                      />
+                    ))}
                   </View>
-                }
-              />
-            ))}
-            {words &&
-            found.length === 0 &&
-            search.services.length === 0 &&
-            !search.waiting &&
-            !search.failed ? (
-              <Message
-                announce
-                title="Nothing by that name"
-                detail="Try fewer words, or post the job and let people come to you."
-                action={{ label: 'Post a job', onPress: () => router.push('/post') }}
-              />
-            ) : null}
-          </View>
+                </>
+              ) : null}
+              {!words ? <PeopleState zip={zip} ready={saved.ready} people={people} /> : null}
+            </>
+          )}
         </View>
       </View>
     </ScrollView>
+  );
+}
+
+/** What to say when there is nobody to list: no ZIP yet, still loading, a failure, or nobody close. */
+function PeopleState({
+  zip,
+  ready,
+  people,
+}: {
+  zip: string | null;
+  ready: boolean;
+  people: { data: FoundWorker[] | undefined; problem: string | undefined; again: () => void };
+}) {
+  const router = useRouter();
+  if (!ready) return null;
+  if (!zip) {
+    return (
+      <Message
+        title="See who’s nearby"
+        detail="Your ZIP code is all we need. No account, no exact location."
+        action={{ label: 'Set your ZIP code', onPress: () => router.push('/area') }}
+      />
+    );
+  }
+  if (people.problem && !people.data) {
+    return (
+      <Message
+        title="We can’t load people nearby"
+        detail={people.problem}
+        action={{ label: 'Try again', onPress: people.again }}
+      />
+    );
+  }
+  if (!people.data) return <SkeletonRows count={3} label="Loading people nearby" />;
+  if (people.problem) return <StaleNote />;
+  if (people.data.length > 0) return null;
+  return (
+    <Message
+      title={`Nobody near ${zip} yet`}
+      detail="Post the job anyway. People who sign up close by will see it."
+      action={{ label: 'Pick a job to post', onPress: () => router.push('/browse') }}
+    />
+  );
+}
+
+function NearbyJobs({
+  jobs,
+  onOpen,
+}: {
+  jobs: { data: Brief[] | undefined; problem: string | undefined; again: () => void };
+  onOpen: (id: string) => void;
+}) {
+  const router = useRouter();
+  if (jobs.problem && !jobs.data) {
+    return (
+      <Message
+        title="We can’t load jobs"
+        detail={jobs.problem}
+        action={{ label: 'Try again', onPress: jobs.again }}
+      />
+    );
+  }
+  if (!jobs.data) return <SkeletonRows count={4} label="Loading jobs near you" />;
+  if (jobs.data.length === 0) {
+    return (
+      <Message
+        title="Nothing open right now"
+        detail="New jobs that match your services land here. More services or a wider area brings more."
+        action={{ label: 'Change what you do', onPress: () => router.push('/work') }}
+      />
+    );
+  }
+  return (
+    <View>
+      {jobs.problem ? <StaleNote /> : null}
+      {jobs.data.map((job) => (
+        <JobRow key={job.id} job={job} onPress={() => onOpen(job.id)} />
+      ))}
+    </View>
   );
 }

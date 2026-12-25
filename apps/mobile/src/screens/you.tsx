@@ -1,6 +1,9 @@
 import { iconSize, space } from '@illdoit/shared';
 import { useRouter } from 'expo-router';
+import Ban from 'lucide-react-native/icons/ban';
+import BriefcaseBusiness from 'lucide-react-native/icons/briefcase-business';
 import LogOut from 'lucide-react-native/icons/log-out';
+import MapPin from 'lucide-react-native/icons/map-pin';
 import Phone from 'lucide-react-native/icons/phone';
 import UserRound from 'lucide-react-native/icons/user-round';
 import { useState } from 'react';
@@ -62,6 +65,20 @@ export function YouScreen() {
               <Button label="Finish joining" onPress={() => router.push('/sign-in')} />
             )}
             <ListRow
+              leading={<BriefcaseBusiness size={iconSize.control} color={theme.ink} />}
+              title="Work on the block"
+              detail="What you do, what you charge, and when"
+              label="Work on the block. What you do, what you charge, and when"
+              onPress={() => router.push('/work')}
+            />
+            <ListRow
+              leading={<MapPin size={iconSize.control} color={theme.ink} />}
+              title="Your places"
+              detail="Home and anywhere else you need help"
+              label="Your places"
+              onPress={() => router.push('/places')}
+            />
+            <ListRow
               leading={<Phone size={iconSize.control} color={theme.ink} />}
               title={session.member.phone ? 'Phone number verified' : 'Add your phone number'}
               detail={
@@ -71,6 +88,12 @@ export function YouScreen() {
               }
               label={session.member.phone ? 'Change your phone number' : 'Add your phone number'}
               onPress={() => router.push('/phone')}
+            />
+            <ListRow
+              leading={<Ban size={iconSize.control} color={theme.ink} />}
+              title="Blocked people"
+              label="Blocked people"
+              onPress={() => router.push('/blocked')}
             />
             <ListRow
               leading={<LogOut size={iconSize.control} color={theme.ink} />}

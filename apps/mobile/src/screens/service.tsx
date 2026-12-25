@@ -1,110 +1,115 @@
-import { iconSize, space, type Question } from '@illdoit/shared';
+import { iconSize, space } from '@illdoit/shared';
+import { useRouter } from 'expo-router';
 import ShieldCheck from 'lucide-react-native/icons/shield-check';
-import { useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
-import { backend } from '@/lib/backend';
-import { explain } from '@/lib/problems';
-import { column, Message, SkeletonRows } from '@/ui/surfaces';
+import { View } from 'react-native';
+import { ask } from '@/lib/ask';
+import { useService, type FoundWorker } from '@/lib/catalog';
+import { useLoad } from '@/lib/load';
+import { useSaved } from '@/lib/saved';
+import { listed, payWays } from '@/lib/words';
+import { Button } from '@/ui/controls';
+import { ListRow, Message, Section, SkeletonRows } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
 import { useTheme } from '@/ui/theme';
+import { Page, PageTitle } from './form';
+import { WorkerRow } from './home';
 
-interface Service {
-  name: string;
-  tier: number;
-  pricing: string[];
-  questions: Question[];
-  photos: string[];
-}
-const priced: Record<string, string> = {
-  fixed: 'one price',
-  hourly: 'by the hour',
-  per_visit: 'per visit',
-  offers: 'open to offers',
-};
-const checks: Record<number, string> = {
+export const checks: Record<number, string> = {
   1: 'Only people whose ID we’ve checked can take this job.',
   2: 'Only people who’ve passed an ID and a background check can take this job.',
   3: 'Only people who’ve passed ID and background checks can take this job. Where your state requires a license, we check that too.',
   4: 'Only people who’ve passed ID and background checks can take this job.',
 };
-const listed = new Intl.ListFormat('en-US', { type: 'disjunction' });
 
 export function ServiceScreen({ id }: { id: string }) {
   const theme = useTheme();
-  const [service, setService] = useState<Service | null>();
-  const [problem, setProblem] = useState<string>();
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let current = true;
-    void backend
-      .from('services')
-      .select('name, tier, pricing, questions, photos')
-      .eq('id', id)
-      .maybeSingle()
-      .then(({ data, error }) => {
-        if (!current) return;
-        setProblem(error ? explain(error) : undefined);
-        if (!error) setService(data as Service | null);
-      });
-    return () => {
-      current = false;
-    };
-  }, [id, attempt]);
+  const router = useRouter();
+  const { zip } = useSaved();
+  const { data: service, problem, again } = useService(id);
+  const people = useLoad(
+    zip ? `doing:${id}:${zip}` : null,
+    async () => (await ask('find_workers', { near_zip: zip, service: id })) as FoundWorker[],
+  );
+  const post = () => router.push({ pathname: '/post/[service]', params: { service: id } });
 
+  if (problem && !service) {
+    return (
+      <Page>
+        <Message
+          announce
+          title="We can’t load this job"
+          detail={problem}
+          action={{ label: 'Try again', onPress: again }}
+        />
+      </Page>
+    );
+  }
+  if (service === undefined) {
+    return (
+      <Page>
+        <SkeletonRows count={4} label="Loading the job" />
+      </Page>
+    );
+  }
+  if (service === null) {
+    return (
+      <Page>
+        <Message
+          title="This job isn’t offered"
+          detail="Describe what you need in your own words, and we’ll see who can help."
+          action={{
+            label: 'Describe it',
+            onPress: () =>
+              router.push({ pathname: '/post/[service]', params: { service: 'other' } }),
+          }}
+        />
+      </Page>
+    );
+  }
+  const ways = listed(service.pricing.map((p) => payWays[p] ?? p));
   return (
-    <ScrollView
-      style={{ backgroundColor: theme.bg }}
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={{ padding: space.xl }}
-    >
-      <View style={[column, { gap: space.xl }]}>
-        {problem ? (
-          <Message
-            announce
-            title="We can’t load this job"
-            detail={problem}
-            action={{ label: 'Try again', onPress: () => setAttempt((n) => n + 1) }}
-          />
-        ) : service === undefined ? (
-          <SkeletonRows count={4} label="Loading the job" />
-        ) : service === null ? (
-          <Message
-            title="This job isn’t offered"
-            detail="Go back and search for something close to it."
-          />
-        ) : (
-          <>
-            <View style={{ gap: space.xs }}>
-              <Text heading kind="hero">
-                {service.name}
-              </Text>
-              <Text color="muted">
-                {`Priced ${listed.format(service.pricing.map((p) => priced[p] ?? p))}.`}
-              </Text>
-            </View>
-            <View style={{ flexDirection: 'row', gap: space.s }}>
-              <ShieldCheck size={iconSize.control} color={theme.accent} />
-              <Text style={{ flex: 1 }}>{checks[service.tier]}</Text>
-            </View>
-            <View style={{ gap: space.s }}>
-              <Text heading kind="heading">
-                What you’ll be asked
-              </Text>
-              {service.questions.map((q) => (
-                <Text key={q.id}>{q.ask}</Text>
-              ))}
-            </View>
-            <View style={{ gap: space.s }}>
-              <Text heading kind="heading">
-                Photos that help
-              </Text>
-              {service.photos.map((p) => (
-                <Text key={p}>{p}</Text>
-              ))}
-            </View>
-          </>
-        )}
+    <Page action={<Button label="Post this job" onPress={post} />}>
+      <PageTitle title={service.name} detail={`Pay ${ways}.`} />
+      <View style={{ flexDirection: 'row', gap: space.s }}>
+        <ShieldCheck size={iconSize.control} color={theme.accent} />
+        <Text style={{ flex: 1 }}>{checks[service.tier]}</Text>
       </View>
-    </ScrollView>
+      <Section title="People who do this">
+        {!zip ? (
+          <ListRow
+            title="Set your ZIP code"
+            detail="See who’s close by and what they charge"
+            label="Set your ZIP code to see who’s close by"
+            onPress={() => router.push('/area')}
+          />
+        ) : people.data ? (
+          people.data.length > 0 ? (
+            <View>
+              {people.data.map((w) => (
+                <WorkerRow
+                  key={w.worker_id}
+                  worker={w}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/worker/[id]',
+                      params: { id: w.worker_id, service: id },
+                    })
+                  }
+                />
+              ))}
+            </View>
+          ) : (
+            <Text color="muted">
+              Nobody near {zip} lists this yet. Post it anyway, and anyone who joins close by will
+              see it.
+            </Text>
+          )
+        ) : people.problem ? (
+          <Text color="muted">{people.problem}</Text>
+        ) : (
+          <SkeletonRows count={2} label="Loading people nearby" />
+        )}
+      </Section>
+    </Page>
   );
 }

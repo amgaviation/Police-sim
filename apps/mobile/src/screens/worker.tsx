@@ -1,129 +1,208 @@
-import { radius, space, iconSize } from '@illdoit/shared';
+import { iconSize, space } from '@illdoit/shared';
+import { useRouter } from 'expo-router';
+import Ban from 'lucide-react-native/icons/ban';
 import ShieldCheck from 'lucide-react-native/icons/shield-check';
-import Star from 'lucide-react-native/icons/star';
-import { useState } from 'react';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
-import { rates, slots, type Worker } from '@/samples';
-import { Button, Choice, Choices } from '@/ui/controls';
-import { Portrait } from '@/ui/drawings/portrait';
-import { Street } from '@/ui/drawings/street';
-import { ActionBar, column } from '@/ui/surfaces';
+import { View } from 'react-native';
+import { ask, rows } from '@/lib/ask';
+import { useAct } from '@/lib/act';
+import { backend } from '@/lib/backend';
+import { useGate } from '@/lib/gate';
+import { useLoad } from '@/lib/load';
+import { useSaved } from '@/lib/saved';
+import { monthDay } from '@/lib/time';
+import { count, rateWords } from '@/lib/words';
+import { Button } from '@/ui/controls';
+import { Avatar, Rating, ratingWords } from '@/ui/person';
+import { ListRow, Message, Section, SkeletonRows, StaleNote } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
 import { useTheme } from '@/ui/theme';
+import { Page } from './form';
+import { loadRates } from './post';
 
-const preview = 'This is a preview. Booking isn’t connected yet, so nothing was sent.';
-
-export function WorkerScreen({ worker }: { worker: Worker }) {
+/** Someone's public page: who they are, what they do and charge, and what people said. */
+export function WorkerScreen({ id, service }: { id: string; service?: string | undefined }) {
   const theme = useTheme();
-  const { height } = useWindowDimensions();
-  const [slot, setSlot] = useState(1);
-  const [tried, setTried] = useState(false);
-  const map = Math.round(Math.min(290, Math.max(190, height * 0.3)));
+  const router = useRouter();
+  const gate = useGate();
+  const { zip } = useSaved();
+  const { act, busy, problem: refused } = useAct();
+  const { data, problem, again } = useLoad(
+    `worker:${id}:${zip ?? ''}:${gate.me ?? ''}`,
+    async () => {
+      const [[page], rates, reviews] = await Promise.all([
+        ask('worker_page', { worker: id, near_zip: zip }),
+        loadRates(id),
+        rows(
+          backend
+            .from('reviews')
+            .select('stars, body, written_at')
+            .eq('subject_id', id)
+            .eq('of_worker', true)
+            .not('shown_at', 'is', null)
+            .order('written_at', { ascending: false })
+            .limit(20),
+        ),
+      ]);
+      return page ? { page, rates, reviews } : null;
+    },
+  );
 
+  if (data === undefined) {
+    return (
+      <Page>
+        {problem ? (
+          <Message
+            announce
+            title="We can’t load this page"
+            detail={problem}
+            action={{ label: 'Try again', onPress: again }}
+          />
+        ) : (
+          <SkeletonRows count={5} label="Loading their page" />
+        )}
+      </Page>
+    );
+  }
+  if (data === null) {
+    return (
+      <Page>
+        <Message
+          title="This person isn’t taking jobs"
+          detail="Someone else nearby can help."
+          action={{ label: 'Back to the block', onPress: () => router.dismissTo('/') }}
+        />
+      </Page>
+    );
+  }
+  const { page, rates, reviews } = data;
+  const stars = page.stars as number | null;
+  const miles = page.miles as number | null;
+  const self = gate.me === id;
+  // The service they came for goes first and gets the main button.
+  const sorted = [...rates].sort(
+    (a, b) => Number(b.service_id === service) - Number(a.service_id === service),
+  );
+  const main = sorted[0];
+  const open = (rate: (typeof rates)[number]) => {
+    const book = page.accepting && rate.instant_book;
+    router.push({
+      pathname: '/post/[service]',
+      params: { service: rate.service_id, worker: id, ...(book ? { book: '1' } : {}) },
+    });
+  };
+  const block = async () => {
+    if (!gate.pass()) return;
+    const done = await act('block', () =>
+      rows(backend.from('blocks').insert({ blocked_id: id }).select('blocked_id')),
+    );
+    if (done) router.dismissTo('/');
+  };
+  const canBook = page.accepting && main?.instant_book === true;
   return (
-    <View style={{ flex: 1, backgroundColor: theme.bg }}>
-      <ScrollView>
-        <Street height={map} ring />
-        <View style={{ paddingHorizontal: space.xl, paddingBottom: space.xxl, marginTop: -50 }}>
-          <View style={[column, { gap: space.m }]}>
-            <View
-              style={{
-                alignSelf: 'flex-start',
-                padding: 5,
-                borderRadius: radius.full,
-                backgroundColor: theme.bg,
-              }}
-            >
-              <Portrait who={worker.id} size={96} />
-            </View>
-            <View>
-              <Text heading kind="hero">
-                {worker.name}
-              </Text>
-              <Text color="muted">14 jobs done within a mile of you</Text>
-            </View>
-            <View
-              style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: space.xs }}
-            >
-              <View
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%' }}
-              >
-                <Star size={iconSize.inline} color={theme.ink} fill={theme.ink} />
-                <Text kind="detailStrong" style={{ flexShrink: 1 }}>
-                  {worker.rating} from {worker.jobs} jobs
-                </Text>
-              </View>
-              <View
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%' }}
-              >
-                <ShieldCheck size={iconSize.inline} color={theme.accent} />
-                <Text kind="detailStrong" style={{ flexShrink: 1 }}>
-                  ID and background checked
-                </Text>
-              </View>
-            </View>
-            <Text heading kind="heading" style={{ marginTop: space.s }}>
-              Next free
-            </Text>
-            <Choices label="Open times">
-              {slots.map((s, i) => (
-                <Choice
-                  key={s.spoken}
-                  caption={s.day}
-                  label={s.time}
-                  selected={slot === i}
-                  onPress={() => setSlot(i)}
-                />
-              ))}
-            </Choices>
-            <Text heading kind="heading" style={{ marginTop: space.s }}>
-              Prices
-            </Text>
-            <View style={{ gap: space.m }}>
-              {rates.map((r) => (
-                <View
-                  key={r.service}
-                  accessible
-                  style={{
-                    flexDirection: 'row',
-                    flexWrap: 'wrap',
-                    justifyContent: 'space-between',
-                    columnGap: space.m,
-                  }}
-                >
-                  <Text kind="strong">{r.service}</Text>
-                  <Text>{r.price}</Text>
-                </View>
-              ))}
-            </View>
-            <Text heading kind="heading" style={{ marginTop: space.s }}>
-              From neighbors
-            </Text>
-            <View style={{ flexDirection: 'row', gap: space.m, alignItems: 'flex-start' }}>
-              <Portrait who="luis" size={40} />
-              <View
-                style={{
-                  flex: 1,
-                  backgroundColor: theme.fill,
-                  borderRadius: radius.l,
-                  borderTopLeftRadius: space.xs,
-                  padding: space.m,
-                }}
-              >
-                <Text>Edged the walk without being asked. The whole street noticed.</Text>
-              </View>
-            </View>
-          </View>
-        </View>
-      </ScrollView>
-      <ActionBar>
-        {tried ? (
-          <Text kind="detail" announce={preview}>
-            {preview}
+    <Page
+      action={
+        main && !self ? (
+          <Button
+            label={canBook ? `Book ${page.name}` : `Ask ${page.name}`}
+            onPress={() => open(main)}
+          />
+        ) : undefined
+      }
+    >
+      {problem ? <StaleNote /> : null}
+      <View style={{ alignItems: 'center', gap: space.s }}>
+        <Avatar id={id} name={page.name} size={112} />
+        <Text heading kind="hero" style={{ textAlign: 'center' }}>
+          {page.name}
+        </Text>
+        <View
+          accessible
+          accessibilityLabel={`${ratingWords(stars, page.reviews)}, ${count(page.jobs_done, 'job')} done${miles === null ? '' : `, about ${count(miles, 'mile')} away`}`}
+          style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.m }}
+        >
+          <Rating stars={stars} reviews={page.reviews} />
+          <Text kind="detail" color="muted">
+            {count(page.jobs_done, 'job')} done
           </Text>
-        ) : null}
-        <Button label={`Book ${slots[slot]?.spoken ?? ''}`} onPress={() => setTried(true)} />
-      </ActionBar>
-    </View>
+          {miles === null ? null : (
+            <Text kind="detail" color="muted">
+              About {count(miles, 'mile')} away
+            </Text>
+          )}
+        </View>
+      </View>
+      {page.about ? <Text>{page.about}</Text> : null}
+      <View style={{ flexDirection: 'row', gap: space.s, alignItems: 'center' }}>
+        <ShieldCheck size={iconSize.control} color={theme.accent} />
+        <Text style={{ flex: 1 }}>
+          {page.background_checked ? 'ID and background check passed' : 'ID checked'}
+        </Text>
+      </View>
+      {page.accepting ? null : (
+        <Text color="muted">
+          {page.name} is taking a break from instant bookings. You can still ask.
+        </Text>
+      )}
+      <Section title="What they do">
+        {sorted.length > 0 ? (
+          <View>
+            {sorted.map((rate) => {
+              const words = rateWords(rate.pricing, rate.rate_cents);
+              const now = page.accepting && rate.instant_book;
+              return (
+                <ListRow
+                  key={rate.service_id}
+                  title={rate.services.name}
+                  detail={now ? 'Book now' : 'Ask first'}
+                  label={`${rate.services.name}, ${words}. ${now ? 'Book now' : 'Ask first'}`}
+                  onPress={self ? undefined : () => open(rate)}
+                  trailing={<Text kind="strong">{words}</Text>}
+                />
+              );
+            })}
+          </View>
+        ) : (
+          <Text color="muted">Nothing listed right now.</Text>
+        )}
+      </Section>
+      <Section title="What people say">
+        {reviews.length > 0 ? (
+          reviews.map((r) => (
+            <View key={r.written_at} style={{ gap: space.xs, paddingVertical: space.s }}>
+              <View style={{ flexDirection: 'row', gap: space.s }}>
+                <Text kind="detailStrong">{count(r.stars, 'star')}</Text>
+                <Text kind="detail" color="muted">
+                  {monthDay(r.written_at)}
+                </Text>
+              </View>
+              {r.body ? <Text>{r.body}</Text> : null}
+            </View>
+          ))
+        ) : (
+          <Text color="muted">No reviews yet. Everyone starts somewhere.</Text>
+        )}
+      </Section>
+      {self ? null : (
+        <>
+          {refused ? (
+            <Text kind="detail" color="danger" announce={refused}>
+              {refused}
+            </Text>
+          ) : null}
+          <Button
+            small
+            kind="secondary"
+            icon={Ban}
+            label={`Block ${page.name}`}
+            busy={busy === 'block'}
+            onPress={() => void block()}
+          />
+          <Text kind="detail" color="muted">
+            You won’t see each other or get each other’s jobs. They aren’t told. You can undo it
+            under You.
+          </Text>
+        </>
+      )}
+    </Page>
   );
 }

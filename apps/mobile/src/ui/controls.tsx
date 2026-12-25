@@ -14,14 +14,22 @@ import { useTextScale, useTheme } from './theme';
 
 export function Button({
   label,
+  say,
   onPress,
   kind = 'primary',
   busy = false,
   disabled = false,
+  small = false,
+  icon: Icon,
 }: {
   label: string;
+  /** What a screen reader says when the visible word needs a name with it. */
+  say?: string;
   onPress: () => void;
   kind?: 'primary' | 'secondary' | 'danger';
+  /** For actions inside the page rather than in the bar at the bottom. */
+  small?: boolean;
+  icon?: LucideIcon;
   /** The action is running. Give a label that says so, such as "Posting". */
   busy?: boolean;
   disabled?: boolean;
@@ -35,20 +43,29 @@ export function Button({
   } as const;
   return (
     <Tap
-      label={label}
+      label={say ?? label}
       state={{ disabled: off, busy }}
       onPress={onPress}
       style={{
-        minHeight: 56,
-        borderRadius: radius.l,
-        paddingHorizontal: space.xl,
-        paddingVertical: space.m,
+        minHeight: small ? 48 : 56,
+        borderRadius: small ? radius.m : radius.l,
+        paddingHorizontal: small ? space.l : space.xl,
+        paddingVertical: small ? space.s : space.m,
+        flexDirection: 'row',
+        gap: space.s,
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: off ? theme.fill : look[kind].fill,
       }}
     >
-      <Text kind="heading" color={off ? 'muted' : look[kind].text} style={{ textAlign: 'center' }}>
+      {Icon ? (
+        <Icon size={iconSize.inline} color={off ? theme.muted : theme[look[kind].text]} />
+      ) : null}
+      <Text
+        kind={small ? 'strong' : 'heading'}
+        color={off ? 'muted' : look[kind].text}
+        style={{ textAlign: 'center', flexShrink: 1 }}
+      >
         {label}
       </Text>
     </Tap>
@@ -123,10 +140,16 @@ export function Choices({
 export function Choice({
   label,
   caption,
+  say,
   selected,
   onPress,
+  basis = 72,
 }: {
   label: string;
+  /** What a screen reader says when the visible words are too short on their own. */
+  say?: string;
+  /** Narrowest width at standard text size. */
+  basis?: number;
   /** Small line above the label, such as a weekday. */
   caption?: string;
   selected: boolean;
@@ -138,7 +161,7 @@ export function Choice({
   const text = selected ? 'onAccent' : 'ink';
   return (
     <Tap
-      label={`${caption ? `${caption} ${label}` : label}, ${group}`}
+      label={`${say ?? (caption ? `${caption} ${label}` : label)}, ${group}`}
       role={many ? 'checkbox' : 'radio'}
       state={{ checked: selected }}
       onPress={() => {
@@ -147,7 +170,7 @@ export function Choice({
       }}
       style={{
         flexGrow: 1,
-        flexBasis: 72 * scale,
+        flexBasis: basis * scale,
         borderRadius: radius.m,
         borderWidth: 1.5,
         borderColor: selected ? theme.accent : theme.edge,
@@ -167,7 +190,11 @@ export function Choice({
         {many && selected ? (
           <Check size={iconSize.inline} strokeWidth={3} color={theme.onAccent} />
         ) : null}
-        <Text kind={caption ? 'heading' : 'strong'} color={text}>
+        <Text
+          kind={caption ? 'heading' : 'strong'}
+          color={text}
+          style={{ textAlign: 'center', flexShrink: 1 }}
+        >
           {label}
         </Text>
       </View>
@@ -184,10 +211,13 @@ export function Stepper({
   max,
   step,
   onChange,
+  spread = false,
 }: {
   label: string;
   value: number;
   text: string;
+  /** Pushes the buttons to the edges so they stay put while the text changes. */
+  spread?: boolean;
   min: number;
   max: number;
   step: number;
@@ -209,7 +239,12 @@ export function Stepper({
       accessibilityValue={{ min, max, now: value, text }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => move(e.nativeEvent.actionName === 'increment' ? step : -step)}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.m,
+        ...(spread && { flex: 1, justifyContent: 'space-between' }),
+      }}
     >
       <IconButton
         icon={Minus}
@@ -218,7 +253,7 @@ export function Stepper({
         disabled={value <= min}
         onPress={() => move(-step)}
       />
-      <Text kind="hero" announce={changed ? text : undefined}>
+      <Text kind={spread ? 'title' : 'hero'} announce={changed ? text : undefined}>
         {text}
       </Text>
       <IconButton
@@ -232,20 +267,25 @@ export function Stepper({
   );
 }
 
-/** One line of text with its name above and any problem below. */
+/** Text with its name above and any problem below. Grows with what is typed when `lines` is set. */
 export function TextField({
   label,
   value,
   onChange,
   problem,
   onSubmit,
+  lines,
+  hint,
   ...input
 }: {
   label: string;
   value: string;
   onChange: (next: string) => void;
   problem?: string | undefined;
-  onSubmit?: () => void;
+  onSubmit?: (() => void) | undefined;
+  /** For longer answers: how many lines to show before it grows. */
+  lines?: number;
+  hint?: string;
 } & Pick<
   TextInputProps,
   'autoComplete' | 'textContentType' | 'inputMode' | 'autoCapitalize' | 'maxLength' | 'autoFocus'
@@ -264,10 +304,15 @@ export function TextField({
         onSubmitEditing={onSubmit}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        autoCorrect={false}
+        autoCorrect={lines !== undefined}
+        multiline={lines !== undefined}
+        placeholder={hint}
+        placeholderTextColor={theme.muted}
         style={[
           {
-            minHeight: 54,
+            minHeight: lines ? 30 + lines * 24 * scale : 54,
+            paddingVertical: lines ? space.m : 0,
+            textAlignVertical: lines ? 'top' : 'center',
             paddingHorizontal: space.l,
             borderRadius: radius.l,
             borderWidth: 2,
@@ -283,6 +328,101 @@ export function TextField({
       {problem ? (
         <Text kind="detail" color="danger" announce={problem}>
           {problem}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+/** A dollar amount: type it, or nudge it by $5. Value is in cents, null when empty. */
+export function MoneyField({
+  label,
+  value,
+  onChange,
+  detail,
+}: {
+  label: string;
+  value: number | null;
+  onChange: (next: number | null) => void;
+  detail?: string | undefined;
+}) {
+  const theme = useTheme();
+  const scale = useTextScale();
+  const [typing, setTyping] = useState<string>();
+  const least = 500;
+  const most = 5_000_000;
+  const move = (by: number) => {
+    feel('select');
+    setTyping(undefined);
+    const from = value ?? 0;
+    // Land on whole fives: $42 goes to $45, not $47.
+    const next = by > 0 ? Math.floor(from / 500) * 500 + 500 : Math.ceil(from / 500) * 500 - 500;
+    onChange(Math.min(most, Math.max(least, next)));
+  };
+  const type = (text: string) => {
+    const clean = /^\d*(\.\d{0,2})?/.exec(text.replace(/[$,\s]/g, ''))?.[0] ?? '';
+    setTyping(clean);
+    const amount = Math.round(Number(clean) * 100);
+    onChange(clean && amount > 0 ? Math.min(most, amount) : null);
+  };
+  const shown = typing ?? (value === null ? '' : String(value / 100));
+  return (
+    <View style={{ gap: space.xs }}>
+      <Text kind="strong">{label}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
+        <IconButton
+          icon={Minus}
+          label={`Lower ${label}`}
+          filled
+          disabled={value === null || value <= least}
+          onPress={() => move(-1)}
+        />
+        <View
+          style={{
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            minHeight: 56,
+            paddingHorizontal: space.m,
+            borderRadius: radius.l,
+            borderWidth: 2,
+            borderColor: theme.edge,
+            backgroundColor: theme.fill,
+          }}
+        >
+          <Text kind="hero" color={value === null ? 'muted' : 'ink'}>
+            $
+          </Text>
+          <TextInput
+            accessibilityLabel={`${label} in dollars`}
+            value={shown}
+            onChangeText={type}
+            onBlur={() => setTyping(undefined)}
+            inputMode="decimal"
+            maxLength={8}
+            style={[
+              {
+                minWidth: 60 * scale,
+                minHeight: 52,
+                padding: 0,
+                fontFamily: 'Gabarito_700Bold',
+                fontSize: process.env.EXPO_OS === 'web' ? 32 * scale : 32,
+                color: theme.ink,
+              },
+              process.env.EXPO_OS === 'web' && {
+                minWidth: 0,
+                width: (Math.max(1, shown.length) * 19 + 4) * scale,
+                outlineStyle: 'none' as never,
+              },
+            ]}
+          />
+        </View>
+        <IconButton icon={Plus} label={`Raise ${label}`} filled onPress={() => move(1)} />
+      </View>
+      {detail ? (
+        <Text kind="detail" color="muted">
+          {detail}
         </Text>
       ) : null}
     </View>

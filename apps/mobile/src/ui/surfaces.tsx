@@ -54,20 +54,18 @@ export function ListRow({
   detail?: string;
   trailing?: ReactNode;
   label: string;
-  onPress: () => void;
+  /** Left out for a row that only tells. */
+  onPress?: (() => void) | undefined;
 }) {
   const large = useTextScale() >= 1.4;
-  return (
-    <Tap
-      label={label}
-      onPress={onPress}
-      style={{
-        flexDirection: 'row',
-        alignItems: large ? 'flex-start' : 'center',
-        gap: space.m,
-        paddingVertical: 10,
-      }}
-    >
+  const layout = {
+    flexDirection: 'row',
+    alignItems: large ? 'flex-start' : 'center',
+    gap: space.m,
+    paddingVertical: 10,
+  } as const;
+  const content = (
+    <>
       {leading}
       <View
         style={{
@@ -87,7 +85,14 @@ export function ListRow({
         </View>
         {trailing}
       </View>
+    </>
+  );
+  return onPress ? (
+    <Tap label={label} onPress={onPress} style={layout}>
+      {content}
     </Tap>
+  ) : (
+    <View style={layout}>{content}</View>
   );
 }
 
@@ -169,9 +174,8 @@ export function Message({
   );
 }
 
-const offline = 'No signal. Your changes are saved on this phone and will send when you’re back.';
-
-export function OfflineNote() {
+/** One line that explains something about the screen, such as lost signal. */
+export function Note({ icon: Icon, text }: { icon: LucideIcon; text: string }) {
   const theme = useTheme();
   return (
     <View
@@ -184,10 +188,42 @@ export function OfflineNote() {
         backgroundColor: theme.fill,
       }}
     >
-      <CloudOff size={iconSize.inline} color={theme.ink} />
-      <Text kind="detail" announce={offline} style={{ flex: 1 }}>
-        {offline}
+      <Icon size={iconSize.inline} color={theme.ink} />
+      <Text kind="detail" announce={text} style={{ flex: 1 }}>
+        {text}
       </Text>
+    </View>
+  );
+}
+
+/** Shown above an answer kept from earlier when a refresh fails. */
+export const StaleNote = () => (
+  <Note icon={CloudOff} text="We can’t refresh this right now. It may be out of date." />
+);
+
+/** A titled part of a screen. */
+export function Section({
+  title,
+  detail,
+  children,
+}: {
+  title: string;
+  detail?: string | undefined;
+  children: ReactNode;
+}) {
+  return (
+    <View style={{ gap: space.s, marginTop: space.s }}>
+      <View>
+        <Text heading kind="heading">
+          {title}
+        </Text>
+        {detail ? (
+          <Text kind="detail" color="muted">
+            {detail}
+          </Text>
+        ) : null}
+      </View>
+      {children}
     </View>
   );
 }

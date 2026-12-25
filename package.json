@@ -14,6 +14,7 @@
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local --schema public > packages/shared/src/database.ts && prettier --write packages/shared/src/database.ts",
     "db:test": "supabase test db",
+    "demo": "node scripts/demo.ts",
     "test:sign-in": "node scripts/test-sign-in.ts",
     "test:sender": "node scripts/test-sender.ts",
     "test:jobs": "node scripts/test-jobs.ts",

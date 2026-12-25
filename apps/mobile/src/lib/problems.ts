@@ -16,6 +16,47 @@ const sentence = new Set([
   'Sign up with Apple, Google, or your email.',
 ]);
 
+/** What the server's own refusals mean. Each says what to do next. */
+const refusals: Record<string, string> = {
+  sign_in_required: 'Sign in first.',
+  account_closed: 'This account is closed. Contact support for help.',
+  adult_required: 'Confirm that you’re 18 or older first, under You.',
+  name_required: 'Add your name first, under You.',
+  phone_required: 'Add your phone number first, under You.',
+  address_required: 'Pick an address.',
+  zip_unknown: 'We don’t know that ZIP code. Check the numbers.',
+  zip_not_in_state: 'That ZIP code isn’t in that state. Check both.',
+  bad_time: 'That time has passed or is too far off. Pick another.',
+  bad_price: 'Check the price. It has to be at least $5.',
+  bad_answer: 'One of the answers doesn’t fit. Check them again.',
+  not_offered_here: 'We don’t offer this near that address yet.',
+  pricing_not_allowed: 'This job can’t be priced that way. Pick another.',
+  not_allowed: 'We can’t take this kind of job. Nothing was sent.',
+  too_many: 'That’s the limit for now. Try again later.',
+  too_many_drops: 'You’ve dropped several jobs lately, so send an offer for this one instead.',
+  not_possible_now: 'This job has moved on since you opened it.',
+  job_gone: 'Someone else got this job, or it was taken down.',
+  offer_gone: 'That offer isn’t open anymore.',
+  price_changed: 'The price just changed. Check the new one, then try again.',
+  time_not_in_window: 'Pick a time inside the customer’s window.',
+  worker_not_cleared: 'This person can’t take this job right now.',
+  worker_busy: 'That time was just taken. Pick another.',
+  worker_unavailable: 'This person isn’t taking instant bookings right now.',
+  too_far: 'That address is outside the area this person covers.',
+  too_early: 'It’s too early for that.',
+  note_required: 'Add a sentence about what happened.',
+  reason_required: 'Pick a reason.',
+  window_closed: 'The time for this has passed.',
+  chat_closed: 'This chat is closed.',
+  already_reviewed: 'You’ve already reviewed this job.',
+  no_qualified_service: 'You need a passed ID check for at least one of your services.',
+  not_your_job: 'This isn’t yours to change anymore.',
+  camera_off: 'Camera access is off. Turn it on in your phone’s settings, or pick a photo instead.',
+  too_large: 'That photo is too large.',
+  not_a_photo: 'We couldn’t read that photo. Try another.',
+  not_stored: 'That photo didn’t upload. Try again.',
+};
+
 /** Database errors are plain objects, not Error instances. */
 const messageOf = (error: unknown) =>
   typeof error === 'object' && error !== null && 'message' in error ? String(error.message) : '';
@@ -30,7 +71,13 @@ export function explain(error: unknown): string {
     if (error.code && words[error.code]) return words[error.code] ?? '';
     if (sentence.has(error.message)) return error.message;
   }
-  if (/network request failed|failed to fetch|load failed/i.test(messageOf(error))) {
+  const refused = refusals[messageOf(error)];
+  if (refused) return refused;
+  if (
+    /network request failed|failed to fetch|load failed|failed to send a request/i.test(
+      messageOf(error),
+    )
+  ) {
     return 'No connection. Check your signal, then try again.';
   }
   return 'Something went wrong on our side. Try again in a moment.';

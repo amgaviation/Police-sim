@@ -3,7 +3,7 @@ import { Redirect } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Button } from '@/ui/controls';
-import { Message, OfflineNote, SkeletonRows, column } from '@/ui/surfaces';
+import { Message, StaleNote, SkeletonRows, column } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
 import { useTheme } from '@/ui/theme';
 
@@ -16,7 +16,7 @@ export default function Components() {
   return (
     <ScrollView style={{ backgroundColor: theme.bg }} contentContainerStyle={{ padding: space.xl }}>
       <View style={[column, { gap: space.m }]}>
-        <OfflineNote />
+        <StaleNote />
         <Text heading kind="heading">
           Loading
         </Text>

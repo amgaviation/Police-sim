@@ -23,6 +23,8 @@ export function Text({
   color = 'ink',
   heading,
   announce,
+  fixed = false,
+  selectable = false,
   style,
 }: {
   children: ReactNode;
@@ -30,11 +32,15 @@ export function Text({
   color?: TextColor;
   heading?: boolean;
   /** Said by the screen reader when it appears or changes. Pass the visible text. */
-  announce?: string;
+  announce?: string | undefined;
+  /** Keeps its size when the reader's text is larger. Only for letters that stand in for a picture. */
+  fixed?: boolean;
+  selectable?: boolean;
   style?: StyleProp<TextStyle>;
 }) {
   const theme = useTheme();
-  const preview = use(PreviewTextScale);
+  const scale = use(PreviewTextScale);
+  const preview = fixed ? 1 : scale;
   const { face, size, line } = typeScale[kind];
   // iOS has no live regions, so say it directly.
   useEffect(() => {
@@ -42,6 +48,8 @@ export function Text({
   }, [announce]);
   return (
     <NativeText
+      selectable={selectable}
+      allowFontScaling={!fixed}
       accessibilityRole={heading ? 'header' : undefined}
       accessibilityLiveRegion={announce ? 'polite' : undefined}
       style={[
