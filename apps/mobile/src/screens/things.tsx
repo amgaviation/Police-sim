@@ -16,12 +16,25 @@ import { useTheme } from '@/ui/theme';
 import { FactFields } from './facts';
 import { FormScreen, Page, PageTitle } from './form';
 
+function SignInFirst({ pass }: { pass: ReturnType<typeof useGate>['pass'] }) {
+  return (
+    <Page>
+      <Message
+        title="Sign in first"
+        detail="Save your vehicles and pets, and jobs about them fill themselves in."
+        action={{ label: 'Sign in or join', onPress: () => pass() }}
+      />
+    </Page>
+  );
+}
+
 /** Cars and pets someone keeps, so a post about one fills itself in. */
 export function ThingsScreen() {
   const theme = useTheme();
   const router = useRouter();
-  const { me } = useGate();
+  const { me, pass } = useGate();
   const { data, problem, again } = useThings(me);
+  if (!me) return <SignInFirst pass={pass} />;
   const add = (kind: Thing['kind']) => router.push({ pathname: '/thing', params: { kind } });
   return (
     <Page
@@ -70,12 +83,13 @@ export function ThingsScreen() {
 
 export function ThingScreen({ kind, id }: { kind: Thing['kind']; id?: string | undefined }) {
   const router = useRouter();
-  const { me } = useGate();
+  const { me, pass } = useGate();
   const { data, problem: failed, again } = useThings(me);
   const known = data?.find((t) => t.id === id);
   const [name, setName] = useState<string>();
   const [facts, setFacts] = useState<Facts>();
   const { act, busy, problem, setProblem } = useAct();
+  if (!me) return <SignInFirst pass={pass} />;
   if (id && !data) {
     return (
       <Page>
