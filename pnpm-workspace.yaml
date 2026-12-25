@@ -1,0 +1,13 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Do not install a dependency version until it has been public for a day.
+minimumReleaseAge: 1440
+
+# Only these packages may run install scripts.
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+  - supabase
+  - unrs-resolver

@@ -1,0 +1,1 @@
+-- Demo data for local development is added with the schema in Phase 3.

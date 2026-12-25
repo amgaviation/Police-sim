@@ -1,0 +1,32 @@
+{
+  "name": "illdoit",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev:mobile": "pnpm --filter @illdoit/mobile start",
+    "dev:web": "pnpm --filter @illdoit/web dev",
+    "db:start": "supabase start -x studio,logflare,vector,imgproxy,supavisor,postgres-meta",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "typecheck": "pnpm -r --parallel run typecheck",
+    "lint": "eslint . --max-warnings=0 && prettier --check .",
+    "format": "prettier --write .",
+    "test": "pnpm -r run test",
+    "build:web": "pnpm --filter @illdoit/web build",
+    "export:mobile": "pnpm --filter @illdoit/mobile export",
+    "check": "pnpm typecheck && pnpm lint && pnpm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.10.3",
+    "supabase": "^3.8.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}

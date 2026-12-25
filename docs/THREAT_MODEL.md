@@ -1,0 +1,81 @@
+# Threat model
+
+Written before the schema (S3). Method: STRIDE over the data flows below. Every control names the phase that builds it. Until that phase is done, the control does not exist. Targets: OWASP ASVS Level 2 and MASVS.
+
+## What we protect
+
+| Asset                                                                     | Harm if lost                        |
+| ------------------------------------------------------------------------- | ----------------------------------- |
+| Home addresses, live location, access notes (gate codes, "key under mat") | Physical danger, burglary, stalking |
+| Money in flight, ledger, payout destination                               | Theft, insolvency                   |
+| Identity, background, and license status                                  | Discrimination, FCRA liability      |
+| Chat, photos, reviews                                                     | Privacy, harassment                 |
+| Admin power                                                               | All of the above                    |
+| Service secrets and webhook keys                                          | All of the above                    |
+
+## Who attacks
+
+- **Stranger** with the public key and no account.
+- **Member** abusing the API directly, not the app.
+- **Counterparty** on a real job: overcharging, stalking, false disputes, taking payment off-platform.
+- **Thief** holding a stolen phone, session, or card.
+- **Insider** with an admin account.
+- **Supply chain**: a compromised package or CI action.
+
+## Trust boundaries
+
+1. Phone or browser to Supabase API. **The client is never trusted.** The publishable key is public.
+2. API role to Postgres. RLS and grants decide.
+3. Edge Functions to Postgres using the secret key, which bypasses RLS. Code here must check permission itself.
+4. Providers to our webhooks.
+5. Admin console to admin functions.
+6. CI and build to stores.
+
+## Threats and controls
+
+| ID   | Threat                                                         | Control                                                                                                                                                    | Phase           |
+| ---- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| TM1  | Member reads another member's row by ID                        | RLS on every table; default grants revoked; a test fails if any table lacks RLS; two-user tests per table                                                  | 1 (defaults), 3 |
+| TM2  | Member writes a status, price, or role column directly         | No client update grants on state or money tables; changes only through functions that check actor and state                                                | 3, 4            |
+| TM3  | Exact address leaks before booking                             | Address in its own table, readable only by the owner and the booked worker while the job is active; the feed carries a coarse point computed on the server | 3, 4            |
+| TM4  | Repeated distance queries triangulate a home                   | Distances come from the coarse point and are bucketed; the offset is fixed per job, so repeats reveal nothing new                                          | 3, 4            |
+| TM5  | Worker keeps address and location access after the job         | Access ends when the job closes, after a short window for disputes; live location is deleted, not archived                                                 | 4               |
+| TM6  | Photo metadata reveals a home                                  | Server strips metadata before a photo is readable by anyone else; originals are not kept                                                                   | 4               |
+| TM7  | Guessing file URLs                                             | Private buckets, random names, short-lived signed URLs, storage policies tied to the job                                                                   | 3, 4            |
+| TM8  | Double charge, double payout, or replayed request              | Idempotency keys with a unique constraint; row lock on the job; provider idempotency keys derived from our operation ID                                    | 5               |
+| TM9  | Forged, replayed, or out-of-order webhook                      | Signature check on the raw body with timestamp tolerance; unique event ID; state re-read from the provider, not trusted from the event                     | 5, 6            |
+| TM10 | Client alters the price                                        | Server computes every amount; the client sends the price it displayed and the server refuses a mismatch                                                    | 5               |
+| TM11 | Ledger drifts from reality                                     | Append-only entries, database check that each transaction sums to zero, daily reconciliation with an alert                                                 | 5               |
+| TM12 | Stolen session changes the payout destination                  | Re-authentication, attestation, notice to old contact details, and a hold on payouts after a change                                                        | 5, 6            |
+| TM13 | Stolen cards used with a colluding worker                      | Velocity limits, payout delay for new workers, provider fraud signals, block hiring yourself or a linked account                                           | 5, 6            |
+| TM14 | Unlicensed worker takes licensed work                          | Tier check inside the offer and booking functions, not the app; unknown rule means blocked; expiry re-checked at booking and start                         | 3, 4, 6         |
+| TM15 | Prohibited job posted as "Something else"                      | Held until given a tier; keyword and image checks; reports                                                                                                 | 3, 6            |
+| TM16 | Harassment or stalking through chat or rebooking               | Block applies on the server to search, offers, chat, and invites, both ways; no phone numbers                                                              | 4, 6            |
+| TM17 | Payment moved off-platform                                     | Pattern detection warns both sides; repeated attempts go to moderation                                                                                     | 6               |
+| TM18 | Account takeover through email code or SMS                     | Rate limits by account and address, short expiry, single use, no hint whether an account exists                                                            | 3               |
+| TM19 | Phone verification used to pump SMS costs                      | US numbers only, limits per device, number, and address, and a daily spend cap                                                                             | 3, 6            |
+| TM20 | Token theft from the device                                    | SecureStore (Keychain / Keystore); short access tokens; rotation with reuse detection; sign out everywhere                                                 | 3               |
+| TM21 | Scripted or modified app                                       | Attestation verified on the server for high-risk actions. It is a signal, never the only check                                                             | 6               |
+| TM22 | Admin account compromised                                      | MFA level checked in every admin function; separate roles; second approver for large refunds; audit log no role can edit                                   | 6               |
+| TM23 | Admin reads personal data without cause                        | Sensitive reads need a reason and are logged                                                                                                               | 6               |
+| TM24 | Personal data in logs, push, or crash reports                  | Structured logger with an allow-list of fields; push text carries no address or message body                                                               | 3, 7            |
+| TM25 | Background report contents stored                              | No column exists for it; the webhook handler keeps an allow-list of fields                                                                                 | 6               |
+| TM26 | Secret committed to this public repository                     | `.gitignore`, secret scan in CI over the new history                                                                                                       | 1               |
+| TM27 | Malicious dependency or CI action                              | Frozen lockfile, one-day release delay, install scripts limited to a named list, actions pinned by commit, read-only CI token, audit, static analysis      | 1               |
+| TM28 | Fake provider reaches production                               | Unset means fake, and production refuses fakes; CI proves both apps refuse                                                                                 | 1               |
+| TM29 | Stored script injection in admin through user content          | Framework escaping, no raw HTML, strict script policy on admin                                                                                             | 6               |
+| TM30 | Clickjacking, content sniffing                                 | Security headers on every web response                                                                                                                     | 1               |
+| TM31 | Search or feed used to exhaust the database                    | Page limits, indexed geo queries, statement timeout, rate limits                                                                                           | 3, 8            |
+| TM32 | Deletion used to escape a dispute, or data kept after deletion | Deletion waits for open jobs and money; then personal data is erased and only required financial records stay, unlinked from the profile                   | 6               |
+| TM33 | Weather data wrong or replayed, so visits trigger falsely      | One trigger per plan and storm, monthly visit limit, stale data ignored, customer notified with a skip window                                              | 7               |
+| TM34 | Review extortion or retaliation                                | Both reviews hidden until both are in or 14 days pass                                                                                                      | 4               |
+
+## Accepted risks
+
+- Workers learn the address of a job they are booked for. That cannot be avoided; TM5 limits how long.
+- A determined pair can still exchange contact details in person.
+- The emergency button depends on the phone's own calling. It is not a monitored service, and the app must say so.
+
+## Review triggers
+
+Update this file when adding a table with personal data, a provider, a webhook, an admin power, or a way to move money.
