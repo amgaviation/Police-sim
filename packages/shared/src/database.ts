@@ -1047,6 +1047,7 @@ export type Database = {
           title: string;
         }[];
       };
+      not_offered_yet: { Args: { query: string }; Returns: string };
       open_times: {
         Args: { days?: number; from_day: string; minutes: number; worker: string };
         Returns: string[];
@@ -1090,6 +1091,20 @@ export type Database = {
       submit_job: { Args: { job: string; note?: string }; Returns: undefined };
       take_job: { Args: { job: string; seen_price: number; start: string }; Returns: undefined };
       withdraw_offer: { Args: { offer: string }; Returns: undefined };
+      worker_page: {
+        Args: { near_zip?: string; worker: string };
+        Returns: {
+          about: string;
+          accepting: boolean;
+          background_checked: boolean;
+          jobs_done: number;
+          miles: number;
+          name: string;
+          reviews: number;
+          stars: number;
+        }[];
+      };
+      zip_states: { Args: { zip: string }; Returns: string[] };
     };
     Enums: {
       [_ in never]: never;

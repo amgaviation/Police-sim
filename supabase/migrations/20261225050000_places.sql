@@ -23,7 +23,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 create function private.miles(a extensions.geography, b extensions.geography) returns int
-language sql immutable set search_path = '' as $$
+language sql immutable strict set search_path = '' as $$
   select greatest(1, round(extensions.st_distance(a, b) / 1609.344))::int
 $$;
 

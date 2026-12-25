@@ -1,6 +1,6 @@
 begin;
 set local search_path = public, extensions;
-select plan(110);
+select plan(118);
 
 -- Ana hires. Ben and Cy work. Dee is unrelated.
 create function pg_temp.id(who text) returns uuid language sql immutable as $$ select ('00000000-0000-4000-8000-00000000000' || who)::uuid $$;
@@ -235,12 +235,23 @@ select is((select stars::int from reviews where subject_id = pg_temp.id('b')), 2
 select is((select reviews from find_workers('48220', 't-mow') where worker_id = pg_temp.id('b')), 1, 'and counts');
 select throws_ok($$ select author_id from reviews $$, '42501', null, 'the public never sees who wrote it');
 
+-- Public pages
+select results_eq($$ select name, stars, reviews, background_checked from worker_page(pg_temp.id('b'), '48220') $$,
+  $$ values ('Ben Example', 2.0, 1, false) $$, 'anyone can read a worker''s page');
+select is((select miles from worker_page(pg_temp.id('b'))), null, 'without a ZIP code there is no distance');
+select is_empty($$ select 1 from worker_page(pg_temp.id('a')) $$, 'someone who is not a worker has no page');
+select is(zip_states('48220'), '{MI}', 'a ZIP code gives its state');
+select is(not_offered_yet('babysitter'), 'Childcare', 'work we know but have switched off is named');
+select is(not_offered_yet('mow my lawn'), null, 'work on offer is not');
+
 -- Blocking
 select pg_temp.as_user('a');
 insert into blocks (blocked_id) values (pg_temp.id('b'));
 select is_empty($$ select 1 from find_workers('48220') where worker_id = pg_temp.id('b') $$, 'a blocked worker is not found');
+select is_empty($$ select 1 from worker_page(pg_temp.id('b')) $$, 'and their page is gone for the person who blocked them');
 select pg_temp.as_user('b');
 select is((select count(*)::int from blocks), 0, 'and is not told');
+select throws_ok($$ select pg_temp.offer(105, 3) $$, 'P0001', 'job_gone', 'and cannot offer');
 select is_empty($$ select 1 from job_brief(pg_temp.job(3)) $$, 'and cannot see their jobs');
 
 -- Time passing

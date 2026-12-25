@@ -996,6 +996,41 @@ language sql stable security definer set search_path = '' as $$
   limit least(greatest(max_results, 1), 50)
 $$;
 
+-- A worker's public page. Nothing for someone who is not taking work, or where either side blocked the other.
+create function public.worker_page(worker uuid, near_zip text default null)
+returns table (name text, about text, miles int, stars numeric, reviews int, jobs_done int, background_checked boolean, accepting boolean)
+language sql stable security definer set search_path = '' as $$
+  select n.display_name, w.about, private.miles(w.location, (select p.point from private.zip_place(near_zip) p)), r.stars, r.reviews,
+    (select count(*)::int from public.jobs j where j.worker_id = w.user_id and j.state = 'completed'),
+    exists (select 1 from public.verifications v where v.user_id = w.user_id and v.kind = 'background' and v.status = 'passed'
+      and (v.expires_at is null or v.expires_at > now())), w.accepting
+  from public.worker_profiles w
+  join public.profiles n on n.user_id = w.user_id
+  cross join lateral private.rating(w.user_id, true) r
+  where w.user_id = worker and w.status = 'active' and not coalesce(private.blocked(auth.uid(), w.user_id), false)
+$$;
+
+-- The states a ZIP code reaches into, so nobody has to pick one from a list of fifty.
+create function public.zip_states(zip text) returns text[]
+language sql stable security definer set search_path = '' as $$
+  select p.states from private.zip_place(zip) p
+$$;
+
+-- The category someone is asking for when we know the work but do not offer it anywhere yet, and nothing on offer fits the words.
+create function public.not_offered_yet(query text) returns text
+language sql stable security definer set search_path = '' as $$
+  with fits as (
+    select c.name, ts_rank(s.words, plainto_tsquery('pg_catalog.english', query)) as rank,
+      s.enabled and c.enabled
+      and (exists (select 1 from public.feature_flags f where f.key = s.category_id and f.enabled)
+        or (s.tier < 4 and not exists (select 1 from public.feature_flags f where f.key = s.category_id and f.state is null)))
+      and (s.gate is null or exists (select 1 from public.feature_flags f where f.key = s.gate and f.enabled)) as offered
+    from public.services s join public.categories c on c.id = s.category_id
+    where length(trim(query)) between 3 and 100 and s.words @@ plainto_tsquery('pg_catalog.english', query)
+  )
+  select name from fits where not exists (select 1 from fits where offered) order by rank desc, name limit 1
+$$;
+
 -- What a worker sees of a job before it is theirs: no address, no ZIP code, no last word on who it is for.
 create function private.briefs(viewer uuid, ids uuid[])
 returns table (id uuid, title text, details text, answers jsonb, service_id text, category text, tier smallint, pricing text, price_cents int,
@@ -1137,4 +1172,4 @@ grant execute on function public.post_job, public.invite_worker, public.decide_h
   public.start_job, public.submit_job, public.request_fix, public.approve_job, public.dispute_job, public.cancel_job,
   public.job_address, public.send_message, public.read_thread, public.leave_review, public.job_brief, public.nearby_jobs,
   public.names, public.add_photo to authenticated;
-grant execute on function public.find_workers to anon, authenticated;
+grant execute on function public.find_workers, public.worker_page, public.zip_states, public.not_offered_yet to anon, authenticated;

@@ -16,6 +16,12 @@
       "pricing": ["fixed", "per_visit", "offers"],
       "questions": [
         {
+          "id": "parts",
+          "ask": "Which parts?",
+          "type": "many",
+          "options": ["Front yard", "Back yard", "Side yards"]
+        },
+        {
           "id": "size",
           "ask": "How big is the lawn?",
           "type": "one",
