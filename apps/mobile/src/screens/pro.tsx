@@ -27,6 +27,7 @@ import { Avatar } from '@/ui/person';
 import { ListRow, Message, More, Section, SkeletonRows, StaleNote } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
 import { useTheme } from '@/ui/theme';
+import { LegalLinks } from './agree';
 import { Page, PageTitle } from './form';
 
 const shop = process.env.EXPO_OS === 'ios' ? 'App Store' : 'Google Play';
@@ -220,6 +221,7 @@ export function ProScreen() {
           onPress={() => void restore()}
         />
       ) : null}
+      <LegalLinks show={['terms', 'privacy']} />
     </Page>
   );
 }

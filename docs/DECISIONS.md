@@ -73,3 +73,15 @@ Newest last. Locked decisions are in `SPEC.md` section 1 and need the owner's ap
 **D-035 Same card, two accounts.** Nobody can book a worker whose account shares a card with theirs. Members of one household who share a card therefore cannot hire each other, which is accepted.
 
 **D-036 Pro in test builds.** Our server does not tell a store test purchase (sandbox, TestFlight, internal testing) from a real one. RevenueCat decides who may use them, under Project Settings, General, Sandbox testing access, and its default is "Anybody" (https://www.revenuecat.com/docs/projects/sandbox-access). Before launch it must be "Allowed App User IDs only", with the test and review accounts listed. A step in `LAUNCH.md`.
+
+**D-037 Background decisions are made at the provider.** A report that needs a person is opened and decided in Checkr's own dashboard, which also sends the pre-adverse and adverse notices. We store a status and one of our own words, never what a report says (TM25).
+
+**D-038 Staff sign in with two steps, every 12 hours.** The console needs an email code and an authenticator app, and the database checks both on every call, so the console's own code is not what protects the data. The session is in a cookie that only `/admin` receives and no script can read. Opening a member's record needs a reason, which is logged with the name of the person who gave it.
+
+**D-039 Two people for large refunds.** What was already refunded on a payment counts toward the limit, so splitting a refund does not avoid the second person.
+
+**D-040 What a video is checked by.** The picture check cannot read video, so the phone sends four stills with it and the server checks those. A changed app could send stills from something else. So a person watches every video from anyone who has not finished a job yet, and anyone who sees a video can report it. Checking the video itself needs a paid AWS service that reads from an S3 bucket, and can be added behind the same interface.
+
+**D-041 A video is copied, not edited.** The stored file starts empty, and the server copies in only what describes and holds the picture and sound. Phones record where they were as an extra track among the picture data, so removing labels is not enough. A file the server does not fully understand is refused. Sound stays, because a noise is often the problem being shown.
+
+**D-042 Legal pages read the settings.** Fees, hours, and days on the public pages come from the database, so they cannot disagree with what the app charges. The texts are drafts by the build and say so on the page.

@@ -34,7 +34,7 @@ Preview in a browser with `?scale=2` for 200% text.
 - [x] Phase review: 17 findings. Fixed, except the four lines below
 - [ ] Captcha on sign-in, and closing the account-exists hint (TM18, D-022). Phase 8
 - [ ] Universal links before the Google button is switched on (TM38). Needs the real domain
-- [ ] A screen for changing the account email. The server side is done and tested. Phase 6
+- [x] A screen for changing the account email
 - [ ] Hosted text code lifetime set to 600 seconds. Goes in `LAUNCH.md`; the database already refuses older ones
 - [ ] Apple, Google, Twilio, and Resend checked with real accounts
 - [ ] License rules: none exist yet, so every tier 3 service is blocked everywhere until a person approves rows (T2). Entering them needs the admin console, Phase 6
@@ -45,7 +45,7 @@ Preview in a browser with `?scale=2` for 200% text.
 - [x] Database: jobs, offers, invites, instant booking, chat, reviews, blocking, history, time limits, with RLS and two-user tests (J1, J7 to J12, S2)
 - [x] Address privacy, photo metadata removal, live updates (TM3 to TM7, TM35), tested over HTTP by `pnpm test:jobs`
 - [x] App screens for all of the above, clicked through end to end by two people in browsers
-- [ ] Video on a job (CU2). Moved to Phase 6, with the moderation it needs; metadata has to be removed on the server
+- [x] Video on a job (CU2), built in Phase 6 with the moderation it needs
 - [ ] Arrival tracking on a map (CU6, TM43). Moved to Phase 7, with notifications. Needs the maps provider
 - [x] Phase review: 20 findings, all fixed
 - [ ] Rate limits on the lookups people can make without signing in (TM46). Phase 8
@@ -57,17 +57,22 @@ Preview in a browser with `?scale=2` for 200% text.
 - [x] Tips (P11), receipts, earnings, payouts setup, mile and expense records, spreadsheets (W4)
 - [x] Pro membership: lower share, saved messages, months, customers, full history; purchase through the store on phones, a fake locally
 - [x] App screens for all of the above, clicked through end to end in browsers, checked at 320 px wide and at double text size
-- [ ] Staff screens for disputes and refunds. The server side is done; the console is Phase 6
-- [ ] Links to the terms and privacy policy on the Pro screen, which the stores require. Phase 6, with the legal pages
+- [x] Staff screens for disputes and refunds, in the Phase 6 console
+- [x] Links to the terms and privacy policy on the Pro screen, which the stores require
 - [ ] A real sheet, card, Apple Pay, Google Pay, and store purchase on phones. Needs the owner's test accounts and a development build
 - [x] Phase review: 17 findings, all fixed, with a test for each fix in the money rules
-- [ ] Pause Stripe's own payouts, not only our transfers, after a worker's bank details change (TM12). Phase 6
+- [x] Stripe's own payouts pause with our transfers after a worker's bank details change (TM12)
 
 ## Phase 6: verification, safety, moderation, admin
 
-- [ ] Tiers, licenses, background checks (T1 to T3)
-- [ ] Safety tools (T5), admin console (A1 to A4)
-- [ ] Account deletion, data export (S6), legal drafts (T7)
+- [x] ID and background checks on the providers' own pages, licenses, expiry, and random selfie checks (T1 to T3, TM25, TM37), behind fakes
+- [x] Pictures, posts, and messages checked before others see them; reports; trip sharing; 911 (T5, T6, TM15 to TM17)
+- [x] Short videos: hidden data removed on the server, stills checked, first ones watched by a person (CU2)
+- [x] Admin console at `/admin`: email code plus authenticator, roles, and every staff function (A1 to A4, TM22, TM23, TM29), tested over HTTP by `pnpm test:staff`
+- [x] Account deletion in the app and at `/delete-account`, data export, and removal at every provider (S6, TM32)
+- [x] Terms, privacy policy, worker agreement, and cancellation policy, each marked "requires attorney review" (T7). Fees and times in them come from the settings
+- [ ] A person enters and approves the first license rules in the console. Until then licensed work is blocked everywhere
+- [ ] ID checks, background checks, picture checks, and device checks with real accounts. Recording a video, its stills, and playing it on real phones
 
 ## Phase 7: modes and retention
 

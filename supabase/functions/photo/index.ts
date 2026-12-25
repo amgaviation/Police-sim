@@ -65,9 +65,9 @@ Deno.serve(async (request) => {
   const video = sent.video && cleanVideo(sent.video);
   if (sent.video) {
     if (!video) return refuse(415, 'not_a_video');
-    const limit = (await must(
-      server.from('settings').select('value').eq('key', 'video_seconds'),
-    ))?.[0];
+    const limit = (
+      await must(server.from('settings').select('value').eq('key', 'video_seconds'))
+    )?.[0];
     // Phones cut a little late.
     if (video.seconds > Number(limit?.value) + 1) return refuse(422, 'video_too_long');
   }
