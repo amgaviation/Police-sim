@@ -244,17 +244,31 @@ export interface Mine {
 }
 export const useMyJobs = (me: string | null) =>
   useLoad<Mine>(me && `mine:${me}`, async () => {
-    const [jobs, offers] = await Promise.all([
+    const [jobs, mine] = await Promise.all([
       rows(
         backend.from('jobs').select(columns).order('created_at', { ascending: false }).limit(200),
       ),
-      rows(backend.from('offers').select('*').eq('state', 'sent').limit(200)),
+      rows(
+        backend
+          .from('offers')
+          .select('*')
+          .eq('worker_id', me ?? '')
+          .eq('state', 'sent')
+          .limit(200),
+      ),
     ]);
     const all = jobs as Job[];
-    const sent = (offers as unknown as Offer[]).filter((o) => o.worker_id === me);
+    const sent = mine as unknown as Offer[];
+    const open = all
+      .filter((j) => j.customer_id === me && j.state === 'open')
+      .slice(0, 100)
+      .map((j) => j.id);
     const waiting: Record<string, number> = {};
-    for (const o of offers) {
-      if (o.worker_id !== me) waiting[o.job_id] = (waiting[o.job_id] ?? 0) + 1;
+    if (open.length > 0) {
+      const offers = await rows(
+        backend.from('offers').select('job_id').in('job_id', open).eq('state', 'sent').limit(500),
+      );
+      for (const o of offers) waiting[o.job_id] = (waiting[o.job_id] ?? 0) + 1;
     }
     const briefs = await Promise.all(
       sent.map(async (o) => ((await ask('job_brief', { job: o.job_id })) as Brief[])[0] ?? null),

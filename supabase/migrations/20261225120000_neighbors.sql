@@ -103,6 +103,7 @@ create table public.rewards (
   unique (member_id, friend_id)
 );
 create index on public.rewards (refund_id);
+create index on public.rewards (friend_id);
 create index on public.rewards (earned_at) where sent_at is null;
 alter table public.rewards enable row level security;
 create policy "members read their rewards" on public.rewards for select to authenticated using (member_id = (select auth.uid()));

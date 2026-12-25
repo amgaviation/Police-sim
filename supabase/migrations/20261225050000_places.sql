@@ -12,7 +12,7 @@ alter table private.zips enable row level security;
 
 -- ZIP codes used only for mailboxes are not in the Census list. They take the middle of their three-digit area.
 create function private.zip_place(asked text) returns table (states text[], point extensions.geography, time_zone text)
-language sql stable security definer set search_path = '' as $$
+language sql stable rows 1 security definer set search_path = '' as $$
   (select z.states, z.point, z.time_zone from private.zips z where z.zip = asked)
   union all
   (select array[mode() within group (order by z.states[1])],

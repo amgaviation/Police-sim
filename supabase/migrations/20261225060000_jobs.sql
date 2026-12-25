@@ -59,10 +59,12 @@ create policy "members unblock" on public.blocks for delete to authenticated usi
 grant select, delete on public.blocks to authenticated;
 
 create function private.blocked(a uuid, b uuid) returns boolean
-language sql stable security definer set search_path = '' as $$
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  return (
   select exists (select 1 from public.blocks x
-    where (x.blocker_id = a and x.blocked_id = b) or (x.blocker_id = b and x.blocked_id = a))
-$$;
+    where (x.blocker_id = a and x.blocked_id = b) or (x.blocker_id = b and x.blocked_id = a)));
+end $$;
 
 -- Jobs -----------------------------------------------------------------------------------------
 
@@ -168,6 +170,9 @@ create table public.jobs (
 create index on public.jobs (customer_id, created_at desc);
 create index on public.jobs (worker_id, starts_at desc);
 create index on public.jobs (service_id);
+create index on public.jobs (created_at desc);
+create index on public.jobs (completed_at) where state = 'completed';
+create index on public.jobs (worker_id) where state = 'completed';
 create index on public.jobs using gist (point) where state = 'open';
 create index on public.jobs (state, latest) where state not in ('completed', 'cancelled', 'expired');
 alter table public.jobs enable row level security;
@@ -259,6 +264,7 @@ create table public.offers (
 );
 create unique index one_live_offer on public.offers (job_id, worker_id) where state = 'sent';
 create index on public.offers (worker_id, sent_at desc);
+create index on public.offers (job_id);
 alter table public.offers enable row level security;
 create policy "workers read their offers" on public.offers for select to authenticated using (worker_id = (select auth.uid()));
 create policy "customers read offers on their jobs" on public.offers for select to authenticated using (exists (
@@ -417,13 +423,15 @@ end $$;
 
 -- True when this worker's checks cover this job through its last possible start.
 create function private.may_do(worker uuid, j public.jobs) returns boolean
-language sql stable security definer set search_path = '' as $$
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  return (
   select worker <> j.customer_id and not private.blocked(worker, j.customer_id)
     and exists (select 1 from public.worker_profiles w where w.user_id = worker and w.status = 'active')
     and (j.service_id is null or private.offered_at(j.service_id, j.in_state, j.zip))
     and coalesce(private.cleared_until(worker, j.tier, j.trade, j.service_id, j.in_state)
-      > greatest(now(), coalesce(j.starts_at, j.latest)), false)
-$$;
+      > greatest(now(), coalesce(j.starts_at, j.latest)), false));
+end $$;
 
 -- Tells a member's phones that something changed. It carries no content: the phone reads what it is allowed to.
 create function private.ping(member uuid, about text, job uuid) returns void
@@ -1175,10 +1183,34 @@ $$;
 
 -- Finding each other --------------------------------------------------------------------------
 
+-- Every shown review, added up as it appears or goes, so a busy search never has to.
+create table private.standings (
+  member_id uuid not null,
+  of_worker boolean not null,
+  stars int not null,
+  reviews int not null,
+  primary key (member_id, of_worker)
+);
+alter table private.standings enable row level security;
+create function private.count_review() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if tg_op <> 'INSERT' and old.shown_at is not null then
+    update private.standings s set stars = s.stars - old.stars, reviews = s.reviews - 1 where s.member_id = old.subject_id and s.of_worker = old.of_worker;
+  end if;
+  if tg_op <> 'DELETE' and new.shown_at is not null then
+    insert into private.standings as s values (new.subject_id, new.of_worker, new.stars, 1)
+    on conflict on constraint standings_pkey do update set stars = s.stars + excluded.stars, reviews = s.reviews + 1;
+  end if;
+  return null;
+end $$;
+create trigger count_review after insert or delete or update of stars, shown_at, subject_id, of_worker on public.reviews
+  for each row execute function private.count_review();
+
 create function private.rating(member uuid, as_worker boolean, out stars numeric, out reviews int)
 language sql stable security definer set search_path = '' as $$
-  select round(avg(r.stars), 1), count(*)::int from public.reviews r
-  where r.subject_id = member and r.of_worker = as_worker and r.shown_at is not null
+  select round(sum(s.stars)::numeric / nullif(sum(s.reviews), 0), 1), coalesce(sum(s.reviews), 0)::int from private.standings s
+  where s.member_id = member and s.of_worker = as_worker
 $$;
 
 -- People near a ZIP code who can take work there. Pro membership plays no part in the order.
@@ -1187,26 +1219,33 @@ create function public.find_workers(near_zip text, service text default null, na
 returns table (worker_id uuid, name text, about text, miles int, stars numeric, reviews int, jobs_done int, does text[],
   pricing text, rate_cents int, instant_book boolean)
 language sql stable security definer set search_path = '' as $$
-  with place as (select p.states, p.point from private.zip_place(near_zip) p)
-  select w.user_id, n.display_name, w.about, private.miles(w.location, place.point), r.stars, r.reviews,
-    (select count(*)::int from public.jobs j where j.worker_id = w.user_id and j.state = 'completed'),
-    d.does, s.pricing, s.rate_cents, coalesce(s.instant_book, false)
-  from place
-  join public.worker_profiles w on w.status = 'active' and w.accepting
-    and extensions.st_dwithin(w.location, place.point, 170000)
-    and extensions.st_dwithin(w.location, place.point, (w.radius_miles + 3) * 1609.344)
-  join public.profiles n on n.user_id = w.user_id
-  left join public.worker_services s on s.worker_id = w.user_id and s.service_id = find_workers.service
-  cross join lateral private.rating(w.user_id, true) r
-  cross join lateral (select array(select v.name from public.worker_services x join public.services v on v.id = x.service_id
-    where x.worker_id = w.user_id and x.qualified_until > now() order by v.name limit 3) as does) d
-  where (find_workers.service is null or private.qualified_until(w.user_id, s.service_id, place.states[1], near_zip) is not null)
-    and (named is null or (length(trim(named)) >= 2 and n.display_name ilike '%' || replace(replace(replace(trim(named), '\', '\\'), '%', '\%'), '_', '\_') || '%'))
-    and cardinality(d.does) > 0
-    and not coalesce(private.blocked(auth.uid(), w.user_id), false)
-    and w.user_id is distinct from auth.uid()
-  order by greatest(5, private.miles(w.location, place.point)), coalesce(r.stars, 4) desc, private.miles(w.location, place.point), w.user_id
-  limit least(greatest(max_results, 1), 50)
+  with place as (select p.states, p.point from private.zip_place(near_zip) p),
+  -- Who comes first is settled before anything is looked up about them.
+  first as (
+    select w.user_id, w.about, private.miles(w.location, place.point) as miles, r.stars, r.reviews, s.pricing, s.rate_cents, s.instant_book
+    from place
+    join public.worker_profiles w on w.status = 'active' and w.accepting
+      and extensions.st_dwithin(w.location, place.point, 170000)
+      and extensions.st_dwithin(w.location, place.point, (w.radius_miles + 3) * 1609.344)
+    left join public.worker_services s on s.worker_id = w.user_id and s.service_id = find_workers.service
+    left join lateral (select x.stars, x.reviews from private.standings x where x.member_id = w.user_id and x.of_worker offset 0) k on true
+    cross join lateral (select round(k.stars::numeric / nullif(k.reviews, 0), 1) as stars, coalesce(k.reviews, 0) as reviews) r
+    where (find_workers.service is null or (s.service_id is not null and private.qualified_until(w.user_id, s.service_id, place.states[1], near_zip) is not null))
+      and (named is null or (length(trim(named)) >= 2 and exists (select 1 from public.profiles n where n.user_id = w.user_id
+        and n.display_name ilike '%' || replace(replace(replace(trim(named), '\', '\\'), '%', '\%'), '_', '\_') || '%')))
+      and exists (select 1 from public.worker_services x where x.worker_id = w.user_id and x.qualified_until > now())
+      and not coalesce(private.blocked(auth.uid(), w.user_id), false)
+      and w.user_id is distinct from auth.uid()
+    order by greatest(5, private.miles(w.location, place.point)), coalesce(r.stars, 4) desc, private.miles(w.location, place.point), w.user_id
+    limit least(greatest(max_results, 1), 50)
+  )
+  select f.user_id, n.display_name, f.about, f.miles, f.stars, f.reviews,
+    (select count(*)::int from public.jobs j where j.worker_id = f.user_id and j.state = 'completed'),
+    array(select v.name from public.worker_services x join public.services v on v.id = x.service_id
+      where x.worker_id = f.user_id and x.qualified_until > now() order by v.name limit 3),
+    f.pricing, f.rate_cents, coalesce(f.instant_book, false)
+  from first f join public.profiles n on n.user_id = f.user_id
+  order by greatest(5, f.miles), coalesce(f.stars, 4) desc, f.miles, f.user_id
 $$;
 
 -- A worker's public page. Nothing for someone who is not taking work, or where either side blocked the other.
@@ -1286,13 +1325,16 @@ returns table (id uuid, title text, details text, answers jsonb, service_id text
   hours numeric, earliest timestamptz, latest timestamptz, city text, miles int, first_come boolean, invited boolean,
   customer_name text, customer_stars numeric, customer_reviews int, photos int, my_offer uuid, created_at timestamptz, time_zone text, asap boolean)
 language sql stable security definer set search_path = '' as $$
-  select b.* from private.briefs(auth.uid(), array(
-    select j.id from public.jobs j join public.worker_profiles w on w.user_id = auth.uid()
-    where j.state = 'open' and j.latest > now() and j.customer_id <> w.user_id
-      and (exists (select 1 from public.job_invites i where i.job_id = j.id and i.worker_id = w.user_id)
-        or (extensions.st_dwithin(j.point, w.location, (w.radius_miles + 3) * 1609.344)
-          and (j.service_id is null or exists (select 1 from public.worker_services s where s.worker_id = w.user_id and s.service_id = j.service_id))))
-    order by j.created_at desc limit 300)) b
+  -- Those that asked for them, then those needed now, then the soonest. A few to spare, for ones they may not take after all.
+  select b.* from private.briefs(auth.uid(), array(select f.id from (
+    select j.id, true as invited, j.asap, j.latest from public.job_invites i join public.jobs j on j.id = i.job_id
+    where i.worker_id = auth.uid() and j.state = 'open' and j.latest > now()
+    union all
+    select j.id, false, j.asap, j.latest from public.worker_profiles w join public.jobs j on j.state = 'open' and j.latest > now() and j.customer_id <> w.user_id
+      and extensions.st_dwithin(j.point, w.location, 170000) and extensions.st_dwithin(j.point, w.location, (w.radius_miles + 3) * 1609.344)
+    where w.user_id = auth.uid()
+      and (j.service_id is null or exists (select 1 from public.worker_services s where s.worker_id = w.user_id and s.service_id = j.service_id))) f
+    order by f.invited desc, f.asap desc, f.latest, f.id limit 150)) b
   order by b.invited desc, b.asap desc, b.latest, b.id
   limit least(greatest(max_results, 1), 100)
 $$;

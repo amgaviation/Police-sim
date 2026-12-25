@@ -33,9 +33,11 @@ create policy "members read their membership" on public.memberships for select t
 grant select on public.memberships to authenticated, service_role;
 
 create function private.is_pro(member uuid) returns boolean
-language sql stable security definer set search_path = '' as $$
-  select exists (select 1 from public.memberships m where m.user_id = member and m.until > now())
-$$;
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  return (
+  select exists (select 1 from public.memberships m where m.user_id = member and m.until > now()));
+end $$;
 create function public.am_pro() returns boolean
 language sql stable security definer set search_path = '' as $$ select private.is_pro(auth.uid()) $$;
 
@@ -71,9 +73,11 @@ create policy "members read their cards" on public.cards for select to authentic
 grant select (id, user_id, brand, last4, exp_month, exp_year, wallet, chosen, added_at, removed_at) on public.cards to authenticated;
 
 create function private.can_pay(member uuid) returns boolean
-language sql stable security definer set search_path = '' as $$
-  select exists (select 1 from public.cards c where c.user_id = member and c.chosen and c.removed_at is null)
-$$;
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  return (
+  select exists (select 1 from public.cards c where c.user_id = member and c.chosen and c.removed_at is null));
+end $$;
 
 -- Nobody books without a card that can pay, or books themselves through a second account.
 create function private.check_payer(customer uuid, worker uuid default null) returns void
@@ -150,6 +154,7 @@ create table public.payments (
 create index on public.payments (job_id);
 create index on public.payments (part_id);
 create index on public.payments (customer_id, created_at desc);
+create index on public.payments (paid_at);
 create index on public.payments (worker_id);
 create index on public.payments (card_id);
 create index on public.payments (authorize_at) where state = 'planned';
@@ -316,6 +321,8 @@ create index on private.money_ops (next_try_at) where state = 'waiting';
 create index on private.money_ops (payment_id);
 create index on private.money_ops (card_id);
 create index on private.money_ops (after_op);
+create index on private.money_ops (earning_id);
+create index on private.money_ops (refund_id);
 alter table private.money_ops enable row level security;
 
 -- What a worker owes us that is not already on its way back.

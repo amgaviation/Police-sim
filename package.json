@@ -22,6 +22,7 @@
     "test:staff": "node scripts/test-staff.ts",
     "test:payments": "node scripts/test-payments.ts",
     "test:plans": "node scripts/test-plans.ts",
+    "test:load": "node scripts/load.ts",
     "forecast": "node scripts/forecast.ts",
     "typecheck": "pnpm -r --parallel run typecheck && tsc -p scripts && deno check --config supabase/functions/send/deno.json supabase/functions/send/index.ts && deno check --config supabase/functions/photo/deno.json supabase/functions/photo/index.ts && deno check --config supabase/functions/pay/deno.json supabase/functions/pay/index.ts supabase/functions/hook/index.ts supabase/functions/wallet/index.ts supabase/functions/weather/index.ts supabase/functions/place/index.ts && deno check --config supabase/functions/check/deno.json supabase/functions/check/index.ts supabase/functions/erase/index.ts",
     "lint": "eslint . --max-warnings=0 && prettier --check .",

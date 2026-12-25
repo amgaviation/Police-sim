@@ -582,9 +582,11 @@ language sql stable security definer set search_path = '' as $$
   select exists (select 1 from private.shared_trips s where s.job_id = job and s.member_id = auth.uid())
 $$;
 create function private.first_name(member uuid) returns text
-language sql stable security definer set search_path = '' as $$
-  select coalesce(nullif(split_part(trim(p.display_name), ' ', 1), ''), 'Someone') from public.profiles p where p.user_id = member
-$$;
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  return (
+  select coalesce(nullif(split_part(trim(p.display_name), ' ', 1), ''), 'Someone') from public.profiles p where p.user_id = member);
+end $$;
 -- What someone with the link sees: first names, the job, and how it is going. Never the street address, which belongs to the customer.
 create function public.shared_trip(link text) returns table (from_name text, with_name text, title text, city text, in_state text, state text,
   starts_at timestamptz, ends_at timestamptz, time_zone text, changed_at timestamptz)

@@ -9,8 +9,13 @@ select vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'send
 create function private.wake(called text) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
-  functions_url text := (select decrypted_secret from vault.decrypted_secrets where name = 'functions_url');
+  functions_url text;
+  once text := 'woke.' || regexp_replace(called, '[^a-z]', '_', 'g');
 begin
+  -- Nothing is sent before this transaction ends, so asking once is enough however much there is to do.
+  if current_setting(once, true) = 'yes' then return; end if;
+  perform set_config(once, 'yes', true);
+  select decrypted_secret into functions_url from vault.decrypted_secrets where name = 'functions_url';
   -- Unset until the project is launched: see docs/LAUNCH.md.
   if functions_url is null then return; end if;
   perform net.http_post(
@@ -70,3 +75,4 @@ select cron.schedule('retry-messages', '* * * * *', $$
     select 1 from private.outbox where sent_at is null and next_try_at <= now() and expires_at > now() and attempts < 5)
 $$);
 select cron.schedule('sweep', '17 * * * *', 'select private.sweep()');
+select cron.schedule('recheck', '5 seconds', 'select private.recheck_some(3000) where exists (select 1 from private.rechecks)');

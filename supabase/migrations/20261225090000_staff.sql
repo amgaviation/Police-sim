@@ -76,9 +76,11 @@ begin
         where t.at > since and e.account in ('commission', 'customer_fees')),
       'hours_to_first_offer', (select round(avg(extract(epoch from f.first - j.created_at)) / 3600, 1) from public.jobs j
         join lateral (select min(o.sent_at) as first from public.offers o where o.job_id = j.id) f on f.first is not null where j.created_at > since)),
-    'by_day', (select jsonb_agg(jsonb_build_object('day', d::date, 'posted', (select count(*) from public.jobs j where j.created_at >= d and j.created_at < d + interval '1 day' and j.state <> 'draft'),
-        'completed', (select count(*) from public.jobs j where j.completed_at >= d and j.completed_at < d + interval '1 day' and j.state = 'completed')) order by d)
-      from generate_series(date_trunc('day', since) + interval '1 day', date_trunc('day', now()), interval '1 day') d),
+    'by_day', (with posted as (select j.created_at::date as day, count(*) as n from public.jobs j where j.created_at >= date_trunc('day', since) and j.state <> 'draft' group by 1),
+        completed as (select j.completed_at::date as day, count(*) as n from public.jobs j where j.completed_at >= date_trunc('day', since) and j.state = 'completed' group by 1)
+      select jsonb_agg(jsonb_build_object('day', d::date, 'posted', coalesce(p.n, 0), 'completed', coalesce(c.n, 0)) order by d)
+      from generate_series(date_trunc('day', since) + interval '1 day', date_trunc('day', now()), interval '1 day') d
+      left join posted p on p.day = d::date left join completed c on c.day = d::date),
     'last_reconciled', (select jsonb_build_object('day', r.day, 'matched', r.matched, 'problems', r.problems) from private.reconciliations r order by r.day desc limit 1));
 end $$;
 

@@ -160,12 +160,14 @@ $$;
 
 -- Whether someone could do this work at this place today. The date of each visit is checked again when it is booked.
 create function private.could_do(worker uuid, p public.plans) returns boolean
-language sql stable security definer set search_path = '' as $$
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  return (
   select exists (select 1 from public.worker_profiles w join public.addresses a on a.id = p.address_id, lateral private.zip_place(a.zip) z
     where w.user_id = worker and w.status = 'active' and worker <> p.customer_id and not private.blocked(worker, p.customer_id)
       and private.qualified_until(worker, p.service_id, a.state, a.zip) is not null
-      and extensions.st_dwithin(w.location, z.point, (w.radius_miles + 3) * 1609.344))
-$$;
+      and extensions.st_dwithin(w.location, z.point, (w.radius_miles + 3) * 1609.344)));
+end $$;
 
 -- Who said no, so nobody is asked over and over.
 create table private.plan_nos (
@@ -570,7 +572,9 @@ end $$;
 -- A batch at a time, so no lock is held for long. Each plan is looked at every half hour.
 create function private.run_plans(every interval default '30 minutes') returns void
 language plpgsql security definer set search_path = '' as $$
-declare one uuid;
+declare
+  one uuid;
+  began timestamptz := clock_timestamp();
 begin
   for one in select p.id from public.plans p where p.state = 'on' and p.kind = 'repeat' and (p.ran_at is null or p.ran_at <= now() - every)
     order by p.ran_at nulls first limit 200 for update skip locked loop
@@ -580,6 +584,8 @@ begin
       update public.plans p set ran_at = now() where p.id = one;
       raise warning 'plan % did not run: %', one, sqlerrm;
     end;
+    -- The rest is for the next minute.
+    exit when clock_timestamp() > began + interval '20 seconds';
   end loop;
 end $$;
 select cron.schedule('run-plans', '* * * * *', 'select private.run_plans()');
@@ -608,7 +614,7 @@ create function public.next_visits(plan uuid) returns table (day date, starts ti
 language sql stable security definer set search_path = '' as $$
   select d, (d + p.from_time) at time zone p.time_zone, coalesce(v.state, 'coming'),
     case when p.customer_id = auth.uid() or exists (select 1 from public.jobs j where j.id = v.job_id and j.worker_id = auth.uid()) then v.job_id end
-  from public.plans p, lateral private.plan_days(p, (now() at time zone p.time_zone)::date, (now() at time zone p.time_zone)::date + 120) d
+  from public.plans p, lateral private.plan_days(p, (now() at time zone p.time_zone)::date, greatest((now() at time zone p.time_zone)::date, p.first_day) + 120) d
   left join public.plan_visits v on v.plan_id = next_visits.plan and v.day = d
   where p.id = next_visits.plan and p.kind = 'repeat' and p.state <> 'ended' and auth.uid() in (p.customer_id, p.worker_id, p.asked_id)
   order by d limit 6
@@ -660,10 +666,12 @@ alter table private.weather_hours enable row level security;
 
 -- True while a plan there may start a visit, or a visit it made may still change.
 create function private.weather_wanted(in_zip text) returns boolean
-language sql stable security definer set search_path = '' as $$
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  return (
   select exists (select 1 from public.plans p where p.zip = in_zip and p.kind = 'weather' and (p.state = 'on' or exists (
-    select 1 from public.plan_visits v join public.jobs j on j.id = v.job_id where v.plan_id = p.id and v.state = 'made' and j.state in ('held', 'open', 'booked'))))
-$$;
+    select 1 from public.plan_visits v join public.jobs j on j.id = v.job_id where v.plan_id = p.id and v.state = 'made' and j.state in ('held', 'open', 'booked')))));
+end $$;
 
 create function public.claim_weather(sender_key text) returns table (zip text, lat double precision, lon double precision, grid text)
 language plpgsql security definer set search_path = '' as $$

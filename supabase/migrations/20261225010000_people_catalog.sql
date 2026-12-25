@@ -53,12 +53,14 @@ insert into public.feature_flags (key, enabled) values
   ('childcare', false), ('senior-help', false), ('passenger-transport', false);
 
 create function private.flag_on(flag text, in_state text, in_zip text, unset boolean default false) returns boolean
-language sql stable set search_path = '' as $$
+language plpgsql stable set search_path = '' as $$
+begin
+  return (
   select coalesce((
     select f.enabled from public.feature_flags f
     where f.key = flag and (f.state is null or f.state = in_state) and (f.zip is null or f.zip = in_zip)
-    order by f.zip nulls last, f.state nulls last limit 1), unset)
-$$;
+    order by f.zip nulls last, f.state nulls last limit 1), unset));
+end $$;
 
 -- Catalog --------------------------------------------------------------------------------------
 
@@ -179,6 +181,7 @@ create table public.accounts (
   closing_at timestamptz,
   created_at timestamptz not null default now()
 );
+create index on public.accounts (closing_at) where closing_at is not null;
 alter table public.accounts enable row level security;
 create policy "members read their account" on public.accounts for select to authenticated
   using (user_id = (select auth.uid()));
@@ -205,9 +208,11 @@ create trigger new_member after insert on auth.users
   for each row execute function private.on_new_member();
 
 create function private.setting_text(name text) returns text
-language sql stable set search_path = '' as $$
-  select value #>> '{}' from public.settings where key = name
-$$;
+language plpgsql stable set search_path = '' as $$
+begin
+  return (
+  select value #>> '{}' from public.settings where key = name);
+end $$;
 
 -- "I'm 18 or older and I agree to the terms." seen is the version on the member's screen.
 create function public.agree(seen text, to_work boolean default false) returns void
@@ -393,20 +398,24 @@ end $$;
 
 -- True when the service is switched on at this place.
 create function private.offered_at(service text, in_state text, in_zip text) returns boolean
-language sql stable security definer set search_path = '' as $$
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  return (
   select exists (
     select 1 from public.services s join public.categories c on c.id = s.category_id
     where s.id = service and s.enabled and c.enabled
       and private.flag_on(s.category_id, in_state, in_zip, unset := s.tier < 4)
-      and (s.gate is null or private.flag_on(s.gate, in_state, in_zip)))
-$$;
+      and (s.gate is null or private.flag_on(s.gate, in_state, in_zip))));
+end $$;
 
 -- When this worker stops being allowed to do this service at this place. Null means not allowed now.
 create function private.qualified_until(worker uuid, service text, in_state text, in_zip text) returns timestamptz
-language sql stable security definer set search_path = '' as $$
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  return (
   select private.cleared_until(worker, s.tier, s.trade, s.id, in_state) from public.services s
-  where s.id = service and private.offered_at(s.id, in_state, in_zip)
-$$;
+  where s.id = service and private.offered_at(s.id, in_state, in_zip));
+end $$;
 
 create table public.worker_services (
   worker_id uuid not null default auth.uid() references public.worker_profiles on delete cascade,
@@ -476,21 +485,47 @@ create trigger recheck after update of status on public.accounts
 create trigger recheck after update of state, zip on public.worker_profiles
   for each row execute function private.recheck_worker();
 
-create function private.recheck_all() returns trigger
+-- A switch or a rule can touch every worker in the country, so only what it is about is rechecked: a few now, the rest within a minute or so.
+-- Nothing waits on it: who may take a job is always worked out on the spot. This is what profile pages show.
+create table private.rechecks (
+  worker_id uuid not null,
+  service_id text not null,
+  primary key (worker_id, service_id)
+);
+alter table private.rechecks enable row level security;
+create function private.recheck_some(most int) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
-  -- The API refuses any update that names no rows, even one inside a trigger.
-  update public.worker_services s set pricing = s.pricing where s.worker_id is not null;
+  with batch as (delete from private.rechecks r where (r.worker_id, r.service_id) in
+      (select x.worker_id, x.service_id from private.rechecks x limit most for update skip locked) returning r.worker_id, r.service_id)
+  update public.worker_services s set pricing = s.pricing from batch b where s.worker_id = b.worker_id and s.service_id = b.service_id;
+end $$;
+
+create function private.recheck_about() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  was jsonb := case when tg_op <> 'INSERT' then to_jsonb(old) else '{}' end;
+  now_is jsonb := case when tg_op <> 'DELETE' then to_jsonb(new) else '{}' end;
+begin
+  insert into private.rechecks select w.worker_id, w.service_id from public.worker_services w join public.services s on s.id = w.service_id
+  where case tg_table_name
+    when 'license_rules' then s.trade in (was ->> 'trade', now_is ->> 'trade')
+    when 'feature_flags' then s.category_id in (was ->> 'key', now_is ->> 'key') or s.gate in (was ->> 'key', now_is ->> 'key')
+    when 'categories' then s.category_id = now_is ->> 'id'
+    else s.id = now_is ->> 'id' end
+  on conflict do nothing;
+  perform private.recheck_some(200);
   return null;
 end $$;
 create trigger recheck after insert or update or delete on public.license_rules
-  for each statement execute function private.recheck_all();
+  for each row execute function private.recheck_about();
 create trigger recheck after insert or update or delete on public.feature_flags
-  for each statement execute function private.recheck_all();
+  for each row execute function private.recheck_about();
 create trigger recheck after update of tier, trade, gate, pricing, category_id, enabled on public.services
-  for each statement execute function private.recheck_all();
+  for each row when ((old.tier, old.trade, old.gate, old.pricing, old.category_id, old.enabled) is distinct from (new.tier, new.trade, new.gate, new.pricing, new.category_id, new.enabled))
+  execute function private.recheck_about();
 create trigger recheck after update of enabled on public.categories
-  for each statement execute function private.recheck_all();
+  for each row when (old.enabled <> new.enabled) execute function private.recheck_about();
 
 -- Tells workers which of their services are live, without saying when a check runs out.
 create function public.my_live_services() returns table (service_id text, live boolean)

@@ -55,9 +55,11 @@ insert into public.settings (key, value, about, shown) values
   ('email_total_day', '10000', 'Code emails the whole service can send in a day.', false);
 
 create function private.setting_int(name text) returns int
-language sql stable set search_path = '' as $$
-  select (value #>> '{}')::int from public.settings where key = name
-$$;
+language plpgsql stable set search_path = '' as $$
+begin
+  return (
+  select (value #>> '{}')::int from public.settings where key = name);
+end $$;
 
 create function private.auth_error(code int, message text) returns jsonb
 language sql immutable set search_path = '' as $$

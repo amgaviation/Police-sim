@@ -193,38 +193,65 @@ end $$;
 
 -- True at night on this clock.
 create function private.is_quiet(zone text) returns boolean
-language sql stable security definer set search_path = '' as $$
-  select extract(hour from now() at time zone zone) >= private.setting_int('quiet_from') or extract(hour from now() at time zone zone) < private.setting_int('quiet_to')
-$$;
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  return (
+  select extract(hour from now() at time zone zone) >= private.setting_int('quiet_from') or extract(hour from now() at time zone zone) < private.setting_int('quiet_to'));
+end $$;
 
 -- Alerts workers close by who do this kind of work. Pro plays no part in who hears first.
+-- Finding who is close by takes a moment, so it never holds up the person posting, or a run that posts many.
+create table private.new_posts (
+  job_id uuid primary key references public.jobs on delete cascade,
+  at timestamptz not null default clock_timestamp()
+);
+create index on private.new_posts (at);
+alter table private.new_posts enable row level security;
 create function private.tell_nearby(job uuid) returns void
+language sql security definer set search_path = '' as $$
+  insert into private.new_posts (job_id) select j.id from public.jobs j where j.id = job and j.state = 'open' and j.service_id is not null on conflict do nothing
+$$;
+create function private.alert_nearby() returns void
 language plpgsql security definer set search_path = '' as $$
 declare
   j public.jobs;
   w record;
+  told int;
+  most int := private.setting_int('nearby_alert_people');
+  began timestamptz := clock_timestamp();
+  post uuid;
 begin
-  select * into j from public.jobs x where x.id = job;
-  if j.state <> 'open' or j.service_id is null then return; end if;
-  for w in
-    select p.user_id, p.time_zone, private.miles(j.point, p.location) as miles from public.worker_profiles p
-    join public.worker_services s on s.worker_id = p.user_id and s.service_id = j.service_id
-    where p.status = 'active' and p.accepting and extensions.st_dwithin(p.location, j.point, 170000)
-      and extensions.st_dwithin(p.location, j.point, (p.radius_miles + 3) * 1609.344)
-      and exists (select 1 from private.push_tokens t where t.user_id = p.user_id)
-      and not exists (select 1 from public.job_invites i where i.job_id = job and i.worker_id = p.user_id)
-      and not exists (select 1 from public.offers o where o.job_id = job and o.worker_id = p.user_id)
-      and private.may_do(p.user_id, j)
-    order by extensions.st_distance(p.location, j.point) limit private.setting_int('nearby_alert_people')
-  loop
-    -- Nobody is woken for a job that can wait. They hear about it in the morning, if it is still open.
-    if not j.asap and private.is_quiet(w.time_zone) then
-      insert into private.late_alerts (job_id, worker_id) values (job, w.user_id) on conflict do nothing;
-    else
-      perform private.alert(j, w.user_id, w.miles);
-    end if;
+  -- One at a time, or two runs would wait on each other's daily counts.
+  if not pg_try_advisory_xact_lock(hashtextextended('alert_nearby', 0)) then return; end if;
+  for post in select n.job_id from private.new_posts n join public.jobs x on x.id = n.job_id order by x.asap desc, n.at limit 200 loop
+    delete from private.new_posts n where n.job_id = post;
+    select * into j from public.jobs x where x.id = post;
+    continue when j.state <> 'open';
+    told := 0;
+    for w in
+      select p.user_id, p.time_zone, private.miles(j.point, p.location) as miles from public.worker_profiles p
+      where p.status = 'active' and p.accepting and extensions.st_dwithin(p.location, j.point, 170000)
+        and extensions.st_dwithin(p.location, j.point, (p.radius_miles + 3) * 1609.344)
+        and exists (select 1 from public.worker_services s where s.worker_id = p.user_id and s.service_id = j.service_id)
+        and exists (select 1 from private.push_tokens t where t.user_id = p.user_id)
+        and not exists (select 1 from public.job_invites i where i.job_id = post and i.worker_id = p.user_id)
+        and not exists (select 1 from public.offers o where o.job_id = post and o.worker_id = p.user_id)
+      order by extensions.st_distance(p.location, j.point)
+    loop
+      continue when not private.may_do(w.user_id, j);
+      -- Nobody is woken for a job that can wait. They hear about it in the morning, if it is still open.
+      if not j.asap and private.is_quiet(w.time_zone) then
+        insert into private.late_alerts (job_id, worker_id) values (post, w.user_id) on conflict do nothing;
+      else
+        perform private.alert(j, w.user_id, w.miles);
+      end if;
+      told := told + 1;
+      exit when told >= most;
+    end loop;
+    exit when clock_timestamp() > began + interval '10 seconds';
   end loop;
 end $$;
+select cron.schedule('alert-nearby', '5 seconds', 'select private.alert_nearby() where exists (select 1 from private.new_posts)');
 
 create table private.late_alerts (
   job_id uuid not null references public.jobs on delete cascade,
