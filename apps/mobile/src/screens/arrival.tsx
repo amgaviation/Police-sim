@@ -14,8 +14,9 @@ import { Section } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
 
 export interface Spot {
-  lat: number;
-  lon: number;
+  /** Null until they are well away from where they set out, which is often their home. */
+  lat: number | null;
+  lon: number | null;
   at: string;
   door_lat: number | null;
   door_lon: number | null;
@@ -61,6 +62,14 @@ export function Arrival({ job, name }: { job: string; name: string }) {
   );
 }
 
+/** Ends sharing on this phone as soon as the trip is over, without waiting for the next move. */
+export function useStopSharing(job: string, state: string) {
+  useEffect(() => {
+    if (state === 'en_route') return;
+    void sharingFor().then((id) => (id === job ? stopSharing() : undefined));
+  }, [job, state]);
+}
+
 /** For the worker: showing the customer how far they are is their own choice, each time. */
 export function ShareArrival({ job, name }: { job: string; name: string }) {
   const { act, busy, problem } = useAct();
@@ -74,7 +83,7 @@ export function ShareArrival({ job, name }: { job: string; name: string }) {
       detail={
         on
           ? 'It stops by itself when you start the job.'
-          : 'Only while you’re on the way to this job. It stops when you start, and we don’t keep it.'
+          : 'Only while you’re on the way to this job. It stops when you start, and then we delete it. If you start from miles away, our team is told how far.'
       }
     >
       {problem ? (

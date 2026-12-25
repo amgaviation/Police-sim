@@ -48,8 +48,10 @@ export default async function PrivacyPage() {
       <p>
         If you work, you can choose to show a customer how far away you are while you’re on the way
         to their job. Your phone then sends us its location, also while the app is in the
-        background. It stops when you start the job or tap stop, only that customer sees it, and we
-        delete it then. We never ask for location otherwise.
+        background. It stops when you start the job or tap stop, only that customer sees it on a
+        map, and we delete it then. They see a pin only once you’re well away from where you set
+        out. If you say you’ve arrived while your phone is miles away, our team gets a note of the
+        distance. We never ask for location otherwise.
       </p>
       <p>
         We use your ZIP code or saved address to match nearby jobs. Location details are removed
@@ -118,6 +120,8 @@ export default async function PrivacyPage() {
         your name and birthday, and if you were suspended also from your email, phone number, and
         card. They can’t be turned back into those details. They let us recognize the same person
         coming back, and we delete them after {Math.round(s.number('ban_memory_days') / 365)} years.
+        If you earned a reward for an invite, we keep such a code of your card for as long, so it’s
+        earned once.
       </p>
       <h2>Your choices</h2>
       <ul>

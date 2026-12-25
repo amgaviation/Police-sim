@@ -60,7 +60,9 @@ create table public.plans (
   finish_hours smallint check (finish_hours between 2 and 24),
   state text not null check (state in ('asked', 'on', 'paused', 'ended')),
   -- Why it stopped, when it was not the customer.
-  paused_for text check (paused_for in ('customer', 'declined', 'card', 'account', 'place', 'price', 'service')),
+  paused_for text check (paused_for in ('customer', 'declined', 'card', 'account', 'terms', 'place', 'price', 'service', 'other')),
+  -- When its visits were last looked at.
+  ran_at timestamptz,
   sent_hash text not null,
   created_at timestamptz not null default now(),
   state_since timestamptz not null default now(),
@@ -75,6 +77,7 @@ create index on public.plans (asked_id);
 create index on public.plans (address_id);
 create index on public.plans (service_id);
 create index on public.plans (kind, zip) where state = 'on';
+create index on public.plans (kind, ran_at) where state = 'on';
 alter table public.plans enable row level security;
 -- Workers read theirs through work_plans(), which leaves out the address and how to get in.
 create policy "customers read their plans" on public.plans for select to authenticated using (customer_id = (select auth.uid()));
@@ -94,10 +97,31 @@ begin
   return old;
 end $$;
 create trigger keep_place before delete on public.addresses for each row execute function private.keep_place();
+-- Another ZIP code is another job for the person who agreed: another drive, maybe another state's rules. So they are asked again.
 create function private.move_plans() returns trigger
 language plpgsql security definer set search_path = '' as $$
+declare
+  p public.plans;
+  regular uuid;
 begin
-  update public.plans p set zip = new.zip, time_zone = z.time_zone from private.zip_place(new.zip) z where p.address_id = new.id;
+  for p in select * from public.plans x where x.address_id = new.id and x.state <> 'ended' order by x.id for update loop
+    regular := coalesce(p.worker_id, p.asked_id);
+    update public.plans x set zip = new.zip, time_zone = z.time_zone, ran_at = null, worker_id = null, asked_id = null from private.zip_place(new.zip) z where x.id = p.id returning x.* into p;
+    -- What nobody took yet was for the old place.
+    perform private.clear_visits(p.id, 'customer', p.customer_id);
+    if regular is not null then
+      if private.could_do(regular, p) then
+        update public.plans x set asked_id = regular, state = case when x.state = 'on' then 'asked' else x.state end, state_since = now() where x.id = p.id returning * into p;
+        perform private.tell_plan(regular, p, private.first_name(p.customer_id) || ' moved, so look at the new place and say if you''d still do it.');
+      else
+        update public.plans x set state = 'paused', paused_for = 'declined', state_since = now() where x.id = p.id returning * into p;
+        perform private.tell_plan(p.customer_id, p, 'The person you had for this doesn''t work at the new address. Ask someone else, or open it to people nearby.');
+        perform private.tell_plan(regular, p, private.first_name(p.customer_id) || ' moved out of your area, so this has ended for you.');
+      end if;
+      perform private.ping(regular, 'plan', null);
+    end if;
+    perform private.run_plan(p.id);
+  end loop;
   return null;
 end $$;
 create trigger move_plans after update of zip on public.addresses for each row when (new.zip <> old.zip) execute function private.move_plans();
@@ -130,7 +154,8 @@ grant select on public.plan_visits to authenticated, service_role;
 
 create function private.tell_plan(member uuid, p public.plans, words text, pressing boolean default false) returns void
 language sql security definer set search_path = '' as $$
-  select private.notify(member, 'jobs', p.title, words, '/plan/' || p.id, 'plan:' || p.id, pressing, true)
+  select private.notify(member, 'jobs', p.title, words, '/plan/' || p.id, 'plan:' || p.id, pressing, true,
+    about => case when member = p.customer_id then coalesce(p.worker_id, p.asked_id, auth.uid()) else p.customer_id end)
 $$;
 
 -- Whether someone could do this work at this place today. The date of each visit is checked again when it is booked.
@@ -141,6 +166,27 @@ language sql stable security definer set search_path = '' as $$
       and private.qualified_until(worker, p.service_id, a.state, a.zip) is not null
       and extensions.st_dwithin(w.location, z.point, (w.radius_miles + 3) * 1609.344))
 $$;
+
+-- Who said no, so nobody is asked over and over.
+create table private.plan_nos (
+  plan_id uuid not null references public.plans on delete cascade,
+  worker_id uuid not null references auth.users on delete cascade,
+  customer_id uuid not null references auth.users on delete cascade,
+  at timestamptz not null default now(),
+  primary key (plan_id, worker_id)
+);
+create index on private.plan_nos (worker_id, customer_id);
+create index on private.plan_nos (customer_id);
+alter table private.plan_nos enable row level security;
+create function private.check_asking(worker uuid, p public.plans) returns void
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not private.could_do(worker, p) or not exists (select 1 from public.worker_profiles w where w.user_id = worker and w.accepting) then perform private.fail('worker_not_cleared'); end if;
+  if exists (select 1 from private.plan_nos n where n.plan_id = p.id and n.worker_id = worker)
+    or (select count(*) from private.plan_nos n where n.worker_id = check_asking.worker and n.customer_id = p.customer_id and n.at > now() - interval '30 days') >= 3 then
+    perform private.fail('they_said_no');
+  end if;
+end $$;
 
 -- terms: what depends on the kind of plan. seen_total is each visit's price with our fee, as the customer's screen showed it.
 create function public.make_plan(new_id uuid, service text, details text, answers jsonb, address uuid, access_notes text, pricing text, price int,
@@ -222,7 +268,7 @@ begin
   p.asked_id := worker;
   insert into public.plans select p.*;
   if worker is not null then
-    if not private.could_do(worker, p) then perform private.fail('worker_not_cleared'); end if;
+    perform private.check_asking(worker, p);
     perform private.tell_plan(worker, p, private.first_name(me) || ' asks if you''d do this for them every time.');
     perform private.ping(worker, 'plan', null);
   else
@@ -251,9 +297,11 @@ language plpgsql security definer set search_path = '' as $$
 declare
   me uuid := private.require_member();
   p public.plans := private.my_plan(plan, 'asked');
+  before uuid := p.worker_id;
 begin
   if p.state = 'ended' then perform private.fail('plan_gone'); end if;
   if not agree then
+    insert into private.plan_nos (plan_id, worker_id, customer_id) values (plan, me, p.customer_id) on conflict do nothing;
     update public.plans x set asked_id = null, state = case when x.state = 'asked' then 'paused' else x.state end,
       paused_for = case when x.state = 'asked' then 'declined' else x.paused_for end, state_since = now() where x.id = plan returning * into p;
     perform private.tell_plan(p.customer_id, p, private.first_name(me) || ' can''t take this on. Ask someone else, or open it to people nearby.');
@@ -266,6 +314,10 @@ begin
   if exists (select 1 from public.cards a join public.cards b on b.fingerprint = a.fingerprint where a.user_id = p.customer_id and b.user_id = me) then perform private.fail('shared_card'); end if;
   update public.plans x set worker_id = me, asked_id = null, state = case when x.state = 'asked' then 'on' else x.state end, state_since = now() where x.id = plan returning * into p;
   perform private.tell_plan(p.customer_id, p, private.first_name(me) || ' will do this for you every time.');
+  if before is not null then
+    perform private.tell_plan(before, p, private.first_name(p.customer_id) || ' has someone else for this from now on. Visits already booked still stand.');
+    perform private.ping(before, 'plan', null);
+  end if;
   perform private.ping(p.customer_id, 'plan', null);
   perform private.run_plan(plan);
 end $$;
@@ -280,7 +332,7 @@ begin
   if p.state = 'ended' then perform private.fail('plan_gone'); end if;
   if p.worker_id = worker or p.asked_id = worker then return; end if;
   if not private.within_limit('plan-ask:' || me, 20, '1 day') then perform private.fail('too_many'); end if;
-  if not private.could_do(worker, p) then perform private.fail('worker_not_cleared'); end if;
+  perform private.check_asking(worker, p);
   update public.plans x set asked_id = worker, state = case when x.state = 'paused' and x.paused_for = 'declined' then 'asked' else x.state end,
     paused_for = case when x.paused_for = 'declined' then null else x.paused_for end, state_since = now() where x.id = plan returning * into p;
   perform private.tell_plan(worker, p, private.first_name(me) || ' asks if you''d do this for them every time.');
@@ -304,6 +356,8 @@ language plpgsql security definer set search_path = '' as $$
 declare j public.jobs;
 begin
   for j in select * from public.jobs x where x.plan_id = plan and x.state in ('held', 'open') order by x.id for update loop
+    -- The day is free again, in case the plan goes on.
+    delete from public.plan_visits v where v.job_id = j.id;
     perform private.move_job(j.id, case j.state when 'open' then 'withdraw' when 'held' then case actor when 'customer' then 'withdraw_held' else 'reject_hold' end end, actor, me);
   end loop;
 end $$;
@@ -313,6 +367,7 @@ language plpgsql security definer set search_path = '' as $$
 declare p public.plans := private.my_plan(plan, 'customer');
 begin
   if p.state <> 'on' then perform private.fail('not_possible_now'); end if;
+  if not private.within_limit('plan-pause:' || plan, 5, '1 day') then perform private.fail('too_many'); end if;
   update public.plans x set state = 'paused', paused_for = 'customer', state_since = now() where x.id = plan;
   perform private.clear_visits(plan, 'customer', p.customer_id);
   perform private.tell_plan(p.worker_id, p, private.first_name(p.customer_id) || ' paused this. Visits already booked still stand.');
@@ -358,8 +413,12 @@ begin
       when 'card' then 'Your card needs attention before we can book more visits.'
       when 'price' then 'Our fee changed, so please check the new total.'
       when 'place' then 'Something about the address needs fixing.'
-      else 'We don''t offer this there anymore.' end);
+      when 'terms' then 'Our terms changed. Read and agree to them, then start it again.'
+      when 'service' then 'We don''t offer this there anymore.'
+      else 'We couldn''t book the next visit. Open it to try again.' end);
   end if;
+  perform private.tell_plan(p.worker_id, p, 'This is paused for now. Visits already booked still stand.');
+  perform private.ping(p.worker_id, 'plan', null);
   perform private.ping(p.customer_id, 'plan', null);
 end $$;
 
@@ -372,21 +431,34 @@ begin
     update public.plans x set state = 'paused', paused_for = 'account', asked_id = null, state_since = now() where x.id = p.id;
     perform private.tell_plan(p.worker_id, p, 'This is paused for now.');
   end loop;
-  for p in select * from public.plans x where member in (x.worker_id, x.asked_id) and x.state <> 'ended' for update loop
-    update public.plans x set worker_id = nullif(x.worker_id, member), asked_id = nullif(x.asked_id, member), state_since = now(),
-      state = case when x.state = 'asked' or (x.state = 'on' and not x.backup) then 'paused' else x.state end,
-      paused_for = case when x.state = 'asked' or (x.state = 'on' and not x.backup) then 'declined' else x.paused_for end where x.id = p.id returning * into p;
-    perform private.tell_plan(p.customer_id, p, 'The person you had for this can''t do it anymore. Ask someone else, or open it to people nearby.');
+  for p in select * from public.plans x where member in (x.worker_id, x.asked_id) and x.state <> 'ended' order by x.id for update loop
+    perform private.drop_from_plan(p, member, true);
   end loop;
 end $$;
--- For two people who no longer work together.
+-- Takes a regular or an asked person off a plan. It stops only if that leaves nobody and the customer wants no strangers.
+create function private.drop_from_plan(p public.plans, member uuid, tell boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+declare stops boolean := (p.state = 'asked' and p.asked_id = member) or (p.state = 'on' and p.worker_id = member and not p.backup);
+begin
+  update public.plans x set worker_id = nullif(x.worker_id, member), asked_id = nullif(x.asked_id, member), state_since = now(),
+    state = case when stops then 'paused' else x.state end, paused_for = case when stops then 'declined' else x.paused_for end where x.id = p.id;
+  if tell then
+    perform private.tell_plan(p.customer_id, p, case when p.worker_id = member then 'The person you had for this can''t do it anymore. ' else 'The person you asked can''t take this on. ' end
+      || case when stops then 'Ask someone else, or open it to people nearby.' else '' end);
+  end if;
+  perform private.ping(p.customer_id, 'plan', null);
+  perform private.ping(member, 'plan', null);
+end $$;
+-- For two people who no longer work together. a is the one who decided that.
 create function private.part_plans(a uuid, b uuid) returns void
-language sql security definer set search_path = '' as $$
-  update public.plans x set worker_id = nullif(nullif(x.worker_id, a), b), asked_id = nullif(nullif(x.asked_id, a), b), state_since = now(),
-    state = case when x.state = 'asked' or (x.state = 'on' and not x.backup) then 'paused' else x.state end,
-    paused_for = case when x.state = 'asked' or (x.state = 'on' and not x.backup) then 'declined' else x.paused_for end
-  where x.state <> 'ended' and ((x.customer_id = a and b in (x.worker_id, x.asked_id)) or (x.customer_id = b and a in (x.worker_id, x.asked_id)))
-$$;
+language plpgsql security definer set search_path = '' as $$
+declare p public.plans;
+begin
+  for p in select * from public.plans x where x.state <> 'ended'
+    and ((x.customer_id = a and b in (x.worker_id, x.asked_id)) or (x.customer_id = b and a in (x.worker_id, x.asked_id))) order by x.id for update loop
+    perform private.drop_from_plan(p, case when p.customer_id = a then b else a end, p.customer_id <> a);
+  end loop;
+end $$;
 
 -- Making the visits -----------------------------------------------------------------------------
 
@@ -417,9 +489,12 @@ begin
     case when p.backup and exact then closes + interval '1 hour' else closes end, p.pricing, p.price_cents, p.hours,
     p.first_come or p.worker_id is not null, 'plan:' || p.id || ':' || key, plan => p.id);
   if p.worker_id is not null then
+    -- One storm calls for many visits by the same person at once. They are fitted in one after another.
+    perform pg_advisory_xact_lock(hashtextextended('worker:' || p.worker_id, 0));
     start := case when exact then opens else private.free_start(p.worker_id, greatest(opens, now()), closes, p.minutes) end;
     begin
       if start is null then perform private.fail('worker_busy'); end if;
+      if not private.could_do(p.worker_id, p) then perform private.fail('worker_not_cleared'); end if;
       perform private.book(job, 'book_direct', 'system', p.worker_id, p.price_cents, p.hours, start, p.minutes);
       return job;
     exception when raise_exception then
@@ -438,7 +513,8 @@ create function private.stops_for(problem text) returns text
 language sql immutable set search_path = '' as $$
   select case when problem in ('card_required', 'unpaid', 'too_many_declines', 'shared_card') then 'card' when problem = 'price_changed' then 'price'
     when problem in ('address_required', 'zip_not_in_state') then 'place'
-    when problem in ('not_offered_here', 'pricing_not_allowed', 'bad_answer') then 'service' else 'account' end
+    when problem in ('not_offered_here', 'pricing_not_allowed', 'bad_answer') then 'service'
+    when problem in ('terms_required', 'adult_required', 'name_required', 'phone_required') then 'terms' when problem = 'account_closed' then 'account' else 'other' end
 $$;
 
 -- The days a repeating plan falls on.
@@ -460,8 +536,8 @@ declare
   visit bigint;
   job uuid;
 begin
-  select * into p from public.plans x where x.id = plan for update;
-  if p.id is null or p.state <> 'on' then return; end if;
+  update public.plans x set ran_at = case when x.kind = 'repeat' then now() else x.ran_at end where x.id = plan and x.state = 'on' returning * into p;
+  if p.id is null then return; end if;
   if p.kind = 'weather' then
     insert into private.weather_places (zip) values (p.zip) on conflict do nothing;
     perform private.wake('weather');
@@ -491,19 +567,22 @@ begin
   end loop;
 end $$;
 
-create function private.run_plans() returns void
+-- A batch at a time, so no lock is held for long. Each plan is looked at every half hour.
+create function private.run_plans(every interval default '30 minutes') returns void
 language plpgsql security definer set search_path = '' as $$
 declare one uuid;
 begin
-  for one in select p.id from public.plans p where p.state = 'on' and p.kind = 'repeat' order by p.id loop
+  for one in select p.id from public.plans p where p.state = 'on' and p.kind = 'repeat' and (p.ran_at is null or p.ran_at <= now() - every)
+    order by p.ran_at nulls first limit 200 for update skip locked loop
     begin
       perform private.run_plan(one);
     exception when others then
+      update public.plans p set ran_at = now() where p.id = one;
       raise warning 'plan % did not run: %', one, sqlerrm;
     end;
   end loop;
 end $$;
-select cron.schedule('run-plans', '7,37 * * * *', 'select private.run_plans()');
+select cron.schedule('run-plans', '* * * * *', 'select private.run_plans()');
 
 -- Leaves out a day that is not booked yet. A booked one is cancelled like any job.
 create function public.skip_visit(plan uuid, day date) returns void
@@ -579,6 +658,13 @@ create table private.weather_hours (
 );
 alter table private.weather_hours enable row level security;
 
+-- True while a plan there may start a visit, or a visit it made may still change.
+create function private.weather_wanted(in_zip text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.plans p where p.zip = in_zip and p.kind = 'weather' and (p.state = 'on' or exists (
+    select 1 from public.plan_visits v join public.jobs j on j.id = v.job_id where v.plan_id = p.id and v.state = 'made' and j.state in ('held', 'open', 'booked'))))
+$$;
+
 create function public.claim_weather(sender_key text) returns table (zip text, lat double precision, lon double precision, grid text)
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -588,7 +674,7 @@ begin
     update private.weather_places w set tries = w.tries + 1, next_at = now() + interval '5 minutes' * least((w.tries + 1) ^ 2, 12),
       grid = case when w.grid_at > now() - interval '7 days' then w.grid end
     where w.zip in (select x.zip from private.weather_places x where x.next_at <= now()
-      and exists (select 1 from public.plans p where p.zip = x.zip and p.kind = 'weather' and p.state = 'on') order by x.next_at limit 40 for update skip locked)
+      and private.weather_wanted(x.zip) order by x.next_at limit 40 for update skip locked)
     returning w.zip, w.grid)
   select due.zip::text, round(extensions.st_y(z.point::extensions.geometry)::numeric, 4)::double precision, round(extensions.st_x(z.point::extensions.geometry)::numeric, 4)::double precision, due.grid
   from due, lateral private.zip_place(due.zip) z;
@@ -597,24 +683,45 @@ end $$;
 -- hours: [{"weather", "hour", "value"}]
 create function public.note_weather(zip text, grid text, issued timestamptz, hours jsonb, problem text default null) returns void
 language plpgsql security definer set search_path = '' as $$
-declare one uuid;
 begin
   if problem is not null then
     update private.weather_places w set problem = left(note_weather.problem, 200) where w.zip = note_weather.zip;
     return;
   end if;
   update private.weather_places w set grid = note_weather.grid, grid_at = case when w.grid is distinct from note_weather.grid then now() else coalesce(w.grid_at, now()) end,
-    checked_at = now(), issued_at = issued, tries = 0, next_at = now() + interval '55 minutes', problem = null where w.zip = note_weather.zip;
+    checked_at = clock_timestamp(), issued_at = issued, tries = 0, next_at = now() + interval '55 minutes', problem = null where w.zip = note_weather.zip;
+  -- What was said about hours to come is replaced whole: rain that became snow is not rain anymore.
+  delete from private.weather_hours h where h.zip = note_weather.zip and h.hour >= date_trunc('hour', now());
   insert into private.weather_hours (zip, weather, hour, value)
   select note_weather.zip, h ->> 'weather', (h ->> 'hour')::timestamptz, (h ->> 'value')::numeric from jsonb_array_elements(hours) h
   on conflict on constraint weather_hours_pkey do update set value = excluded.value;
-  for one in select p.id from public.plans p where p.zip = note_weather.zip and p.kind = 'weather' and p.state = 'on' loop
+end $$;
+
+-- Looks at a few plans whose forecast is newer than their last look. Returns how many, so the caller knows when to stop.
+create function public.watch_storms(sender_key text) returns int
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform private.check_caller(sender_key);
+  return private.watch_storms(20);
+end $$;
+create function private.watch_storms(most int) returns int
+language plpgsql security definer set search_path = '' as $$
+declare
+  one uuid;
+  n int := 0;
+begin
+  for one in select p.id from public.plans p join private.weather_places w on w.zip = p.zip
+    where p.kind = 'weather' and w.checked_at > coalesce(p.ran_at, '-infinity') and private.weather_wanted(p.zip)
+    order by p.ran_at nulls first limit most for update of p skip locked loop
+    n := n + 1;
     begin
       perform private.watch_storm(one);
     exception when others then
       raise warning 'weather plan % did not run: %', one, sqlerrm;
     end;
+    update public.plans p set ran_at = clock_timestamp() where p.id = one;
   end loop;
+  return n;
 end $$;
 
 -- Groups the hours that count into stretches. Snow and rain add up. Wind and cold are the worst hour.
@@ -637,6 +744,17 @@ language sql immutable set search_path = '' as $$
     when 'wind' then ' mph wind' else '°F' end
 $$;
 
+-- Someone already on the way still does the job.
+create function private.call_off(visit bigint, total numeric) returns void
+language plpgsql security definer set search_path = '' as $$
+declare j public.jobs;
+begin
+  select x.* into j from public.jobs x join public.plan_visits v on v.job_id = x.id where v.id = visit for update of x;
+  if j.id is null or j.state not in ('held', 'open', 'booked') then return; end if;
+  perform private.move_job(j.id, case j.state when 'open' then 'withdraw' when 'held' then 'reject_hold' else 'cancel_booked' end, 'system', null, 'weather');
+  update public.plan_visits v set state = 'called_off', estimate = total where v.id = visit;
+end $$;
+
 -- Starts, moves, or calls off a visit as the forecast changes.
 create function private.watch_storm(plan uuid) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -652,31 +770,38 @@ declare
   job uuid;
   cold boolean;
   enough boolean;
+  other record;
 begin
   select * into p from public.plans x where x.id = plan for update;
-  if p.id is null or p.state <> 'on' or p.kind <> 'weather' then return; end if;
+  if p.id is null or p.kind <> 'weather' then return; end if;
   -- An old forecast starts nothing and calls nothing off.
   if not exists (select 1 from private.weather_places w where w.zip = p.zip and w.issued_at > now() - make_interval(hours => private.setting_int('weather_stale_hours'))) then return; end if;
   cold := p.weather = 'freeze';
   gap := make_interval(hours => private.setting_int('storm_gap_hours'));
 
-  -- Visits already made whose storm has melted away.
-  for v in select * from public.plan_visits x where x.plan_id = plan and x.state = 'made' and upper(x.storm) > now() - interval '1 day' for update loop
+  -- Visits already made follow the storm, also when the plan has since been paused or ended.
+  for v in select * from public.plan_visits x where x.plan_id = plan and x.state = 'made' and upper(x.storm) > now() - interval '1 day' order by lower(x.storm) for update loop
+    -- Called off a moment ago, when two storms became one.
+    continue when not exists (select 1 from public.plan_visits x where x.id = v.id and x.state = 'made');
     select x.* into s from private.storms(p.zip, p.weather, p.amount) x where x.storm && tstzrange(lower(v.storm) - gap, upper(v.storm) + gap)
       order by case when cold then x.total else -x.total end limit 1;
     enough := s.total is not null and case when cold then s.total <= p.amount + 2 else s.total * 100 >= p.amount * private.setting_int('storm_off_percent') end;
     select * into j from public.jobs x where x.id = v.job_id for update;
     if not enough then
-      -- Someone already on the way still does the job.
-      continue when j.id is null or j.state not in ('held', 'open', 'booked');
-      perform private.move_job(j.id, case j.state when 'open' then 'withdraw' when 'held' then 'reject_hold' else 'cancel_booked' end, 'system', null, 'weather');
-      update public.plan_visits x set state = 'called_off', estimate = coalesce(s.total, 0) where x.id = v.id;
+      perform private.call_off(v.id, coalesce(s.total, 0));
       continue;
     end if;
+    -- Two storms have become one, and one storm is one visit. The one that has begun stays, or else the first.
+    for other in select x.id, y.state as job_state from public.plan_visits x left join public.jobs y on y.id = x.job_id
+      where x.plan_id = plan and x.id <> v.id and x.state = 'made' and x.storm && range_merge(v.storm, s.storm) loop
+      if other.job_state in ('held', 'open', 'booked') then perform private.call_off(other.id, s.total);
+      elsif j.state in ('held', 'open', 'booked') then perform private.call_off(v.id, s.total); end if;
+    end loop;
+    continue when not exists (select 1 from public.plan_visits x where x.id = v.id and x.state = 'made');
     begin
       update public.plan_visits x set storm = range_merge(x.storm, s.storm), estimate = s.total where x.id = v.id;
     exception when exclusion_violation then
-      null; -- It has grown into the next one. Both stand.
+      null; -- It reached one that was skipped or done.
     end;
     -- It goes on longer than expected, so the work starts later.
     if not cold and j.state in ('open', 'booked') and upper(s.storm) >= coalesce(j.starts_at, j.earliest) + interval '1 hour' then
@@ -698,6 +823,7 @@ begin
     end if;
   end loop;
 
+  if p.state <> 'on' then return; end if;
   for s in select * from private.storms(p.zip, p.weather, p.amount) loop
     continue when case when cold then s.total > p.amount else s.total < p.amount end;
     if cold then
@@ -736,13 +862,13 @@ begin
 end $$;
 
 select cron.schedule('watch-weather', '*/10 * * * *', $$
-  select private.wake('weather') where exists (select 1 from private.weather_places w where w.next_at <= now()
-    and exists (select 1 from public.plans p where p.zip = w.zip and p.kind = 'weather' and p.state = 'on'))
+  select private.wake('weather') where exists (select 1 from private.weather_places w where w.next_at <= now() and private.weather_wanted(w.zip))
+    or exists (select 1 from public.plans p join private.weather_places w on w.zip = p.zip where p.kind = 'weather' and p.state = 'on' and w.checked_at > coalesce(p.ran_at, '-infinity'))
 $$);
 create function private.sweep_weather() returns void
 language sql security definer set search_path = '' as $$
   delete from private.weather_hours where hour < now() - interval '7 days';
-  delete from private.weather_places w where not exists (select 1 from public.plans p where p.zip = w.zip and p.kind = 'weather' and p.state in ('on', 'paused', 'asked'));
+  delete from private.weather_places w where not exists (select 1 from public.plans p where p.zip = w.zip and p.kind = 'weather' and p.state <> 'ended') and not private.weather_wanted(w.zip);
   insert into private.concerns (kind, detail)
   select 'weather_down', 'No fresh forecast for ' || count(*) || ' ZIP codes. Weather plans there are not starting visits.' from private.weather_places w
   where coalesce(w.checked_at, w.next_at) < now() - interval '6 hours' and exists (select 1 from public.plans p where p.zip = w.zip and p.kind = 'weather' and p.state = 'on')
@@ -765,4 +891,4 @@ $$;
 
 grant execute on function public.make_plan, public.answer_plan, public.ask_for_plan, public.leave_plan, public.pause_plan, public.resume_plan, public.end_plan,
   public.skip_visit, public.unskip_visit, public.next_visits, public.work_plans to authenticated;
-grant execute on function public.claim_weather, public.note_weather to service_role;
+grant execute on function public.claim_weather, public.note_weather, public.watch_storms to service_role;

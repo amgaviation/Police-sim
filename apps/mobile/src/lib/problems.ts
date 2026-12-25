@@ -105,6 +105,7 @@ const refusals: Record<string, string> = {
   place_in_plan: 'A repeating job uses this place. End that first, or change the address instead.',
   bad_weather: 'Check the weather part. That amount doesn’t fit this kind of job.',
   bad_plan: 'Check the days and times. Something doesn’t fit.',
+  they_said_no: 'They already said no to this. Ask someone else.',
   plan_gone: 'This isn’t open to you anymore.',
   bad_code: 'That code doesn’t work. Check it with whoever sent it.',
   code_too_late: 'Codes only work in your first two weeks, before your first finished job.',

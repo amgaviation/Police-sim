@@ -855,6 +855,7 @@ export type Database = {
       };
       notices: {
         Row: {
+          about: string | null;
           at: string;
           body: string;
           id: number;
@@ -865,6 +866,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          about?: string | null;
           at?: string;
           body: string;
           id?: never;
@@ -874,6 +876,7 @@ export type Database = {
           user_id: string;
         };
         Update: {
+          about?: string | null;
           at?: string;
           body?: string;
           id?: never;
@@ -1173,6 +1176,7 @@ export type Database = {
           paused_for: string | null;
           price_cents: number;
           pricing: string;
+          ran_at: string | null;
           sent_hash: string;
           service_id: string;
           state: string;
@@ -1211,6 +1215,7 @@ export type Database = {
           paused_for?: string | null;
           price_cents: number;
           pricing: string;
+          ran_at?: string | null;
           sent_hash: string;
           service_id: string;
           state: string;
@@ -1248,6 +1253,7 @@ export type Database = {
           paused_for?: string | null;
           price_cents?: number;
           pricing?: string;
+          ran_at?: string | null;
           sent_hash?: string;
           service_id?: string;
           state?: string;
@@ -1932,7 +1938,6 @@ export type Database = {
       };
       decline_offer: { Args: { offer: string }; Returns: undefined };
       dispute_job: { Args: { job: string; note: string }; Returns: undefined };
-      drop_push_token: { Args: { push_token: string }; Returns: undefined };
       drop_tip: { Args: { payment: string }; Returns: undefined };
       end_plan: { Args: { plan: string }; Returns: undefined };
       event_done: { Args: { event: string; kind: string }; Returns: undefined };
@@ -2419,6 +2424,7 @@ export type Database = {
       tip_job: { Args: { cents: number; job: string; new_id: string }; Returns: undefined };
       unskip_visit: { Args: { day: string; plan: string }; Returns: undefined };
       use_invite: { Args: { code: string }; Returns: string };
+      watch_storms: { Args: { sender_key: string }; Returns: number };
       where_is: {
         Args: { job: string };
         Returns: {

@@ -788,7 +788,7 @@ begin
   values (new_id, job, me, price, job_hours, start, minutes, stages, trim(coalesce(message, '')));
   perform private.open_thread(job, me, j.customer_id);
   perform private.ping(j.customer_id, 'offer', job);
-  perform private.notify(j.customer_id, 'jobs', j.title, private.first_name(me) || ' offered to do it for ' || private.dollars(price) || '.', '/job/' || job,
+  perform private.notify(j.customer_id, 'jobs', private.job_name(j), private.first_name(me) || ' offered to do it for ' || private.dollars(price) || '.', '/job/' || job,
     'offer:' || job, email => (select count(*) from public.offers o where o.job_id = job) = 1);
 end $$;
 
@@ -984,7 +984,7 @@ create function private.drop_worker(j public.jobs, actor text, me uuid, reason t
 language plpgsql security definer set search_path = '' as $$
 begin
   -- Someone booked by name is not swapped for a stranger, unless the customer's plan says others may step in.
-  if j.latest < now() or (j.booked_by = 'direct' and not coalesce((select p.backup from public.plans p where p.id = j.plan_id), false)) then
+  if j.latest < now() or (j.booked_by = 'direct' and not coalesce((select p.backup from public.plans p where p.id = j.plan_id and p.state = 'on'), false)) then
     perform private.move_job(j.id, 'cancel_' || j.state, actor, me, reason, note);
   else
     perform private.move_job(j.id, 'reopen_' || j.state, actor, me, reason, note);
@@ -1047,6 +1047,8 @@ declare
   planned uuid;
 begin
   if me is null then raise exception 'sign_in_required' using errcode = '42501'; end if;
+  -- Plans first, as when a plan books: two callers then never wait on each other.
+  perform private.part_plans(me, member);
   perform private.lock_pair(me, member);
   insert into public.blocks (blocker_id, blocked_id) values (me, member) on conflict do nothing;
   for planned in select j.id from public.jobs j where j.state in ('booked', 'en_route')
@@ -1057,7 +1059,6 @@ begin
     and ((j.customer_id = me and o.worker_id = member) or (j.customer_id = member and o.worker_id = me));
   delete from public.job_invites i using public.jobs j where j.id = i.job_id and j.state in ('draft', 'held', 'open')
     and ((j.customer_id = me and i.worker_id = member) or (j.customer_id = member and i.worker_id = me));
-  perform private.part_plans(me, member);
 end $$;
 
 -- The exact address, for the booked worker, from booking until shortly after the job ends.
@@ -1123,7 +1124,7 @@ begin
   perform private.ping(t.worker_id, 'message', job);
   -- The words stay in the app. A lock screen is read by whoever is near it.
   perform private.notify(case when me = t.customer_id then t.worker_id else t.customer_id end, 'messages', private.first_name(me) || ' sent you a message',
-    'About ' || j.title, '/chat/' || job || '/' || worker, 'chat:' || job || ':' || worker, kept => false);
+    'About ' || lower(left(private.job_name(j), 1)) || substr(private.job_name(j), 2), '/chat/' || job || '/' || worker, 'chat:' || job || ':' || worker, kept => false);
   return 'sent';
 end $$;
 
@@ -1158,7 +1159,7 @@ begin
   end if;
   if (select count(*) from public.reviews r where r.job_id = job) = 2 then
     update public.reviews r set shown_at = now() where r.job_id = job and r.shown_at is null;
-    perform private.notify(who, 'jobs', j.title, 'Both reviews are in. See what they said.', '/job/' || job) from unnest(array[j.customer_id, j.worker_id]) who where who <> me;
+    perform private.notify(who, 'jobs', private.job_name(j), 'Both reviews are in. See what they said.', '/job/' || job) from unnest(array[j.customer_id, j.worker_id]) who where who <> me;
   end if;
   perform private.ping(case when me = j.customer_id then j.worker_id else j.customer_id end, 'review', job);
 exception when unique_violation then

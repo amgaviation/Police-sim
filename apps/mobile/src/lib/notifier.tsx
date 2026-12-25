@@ -40,7 +40,7 @@ export function Notifier() {
   }, [tapped, router]);
   useEffect(() => {
     // Apple and Google give a phone a new token now and then.
-    const watch = Notifications.addPushTokenListener(() => void registerPhone());
+    const watch = Notifications.addPushTokenListener((token) => void registerPhone(token));
     return () => watch.remove();
   }, []);
   return null;

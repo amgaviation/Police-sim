@@ -173,7 +173,8 @@ export function NoticesScreen() {
           <SkeletonRows count={3} label="Loading your choices" />
         )}
         <Text kind="detail" color="muted">
-          Codes, receipts, and safety notices always reach you.
+          Turn one off and it still shows in your inbox, and the important things come by email.
+          Codes and safety notices always reach you.
         </Text>
       </Section>
     </Page>

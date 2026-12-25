@@ -145,7 +145,7 @@ begin
   -- Two people cannot invite each other.
   if exists (select 1 from private.referrals r where r.friend_id = host and r.by_id = me) then perform private.fail('bad_code'); end if;
   insert into private.referrals (friend_id, by_id, promised_cents) values (me, host, private.setting_int('referral_reward_cents'));
-  perform private.notify(host, 'jobs', private.first_name(me) || ' joined', 'They used your invite.', '/invite');
+  perform private.notify(host, 'jobs', private.first_name(me) || ' joined', 'They used your invite.', '/invite', about => me);
   return private.first_name(host);
 end $$;
 
@@ -160,6 +160,13 @@ language sql stable security definer set search_path = '' as $$
   order by p.paid_at desc limit 1
 $$;
 
+-- Scrambled marks of cards that already earned a reward, so leaving and joining again earns nothing. Swept like the marks of people we suspended.
+create table private.rewarded_cards (
+  key text primary key,
+  at timestamptz not null default now()
+);
+alter table private.rewarded_cards enable row level security;
+
 create function private.settle_referrals() returns void
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -171,23 +178,30 @@ declare
 begin
   for r in select * from private.referrals x where x.state = 'joined' and private.settled_payment(x.friend_id, 0) is not null limit 200 for update skip locked loop
     -- One reward for each real person: a card seen on any other account earns nothing.
+    begin
     if exists (select 1 from public.cards a join public.cards b on b.fingerprint = a.fingerprint and b.user_id <> a.user_id where a.user_id = r.friend_id)
+      or exists (select 1 from public.cards a join private.rewarded_cards c on c.key = private.scrambled(a.fingerprint) where a.user_id = r.friend_id)
       or exists (select 1 from public.jobs j where j.state = 'completed' and j.customer_id = r.friend_id and j.worker_id = r.by_id
         and not exists (select 1 from public.jobs o where o.customer_id = r.friend_id and o.state = 'completed' and o.worker_id <> r.by_id)) then
       update private.referrals x set state = 'refused' where x.friend_id = r.friend_id;
       continue;
     end if;
     update private.referrals x set state = 'earned' where x.friend_id = r.friend_id;
+    insert into private.rewarded_cards (key) select private.scrambled(c.fingerprint) from public.cards c where c.user_id = r.friend_id on conflict do nothing;
     continue when r.promised_cents = 0;
     insert into public.rewards (member_id, friend_id, cents) values (r.friend_id, r.friend_id, r.promised_cents);
     if (select count(*) from public.rewards x where x.member_id = r.by_id and x.friend_id <> x.member_id and x.earned_at > now() - interval '1 year') < private.setting_int('referral_most') then
       insert into public.rewards (member_id, friend_id, cents) values (r.by_id, r.friend_id, r.promised_cents);
       perform private.notify(r.by_id, 'jobs', 'You earned ' || private.dollars(r.promised_cents), 'Someone you invited finished their first job. It goes back to your card after your next paid job.', '/invite');
     end if;
+    exception when others then
+      raise warning 'referral of % was not settled: %', r.friend_id, sqlerrm;
+    end;
   end loop;
   -- A reward goes back to the card a job was paid with. Our share pays for it, and the worker's never changes.
-  for w in select * from public.rewards x where x.sent_at is null order by x.earned_at limit 200 for update skip locked loop
-    continue when not exists (select 1 from public.accounts a where a.user_id = w.member_id and a.status = 'active');
+  for w in select * from public.rewards x where x.sent_at is null and exists (select 1 from public.accounts a where a.user_id = x.member_id and a.status = 'active')
+    and private.settled_payment(x.member_id, x.cents) is not null order by x.earned_at limit 200 for update skip locked loop
+    begin
     payment := private.settled_payment(w.member_id, w.cents);
     continue when payment is null;
     select * into p from public.payments x where x.id = payment for update;
@@ -197,7 +211,11 @@ begin
     insert into private.money_ops (kind, refund_id, cents, ref) values ('refund', back, w.cents, p.charge_ref);
     update public.rewards x set sent_at = now(), refund_id = back where x.id = w.id;
     perform private.notify(w.member_id, 'jobs', private.dollars(w.cents) || ' is on its way back', 'Your invite reward is going to the card you paid with.', '/invite');
+    exception when others then
+      raise warning 'reward % was not sent: %', w.id, sqlerrm;
+    end;
   end loop;
+  delete from private.rewarded_cards where at < now() - make_interval(days => private.setting_int('ban_memory_days'));
 end $$;
 select cron.schedule('settle-referrals', '29 * * * *', 'select private.settle_referrals()');
 
@@ -208,6 +226,9 @@ create table private.spots (
   job_id uuid primary key references public.jobs on delete cascade,
   worker_id uuid not null references auth.users on delete cascade,
   point extensions.geography(point, 4326) not null,
+  -- Where they set out from is often their home. The customer sees a pin only once they are well away from it.
+  set_out extensions.geography(point, 4326) not null,
+  away boolean not null default false,
   at timestamptz not null default now()
 );
 create index on private.spots (worker_id);
@@ -251,8 +272,9 @@ begin
   if j.id is null or j.state <> 'en_route' then return false; end if;
   if lat not between 15 and 72 or lon not between -180 and -60 then perform private.fail('bad_place'); end if;
   if not private.within_limit('spot:' || auth.uid(), 900, '1 hour') then return true; end if;
-  insert into private.spots (job_id, worker_id, point) values (job, j.worker_id, extensions.st_setsrid(extensions.st_makepoint(lon, lat), 4326))
-  on conflict (job_id) do update set point = excluded.point, worker_id = excluded.worker_id, at = now();
+  insert into private.spots as s (job_id, worker_id, point, set_out)
+  select job, j.worker_id, here, here from (select extensions.st_setsrid(extensions.st_makepoint(lon, lat), 4326)::extensions.geography as here) x
+  on conflict (job_id) do update set point = excluded.point, at = now(), away = s.away or extensions.st_distance(s.set_out, excluded.point) > 1200;
   perform private.ping(j.customer_id, 'spot', job);
   return true;
 end $$;
@@ -265,10 +287,10 @@ $$;
 create function public.where_is(job uuid) returns table (lat double precision, lon double precision, at timestamptz, door_lat double precision, door_lon double precision,
   miles numeric, minutes int)
 language sql stable security definer set search_path = '' as $$
-  select extensions.st_y(s.point::extensions.geometry), extensions.st_x(s.point::extensions.geometry), s.at,
+  select case when s.away then extensions.st_y(s.point::extensions.geometry) end, case when s.away then extensions.st_x(s.point::extensions.geometry) end, s.at,
     extensions.st_y(a.door::extensions.geometry), extensions.st_x(a.door::extensions.geometry), round(d.miles, 1),
     -- Roads are longer than a straight line, and short trips are slower.
-    greatest(1, ceil(d.miles * 1.3 / case when d.miles < 3 then 20 when d.miles < 15 then 30 else 50 end * 60))::int
+    case when d.miles is not null then greatest(1, ceil(d.miles * 1.3 / case when d.miles < 3 then 20 when d.miles < 15 then 30 else 50 end * 60))::int end
   from public.jobs j
   join private.spots s on s.job_id = j.id
   join public.job_addresses a on a.job_id = j.id

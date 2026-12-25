@@ -7,6 +7,7 @@ import Phone from 'lucide-react-native/icons/phone';
 import UserX from 'lucide-react-native/icons/user-x';
 import { useState } from 'react';
 import { View } from 'react-native';
+import { stopSharing } from '@/lib/arrive';
 import { ask } from '@/lib/ask';
 import { useAct } from '@/lib/act';
 import { backend } from '@/lib/backend';
@@ -92,6 +93,7 @@ export function AccountScreen() {
             label="Sign out on every device"
             onPress={() =>
               void act('out', async () => {
+                await stopSharing().catch(() => undefined);
                 const { error } = await backend.auth.signOut({ scope: 'global' });
                 if (error) throw error;
                 router.dismissTo('/you');

@@ -38,7 +38,9 @@ create table private.outbox (
   problem text,
   -- For a notification: where a tap goes, and which earlier one it replaces.
   link text,
-  replaces text
+  replaces text,
+  -- Worth an email if the phone turns out to be gone.
+  matters boolean not null default false
 );
 create index on private.outbox (next_try_at) where sent_at is null;
 alter table private.outbox enable row level security;

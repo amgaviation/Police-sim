@@ -49,7 +49,8 @@ grant execute on function pg_temp.told, pg_temp.pushed to public;
 
 create function pg_temp.sky(inches numeric, starts interval, hours int, issued interval default '1 hour') returns void language sql security definer as $$
   select public.note_weather('48220', 'grid', now() - issued, (select jsonb_agg(jsonb_build_object('weather', 'snow', 'hour', date_trunc('hour', now()) + starts + make_interval(hours => h), 'value', round(inches / hours, 3)))
-    from generate_series(0, hours - 1) h))
+    from generate_series(0, hours - 1) h));
+  select private.watch_storms(1000);
 $$;
 delete from private.weather_places;
 
@@ -75,6 +76,16 @@ select pg_temp.as_server();
 select is(pg_temp.pushed('b'), 1, 'someone close by hears about it');
 select is(pg_temp.pushed('c'), 0, 'someone who turned that off does not');
 select ok(not exists (select 1 from private.outbox where subject || body ~ 'Test St|1234|48220'), 'and it says nothing about where');
+update settings set value = '0' where key = 'quiet_from';
+select pg_temp.as_user('a');
+select post_job(pg_temp.n(110), 't-plow', '', '', '{}', pg_temp.n(1), '', now() + interval '1 day', now() + interval '30 hours', 'fixed', 4000, null);
+select post_job(pg_temp.n(111), null, 'Clean my kitchen at 12 Oak Street', 'All of it please', '{}', pg_temp.n(1), '', now() + interval '1 day', now() + interval '30 hours', 'fixed', 4000, null);
+select pg_temp.as_server();
+select is(pg_temp.pushed('b'), 1, 'nobody is woken at night for a job that can wait');
+update settings set value = '24' where key = 'quiet_from';
+select private.morning_alerts();
+select is(pg_temp.pushed('b'), 2, 'they hear in the morning');
+select is(private.job_name(j), 'Your job', 'a title someone typed never goes on a lock screen') from jobs j where id = pg_temp.n(111);
 select pg_temp.as_user('b');
 select is((select asap from nearby_jobs() where id = pg_temp.n(100)), true, 'the feed marks it');
 select make_offer(pg_temp.n(101), pg_temp.n(100), 4000, null, now() + interval '20 minutes', 60, 'On it');
@@ -104,6 +115,13 @@ update private.push_tickets set at = now() - interval '20 minutes';
 select is((select t from claim_receipts((select decrypted_secret from vault.decrypted_secrets where name = 'sender_key')) t), 'ticket-1', 'what became of it is asked later');
 select finish_receipts('{}', '{ticket-1}');
 select is((select count(*)::int from private.push_tokens where token = 'token-of-b-phone'), 0, 'and a phone without the app is forgotten');
+select pg_temp.as_user('b');
+select save_push_token('token-of-b-phone', 'ios');
+select pg_temp.as_server();
+delete from private.outbox;
+select private.notify(pg_temp.id('b'), 'jobs', 'Test', 'Booked', '/you', email => true);
+select note_push((select id from private.outbox), gone => true);
+select is((select body from private.outbox where channel = 'email'), 'Booked' || E'\n\nOpen the app to see it.', 'what a dead phone missed goes by email');
 select throws_ok($$ select * from claim_receipts('x') $$, '42501', 'wrong_sender_key', 'only the database asks');
 
 -- Watching someone arrive --------------------------------------------------------------------------
@@ -125,9 +143,20 @@ select note_door(pg_temp.n(100), 25.7, -80.2);
 select is((select door from job_addresses where job_id = pg_temp.n(100)), null, 'a street in another town is not believed');
 select note_door(pg_temp.n(100), 42.46, -83.13);
 select pg_temp.as_user('a');
-select results_eq($$ select lat, miles, minutes from where_is(pg_temp.n(100)) $$, $$ values (42.4::double precision, 4.4, 12) $$, 'the customer sees how far they are');
+select results_eq($$ select lat, miles, minutes from where_is(pg_temp.n(100)) $$, $$ values (null::double precision, 4.4, 12) $$, 'the customer sees how far they are, but not where they set out from');
+select pg_temp.as_user('b');
+select share_spot(pg_temp.n(100), 42.42, -83.1);
+select pg_temp.as_user('a');
+select is((select lat from where_is(pg_temp.n(100))), 42.42::double precision, 'the pin shows once they are away from there');
+select pg_temp.as_server();
+update job_addresses set door = null where job_id = pg_temp.n(100);
+select pg_temp.as_user('a');
+select results_eq($$ select miles, minutes from where_is(pg_temp.n(100)) $$, $$ values (null::numeric, null::int) $$, 'without a door nobody is one minute away');
+select pg_temp.as_server();
+select note_door(pg_temp.n(100), 42.46, -83.13);
 select pg_temp.as_user('b');
 select is_empty($$ select * from where_is(pg_temp.n(100)) $$, 'the worker''s own view has no map');
+select share_spot(pg_temp.n(100), 42.40, -83.1);
 select start_job(pg_temp.n(100));
 select pg_temp.as_server();
 select is_empty($$ select 1 from private.spots $$, 'where they were is gone once they start');
@@ -184,7 +213,7 @@ select results_eq($$ select state, booked_by, worker_id from jobs where plan_id 
 select ok(pg_temp.told('a') like 'Ben is booked for %', 'and the customer hears when');
 select pg_temp.as_server();
 select is((select count(*)::int from payments p join jobs j on j.id = p.job_id where j.plan_id = pg_temp.n(210) and p.kind = 'work'), 1, 'each visit has its own payment');
-select private.run_plans();
+select private.run_plans('0 seconds');
 select is((select count(*)::int from jobs where plan_id = pg_temp.n(210)), 1, 'running it again books nothing twice');
 update settings set value = '5000' where key = 'late_cancel_fee_bps';
 update jobs set starts_at = now() + interval '3 hours', ends_at = now() + interval '4 hours', earliest = now() + interval '3 hours', latest = now() + interval '4 hours' where plan_id = pg_temp.n(210);
@@ -219,13 +248,49 @@ select resume_plan(pg_temp.n(220), 4000, true);
 select is((select state from plans where id = pg_temp.n(220)), 'on', 'or everyone');
 select end_plan(pg_temp.n(220)), end_plan(pg_temp.n(230));
 
+-- Pausing, saying no, and moving
+select pg_temp.plan(250);
+select pause_plan(pg_temp.n(250));
+select is((select state from jobs where plan_id = pg_temp.n(250)), 'cancelled', 'pausing takes down what nobody took');
+select resume_plan(pg_temp.n(250), 4000);
+select is((select count(*)::int from jobs where plan_id = pg_temp.n(250) and state = 'open'), 1, 'and starting again brings the same day back');
+select ask_for_plan(pg_temp.n(250), pg_temp.id('c'));
+select pg_temp.as_user('c');
+select answer_plan(pg_temp.n(250), false);
+select pg_temp.as_user('a');
+select throws_ok($$ select ask_for_plan(pg_temp.n(250), pg_temp.id('c')) $$, 'P0001', 'they_said_no', 'a no is a no');
+select ask_for_plan(pg_temp.n(250), pg_temp.id('b'));
+select pg_temp.as_user('b');
+select answer_plan(pg_temp.n(250), true, 4000);
+select pg_temp.as_server();
+delete from private.plan_nos;
+select pg_temp.as_user('a');
+select ask_for_plan(pg_temp.n(250), pg_temp.id('c'));
+select block_member(pg_temp.id('c'));
+select results_eq($$ select state, worker_id, asked_id from plans where id = pg_temp.n(250) $$, $$ values ('on', pg_temp.id('b'), null::uuid) $$, 'blocking someone who was only asked leaves the regular person');
+delete from blocks;
+update addresses set city = 'Marquette', zip = '49855' where id = pg_temp.n(1);
+select results_eq($$ select state, paused_for, worker_id, zip::text from plans where id = pg_temp.n(250) $$, $$ values ('paused', 'declined', null::uuid, '49855') $$, 'nobody is held to a place they never saw');
+select ok(pg_temp.told('b') like 'Ana moved out of your area%', 'and they hear why');
+update addresses set city = 'Ferndale', zip = '48220' where id = pg_temp.n(1);
+select end_plan(pg_temp.n(250));
+select pg_temp.plan(260);
+select ask_for_plan(pg_temp.n(260), pg_temp.id('b'));
+select pg_temp.as_user('b');
+select answer_plan(pg_temp.n(260), true, 4000);
+select pg_temp.as_user('a');
+update addresses set zip = '48067', city = 'Royal Oak' where id = pg_temp.n(1);
+select results_eq($$ select state, worker_id, asked_id from plans where id = pg_temp.n(260) $$, $$ values ('asked', null::uuid, pg_temp.id('b')) $$, 'a move close by asks them again');
+update addresses set city = 'Ferndale', zip = '48220' where id = pg_temp.n(1);
+select end_plan(pg_temp.n(260));
+
 -- Stopping by itself
 select pg_temp.plan(240);
 select pg_temp.as_server();
 delete from jobs where plan_id = pg_temp.n(240);
 delete from plan_visits where plan_id = pg_temp.n(240);
 update settings set value = '200' where key = 'customer_fee_cents';
-select private.run_plans();
+select private.run_plans('0 seconds');
 select is((select paused_for from plans where id = pg_temp.n(240)), 'price', 'a new fee needs a new yes');
 select pg_temp.as_user('a');
 select throws_ok($$ select resume_plan(pg_temp.n(240), 4000) $$, 'P0001', 'price_changed', 'at the new total');
@@ -237,9 +302,15 @@ update plans set fee_cents = 0;
 update jobs set state = 'cancelled' where plan_id = pg_temp.n(240);
 delete from plan_visits where plan_id = pg_temp.n(240);
 update cards set removed_at = now() where user_id = pg_temp.id('a');
-select private.run_plans();
+select private.run_plans('0 seconds');
 select is((select paused_for from plans where id = pg_temp.n(240)), 'card', 'without a card nothing is booked');
 update cards set removed_at = null where user_id = pg_temp.id('a');
+update plans set state = 'on', paused_for = null where id = pg_temp.n(240);
+update accounts set terms_version = 'old' where user_id = pg_temp.id('a');
+select private.run_plans('0 seconds');
+select is((select paused_for from plans where id = pg_temp.n(240)), 'terms', 'new terms need a new yes');
+select ok(pg_temp.told('a') like 'This is paused. Our terms changed%', 'and the customer hears about it');
+update accounts set terms_version = private.setting_text('terms_version') where user_id = pg_temp.id('a');
 
 -- Weather ------------------------------------------------------------------------------------------
 select pg_temp.as_user('a');
@@ -275,6 +346,24 @@ select is((select state from jobs where plan_id = pg_temp.n(400)), 'cancelled', 
 select is((select state from plan_visits where plan_id = pg_temp.n(400)), 'called_off', 'and it does not count');
 select pg_temp.sky(4, '1 hour', 10);
 select is((select count(*)::int from jobs where plan_id = pg_temp.n(400) and state = 'booked'), 1, 'it can still come back');
+-- Paused in between
+update plans set state = 'paused', paused_for = 'customer' where id = pg_temp.n(400);
+delete from private.weather_hours;
+select pg_temp.sky(0.5, '1 hour', 10);
+select is((select count(*)::int from jobs where plan_id = pg_temp.n(400) and state = 'booked'), 0, 'a visit is called off even while the plan is paused');
+update plans set state = 'on', paused_for = null where id = pg_temp.n(400);
+select pg_temp.sky(4, '1 hour', 10);
+-- Two storms that become one
+delete from private.weather_hours;
+insert into jobs (id, customer_id, worker_id, service_id, title, state, tier, pricing, price_cents, earliest, latest, starts_at, ends_at, booked_by, city, in_state, zip, point, time_zone, sent_hash, plan_id)
+select pg_temp.n(401), customer_id, worker_id, service_id, title, 'booked', tier, pricing, price_cents, now(), now() + interval '6 hours', now() + interval '30 minutes', now() + interval '50 minutes', 'direct', city, in_state, zip, point, time_zone, 'y', plan_id
+from jobs where plan_id = pg_temp.n(400) and state = 'booked';
+insert into plan_visits (plan_id, storm, estimate, job_id, state) values (pg_temp.n(400), tstzrange(now() - interval '16 hours', now() - interval '10 hours'), 4, pg_temp.n(401), 'made');
+select pg_temp.sky(8, '-15 hours', 26);
+select is((select count(*)::int from jobs where plan_id = pg_temp.n(400) and state = 'booked'), 1, 'two storms that grow together are one visit');
+select public.note_weather('48220', 'grid', now(), jsonb_build_array(jsonb_build_object('weather', 'rain', 'hour', date_trunc('hour', now()) + interval '5 hours', 'value', 1)));
+select public.note_weather('48220', 'grid', now(), jsonb_build_array(jsonb_build_object('weather', 'snow', 'hour', date_trunc('hour', now()) + interval '5 hours', 'value', 4)));
+select is_empty($$ select 1 from private.weather_hours where weather = 'rain' and hour > now() $$, 'rain that became snow is not counted twice');
 update plans set monthly_limit = 1 where id = pg_temp.n(400);
 update plan_visits set storm = tstzrange(date_trunc('month', now() at time zone 'America/New_York') at time zone 'America/New_York', date_trunc('month', now() at time zone 'America/New_York') at time zone 'America/New_York' + interval '1 hour') where plan_id = pg_temp.n(400) and state = 'made';
 delete from private.weather_hours;
@@ -348,6 +437,7 @@ select private.settle_referrals();
 select is((select count(*)::int from rewards where sent_at is null), 0, 'the one who invited gets theirs after a paid job');
 select private.settle_referrals();
 select is((select count(*)::int from rewards), 2, 'and nobody earns twice');
+select is((select count(*)::int from private.rewarded_cards), 1, 'the card is remembered, scrambled');
 select pg_temp.as_user('d');
 select is((select count(*)::int from rewards), 1, 'rewards are private');
 select throws_ok($$ insert into rewards (member_id, friend_id, cents) values (pg_temp.id('d'), pg_temp.id('a'), 100000) $$, '42501', null, 'and not self-service');
@@ -355,6 +445,7 @@ select throws_ok($$ insert into rewards (member_id, friend_id, cents) values (pg
 -- Leaving -------------------------------------------------------------------------------------------
 select pg_temp.as_server();
 select private.erase_member(pg_temp.id('a'));
+select is_empty($$ select 1 from notices where title || body ~ 'Ana' $$, 'no notice names them anymore');
 select is_empty($$ select 1 from plans where customer_id = pg_temp.id('a') union all select 1 from favorites where user_id = pg_temp.id('a') union all select 1 from saved_things where user_id = pg_temp.id('a')
   union all select 1 from notices where user_id = pg_temp.id('a') union all select 1 from private.invite_codes where user_id = pg_temp.id('a') $$, 'an erased member leaves none of this behind');
 select * from finish();

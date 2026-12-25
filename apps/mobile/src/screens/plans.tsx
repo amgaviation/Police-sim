@@ -52,6 +52,16 @@ export function PlansScreen() {
       {problem && data ? <StaleNote /> : null}
       {data ? (
         <>
+          {plans.data ? null : plans.problem ? (
+            <ListRow
+              title="We can’t load your repeating jobs"
+              detail={`${plans.problem} Tap to try again`}
+              label="We can’t load your repeating jobs. Try again"
+              onPress={plans.again}
+            />
+          ) : (
+            <SkeletonRows count={1} label="Loading your repeating jobs" />
+          )}
           {(plans.data?.work ?? [])
             .filter((p) => !p.mine)
             .map((p) => (

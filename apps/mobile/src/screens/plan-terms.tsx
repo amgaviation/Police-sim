@@ -230,6 +230,7 @@ export function PlanPromise({
   terms,
   total,
   who,
+  firstCome,
   backup,
   zip,
   skipHours,
@@ -237,15 +238,21 @@ export function PlanPromise({
   terms: RepeatTerms | WeatherTerms;
   total: string;
   who: string | null;
+  /** Without a regular person: the first who says yes is booked, or the customer picks from offers. */
+  firstCome: boolean;
   backup: boolean;
   zip: string;
   skipHours: number;
 }) {
   const person = who ?? 'someone nearby';
+  const booked = who !== null || firstCome;
   const said = [
     terms.kind === 'repeat'
-      ? `Each visit is ${total}. Your card is charged after each one, never ahead for all of them.`
-      : `When the forecast for ${zip} reaches ${amountWords[terms.weather](terms.amount)}, we book ${person} without asking you first. Each visit is ${total}, at most ${count(terms.monthly_limit, 'time')} a month. We tell you every time, and for ${count(skipHours, 'hour')} you can cancel free. One storm is one visit. If the forecast drops well below that, we call it off.`,
+      ? `Your card is charged after each visit, never ahead for all of them.`
+      : `When the forecast for ${zip} reaches ${amountWords[terms.weather](terms.amount)}, ${booked ? `we book ${person} without asking you first` : 'we post the job, and nobody is booked until you pick them'}. At most ${count(terms.monthly_limit, 'visit')} a month, and one storm is one visit. If the forecast drops well below that, we call it off.`,
+    booked
+      ? `Each visit is ${total}. We tell you every time, and for ${count(skipHours, 'hour')} after it’s booked you can cancel free.`
+      : `You ask for ${total} a visit. People can offer another price, and you pay the one you pick.`,
     who
       ? backup
         ? `If ${who} can’t make one, people nearby can take it at the same price.`

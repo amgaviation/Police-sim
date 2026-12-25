@@ -21,7 +21,7 @@ import { Page, PageTitle } from './form';
 export function PlanScreen({ id }: { id: string }) {
   const router = useRouter();
   const gate = useGate();
-  const { data, problem, again } = usePlans(gate.me);
+  const { data, problem, again, fresh } = usePlans(gate.me);
   if (!gate.me) {
     return (
       <Page>
@@ -33,7 +33,9 @@ export function PlanScreen({ id }: { id: string }) {
       </Page>
     );
   }
-  if (!data) {
+  const mine = data?.hired.find((p) => p.id === id);
+  const work = data?.work.find((p) => p.id === id);
+  if (!data || (!mine && !work && !fresh)) {
     return (
       <Page>
         {problem ? (
@@ -48,8 +50,6 @@ export function PlanScreen({ id }: { id: string }) {
       </Page>
     );
   }
-  const mine = data.hired.find((p) => p.id === id);
-  const work = data.work.find((p) => p.id === id);
   if (mine) {
     return <CustomerPlan plan={mine} people={data.people} stale={Boolean(problem)} />;
   }
@@ -73,6 +73,8 @@ const pausedWords: Record<NonNullable<Plan['paused_for']>, string> = {
   place: 'Something about the address needs fixing. Check it under Your places.',
   price: 'Our service fee changed. Check the new total, then start it again.',
   service: 'We don’t offer this there anymore.',
+  terms: 'Our terms changed. Read and agree to them under You, then start it again.',
+  other: 'We couldn’t book the next visit. Try starting it again.',
 };
 
 function Problem({ text }: { text: string | undefined }) {
@@ -83,6 +85,29 @@ function Problem({ text }: { text: string | undefined }) {
   ) : null;
 }
 
+/** A one-time post for a visit nobody could be booked for. */
+const postAgain = (router: ReturnType<typeof useRouter>, plan: Plan | WorkPlan) =>
+  router.push({ pathname: '/post/[service]', params: { service: plan.service_id } });
+
+function LoadFailed({
+  what,
+  problem,
+  again,
+}: {
+  what: string;
+  problem: string;
+  again: () => void;
+}) {
+  return (
+    <ListRow
+      title={`We can’t load ${what}`}
+      detail={`${problem} Tap to try again`}
+      label={`We can’t load ${what}. Try again`}
+      onPress={again}
+    />
+  );
+}
+
 /** The days coming up, each with what can be done about it. */
 function Visits({ plan, customer }: { plan: Plan | WorkPlan; customer: boolean }) {
   const router = useRouter();
@@ -91,7 +116,13 @@ function Visits({ plan, customer }: { plan: Plan | WorkPlan; customer: boolean }
     ask('next_visits', { plan: plan.id }),
   );
   if (plan.kind !== 'repeat') return null;
-  if (!visits.data) return visits.problem ? null : <SkeletonRows count={3} label="Loading dates" />;
+  if (!visits.data) {
+    return visits.problem ? (
+      <LoadFailed what="the dates" problem={visits.problem} again={visits.again} />
+    ) : (
+      <SkeletonRows count={3} label="Loading dates" />
+    );
+  }
   const change = (name: 'skip_visit' | 'unskip_visit', day: Day) =>
     void act(day, () => ask(name, { plan: plan.id, day })).then(visits.again);
   const words: Record<string, string> = {
@@ -122,6 +153,15 @@ function Visits({ plan, customer }: { plan: Plan | WorkPlan; customer: boolean }
                 }
               />
             </View>
+            {customer && v.state === 'missed' ? (
+              <Button
+                small
+                kind="secondary"
+                label="Post it"
+                say={`Post the visit of ${when} for someone else`}
+                onPress={() => postAgain(router, plan)}
+              />
+            ) : null}
             {customer && (v.state === 'coming' || v.state === 'skipped') ? (
               <Button
                 small
@@ -159,26 +199,42 @@ function Storms({ plan }: { plan: Plan }) {
     ),
   );
   if (plan.kind !== 'weather') return null;
+  if (!seen.data) {
+    return seen.problem ? (
+      <LoadFailed what="what happened so far" problem={seen.problem} again={seen.again} />
+    ) : (
+      <SkeletonRows count={1} label="Loading what happened so far" />
+    );
+  }
   const unit = { snow: 'in', rain: 'in', wind: 'mph', freeze: '°F' }[plan.weather];
   return (
     <Section title="So far">
-      {seen.data?.length === 0 ? (
+      {seen.data.length === 0 ? (
         <Text color="muted">Nothing yet. We check the forecast every hour.</Text>
       ) : null}
-      {(seen.data ?? []).map((v) => {
+      {seen.data.map((v, i) => {
         const said = `${visitWords[v.state] ?? ''}${v.estimate === null ? '' : `, about ${v.estimate} ${unit}`}`;
         const job = v.job_id;
         return (
-          <ListRow
-            key={v.id}
-            title={dayWords(v.at, plan.time_zone)}
-            detail={said}
-            label={`${dayWords(v.at, plan.time_zone)}. ${said}`}
-            trailing={job ? <More /> : undefined}
-            onPress={
-              job ? () => router.push({ pathname: '/job/[id]', params: { id: job } }) : undefined
-            }
-          />
+          <View key={v.id} style={{ gap: space.s }}>
+            <ListRow
+              title={dayWords(v.at, plan.time_zone)}
+              detail={said}
+              label={`${dayWords(v.at, plan.time_zone)}. ${said}`}
+              trailing={job ? <More /> : undefined}
+              onPress={
+                job ? () => router.push({ pathname: '/job/[id]', params: { id: job } }) : undefined
+              }
+            />
+            {i === 0 && (v.state === 'missed' || v.state === 'over_limit') ? (
+              <Button
+                small
+                kind="secondary"
+                label="Post this one"
+                onPress={() => postAgain(router, plan)}
+              />
+            ) : null}
+          </View>
         );
       })}
     </Section>
@@ -435,7 +491,7 @@ function WorkerPlan({ plan, stale }: { plan: WorkPlan; stale: boolean }) {
   const state = plan.mine
     ? plan.state === 'on'
       ? 'You do this every time'
-      : 'Paused by the customer'
+      : 'Paused for now'
     : `${plan.customer_name} asked you`;
   return (
     <Page

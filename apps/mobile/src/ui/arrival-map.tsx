@@ -1,7 +1,7 @@
 import { radius } from '@illdoit/shared';
 import { useEffect, useRef } from 'react';
 import { Platform, View } from 'react-native';
-import MapView, { Marker } from 'react-native-maps';
+import MapView, { Marker, type LatLng } from 'react-native-maps';
 import { extra } from '@/lib/backend';
 import { Way } from './drawings/way';
 import { useTheme } from './theme';
@@ -12,45 +12,49 @@ export function ArrivalMap({
   name,
 }: {
   spot: {
-    lat: number;
-    lon: number;
+    lat: number | null;
+    lon: number | null;
     door_lat: number | null;
     door_lon: number | null;
     miles: number | null;
   };
   name: string;
 }) {
-  const theme = useTheme();
-  const map = useRef<MapView>(null);
   const { lat, lon, door_lat, door_lon } = spot;
-  const them = { latitude: lat, longitude: lon };
-  const door =
-    door_lat === null || door_lon === null ? null : { latitude: door_lat, longitude: door_lon };
-  const fit = () => {
-    map.current?.fitToCoordinates(
-      [
-        { latitude: lat, longitude: lon },
-        ...(door_lat === null || door_lon === null
-          ? []
-          : [{ latitude: door_lat, longitude: door_lon }]),
-      ],
-      { edgePadding: { top: 48, right: 48, bottom: 48, left: 48 }, animated: false },
-    );
-  };
-  // Keeps both in view as they get closer.
-  const last = useRef('');
-  useEffect(() => {
-    const now = [lat, lon, door_lat, door_lon].join();
-    if (now !== last.current) fit();
-    last.current = now;
-  });
-  if (Platform.OS === 'android' && !extra.androidMap) {
+  if (lat === null || lon === null || (Platform.OS === 'android' && !extra.androidMap)) {
     return (
       <View style={{ borderRadius: radius.l, overflow: 'hidden' }}>
         <Way miles={spot.miles} height={180} />
       </View>
     );
   }
+  return (
+    <Pins
+      them={{ latitude: lat, longitude: lon }}
+      door={
+        door_lat === null || door_lon === null ? null : { latitude: door_lat, longitude: door_lon }
+      }
+      name={name}
+    />
+  );
+}
+
+function Pins({ them, door, name }: { them: LatLng; door: LatLng | null; name: string }) {
+  const theme = useTheme();
+  const map = useRef<MapView>(null);
+  const fit = () => {
+    map.current?.fitToCoordinates(door ? [them, door] : [them], {
+      edgePadding: { top: 48, right: 48, bottom: 48, left: 48 },
+      animated: false,
+    });
+  };
+  // Keeps both in view as they get closer.
+  const last = useRef('');
+  useEffect(() => {
+    const now = JSON.stringify([them, door]);
+    if (now !== last.current) fit();
+    last.current = now;
+  });
   return (
     <View
       style={{ borderRadius: radius.l, overflow: 'hidden' }}

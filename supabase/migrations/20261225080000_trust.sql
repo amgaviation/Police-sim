@@ -583,7 +583,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 create function private.first_name(member uuid) returns text
 language sql stable security definer set search_path = '' as $$
-  select split_part(trim(p.display_name), ' ', 1) from public.profiles p where p.user_id = member
+  select coalesce(nullif(split_part(trim(p.display_name), ' ', 1), ''), 'Someone') from public.profiles p where p.user_id = member
 $$;
 -- What someone with the link sees: first names, the job, and how it is going. Never the street address, which belongs to the customer.
 create function public.shared_trip(link text) returns table (from_name text, with_name text, title text, city text, in_state text, state text,
@@ -719,7 +719,7 @@ begin
   end if;
   delete from public.job_photos p using public.jobs j where j.id = p.job_id and (p.added_by = member or j.customer_id = member);
   delete from public.job_addresses a using public.jobs j where j.id = a.job_id and j.customer_id = member;
-  update public.jobs set details = '', answers = '{}', title = case when service_id is null then 'Job' else title end where customer_id = member;
+  update public.jobs set details = '', answers = '{}', title = case when service_id is null then 'Something else' else title end where customer_id = member;
   update public.job_events set note = null where actor_id = member and note is not null;
   update public.messages set body = 'Deleted', flag = null where sender_id = member;
   update public.threads set last_body = 'Deleted' where last_from = member;
@@ -735,7 +735,8 @@ begin
   -- Reviews they wrote are about someone else, and never named them. Reviews about them are about nobody now.
   update public.reviews set body = '' where subject_id = member;
   delete from public.notices n using public.jobs j where member in (j.customer_id, j.worker_id) and n.link = '/job/' || j.id;
-  delete from public.notices where user_id = member;
+  delete from public.notices where user_id = member or about = member;
+  delete from private.referrals where friend_id = member;
   delete from public.notice_prefs where user_id = member;
   delete from private.push_tokens where user_id = member;
   delete from public.plans where customer_id = member;
@@ -864,6 +865,10 @@ begin
     'vehicles_and_pets', (select coalesce(jsonb_agg(to_jsonb(x) - 'user_id'), '[]') from public.saved_things x where x.user_id = me),
     'notifications', (select coalesce(jsonb_agg(jsonb_build_object('title', x.title, 'text', x.body, 'at', x.at) order by x.at), '[]') from public.notices x where x.user_id = me),
     'notification_choices', (select to_jsonb(x) - 'user_id' from public.notice_prefs x where x.user_id = me),
+    'plans_you_work_on', (select coalesce(jsonb_agg(jsonb_build_object('title', x.title, 'price_cents', x.price_cents, 'agreed', x.worker_id = me, 'state', x.state)), '[]') from public.plans x where me in (x.worker_id, x.asked_id)),
+    'invite_code', (select x.code from private.invite_codes x where x.user_id = me),
+    'someone_invited_you', exists (select 1 from private.referrals x where x.friend_id = me),
+    'phones_with_notifications', (select coalesce(jsonb_agg(jsonb_build_object('platform', x.platform, 'last_seen', x.seen_at)), '[]') from private.push_tokens x where x.user_id = me),
     'neighbors_you_invited', (select count(*) from private.referrals x where x.by_id = me),
     'rewards', (select coalesce(jsonb_agg(jsonb_build_object('cents', x.cents, 'sent', x.sent_at)), '[]') from public.rewards x where x.member_id = me),
     'jobs_you_shared', (select coalesce(jsonb_agg(x.job_id), '[]') from private.shared_trips x where x.member_id = me),

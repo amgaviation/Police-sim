@@ -71,12 +71,26 @@ export function ThingsScreen() {
 export function ThingScreen({ kind, id }: { kind: Thing['kind']; id?: string | undefined }) {
   const router = useRouter();
   const { me } = useGate();
-  const { data } = useThings(me);
+  const { data, problem: failed, again } = useThings(me);
   const known = data?.find((t) => t.id === id);
   const [name, setName] = useState<string>();
   const [facts, setFacts] = useState<Facts>();
   const { act, busy, problem, setProblem } = useAct();
-  if (id && !data) return <SkeletonRows count={3} label="Loading" />;
+  if (id && !data) {
+    return (
+      <Page>
+        {failed ? (
+          <Message
+            title="We can’t load this"
+            detail={failed}
+            action={{ label: 'Try again', onPress: again }}
+          />
+        ) : (
+          <SkeletonRows count={3} label="Loading" />
+        )}
+      </Page>
+    );
+  }
   const shown = { name: name ?? known?.name ?? '', facts: facts ?? known?.facts ?? {} };
   const save = async () => {
     if (!shown.name.trim()) {

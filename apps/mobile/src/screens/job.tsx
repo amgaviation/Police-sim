@@ -17,6 +17,7 @@ import { useLoad } from '@/lib/load';
 import { useNow } from '@/lib/now';
 import { dropPhoto } from '@/lib/photo-files';
 import { sendPhoto } from '@/lib/photos';
+import { usePlans } from '@/lib/plans';
 import { refusedFor } from '@/lib/problems';
 import { useDraft } from '@/lib/saved';
 import { clock, dayOf, dayWords, elsewhere, lengthWords, moment, windowWords } from '@/lib/time';
@@ -36,7 +37,7 @@ import { AddPhotos, localPhotos, Photos } from '@/ui/pickers';
 import { ListRow, Message, More, Section, SkeletonRows, StaleNote } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
 import { useTheme } from '@/ui/theme';
-import { Arrival, ShareArrival } from './arrival';
+import { Arrival, ShareArrival, useStopSharing } from './arrival';
 import { BlockPerson } from './block';
 import { Page } from './form';
 import { OfferNotices } from './notices';
@@ -201,7 +202,10 @@ function Safety({ job, state }: { job: string; state: JobState }) {
 function PlanLink({ plan }: { plan: string | null }) {
   const theme = useTheme();
   const router = useRouter();
-  if (!plan) return null;
+  const { me } = useGate();
+  const { data } = usePlans(plan ? me : null);
+  // Someone who only took this one visit has nothing more to see.
+  if (!plan || !data || ![...data.hired, ...data.work].some((p) => p.id === plan)) return null;
   return (
     <ListRow
       leading={<Repeat size={iconSize.control} color={theme.accent} />}
@@ -909,6 +913,7 @@ function WorkerJob({ view, job, again, stale }: Shared & { job: Job }) {
   const { act, busy, problem } = useAct();
   const customer = view.people[job.customer_id];
   const { state } = job;
+  useStopSharing(job.id, state);
   const { address } = view;
   const steps: Partial<Record<JobState, ReactNode>> = {
     booked: (

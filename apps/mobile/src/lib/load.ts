@@ -56,6 +56,8 @@ export function useLoad<T>(
   return {
     data: mine?.data ?? (key === null ? undefined : (kept.get(key) as T | undefined)),
     problem: mine?.problem,
+    /** False while `data` is only what we remember from last time. */
+    fresh: mine?.data !== undefined,
     again,
   };
 }

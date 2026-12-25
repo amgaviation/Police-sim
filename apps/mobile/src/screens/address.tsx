@@ -87,7 +87,7 @@ const blank = { label: 'Home', line1: '', line2: '', city: '', state: '', zip: '
 export function AddressScreen({ id }: { id?: string | undefined }) {
   const router = useRouter();
   const saved = useSaved();
-  const { data } = useAddresses();
+  const { data, problem: failed, again } = useAddresses();
   const known = data?.find((a) => a.id === id);
   const [typed, setTyped] = useState<Partial<typeof blank>>({});
   const [told, setTold] = useState<Facts>();
@@ -145,7 +145,21 @@ export function AddressScreen({ id }: { id?: string | undefined }) {
     );
     if (done) router.back();
   };
-  if (id && !data) return <SkeletonRows count={3} label="Loading the address" />;
+  if (id && !data) {
+    return (
+      <Page>
+        {failed ? (
+          <Message
+            title="We can’t load this place"
+            detail={failed}
+            action={{ label: 'Try again', onPress: again }}
+          />
+        ) : (
+          <SkeletonRows count={3} label="Loading the address" />
+        )}
+      </Page>
+    );
+  }
   return (
     <FormScreen
       title={id ? 'Change this place' : 'Where is it?'}

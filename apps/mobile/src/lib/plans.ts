@@ -48,7 +48,17 @@ export type Plan = Shared &
     backup: boolean;
     worker_id: string | null;
     asked_id: string | null;
-    paused_for: 'customer' | 'declined' | 'card' | 'account' | 'place' | 'price' | 'service' | null;
+    paused_for:
+      | 'customer'
+      | 'declined'
+      | 'card'
+      | 'account'
+      | 'terms'
+      | 'place'
+      | 'price'
+      | 'service'
+      | 'other'
+      | null;
   };
 /** The same for a worker, without the address. */
 export type WorkPlan = Shared &

@@ -112,8 +112,12 @@ await until(
   `select count(*) from job_addresses where job_id = '${first}' and door_tries > 0`,
   '1',
 );
+// Where they set out from may be their home, so the pin waits until they are away from it.
+const [near] = (await works(ana, 'where_is', { job: first })) as Json[];
+assert.equal(near?.['lat'], null);
+await works(ben, 'share_spot', { job: first, lat: 46.53, lon: -87.4 });
 const [seen] = (await works(ana, 'where_is', { job: first })) as Json[];
-assert.equal(seen?.['lat'], 46.5);
+assert.equal(seen?.['lat'], 46.53);
 assert.deepEqual(await works(cy, 'where_is', { job: first }), []);
 await works(ben, 'start_job', { job: first });
 assert.equal(await works(ben, 'share_spot', { job: first, lat: 46.5, lon: -87.4 }), false);
@@ -132,13 +136,15 @@ await until(
   `select count(*) from earnings where job_id = '${first}'`,
   '1',
 );
-sql(`update plan_visits set day = day - 7 where plan_id = '${weekly}'; select private.run_plans()`);
+sql(
+  `update plan_visits set day = day - 7 where plan_id = '${weekly}'; select private.run_plans('0 seconds')`,
+);
 const second = jobOf(weekly);
 assert(second && second !== first);
 assert.equal(sql(`select sum(cents) from private.ledger_entries`), '0');
 await works(ana, 'cancel_job', { job: second, reason: 'schedule' });
 await works(ana, 'end_plan', { plan: weekly });
-sql('select private.run_plans()');
+sql("select private.run_plans('0 seconds')");
 assert.equal(jobOf(weekly), second);
 pass('each visit is paid on its own, the next one follows, and ending it stops them');
 

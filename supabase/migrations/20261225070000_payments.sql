@@ -398,7 +398,7 @@ begin
     insert into private.concerns (kind, member_id, job_id, detail) values ('unpaid', p.customer_id, p.job_id, p.cents || ' cents for finished work');
   end if;
   if p.tries = 0 and p.goal <> 'void' then
-    perform private.notify(p.customer_id, 'jobs', j.title, 'Your payment needs attention.', '/job/' || p.job_id, pressing => true);
+    perform private.notify(p.customer_id, 'jobs', private.job_name(j), 'Your payment needs attention.', '/job/' || p.job_id, pressing => true);
     perform private.mail(p.customer_id, 'Your payment needs attention',
       'We could not set up a payment for a job on I''ll Do It.' || E'\n\n'
       || case when p.kind = 'work' and j.state in ('booked', 'en_route') then 'The work cannot start until this is fixed. ' else '' end
@@ -835,7 +835,7 @@ begin
   insert into public.change_orders (id, job_id, worker_id, title, reason, cents)
   values (new_id, job, j.worker_id, trim(ask_for_more.title), trim(coalesce(ask_for_more.reason, '')), ask_for_more.cents);
   perform private.ping(j.customer_id, 'extra', job);
-  perform private.notify(j.customer_id, 'jobs', j.title, private.first_name(j.worker_id) || ' asks to add ' || private.dollars(ask_for_more.cents) || '. It needs your answer.',
+  perform private.notify(j.customer_id, 'jobs', private.job_name(j), private.first_name(j.worker_id) || ' asks to add ' || private.dollars(ask_for_more.cents) || '. It needs your answer.',
     '/job/' || job, pressing => true);
 end $$;
 
@@ -870,7 +870,7 @@ begin
   end if;
   update public.change_orders set state = case when approve then 'approved' else 'declined' end, answered_at = now(), payment_id = payment where id = extra;
   perform private.ping(j.worker_id, 'extra', j.id);
-  perform private.notify(j.worker_id, 'jobs', j.title, case when approve then 'They said yes to ' || private.dollars(c.cents) || ' more.' else 'They said no to the extra.' end,
+  perform private.notify(j.worker_id, 'jobs', private.job_name(j), case when approve then 'They said yes to ' || private.dollars(c.cents) || ' more.' else 'They said no to the extra.' end,
     '/job/' || j.id, pressing => true);
 end $$;
 
@@ -899,7 +899,7 @@ begin
   update public.job_parts set state = 'submitted', submitted_at = now() where id = part;
   perform private.set_goal(p.id, 'capture') from public.payments p where p.part_id = part;
   perform private.ping(j.customer_id, 'job', j.id);
-  perform private.notify(j.customer_id, 'jobs', j.title, 'A stage is done: ' || x.title || '. Look it over.', '/job/' || j.id, email => true);
+  perform private.notify(j.customer_id, 'jobs', private.job_name(j), 'A stage is done. Look it over.', '/job/' || j.id, email => true);
 end $$;
 
 create function public.approve_stage(part uuid) returns void

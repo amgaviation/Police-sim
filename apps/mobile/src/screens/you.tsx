@@ -16,6 +16,7 @@ import Wallet from 'lucide-react-native/icons/wallet';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { stopSharing } from '@/lib/arrive';
 import { ask } from '@/lib/ask';
 import { useAct } from '@/lib/act';
 import { backend } from '@/lib/backend';
@@ -56,6 +57,7 @@ export function YouScreen() {
   }
   if (session.state === 'unreachable') return <Unreachable />;
   const signOut = async () => {
+    await stopSharing().catch(() => undefined);
     const { error } = await backend.auth.signOut({ scope: 'local' });
     setProblem(error ? explain(error) : undefined);
   };

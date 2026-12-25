@@ -1,4 +1,4 @@
-import { answersFrom, space, subjectOf, type Facts } from '@illdoit/shared';
+import { answersFrom, space, subjectOf } from '@illdoit/shared';
 import { randomUUID } from 'expo-crypto';
 import { useRouter } from 'expo-router';
 import MapPin from 'lucide-react-native/icons/map-pin';
@@ -353,23 +353,32 @@ function PostForm({
   const weather = value.weather ?? firstWeather(service.weather[0] ?? 'snow');
   const subject = subjectOf(service.category);
   // What they saved about this home answers what it can. Anything they type wins.
-  const fromHome = answersFrom('home', place?.facts ?? {}, service.questions);
+  // Only what they typed is kept in the draft, so another home, car, or pet brings its own answers.
+  const thing = things.data?.find((t) => t.id === value.thing);
+  const known: Answers = {
+    ...(answersFrom('home', place?.facts ?? {}, service.questions) as Answers),
+    ...(thing ? answersFrom(thing.kind, thing.facts, service.questions) : {}),
+  };
   const answers: Answers = {
-    ...Object.fromEntries(Object.entries(fromHome).filter(([q]) => !value.cleared.includes(q))),
+    ...Object.fromEntries(Object.entries(known).filter(([q]) => !value.cleared.includes(q))),
     ...value.answers,
   };
+  const answer = (next: Answers) =>
+    edit({
+      answers: Object.fromEntries(Object.entries(next).filter(([q, a]) => known[q] !== a)),
+      cleared: Object.keys(known).filter((q) => !(q in next)),
+    });
   const pickThing = (thing: Thing) => {
-    const facts: Facts = thing.facts;
     const words = thingWords(thing);
+    // What we wrote for the last one makes way. What they added stays.
+    const theirs = value.details.startsWith(value.told)
+      ? value.details.slice(value.told.length)
+      : ` ${value.details}`;
     edit({
       thing: thing.id,
       told: words,
-      answers: {
-        ...value.answers,
-        ...(answersFrom(thing.kind, facts, service.questions) as Answers),
-      },
-      // What we wrote for the last one makes way. What they wrote stays.
-      details: value.details.trim() && value.details !== value.told ? value.details : words,
+      cleared: [],
+      details: `${words}${theirs}`.trimEnd().slice(0, 1000),
     });
   };
 
@@ -601,13 +610,7 @@ function PostForm({
           />
         </Section>
       ) : null}
-      <Questions
-        questions={service.questions}
-        answers={answers}
-        onChange={(next) =>
-          edit({ answers: next, cleared: Object.keys(fromHome).filter((q) => !(q in next)) })
-        }
-      />
+      <Questions questions={service.questions} answers={answers} onChange={answer} />
       <TextField
         label={other ? 'Tell them about it' : 'Anything else they should know?'}
         hint={other ? 'How big it is, what’s in the way, what you already have' : undefined}
@@ -617,7 +620,14 @@ function PostForm({
         maxLength={1000}
         autoCapitalize="sentences"
       />
-      {plan ? null : (
+      {plan ? (
+        photos.length > 0 ? (
+          <Text color="muted">
+            Photos don’t go with a job that comes back. Say what matters in words, or add photos to
+            a visit once it’s booked.
+          </Text>
+        ) : null
+      ) : (
         <Section
           title="Photos and video"
           detail={
@@ -875,6 +885,7 @@ function PostForm({
             terms={often === 'repeat' ? repeat : weather}
             total={`${usd(price + (fee ?? 0))}${fee ? `, our ${usd(fee)} fee included` : ''}`}
             who={worker?.name ?? null}
+            firstCome={value.firstCome}
             backup={value.backup}
             zip={place?.zip ?? 'your ZIP code'}
             skipHours={settings.data?.visit_skip_hours ?? 2}

@@ -12,7 +12,7 @@ Deno.serve(async (request) => {
   try {
     for (;;) {
       const spots = await must(server.rpc('claim_weather', { sender_key }));
-      if (!spots?.length || Date.now() > stop) return Response.json({ done });
+      if (!spots?.length || Date.now() > stop) break;
       // A few at a time, so the service is never asked for forty places at once.
       for (let i = 0; i < spots.length; i += 5) {
         await Promise.all(
@@ -43,6 +43,9 @@ Deno.serve(async (request) => {
       }
       done += spots.length;
     }
+    // Each call is its own transaction, so one slow storm never undoes the forecast.
+    while (Date.now() < stop + 20_000 && (await must(server.rpc('watch_storms', { sender_key }))));
+    return Response.json({ done });
   } catch (error) {
     if ((error as { code?: string }).code === '42501') return new Response(null, { status: 403 });
     console.error(error);

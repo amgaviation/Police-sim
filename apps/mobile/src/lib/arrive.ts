@@ -21,7 +21,10 @@ TaskManager.defineTask<Moved>(TASK, async ({ data, error }) => {
   if (!spot) return;
   const { latitude: lat, longitude: lon } = spot.coords;
   // The server says when to stop: they arrived, or the job is off. Lost signal is not a reason.
-  const going = await ask('share_spot', { job, lat, lon }).catch(() => true);
+  const going = await ask('share_spot', { job, lat, lon }).catch(
+    // An answer that says no, such as after signing out, ends it. No answer at all does not.
+    (problem: unknown) => !(problem as { code?: string }).code,
+  );
   if (!going) await stopSharing();
 });
 
@@ -41,7 +44,13 @@ export async function startSharing(job: string): Promise<void> {
   const { granted } = await Location.requestForegroundPermissionsAsync();
   if (!granted) throw new Error('location_off');
   await AsyncStorage.setItem(JOB, job);
-  await Location.startLocationUpdatesAsync(TASK, {
+  await begin().catch(async (error: unknown) => {
+    await AsyncStorage.removeItem(JOB);
+    throw error;
+  });
+}
+const begin = () =>
+  Location.startLocationUpdatesAsync(TASK, {
     accuracy: Location.Accuracy.High,
     timeInterval: 15_000,
     distanceInterval: 50,
@@ -54,4 +63,3 @@ export async function startSharing(job: string): Promise<void> {
       killServiceOnDestroy: true,
     },
   });
-}

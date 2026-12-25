@@ -10,7 +10,6 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { Live } from '@/lib/live';
 import { Notifier } from '@/lib/notifier';
-import '@/lib/arrive';
 import { SavedProvider } from '@/lib/saved';
 import { SessionProvider } from '@/lib/session';
 import { PreviewTextScale, useTheme } from '@/ui/theme';

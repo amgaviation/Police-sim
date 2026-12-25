@@ -48,13 +48,16 @@ create table public.notices (
   body text not null,
   -- A screen in the app.
   link text not null check (link ~ '^/'),
+  -- Someone it names, so it goes when they delete their account.
+  about uuid,
   read_at timestamptz
 );
 create index on public.notices (user_id, at desc);
 create index on public.notices (link);
+create index on public.notices (about);
 alter table public.notices enable row level security;
 create policy "members read their notices" on public.notices for select to authenticated using (user_id = (select auth.uid()));
-grant select on public.notices to authenticated;
+grant select (id, user_id, at, title, body, link, read_at) on public.notices to authenticated;
 
 create function public.save_push_token(push_token text, platform text) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -87,7 +90,7 @@ $$;
 --   email: sent instead when none of their phones can be reached.
 --   kept: false for what the app already shows elsewhere.
 create function private.notify(member uuid, topic text, title text, body text, link text, replaces text default null, pressing boolean default false,
-  email boolean default false, kept boolean default true) returns void
+  email boolean default false, kept boolean default true, about uuid default null) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
   wanted boolean;
@@ -95,13 +98,13 @@ declare
 begin
   if member is null or not exists (select 1 from public.accounts a where a.user_id = member and a.status <> 'erased') then return; end if;
   if kept then
-    insert into public.notices (user_id, title, body, link) values (member, notify.title, notify.body, notify.link);
+    insert into public.notices (user_id, title, body, link, about) values (member, notify.title, notify.body, notify.link, notify.about);
     perform private.ping(member, 'notice', null);
   end if;
   select case topic when 'jobs' then p.jobs when 'messages' then p.messages when 'nearby' then p.nearby end into wanted from public.notice_prefs p where p.user_id = member;
   if coalesce(wanted, true) then
-    insert into private.outbox (channel, recipient, subject, body, link, replaces, expires_at)
-    select 'push', t.token, notify.title, notify.body, notify.link, notify.replaces, now() + case when pressing then interval '1 hour' else interval '12 hours' end
+    insert into private.outbox (channel, recipient, subject, body, link, replaces, matters, expires_at)
+    select 'push', t.token, notify.title, notify.body, notify.link, notify.replaces, email, now() + case when pressing then interval '1 hour' else interval '12 hours' end
     from private.push_tokens t where t.user_id = member and exists (select 1 from auth.sessions s where s.id = t.session_id);
     reached := found;
   end if;
@@ -109,13 +112,17 @@ begin
   if email and not reached then perform private.mail(member, notify.title, notify.body || E'\n\nOpen the app to see it.'); end if;
 end $$;
 
+-- Only our own words for the work. What someone typed as a title could hold their address.
+create function private.job_name(j public.jobs) returns text
+language sql stable set search_path = '' as $$ select case when j.service_id is null then 'Your job' else j.title end $$;
+
 create function private.tell_invite(job uuid, worker uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 declare j public.jobs;
 begin
   select * into j from public.jobs x where x.id = job;
   perform private.ping(worker, 'invite', job);
-  perform private.notify(worker, 'jobs', j.title, private.first_name(j.customer_id) || ' asked for you' || case when j.asap then ', as soon as you can.' else '.' end,
+  perform private.notify(worker, 'jobs', private.job_name(j), private.first_name(j.customer_id) || ' asked for you' || case when j.asap then ', as soon as you can.' else '.' end,
     '/job/' || job, pressing => j.asap, email => true);
 end $$;
 
@@ -140,7 +147,7 @@ begin
     when 'expire' then to_customer := 'Nobody took it in time. Post it again with another day or price.'; mails := true;
     when 'withdraw' then
       if actor = 'admin' then to_customer := 'We took this down.'; mails := true;
-      elsif reason = 'weather' then to_customer := 'Less is coming than was forecast, so we took this visit down.'; end if;
+      elsif reason = 'weather' then to_customer := 'The forecast changed, so we took this visit down.'; end if;
     when 'book_direct' then
       to_worker := c || ' booked you for ' || slot || '.';
       -- A weather plan tells the customer itself, with what is coming.
@@ -156,8 +163,8 @@ begin
       now_matters := true;
       mails := true;
       if reason = 'weather' then
-        to_customer := 'Less is coming than was forecast, so this visit is off. You won''t be charged.';
-        to_worker := 'Less is coming than was forecast, so ' || slot || ' is off.';
+        to_customer := 'The forecast changed, so this visit is off. You won''t be charged.';
+        to_worker := 'The forecast changed, so ' || slot || ' is off.';
       else
         if actor <> 'customer' then
           to_customer := case when reason = 'no_show' then w || ' says nobody was there.' when actor = 'worker' then w || ' can''t do it. Ask someone else.' else 'This booking was cancelled.' end;
@@ -180,8 +187,8 @@ begin
       mails := true;
     else null;
   end case;
-  if to_customer is not null then perform private.notify(j.customer_id, 'jobs', j.title, to_customer, link, 'job:' || j.id, now_matters, mails); end if;
-  if to_worker is not null then perform private.notify(j.worker_id, 'jobs', j.title, to_worker, link, 'job:' || j.id, now_matters, mails); end if;
+  if to_customer is not null then perform private.notify(j.customer_id, 'jobs', private.job_name(j), to_customer, link, 'job:' || j.id, now_matters, mails); end if;
+  if to_worker is not null then perform private.notify(j.worker_id, 'jobs', private.job_name(j), to_worker, link, 'job:' || j.id, now_matters, mails); end if;
 end $$;
 
 -- True at night on this clock.
@@ -210,14 +217,45 @@ begin
       and private.may_do(p.user_id, j)
     order by extensions.st_distance(p.location, j.point) limit private.setting_int('nearby_alert_people')
   loop
-    -- Nobody is woken for a job that can wait.
-    continue when not j.asap and private.is_quiet(w.time_zone);
-    continue when not private.within_limit('nearby:' || w.user_id, private.setting_int('nearby_alerts_per_day'), '1 day');
-    perform private.notify(w.user_id, 'nearby', case when j.asap then 'Needed now: ' else 'New: ' end || j.title,
-      case when j.price_cents is null then 'Open to offers' else private.dollars(j.price_cents) end || ', within ' || w.miles || ' miles.',
-      '/job/' || job, 'nearby:' || job, pressing => j.asap, kept => false);
+    -- Nobody is woken for a job that can wait. They hear about it in the morning, if it is still open.
+    if not j.asap and private.is_quiet(w.time_zone) then
+      insert into private.late_alerts (job_id, worker_id) values (job, w.user_id) on conflict do nothing;
+    else
+      perform private.alert(j, w.user_id, w.miles);
+    end if;
   end loop;
 end $$;
+
+create table private.late_alerts (
+  job_id uuid not null references public.jobs on delete cascade,
+  worker_id uuid not null references auth.users on delete cascade,
+  primary key (job_id, worker_id)
+);
+create index on private.late_alerts (worker_id);
+alter table private.late_alerts enable row level security;
+
+create function private.alert(j public.jobs, worker uuid, miles int) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not private.within_limit('nearby:' || worker, private.setting_int('nearby_alerts_per_day'), '1 day') then return; end if;
+  perform private.notify(worker, 'nearby', case when j.asap then 'Needed now: ' else 'New: ' end || private.job_name(j),
+    case when j.price_cents is null then 'Open to offers' else private.dollars(j.price_cents) end || ', within ' || miles || ' miles.',
+    '/job/' || j.id, 'nearby:' || j.id, pressing => j.asap, kept => false);
+end $$;
+create function private.morning_alerts() returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  a record;
+  j public.jobs;
+begin
+  for a in select l.job_id, l.worker_id, w.location from private.late_alerts l join public.worker_profiles w on w.user_id = l.worker_id
+    where not private.is_quiet(w.time_zone) limit 500 for update of l skip locked loop
+    delete from private.late_alerts l where l.job_id = a.job_id and l.worker_id = a.worker_id;
+    select * into j from public.jobs x where x.id = a.job_id;
+    if j.state = 'open' and private.may_do(a.worker_id, j) then perform private.alert(j, a.worker_id, private.miles(j.point, a.location)); end if;
+  end loop;
+end $$;
+select cron.schedule('morning-alerts', '*/5 * * * *', 'select private.morning_alerts() where exists (select 1 from private.late_alerts)');
 
 -- What became of a notification ------------------------------------------------------------------
 
@@ -227,11 +265,20 @@ language sql security definer set search_path = '' as $$ delete from private.pus
 
 create function public.note_push(message_id bigint, ticket text default null, gone boolean default false) returns void
 language plpgsql security definer set search_path = '' as $$
-declare to_token text := (select o.recipient from private.outbox o where o.id = message_id and o.channel = 'push');
+declare
+  o private.outbox;
+  whose uuid;
 begin
-  if to_token is null then return; end if;
-  if gone then perform private.forget_token(to_token); end if;
-  if ticket is not null then insert into private.push_tickets (id, token) values (ticket, to_token) on conflict do nothing; end if;
+  select * into o from private.outbox x where x.id = message_id and x.channel = 'push';
+  if o.id is null then return; end if;
+  if gone then
+    delete from private.push_tokens t where t.token = o.recipient returning t.user_id into whose;
+    -- That was the last phone we knew of, so what matters goes by email after all.
+    if o.matters and whose is not null and not exists (select 1 from private.push_tokens t where t.user_id = whose) then
+      perform private.mail(whose, o.subject, o.body || E'\n\nOpen the app to see it.');
+    end if;
+  end if;
+  if ticket is not null then insert into private.push_tickets (id, token) values (ticket, o.recipient) on conflict do nothing; end if;
 end $$;
 -- Expo knows how it went after about fifteen minutes, and forgets after a day.
 create function public.claim_receipts(sender_key text) returns setof text
