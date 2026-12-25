@@ -20,6 +20,10 @@ Codes stay on your computer. To read the newest emailed or texted code, run:
 docker exec supabase_db_illdoit psql -U postgres -Atc "select body from private.outbox order by id desc limit 1"
 ```
 
+No key is needed for payments. A test build asks how a made-up card should behave: works, is declined, or needs
+the bank's approval. Payouts and Pro are pretend too. The real card sheet and store purchase need a development
+build, because Expo Go does not contain them, and the keys listed in `.env.example`.
+
 To use the app from a real phone, connect it to the same network as your computer.
 
 If image downloads are rate-limited, run `export SUPABASE_INTERNAL_IMAGE_REGISTRY=ghcr.io` first.
@@ -29,10 +33,11 @@ Without Docker, see the [native runtime](https://supabase.com/docs/guides/local-
 
 ```sh
 pnpm check         # types, lint, format, unit tests
-pnpm db:test       # these four need pnpm db:start
+pnpm db:test       # these five need pnpm db:start
 pnpm test:sign-in
 pnpm test:sender
 pnpm test:jobs
+pnpm test:payments # post to payout, extras, stages, refunds, disputes; the ledger must balance
 APP_ENV=development pnpm build:web && APP_ENV=development pnpm export:mobile
 bash scripts/check-fake-guard.sh
 bash scripts/secret-scan.sh

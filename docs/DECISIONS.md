@@ -12,9 +12,9 @@ Newest last. Locked decisions are in `SPEC.md` section 1 and need the owner's ap
 
 **D-005 Database denies by default.** The first migration removes the automatic grants on new tables, sequences, and functions. Later migrations grant each privilege by name. Server-only objects go in the `private` schema.
 
-**D-006 Payers use Stripe `Customer` objects.** Checked 2026-12-25: https://docs.stripe.com/payments/mobile/accept-payment says the Payment Sheet does not support customer-configured Accounts and only supports `Customer`. The saved-card part of the same page also shows an Accounts v2 tab, so the page conflicts with itself. We follow the explicit limitation and recheck in Phase 5.
+**D-006 Payers use Stripe `Customer` objects.** Checked 2026-12-25: https://docs.stripe.com/payments/mobile/accept-payment says the Payment Sheet does not support customer-configured Accounts and only supports `Customer`. The saved-card part of the same page also shows an Accounts v2 tab, so the page conflicts with itself. Rechecked in Phase 5 with the same result, so we follow the explicit limitation.
 
-**D-007 Worker accounts.** Accounts v2 with the `recipient` configuration and the `stripe_balance.stripe_transfers` capability (https://docs.stripe.com/connect/accounts-v2). The documented examples use a preview API version, so Phase 5 must pin and recheck it.
+**D-007 Worker accounts.** Accounts v2 with the `recipient` configuration and the `stripe_balance.stripe_transfers` capability (https://docs.stripe.com/connect/accounts-v2). Phase 5 pins API version `2026-12-16.endive`. Still unconfirmed until a test account exists: reading a v2 account's bank through the v1 endpoint, and the error code for cancelling a hold that is already cancelled.
 
 **D-008 Authorization windows.** Stripe lists about 5 days for merchant-initiated Visa and 7 for other major cards (https://docs.stripe.com/payments/place-a-hold-on-a-payment-method). Authorizing a saved card 48 hours before a job is merchant-initiated, so the shorter window applies. Code reads `capture_before`.
 
@@ -59,3 +59,17 @@ Newest last. Locked decisions are in `SPEC.md` section 1 and need the owner's ap
 **D-028 A worker's no-show claim has to be earned.** They must have set out, and the waiting time counts from the later of the start and when they set out. Too many claims in 30 days flags the worker for a person to look at.
 
 **D-029 A resend is the same request or it is refused.** The phone picks each new record's ID. The same ID with the same content is answered as before; with different content it fails, and the app opens what arrived the first time.
+
+**D-030 The database decides, one function pays.** Every move of money is a row in `private.money_ops`, written in the same transaction as the job change that caused it. The `pay` function takes rows, asks Stripe, and reports back. The row's ID is Stripe's idempotency key, and a retry after a lost answer looks up what happened before asking again, because Stripe forgets keys after a time. The app can ask for a payment to be retried, never for an amount.
+
+**D-031 Money defaults.** Set by the build, not the owner, and all database settings: late cancellation and no-show fees are off (0%), with a $50 ceiling if turned on; a new worker's first 3 paid jobs wait 72 hours after approval; payouts pause 72 hours after a bank change; tips are open for 30 days, up to $500; Pro costs $19.99 a month as a placeholder, because the real price is set in the stores; free accounts see 90 days of finished jobs. Earnings and receipts are never hidden, because people need them for taxes.
+
+**D-032 Stages.** Work longer than a day is offered in stages, each with its own price, hold, approval, and transfer. A hold for a later stage is placed shortly before that stage. The last stage is handed in with the job itself.
+
+**D-033 The share is fixed at booking.** Commission is copied onto the job when it is booked. Joining or leaving Pro changes later bookings only.
+
+**D-034 Who carries a loss.** When a customer goes to their bank instead of us, the platform carries the loss unless staff decide otherwise. When a refund comes after the worker was paid, the transfer is reversed first, and what cannot be taken back is recorded as owed by the worker and taken from later earnings.
+
+**D-035 Same card, two accounts.** Nobody can book a worker whose account shares a card with theirs. Members of one household who share a card therefore cannot hire each other, which is accepted.
+
+**D-036 Pro in test builds.** Our server does not tell a store test purchase (sandbox, TestFlight, internal testing) from a real one. Apple's reviewers buy with test purchases in the real build, so refusing them all would fail review. The limit on who may use them has to be set in RevenueCat before launch, and is a step in `LAUNCH.md`.

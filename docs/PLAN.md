@@ -52,9 +52,15 @@ Preview in a browser with `?scale=2` for 200% text.
 
 ## Phase 5: payments
 
-- [ ] Change orders (W3, J6), with the new authorization they need
-- [ ] Ledger, authorization, capture, transfer, refunds, disputes, reversals (P1 to P11)
-- [ ] Pro membership
+- [x] Cards, holds, captures, transfers, refunds, disputes, reversals, and the ledger on the server (P1 to P15), tested over HTTP by `pnpm test:payments`
+- [x] Extras the customer approves, with their own hold (W3, J6), and stages for work over a day (P14)
+- [x] Tips (P11), receipts, earnings, payouts setup, mile and expense records, spreadsheets (W4)
+- [x] Pro membership: lower share, saved messages, months, customers, full history; purchase through the store on phones, a fake locally
+- [x] App screens for all of the above, clicked through end to end in browsers, checked at 320 px wide and at double text size
+- [ ] Staff screens for disputes and refunds. The server side is done; the console is Phase 6
+- [ ] Links to the terms and privacy policy on the Pro screen, which the stores require. Phase 6, with the legal pages
+- [ ] A real sheet, card, Apple Pay, Google Pay, and store purchase on phones. Needs the owner's test accounts and a development build
+- [ ] Phase review
 
 ## Phase 6: verification, safety, moderation, admin
 

@@ -182,8 +182,13 @@ const found = (await call('/rest/v1/rpc/find_workers', { body: { near_zip: '4822
 assert.equal(found.find((w) => w['worker_id'] === winner.id)?.['reviews'], 1);
 pass('the job is done, approved, and reviewed on both sides');
 
-await new Promise((done) => setTimeout(done, 1500));
-assert(heard.includes('offer') && heard.includes('job') && heard.includes('review'), heard.join());
+const all = ['offer', 'job', 'review'];
+for (let tries = 0; tries < 60 && !all.every((about) => heard.includes(about)); tries++)
+  await new Promise((done) => setTimeout(done, 250));
+assert(
+  all.every((about) => heard.includes(about)),
+  heard.join(),
+);
 pass('the customer’s phone was told about each change');
 
 await phone.removeAllChannels();
