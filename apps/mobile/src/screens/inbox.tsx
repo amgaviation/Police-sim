@@ -1,10 +1,11 @@
 import { iconSize, radius, space } from '@illdoit/shared';
-import { useRouter, type Href } from 'expo-router';
+import { useRouter } from 'expo-router';
 import Inbox from 'lucide-react-native/icons/inbox';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { View } from 'react-native';
 import { ask } from '@/lib/ask';
 import { changed } from '@/lib/changes';
+import { screenFor } from '@/lib/links';
 import { isUnread, useInbox, useNotices } from '@/lib/inbox';
 import { useSession } from '@/lib/session';
 import { clock, dayOf, dayWords } from '@/lib/time';
@@ -100,13 +101,14 @@ function Updates({
       {data.map((n) => {
         const isNew = !n.read_at || fresh.includes(n.id);
         const when = whenWords(n.at);
+        const screen = screenFor(n.link);
         return (
           <ListRow
             key={n.id}
             title={n.title}
             detail={n.body}
             label={`${isNew ? 'New. ' : ''}${n.title}. ${n.body} ${when}`}
-            onPress={() => router.push(n.link as Href)}
+            onPress={screen ? () => router.push(screen) : undefined}
             trailing={
               <View style={{ alignItems: 'flex-end', gap: space.xs }}>
                 <Text kind="detail" color="muted">

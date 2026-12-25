@@ -1,6 +1,7 @@
 import * as Notifications from 'expo-notifications';
-import { usePathname, useRouter, type Href } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 import { useEffect } from 'react';
+import { screenFor } from './links';
 import { registerPhone } from './notify';
 
 /** The screen in front, so a message in an open chat doesn't also drop down over it. */
@@ -34,7 +35,8 @@ export function Notifier() {
     if (!tapped) return;
     const link = linkOf(tapped.notification);
     Notifications.clearLastNotificationResponse();
-    if (link) router.push(link as Href);
+    const screen = link ? screenFor(link) : null;
+    if (screen) router.push(screen);
   }, [tapped, router]);
   useEffect(() => {
     // Apple and Google give a phone a new token now and then.
