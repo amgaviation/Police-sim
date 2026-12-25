@@ -110,8 +110,16 @@ const config: ExpoConfig = {
     'expo-font',
     [
       'expo-build-properties',
-      // The same missing part of Stripe's as in noLintInReleases. Nothing of ours calls it.
-      { android: { extraProguardRules: '-dontwarn com.stripe.android.pushProvisioning.**' } },
+      {
+        android: {
+          extraProguardRules: [
+            // The same missing part of Stripe's as in noLintInReleases. Nothing of ours calls it.
+            '-dontwarn com.stripe.android.pushProvisioning.**',
+            // Release builds drop the constructor Android's job scheduler starts its database with, and the app closes at once.
+            '-keep class * extends androidx.room.RoomDatabase { <init>(); }',
+          ].join('\n'),
+        },
+      },
     ],
     [
       'expo-notifications',
