@@ -1,11 +1,13 @@
-import { identity, resolveBackend } from '@illdoit/shared';
+import { identity, resolveBackend, resolveStoreKeys } from '@illdoit/shared';
 import { loadReleaseConfig } from '@illdoit/shared/release';
 import type { ExpoConfig } from 'expo/config';
 
 // Stops an unsafe release build: see resolveReleaseConfig.
-const { appEnv } = loadReleaseConfig(process.cwd());
+const release = loadReleaseConfig(process.cwd());
+const { appEnv } = release;
 
 const backend = resolveBackend(process.env, appEnv);
+const { stripe, revenuecat } = resolveStoreKeys(process.env, release);
 
 const config: ExpoConfig = {
   name: identity.name,
@@ -24,6 +26,14 @@ const config: ExpoConfig = {
     'expo-secure-store',
     'expo-apple-authentication',
     'expo-web-browser',
+    'expo-sharing',
+    [
+      '@stripe/stripe-react-native',
+      {
+        merchantIdentifier: stripe?.merchant ?? `merchant.${identity.bundleId}`,
+        enableGooglePay: true,
+      },
+    ],
     [
       'expo-image-picker',
       {
@@ -39,6 +49,8 @@ const config: ExpoConfig = {
     appEnv,
     // Left out for the local backend: Expo turns a null here into an empty object.
     ...(backend ? { backend } : {}),
+    ...(stripe ? { stripe } : {}),
+    ...(revenuecat ? { revenuecat } : {}),
     apple: process.env['APPLE_SIGN_IN'] === 'on',
     google: process.env['GOOGLE_SIGN_IN'] === 'on',
   },

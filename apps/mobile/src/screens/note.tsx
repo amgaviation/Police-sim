@@ -1,13 +1,16 @@
+import { space } from '@illdoit/shared';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 import { ask } from '@/lib/ask';
 import { useAct } from '@/lib/act';
 import { useSettings } from '@/lib/catalog';
 import { useGate } from '@/lib/gate';
 import { useJob } from '@/lib/jobs';
 import { useNow } from '@/lib/now';
-import { cancelReasons } from '@/lib/words';
-import { Button, Choice, Choices, TextField } from '@/ui/controls';
+import { lateFee } from '@/lib/money';
+import { cancelReasons, count, usd } from '@/lib/words';
+import { Button, Choice, Choices, Stepper, TextField } from '@/ui/controls';
 import { StarPicker } from '@/ui/person';
 import { Message, SkeletonRows } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
@@ -26,6 +29,7 @@ export function NoteScreen({ job: id, kind }: { job: string; kind: NoteKind }) {
   const { act, busy, problem, setProblem } = useAct();
   const [text, setText] = useState('');
   const [stars, setStars] = useState(0);
+  const [worked, setWorked] = useState<number>();
   const [reason, setReason] = useState<keyof typeof cancelReasons>();
   const job = view.data?.job;
   if (!job) {
@@ -62,6 +66,11 @@ export function NoteScreen({ job: id, kind }: { job: string; kind: NoteKind }) {
       : ['changed_mind', 'found_someone', 'schedule', 'price', 'other']
   ).filter((r) => r !== 'no_show' || late) as (keyof typeof cancelReasons)[];
 
+  const booking = job.hours;
+  const hours = worked ?? booking;
+  const fee = customer && booked && settings && reason !== 'no_show' ? lateFee(settings, job) : 0;
+  const cost = fee > 0 ? `It costs ${usd(fee)}, which goes to them.` : 'You won’t be charged.';
+
   const words = {
     cancel: {
       title: booked
@@ -71,7 +80,7 @@ export function NoteScreen({ job: id, kind }: { job: string; kind: NoteKind }) {
         : 'Take this job down?',
       detail: booked
         ? customer
-          ? `${them} will be told right away.`
+          ? `${them} will be told right away. ${cost}`
           : reason === 'no_show'
             ? `This ends the booking. ${them} will be told you went and they weren’t there.`
             : job.booked_by === 'direct'
@@ -89,8 +98,9 @@ export function NoteScreen({ job: id, kind }: { job: string; kind: NoteKind }) {
     },
     dispute: {
       title: 'What went wrong?',
-      detail:
-        'A person on our team reads this, looks at the photos and messages, and decides what’s fair.',
+      detail: customer
+        ? 'A person on our team reads this, looks at the photos and messages, and decides what’s fair. That can mean sending back some or all of what you paid.'
+        : 'A person on our team reads this, looks at the photos and messages, and decides what’s fair.',
       label: 'Tell us what happened',
       button: 'Report it',
     },
@@ -132,7 +142,7 @@ export function NoteScreen({ job: id, kind }: { job: string; kind: NoteKind }) {
         case 'dispute':
           return ask('dispute_job', { job: id, note });
         case 'finish':
-          return ask('submit_job', { job: id, note });
+          return ask('submit_job', { job: id, note, worked: hours });
         case 'review':
           return ask('leave_review', { job: id, stars, body: text.trim() });
       }
@@ -175,6 +185,24 @@ export function NoteScreen({ job: id, kind }: { job: string; kind: NoteKind }) {
             />
           ))}
         </Choices>
+      ) : null}
+      {kind === 'finish' && booking !== null && hours !== null && booking > 0.5 ? (
+        <View style={{ gap: space.s }}>
+          <Text kind="strong">How many hours did you work?</Text>
+          <Stepper
+            label="hours worked"
+            value={hours}
+            text={count(hours, 'hour')}
+            min={0.5}
+            max={booking}
+            step={0.5}
+            onChange={setWorked}
+          />
+          <Text kind="detail" color="muted">
+            {them} booked {count(booking, 'hour')}. They only pay for the hours you worked. If it
+            took longer, add the extra time to the job first, so they can approve it.
+          </Text>
+        </View>
       ) : null}
       <TextField
         label={words.label}

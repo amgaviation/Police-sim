@@ -13,6 +13,7 @@ import { useService } from '@/lib/catalog';
 import { changed } from '@/lib/changes';
 import { useGate } from '@/lib/gate';
 import { useLoad } from '@/lib/load';
+import { usePro } from '@/lib/pro';
 import { useSaved } from '@/lib/saved';
 import { useServiceSearch } from '@/lib/search';
 import { clock, lengthWords } from '@/lib/time';
@@ -27,7 +28,7 @@ import {
   Stepper,
   TextField,
 } from '@/ui/controls';
-import { ListRow, Message, Section, SkeletonRows, StaleNote } from '@/ui/surfaces';
+import { ListRow, Message, More, Section, SkeletonRows, StaleNote } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
 import { useTextScale, useTheme } from '@/ui/theme';
 import { FormScreen, Page, PageTitle } from './form';
@@ -104,6 +105,7 @@ export function WorkScreen() {
   const gate = useGate();
   const saved = useSaved();
   const work = useWork();
+  const pro = usePro();
   const { act, busy, problem } = useAct();
   if (!gate.ready) {
     return (
@@ -258,6 +260,30 @@ export function WorkScreen() {
           onPress={() => router.push('/work/add')}
         />
       </Section>
+      <View>
+        <ListRow
+          title="What you’ve earned"
+          detail="Earnings, payouts, miles, and expenses"
+          label="What you’ve earned. Earnings, payouts, miles, and expenses"
+          trailing={<More />}
+          onPress={() => router.push('/earnings')}
+        />
+        <ListRow
+          title={pro.data?.on ? 'Your Pro tools' : 'Go Pro'}
+          detail={
+            pro.data?.on
+              ? 'Months, customers, and saved offers'
+              : 'Keep more of every job, with tools for regulars'
+          }
+          label={
+            pro.data?.on
+              ? 'Your Pro tools. Months, customers, and saved offers'
+              : 'Go Pro. Keep more of every job'
+          }
+          trailing={<More />}
+          onPress={() => router.push('/pro')}
+        />
+      </View>
       {active ? (
         <>
           <Button

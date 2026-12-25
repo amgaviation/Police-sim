@@ -846,7 +846,7 @@ end $$;
 
 -- Everything the job screen needs to say about money. Each side sees only its own figures.
 create function public.job_money(job uuid) returns table (part_id uuid, kind text, title text, cents int, starts_at timestamptz, part_state text,
-  payment_id uuid, pays text, problem text, refunded_cents int, worker_cents int, worker_state text)
+  payment_id uuid, pays text, problem text, refunded_cents int, worker_cents int, worker_state text, commission_bps int)
 language sql stable security definer set search_path = '' as $$
   select x.id, coalesce(x.kind, p.kind), coalesce(x.title, ''), p.cents, x.starts_at, x.state,
     case when me.hires then p.id end,
@@ -856,7 +856,8 @@ language sql stable security definer set search_path = '' as $$
     p.refunded_cents,
     case when not me.hires then (private.division(p)).net end,
     case when not me.hires then case when e.id is null then 'none' when e.state = 'sent' then 'sent' when e.available_at > now() then 'new_worker'
-      when not coalesce(a.ready, false) then 'needs_account' when a.hold_until > now() then 'account_changed' else 'sending' end end
+      when not coalesce(a.ready, false) then 'needs_account' when a.hold_until > now() then 'account_changed' else 'sending' end end,
+    case when not me.hires then p.commission_bps end
   from public.jobs j
   cross join lateral (select j.customer_id = auth.uid() as hires) me
   join public.payments p on p.job_id = j.id and p.worker_id = coalesce(j.worker_id, p.worker_id)

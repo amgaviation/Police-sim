@@ -4,8 +4,10 @@ import Ban from 'lucide-react-native/icons/ban';
 import BriefcaseBusiness from 'lucide-react-native/icons/briefcase-business';
 import LogOut from 'lucide-react-native/icons/log-out';
 import MapPin from 'lucide-react-native/icons/map-pin';
+import CreditCard from 'lucide-react-native/icons/credit-card';
 import Phone from 'lucide-react-native/icons/phone';
 import UserRound from 'lucide-react-native/icons/user-round';
+import Wallet from 'lucide-react-native/icons/wallet';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -77,6 +79,20 @@ export function YouScreen() {
               detail="Home and anywhere else you need help"
               label="Your places"
               onPress={() => router.push('/places')}
+            />
+            <ListRow
+              leading={<CreditCard size={iconSize.control} color={theme.ink} />}
+              title="How you pay"
+              detail="The cards you hire with"
+              label="How you pay. The cards you hire with"
+              onPress={() => router.push('/cards')}
+            />
+            <ListRow
+              leading={<Wallet size={iconSize.control} color={theme.ink} />}
+              title="What you’ve earned"
+              detail="Earnings, payouts, miles, and expenses"
+              label="What you’ve earned. Earnings, payouts, miles, and expenses"
+              onPress={() => router.push('/earnings')}
             />
             <ListRow
               leading={<Phone size={iconSize.control} color={theme.ink} />}

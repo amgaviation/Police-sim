@@ -2,6 +2,7 @@ import type { JobState, Question } from '@illdoit/shared';
 import { ask, rows } from './ask';
 import { backend } from './backend';
 import { useLoad } from './load';
+import { loadExtras, loadMoney, type Extra, type Part } from './money';
 import { photoLinks } from './photos';
 
 export type Answers = Record<string, string | string[] | number | boolean>;
@@ -64,6 +65,12 @@ export interface Job {
   completed_at: string | null;
   state_since: string;
 }
+/** Part of a longer job, with its own price and its own start. */
+export interface Stage {
+  title: string;
+  cents: number;
+  starts_at: string;
+}
 export interface Offer {
   id: string;
   job_id: string;
@@ -73,6 +80,8 @@ export interface Offer {
   starts_at: string;
   minutes: number;
   message: string;
+  /** For work paid in parts. */
+  stages: Stage[] | null;
   state: 'sent' | 'withdrawn' | 'declined' | 'accepted' | 'lapsed';
 }
 export interface JobEvent {
@@ -121,6 +130,9 @@ export interface JobView {
   questions: Question[];
   myReview: Review | null;
   theirReview: Review | null;
+  /** What it costs or earns, once someone is booked. */
+  money: Part[];
+  extras: Extra[];
 }
 
 export async function people(ids: (string | null)[]): Promise<Record<string, Person>> {
@@ -137,29 +149,32 @@ async function loadJob(id: string, me: string): Promise<JobView> {
   const brief = job ? null : (((await ask('job_brief', { job: id })) as Brief[])[0] ?? null);
   const service = (job ?? brief)?.service_id;
   const worker = job?.worker_id === me;
-  const [offers, events, photos, reviews, invites, kind, address] = await Promise.all([
-    rows(backend.from('offers').select('*').eq('job_id', id).order('price_cents')),
-    rows(
-      backend
-        .from('job_events')
-        .select('id, at, action, actor, reason, note')
-        .eq('job_id', id)
-        .order('id'),
-    ),
-    rows(backend.from('job_photos').select('id, kind').eq('job_id', id).order('added_at')),
-    ask('job_reviews', { job: id }),
-    rows(backend.from('job_invites').select('worker_id').eq('job_id', id)),
-    service
-      ? rows(backend.from('services').select('questions').eq('id', service))
-      : Promise.resolve([]),
-    worker
-      ? // Refused once the job is over. The page then simply has no address.
-        ask('job_address', { job: id }).then(
-          (found) => (found as Address[])[0] ?? null,
-          () => null,
-        )
-      : Promise.resolve(null),
-  ]);
+  const [offers, events, photos, reviews, invites, kind, address, money, extras] =
+    await Promise.all([
+      rows(backend.from('offers').select('*').eq('job_id', id).order('price_cents')),
+      rows(
+        backend
+          .from('job_events')
+          .select('id, at, action, actor, reason, note')
+          .eq('job_id', id)
+          .order('id'),
+      ),
+      rows(backend.from('job_photos').select('id, kind').eq('job_id', id).order('added_at')),
+      ask('job_reviews', { job: id }),
+      rows(backend.from('job_invites').select('worker_id').eq('job_id', id)),
+      service
+        ? rows(backend.from('services').select('questions').eq('id', service))
+        : Promise.resolve([]),
+      worker
+        ? // Refused once the job is over. The page then simply has no address.
+          ask('job_address', { job: id }).then(
+            (found) => (found as Address[])[0] ?? null,
+            () => null,
+          )
+        : Promise.resolve(null),
+      job?.worker_id ? loadMoney(id) : Promise.resolve([]),
+      job?.worker_id ? loadExtras(id) : Promise.resolve([]),
+    ]);
   const links = await photoLinks(photos.map((p) => p.id));
   const others = [
     job?.customer_id ?? null,
@@ -170,7 +185,9 @@ async function loadJob(id: string, me: string): Promise<JobView> {
   return {
     job,
     brief,
-    offers: offers as Offer[],
+    offers: offers as unknown as Offer[],
+    money,
+    extras,
     events: events as JobEvent[],
     photos: photos.flatMap((p) => {
       const uri = links[p.id];
@@ -204,7 +221,7 @@ export const useMyJobs = (me: string | null) =>
       rows(backend.from('offers').select('*').eq('state', 'sent').limit(200)),
     ]);
     const all = jobs as Job[];
-    const sent = (offers as Offer[]).filter((o) => o.worker_id === me);
+    const sent = (offers as unknown as Offer[]).filter((o) => o.worker_id === me);
     const waiting: Record<string, number> = {};
     for (const o of offers) {
       if (o.worker_id !== me) waiting[o.job_id] = (waiting[o.job_id] ?? 0) + 1;

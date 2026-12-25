@@ -35,6 +35,11 @@ export function dayOf(date: Date, zone?: string): Day {
   if (zone) return new Date(wall(date, zone)).toISOString().slice(0, 10);
   return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
 }
+/** The hour and minute a clock there shows. */
+export function clock24(date: Date, zone: string): [number, number] {
+  const shown = new Date(wall(date, zone));
+  return [shown.getUTCHours(), shown.getUTCMinutes()];
+}
 /** The moment a clock shows this hour on this day. */
 export function at(day: Day, hour: number, minute = 0, zone?: string): Date {
   const [y = 0, m = 1, d = 1] = day.split('-').map(Number);
@@ -62,6 +67,8 @@ const written = (options: Intl.DateTimeFormatOptions) => (when: Date | string, z
 export const weekday = written({ weekday: 'short' });
 export const monthDay = written({ month: 'short', day: 'numeric' });
 const longDay = written({ weekday: 'long', month: 'long', day: 'numeric' });
+export const fullDay = written({ month: 'short', day: 'numeric', year: 'numeric' });
+export const monthYear = written({ month: 'long', year: 'numeric' });
 const clockFull = written({ hour: 'numeric', minute: '2-digit' });
 /** 9 AM, or 9:30 AM. */
 export const clock = (when: Date | string, zone?: string) =>
@@ -88,6 +95,7 @@ export function windowWords(from: string, to: string, zone?: string): string {
 }
 export function lengthWords(minutes: number): string {
   if (minutes < 60) return `${minutes} min`;
+  if (minutes >= 2880) return `${Math.round(minutes / 1440)} days`;
   const hours = Math.round((minutes / 60) * 10) / 10;
   return hours === 1 ? '1 hour' : `${hours} hours`;
 }

@@ -15,8 +15,17 @@ import { useNow } from '@/lib/now';
 import { dropPhoto } from '@/lib/photo-files';
 import { sendPhoto } from '@/lib/photos';
 import { useDraft } from '@/lib/saved';
-import { clock, dayWords, elsewhere, lengthWords, moment, windowWords } from '@/lib/time';
-import { answered, count, eventWords, priceWords, stateWords, usd, within } from '@/lib/words';
+import { clock, dayOf, dayWords, elsewhere, lengthWords, moment, windowWords } from '@/lib/time';
+import {
+  answered,
+  count,
+  eventWords,
+  listed,
+  priceWords,
+  stateWords,
+  usd,
+  within,
+} from '@/lib/words';
 import { Button, Choice, Choices } from '@/ui/controls';
 import { Avatar, Rating, ratingWords } from '@/ui/person';
 import { AddPhotos, localPhotos, Photos } from '@/ui/pickers';
@@ -25,6 +34,7 @@ import { Text } from '@/ui/text';
 import { useTheme } from '@/ui/theme';
 import { BlockPerson } from './block';
 import { Page } from './form';
+import { Adding, ExtraAsked, JobEarnings, JobPrice, PaymentProblem, Stages } from './job-money';
 
 /** What to say about a job that was just sent. */
 interface Sent {
@@ -149,7 +159,10 @@ function Problem({ text }: { text: string | undefined }) {
 function Facts({
   view,
   job,
+  priced = false,
 }: {
+  /** The price is listed on its own, line by line. */
+  priced?: boolean;
   view: JobView;
   job: Pick<Job, 'details' | 'answers' | 'price_cents' | 'hours' | 'time_zone'> & {
     when: string;
@@ -162,7 +175,7 @@ function Facts({
       said: elsewhere(job.time_zone) ? `${job.when}, on the clock there` : job.when,
     },
     { ask: 'Where', said: job.where },
-    { ask: 'Price', said: priceWords(job.price_cents, job.hours) },
+    ...(priced ? [] : [{ ask: 'Price', said: priceWords(job.price_cents, job.hours) }]),
     ...answered(view.questions, job.answers),
   ];
   const shown = view.photos.filter((p) => p.kind === 'job');
@@ -326,6 +339,12 @@ function CustomerJob({
     settings &&
     new Date(job.completed_at).getTime() + settings.dispute_window_hours * 3_600_000 > now;
 
+  const tippable =
+    settings &&
+    job.completed_at &&
+    Date.parse(job.completed_at) + settings.tip_days * 86_400_000 > now &&
+    view.money.filter((p) => p.kind === 'tip' && p.pays !== 'cancelled').length === 0;
+
   const over = state === 'cancelled' || state === 'expired';
   const last = view.events.at(-1);
   const dropped = over && last?.actor === 'worker' && last.reason !== 'no_show';
@@ -418,7 +437,24 @@ function CustomerJob({
           onMessage={() => chat(worker.user_id)}
         />
       ) : null}
-      {state === 'in_progress' ? <Timer since={job.state_since} /> : null}
+      <PaymentProblem job={job} view={view} />
+      {state === 'in_progress' ? <Timer since={job.state_since} zone={job.time_zone} /> : null}
+      {['en_route', 'in_progress'].includes(state)
+        ? view.extras
+            .filter((x) => x.state === 'asked')
+            .map((x) => (
+              <ExtraAsked key={x.id} extra={x} name={worker?.name ?? 'They'} again={again} />
+            ))
+        : null}
+      {state === 'completed' && tippable ? (
+        <Button
+          small
+          label={`Tip ${worker?.name ?? 'them'}`}
+          onPress={() => router.push({ pathname: '/tip/[job]', params: { job: job.id } })}
+        />
+      ) : null}
+      <Stages job={job} view={view} again={again} mine="customer" />
+      <JobPrice job={job} view={view} />
       {state === 'open' ? (
         <>
           <Offers offers={offers} view={view} job={job} onMessage={chat} again={again} />
@@ -432,10 +468,11 @@ function CustomerJob({
         job={{
           ...job,
           when: job.starts_at
-            ? `${moment(job.starts_at, job.time_zone)}${job.ends_at && live.includes(state) ? `, until about ${clock(job.ends_at, job.time_zone)}` : ''}`
+            ? `${moment(job.starts_at, job.time_zone)}${job.ends_at && live.includes(state) ? `, until about ${endWords(job.starts_at, job.ends_at, job.time_zone)}` : ''}`
             : windowWords(job.earliest, job.latest, job.time_zone),
           where: `${job.city}, ${job.zip}`,
         }}
+        priced={view.money.length > 0}
       />
       {['held', 'open', 'booked'].includes(state) ? (
         <AddJobPhotos job={job.id} kind="job" have={view} again={again} />
@@ -544,6 +581,11 @@ function Offers({
               trailing={<Rating stars={person?.stars ?? null} reviews={person?.reviews ?? 0} />}
             />
             <Text kind="title">{priceWords(o.price_cents, o.hours)}</Text>
+            {o.stages ? (
+              <Text color="muted">
+                Paid in {o.stages.length} stages: {listed(o.stages.map((s) => s.title))}
+              </Text>
+            ) : null}
             {o.message ? <Text>{o.message}</Text> : null}
             {passed ? (
               <Text color="muted">This start time has passed. Ask them for a new one.</Text>
@@ -725,21 +767,25 @@ function AddJobPhotos({
   );
 }
 
-function Timer({ since }: { since: string }) {
+function Timer({ since, zone }: { since: string; zone: string }) {
   const now = useNow(1000);
   const seconds = Math.max(0, Math.floor((now - new Date(since).getTime()) / 1000));
   const two = (n: number) => String(n).padStart(2, '0');
   const hours = Math.floor(seconds / 3600);
   const shown = `${hours > 0 ? `${hours}:` : ''}${two(Math.floor(seconds / 60) % 60)}:${two(seconds % 60)}`;
   return (
-    <View accessible accessibilityLabel={`Started at ${clock(since)}`}>
+    <View accessible accessibilityLabel={`Started at ${clock(since, zone)}`}>
       <Text kind="hero">{shown}</Text>
       <Text kind="detail" color="muted">
-        Since {clock(since)}
+        Since {clock(since, zone)}
       </Text>
     </View>
   );
 }
+
+/** Just the time when it ends the same day. */
+const endWords = (from: string, to: string, zone: string) =>
+  (dayOf(new Date(from), zone) === dayOf(new Date(to), zone) ? clock : moment)(to, zone);
 
 /** Opens the phone's own maps app. */
 function openMaps(address: string) {
@@ -783,7 +829,10 @@ function WorkerJob({ view, job, again, stale }: Shared & { job: Job }) {
     ),
     in_progress: <Button label="It’s done" onPress={() => note('finish')} />,
   };
-  const step = steps[state];
+  // Each stage before the last is handed in on its own, so the whole job can't be ended by mistake.
+  const early =
+    view.money.filter((p) => p.kind === 'stage' && p.part_state === 'planned').length > 1;
+  const step = state === 'in_progress' && early ? undefined : steps[state];
   const street = address?.line1
     ? [address.line1, address.line2, `${address.city}, ${address.state} ${address.zip}`]
         .filter(Boolean)
@@ -824,7 +873,12 @@ function WorkerJob({ view, job, again, stale }: Shared & { job: Job }) {
           }
         />
       ) : null}
-      {state === 'in_progress' ? <Timer since={job.state_since} /> : null}
+      {state === 'in_progress' ? <Timer since={job.state_since} zone={job.time_zone} /> : null}
+      <Stages job={job} view={view} again={again} mine="worker" />
+      {state === 'en_route' || state === 'in_progress' ? (
+        <Adding job={job} view={view} name={customer?.name ?? 'They'} again={again} />
+      ) : null}
+      <JobEarnings job={job} view={view} />
       {address ? (
         <Section title="Where to go">
           {street ? (
@@ -876,6 +930,7 @@ function WorkerJob({ view, job, again, stale }: Shared & { job: Job }) {
             : windowWords(job.earliest, job.latest, job.time_zone),
           where: job.city,
         }}
+        priced={view.money.length > 0}
       />
       {state === 'completed' ? <Reviews view={view} onReview={() => note('review')} /> : null}
       <Story view={view} />

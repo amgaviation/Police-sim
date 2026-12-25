@@ -1,21 +1,43 @@
+import { space } from '@illdoit/shared';
 import { randomUUID } from 'expo-crypto';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 import { ask } from '@/lib/ask';
 import { useAct } from '@/lib/act';
 import { useSettings } from '@/lib/catalog';
 import { useGate } from '@/lib/gate';
-import { useJob, type Brief } from '@/lib/jobs';
+import { useJob, type Brief, type Offer } from '@/lib/jobs';
+import { usePro } from '@/lib/pro';
 import { useDraft } from '@/lib/saved';
-import { at, clock, dayOf, dayWords, windowWords, type Day } from '@/lib/time';
+import { addDays, at, clock, clock24, dayOf, dayWords, windowWords, type Day } from '@/lib/time';
 import { count, usd } from '@/lib/words';
-import { Button, Choice, Choices, MoneyField, TextField } from '@/ui/controls';
+import { Button, Choice, Choices, MoneyField, Stepper, TextField } from '@/ui/controls';
 import { Message, Section, SkeletonRows } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
 import { FormScreen, Page } from './form';
 import { Hours } from './post';
+import { useTemplates } from './pro';
 
 const half = 30 * 60_000;
+interface StageDraft {
+  title: string;
+  cents: number | null;
+  day: number;
+}
+const twoStages: StageDraft[] = [
+  { title: '', cents: null, day: 0 },
+  { title: '', cents: null, day: 1 },
+];
+const lengths = [30, 60, 120, 180, 240, 480, ...[2, 3, 5, 7, 14].map((days) => days * 1440)];
+const lengthName = (m: number) =>
+  m >= 1440
+    ? count(m / 1440, 'day')
+    : m === 480
+      ? 'All day'
+      : m < 60
+        ? '30 min'
+        : count(m / 60, 'hour');
 
 /** Every half hour inside the customer's window that has not passed. */
 function starts(brief: Brief): Date[] {
@@ -46,30 +68,16 @@ export function OfferScreen({ job, take }: { job: string; take: boolean }) {
     );
   }
   const last = view.data?.offers.find((o) => o.id === brief.my_offer);
-  return (
-    <OfferForm
-      brief={brief}
-      take={take}
-      last={last ? { price: last.price_cents, hours: last.hours, message: last.message } : null}
-    />
-  );
+  return <OfferForm brief={brief} take={take} last={last ?? null} />;
 }
 
-function OfferForm({
-  brief,
-  take,
-  last,
-}: {
-  brief: Brief;
-  take: boolean;
-  last: { price: number; hours: number | null; message: string } | null;
-}) {
+function OfferForm({ brief, take, last }: { brief: Brief; take: boolean; last: Offer | null }) {
   const router = useRouter();
   const settings = useSettings().data;
   const { act, busy, problem, setProblem } = useAct();
   const hourly = brief.pricing === 'hourly';
   const asked = brief.price_cents;
-  const total = last?.price ?? asked;
+  const total = last?.price_cents ?? asked;
   const over = last?.hours ?? brief.hours;
   // Kept on the phone until it is sent. The ID stays the same only while the offer does, so a resend never doubles it.
   const { value, change, clear, ready } = useDraft(`offer:${brief.id}:${take ? 'take' : ''}`, {
@@ -77,7 +85,15 @@ function OfferForm({
     tried: '',
     hours: last?.hours ?? brief.hours ?? 2,
     rate: total === null ? null : hourly && over ? Math.round(total / over) : total,
-    minutes: 60,
+    minutes: last?.minutes ?? 60,
+    // For work over a day. Each has the day it starts on, counting from the first.
+    stages: last?.stages
+      ? last.stages.map((s) => ({
+          title: s.title,
+          cents: s.cents,
+          day: Math.round((Date.parse(s.starts_at) - Date.parse(last.starts_at)) / 86_400_000),
+        }))
+      : twoStages,
     message: last?.message ?? '',
     start: null as string | null,
   });
@@ -88,9 +104,20 @@ function OfferForm({
   const days = [...new Set(times.map((t) => dayOf(t, zone)))];
   const [picked, setPicked] = useState<Day>();
   const day = picked ?? (start ? dayOf(start, zone) : days[0]);
-  const price = take ? asked : rate === null ? null : Math.round(hourly ? rate * hours : rate);
-  const cut =
-    settings && price !== null ? Math.round((price * settings.commission_bps) / 10_000) : null;
+  // A card can only be held for a few days, so longer work is priced and paid in stages.
+  const staged = !take && !hourly && minutes > 1440;
+  const stages = staged ? value.stages.filter((s) => s.day < minutes / 1440) : [];
+  const price = take
+    ? asked
+    : staged
+      ? stages.reduce((sum, s) => sum + (s.cents ?? 0), 0) || null
+      : rate === null
+        ? null
+        : Math.round(hourly ? rate * hours : rate);
+  const pro = usePro().data?.on ?? false;
+  const templates = useTemplates(pro && !take).data ?? [];
+  const share = pro ? settings?.commission_pro_bps : settings?.commission_bps;
+  const cut = share !== undefined && price !== null ? Math.round((price * share) / 10_000) : null;
 
   const send = async () => {
     if (!start) {
@@ -101,6 +128,22 @@ function OfferForm({
       setProblem('The total has to be at least $5.');
       return;
     }
+    if (staged) {
+      if (stages.length < 2) {
+        setProblem('Split the work into at least two stages.');
+        return;
+      }
+      if (stages.some((s) => s.title.trim().length < 3)) {
+        setProblem('Say what gets done in each stage.');
+        return;
+      }
+      if (stages.some((s) => (s.cents ?? 0) < 500)) {
+        setProblem('Each stage has to be at least $5.');
+        return;
+      }
+    }
+    // The same time of day on the clock at the address, even if the clocks change in between.
+    const [hour, minute] = clock24(start, zone);
     const offer = {
       job: brief.id,
       price,
@@ -108,6 +151,16 @@ function OfferForm({
       start: start.toISOString(),
       minutes,
       message,
+      ...(staged && {
+        stages: stages.map((s) => ({
+          title: s.title.trim(),
+          cents: s.cents ?? 0,
+          starts_at:
+            s.day === 0
+              ? start.toISOString()
+              : at(addDays(dayOf(start, zone), s.day), hour, minute, zone).toISOString(),
+        })),
+      }),
     };
     const tried = JSON.stringify(offer);
     const id = value.tried && value.tried !== tried ? randomUUID() : value.id;
@@ -140,7 +193,7 @@ function OfferForm({
             </Text>
           ) : cut !== null && price !== null ? (
             <Text kind="detail" color="muted">
-              You keep {usd(price - cut)} after our {(settings?.commission_bps ?? 0) / 100}%
+              You keep {usd(price - cut)} after our {(share ?? 0) / 100}%
             </Text>
           ) : null}
           <Button
@@ -204,26 +257,28 @@ function OfferForm({
       ) : (
         <>
           <Section title="Your price">
-            <MoneyField
-              label={hourly ? 'Per hour' : 'For the whole job'}
-              value={rate}
-              onChange={(next) => change({ rate: next })}
-              detail={
-                asked === null
-                  ? 'They’re open to offers'
-                  : `They offered ${usd(asked)}${brief.hours ? ` for ${count(brief.hours, 'hour')}` : ''}`
-              }
-            />
+            {staged ? null : (
+              <MoneyField
+                label={hourly ? 'Per hour' : 'For the whole job'}
+                value={rate}
+                onChange={(next) => change({ rate: next })}
+                detail={
+                  asked === null
+                    ? 'They’re open to offers'
+                    : `They offered ${usd(asked)}${brief.hours ? ` for ${count(brief.hours, 'hour')}` : ''}`
+                }
+              />
+            )}
             {hourly ? (
               <Hours value={hours} onChange={(next) => change({ hours: next })} />
             ) : (
               <>
                 <Text kind="strong">How long will it take?</Text>
                 <Choices label="How long it takes">
-                  {[30, 60, 120, 180, 240, 480].map((m) => (
+                  {lengths.map((m) => (
                     <Choice
                       key={m}
-                      label={m === 480 ? 'All day' : m < 60 ? '30 min' : count(m / 60, 'hour')}
+                      label={lengthName(m)}
                       basis={92}
                       selected={m === minutes}
                       onPress={() => change({ minutes: m })}
@@ -233,6 +288,33 @@ function OfferForm({
               </>
             )}
           </Section>
+          {staged ? (
+            <StageList
+              stages={stages}
+              days={minutes / 1440}
+              asked={asked}
+              onChange={(next) => {
+                change({ stages: next });
+                setProblem(undefined);
+              }}
+            />
+          ) : null}
+          {templates.length > 0 ? (
+            <View style={{ gap: space.s }}>
+              <Text kind="strong">Start from a saved message</Text>
+              <Choices label="Saved messages">
+                {templates.map((t) => (
+                  <Choice
+                    key={t.id}
+                    label={t.name}
+                    basis={130}
+                    selected={t.message === message}
+                    onPress={() => change({ message: t.message })}
+                  />
+                ))}
+              </Choices>
+            </View>
+          ) : null}
           <TextField
             label="Say hello (optional)"
             hint="How you’d do it, what you’ll bring"
@@ -245,5 +327,82 @@ function OfferForm({
         </>
       )}
     </FormScreen>
+  );
+}
+
+/** Splits longer work into parts, each with its own price and day. */
+function StageList({
+  stages,
+  days,
+  asked,
+  onChange,
+}: {
+  stages: StageDraft[];
+  days: number;
+  asked: number | null;
+  onChange: (next: StageDraft[]) => void;
+}) {
+  const edit = (i: number, next: Partial<StageDraft>) =>
+    onChange(stages.map((s, n) => (n === i ? { ...s, ...next } : s)));
+  const latest = stages.at(-1)?.day ?? -1;
+  return (
+    <Section
+      title="Stages"
+      detail={`Work over a day is paid in stages, so you’re paid as you go.${asked === null ? '' : ` They offered ${usd(asked)} in all.`}`}
+    >
+      {stages.map((s, i) => {
+        const after = stages[i - 1]?.day ?? -1;
+        const before = stages[i + 1]?.day ?? days;
+        return (
+          <View key={i} style={{ gap: space.m, paddingBottom: space.m }}>
+            <TextField
+              label={`Stage ${i + 1}: what gets done?`}
+              hint={i === 0 ? 'Take out the old deck' : 'Build the new one'}
+              value={s.title}
+              onChange={(title) => edit(i, { title })}
+              maxLength={60}
+              autoCapitalize="sentences"
+            />
+            <MoneyField
+              label={`Price for stage ${i + 1}`}
+              value={s.cents}
+              onChange={(cents) => edit(i, { cents })}
+            />
+            {i > 0 && before - after > 2 ? (
+              <View style={{ flexDirection: 'row' }}>
+                <Stepper
+                  label={`start day of stage ${i + 1}`}
+                  spread
+                  value={s.day + 1}
+                  text={`Starts on day ${s.day + 1}`}
+                  min={after + 2}
+                  max={before}
+                  step={1}
+                  onChange={(day) => edit(i, { day: day - 1 })}
+                />
+              </View>
+            ) : i > 0 ? (
+              <Text color="muted">Starts on day {s.day + 1}</Text>
+            ) : null}
+            {stages.length > 2 && i === stages.length - 1 ? (
+              <Button
+                small
+                kind="secondary"
+                label={`Remove stage ${i + 1}`}
+                onPress={() => onChange(stages.slice(0, -1))}
+              />
+            ) : null}
+          </View>
+        );
+      })}
+      {stages.length < 10 && latest + 1 < days ? (
+        <Button
+          small
+          kind="secondary"
+          label="Add a stage"
+          onPress={() => onChange([...stages, { title: '', cents: null, day: latest + 1 }])}
+        />
+      ) : null}
+    </Section>
   );
 }

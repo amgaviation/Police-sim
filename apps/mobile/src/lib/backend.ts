@@ -5,11 +5,15 @@ import { AppState, Platform } from 'react-native';
 import { secureStorage } from './secure-storage';
 
 interface Extra {
+  appEnv: 'development' | 'preview' | 'production';
   backend?: { url: string; key: string };
+  /** Left out when this build uses the stand-ins. */
+  stripe?: { key: string; merchant: string };
+  revenuecat?: { ios: string; android: string };
   apple: boolean;
   google: boolean;
 }
-const extra = Constants.expoConfig?.extra as Extra;
+export const extra = Constants.expoConfig?.extra as Extra;
 
 /** Which outside accounts this build is set up for. Buttons for the others are not shown. */
 export const signInWith = { apple: extra.apple && Platform.OS === 'ios', google: extra.google };
@@ -45,4 +49,12 @@ if (Platform.OS !== 'web') {
   AppState.addEventListener('change', (state) => {
     void (state === 'active' ? backend.auth.startAutoRefresh() : backend.auth.stopAutoRefresh());
   });
+}
+
+/** Why one of our server functions refused, or that it could not be reached. */
+export async function answerOf(error: unknown): Promise<string> {
+  const { context } = error as { context?: unknown };
+  if (!(context instanceof Response)) return 'network request failed';
+  const { message } = (await context.json().catch(() => ({}))) as { message?: string };
+  return message ?? '';
 }

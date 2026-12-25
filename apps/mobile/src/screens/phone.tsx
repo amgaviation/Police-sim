@@ -6,6 +6,7 @@ import { useSession } from '@/lib/session';
 import { Button, TextField } from '@/ui/controls';
 import { CodeStep } from './code-step';
 import { FormScreen } from './form';
+import { SignInAgain } from './sign-in-again';
 import { Unreachable } from './unreachable';
 
 const usDigits = (text: string) => text.replace(/\D/g, '').replace(/^1/, '');
@@ -36,24 +37,7 @@ export function PhoneScreen() {
       </FormScreen>
     );
   }
-  if (stale) {
-    return (
-      <FormScreen
-        title="Let’s make sure it’s you"
-        detail="Changing your phone number needs a fresh sign-in. We’ll email you a code."
-        action={
-          <Button
-            label="Sign in again"
-            onPress={() => {
-              void backend.auth.signOut({ scope: 'local' }).then(() => router.replace('/sign-in'));
-            }}
-          />
-        }
-      >
-        {null}
-      </FormScreen>
-    );
-  }
+  if (stale) return <SignInAgain why="Changing your phone number needs a fresh sign-in." />;
   if (sentTo) {
     return (
       <CodeStep

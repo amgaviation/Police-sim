@@ -1512,6 +1512,7 @@ export type Database = {
         Args: { job: string };
         Returns: {
           cents: number;
+          commission_bps: number;
           kind: string;
           part_id: string;
           part_state: string;

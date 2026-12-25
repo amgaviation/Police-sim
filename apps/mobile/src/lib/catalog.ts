@@ -33,6 +33,18 @@ export interface Settings {
   address_reveal_hours: number;
   no_show_minutes: number;
   review_reveal_days: number;
+  late_cancel_hours: number;
+  late_cancel_fee_bps: number;
+  no_show_fee_bps: number;
+  cancel_fee_max_cents: number;
+  tip_max_cents: number;
+  tip_days: number;
+  new_worker_jobs: number;
+  new_worker_hold_hours: number;
+  payout_change_hold_hours: number;
+  free_history_days: number;
+  commission_pro_bps: number;
+  pro_monthly_cents: number;
 }
 /** The amounts and times an admin can change. */
 export function useSettings() {

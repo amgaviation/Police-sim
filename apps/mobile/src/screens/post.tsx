@@ -11,6 +11,7 @@ import { useService, useSettings, type FoundWorker, type ServiceInfo } from '@/l
 import { useGate } from '@/lib/gate';
 import type { Answers } from '@/lib/jobs';
 import { useLoad } from '@/lib/load';
+import { cancelWords, useCards } from '@/lib/money';
 import { dropPhoto } from '@/lib/photo-files';
 import { sendPhoto } from '@/lib/photos';
 import { refusedFor } from '@/lib/problems';
@@ -32,6 +33,7 @@ import { AddPhotos, DayPicker, localPhotos, Photos } from '@/ui/pickers';
 import { ListRow, Message, Section, SkeletonRows } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
 import { useAddresses } from './address';
+import { PayWith } from './cards';
 import { Page, PageTitle } from './form';
 import { Questions } from './questions';
 
@@ -246,6 +248,7 @@ function PostForm({
   const photos = localPhotos(value.photos);
   const { act, busy, problem, setProblem } = useAct();
   const settings = useSettings();
+  const cards = useCards();
   const addresses = useAddresses();
   const near = useLoad(
     zip && !other && !book ? `doing:${service.id}:${zip}` : null,
@@ -305,6 +308,10 @@ function PostForm({
     );
   }
 
+  // These book someone right away, so there has to be a card. Otherwise it's asked for when they pick an offer.
+  const paying = book || (value.firstCome && price !== null);
+  const carded = cards.data?.some((c) => c.chosen) ?? false;
+
   const missing = (): string | null => {
     if (other && value.title.trim().length < 4) return 'Say what you need done in a few words.';
     if (other && value.details.trim().length < 10) return 'Add a sentence or two about the job.';
@@ -325,6 +332,11 @@ function PostForm({
     const lack = missing();
     if (lack) {
       setProblem(lack);
+      return;
+    }
+    if (paying && !carded) {
+      if (cards.data) router.push('/card');
+      else cards.again();
       return;
     }
     const result = { lost: 0, early: false, without: false };
@@ -395,6 +407,7 @@ function PostForm({
     if (busy) return photos.length > 0 ? 'Sending with photos' : 'Sending';
     if (!gate.joined) return book ? 'Sign in to book' : 'Sign in to post';
     if (!gate.ready) return 'Add your phone number';
+    if (paying && cards.data && !carded && price) return `Add a card to ${book ? 'book' : 'post'}`;
     const total = price ? ` for ${usd(price + (fee ?? 0))} total` : '';
     if (book) return `Book ${worker?.name ?? ''}${total}`;
     return price === null ? 'Post and get offers' : `Post${total}`;
@@ -635,6 +648,15 @@ function PostForm({
           )}
         </Section>
       )}
+      {gate.ready && paying ? (
+        <Section title="How you’ll pay">
+          <PayWith cards={cards} />
+          <Text kind="detail" color="muted">
+            Your card is held shortly before the start and charged when the work is done.{' '}
+            {cancelWords(settings.data, book ? value.start : null, zone ?? '')}
+          </Text>
+        </Section>
+      ) : null}
       {book && value.start ? (
         <Text kind="strong" color="accent">
           {moment(value.start, zone)}

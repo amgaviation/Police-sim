@@ -89,6 +89,40 @@ export function resolveBackend(
   return null;
 }
 
+/** What the app itself needs to take cards and sell Pro. Null for each that is a fake. These keys are public. */
+export function resolveStoreKeys(
+  env: Readonly<Record<string, string | undefined>>,
+  { appEnv, providers }: ReturnType<typeof resolveProviders>,
+) {
+  const need = (variable: string, starts: RegExp): string => {
+    const value = env[variable];
+    if (!value || !starts.test(value)) {
+      throw new ProviderConfigError(`${variable} is missing or is the wrong kind of key.`);
+    }
+    return value;
+  };
+  return {
+    // A test key in production would take no money, and a live key anywhere else would take real money.
+    stripe:
+      providers.payments === 'stripe'
+        ? {
+            key: need(
+              'STRIPE_PUBLISHABLE_KEY',
+              appEnv === 'production' ? /^pk_live_/ : /^pk_test_/,
+            ),
+            merchant: env['APPLE_MERCHANT_ID'] ?? `merchant.${identity.bundleId}`,
+          }
+        : null,
+    revenuecat:
+      providers.membership === 'revenuecat'
+        ? {
+            ios: need('REVENUECAT_IOS_KEY', /^(appl|test)_/),
+            android: need('REVENUECAT_ANDROID_KEY', /^(goog|test)_/),
+          }
+        : null,
+  };
+}
+
 export function requireNamedRelease(env: Readonly<Record<string, string | undefined>>) {
   const releaseBuild =
     env['NODE_ENV'] === 'production' || Boolean(env['EAS_BUILD']) || Boolean(env['VERCEL']);

@@ -1,6 +1,6 @@
 begin;
 set local search_path = public, extensions;
-select plan(171);
+select plan(173);
 
 -- Starts from empty books, whatever this database was used for before. All of it comes back at the end.
 set local session_replication_role = replica;
@@ -127,6 +127,7 @@ select is((select count(*)::int from payments), 0, 'a worker cannot read the pay
 select is(pg_temp.settle(), 1, 'the hold is placed');
 select is((pg_temp.pay(1)).state, 'authorized', 'and recorded');
 select is((select worker_cents from job_money(pg_temp.job(1))), 3400, 'the worker sees what they will get');
+select is((select commission_bps from job_money(pg_temp.job(1))), 1500, 'and the share we take');
 select pg_temp.as_user('d');
 select is((select count(*)::int from job_money(pg_temp.job(1))), 0, 'someone else sees nothing');
 select is((select count(*)::int from job_parts), 0, 'not even the parts of the job');
@@ -134,6 +135,7 @@ select pg_temp.as_user('a');
 select is((select count(*)::int from payments), 1, 'the customer reads their payment');
 select throws_ok($$ select intent_ref from payments $$, '42501', null, 'without the provider''s reference');
 select is((select worker_cents from job_money(pg_temp.job(1))), null, 'the customer is not shown the worker''s share');
+select is((select commission_bps from job_money(pg_temp.job(1))), null, 'or ours');
 select throws_ok($$ update payments set state = 'captured' $$, '42501', null, 'nobody changes a payment directly');
 select pg_temp.as_server();
 select is(pg_temp.bal('processor'), 0::bigint, 'a hold moves no money');

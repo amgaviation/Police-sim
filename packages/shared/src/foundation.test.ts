@@ -14,6 +14,7 @@ import {
   priceJob,
   resolveProviders,
   resolveReleaseConfig,
+  resolveStoreKeys,
 } from './index.ts';
 
 const realProviders = Object.fromEntries(
@@ -79,6 +80,27 @@ describe('release gate', () => {
   });
   it('needs nothing for local development', () => {
     expect(resolveReleaseConfig({}).appEnv).toBe('development');
+  });
+});
+
+describe('store keys', () => {
+  const env = { PROVIDER_PAYMENTS: 'stripe', PROVIDER_MEMBERSHIP: 'revenuecat' };
+  const keys = {
+    ...env,
+    STRIPE_PUBLISHABLE_KEY: 'pk_test_x',
+    REVENUECAT_IOS_KEY: 'appl_x',
+    REVENUECAT_ANDROID_KEY: 'goog_x',
+  };
+  it('needs none for fakes, and all of them otherwise', () => {
+    expect(resolveStoreKeys({}, resolveProviders({}))).toEqual({ stripe: null, revenuecat: null });
+    expect(resolveStoreKeys(keys, resolveProviders(keys)).stripe?.key).toBe('pk_test_x');
+    expect(() => resolveStoreKeys(env, resolveProviders(env))).toThrow('STRIPE_PUBLISHABLE_KEY');
+  });
+  it('never takes a secret key, or a live key outside production', () => {
+    for (const bad of ['sk' + '_test_x', 'pk' + '_live_x']) {
+      const wrong = { ...keys, STRIPE_PUBLISHABLE_KEY: bad };
+      expect(() => resolveStoreKeys(wrong, resolveProviders(wrong))).toThrow('wrong kind');
+    }
   });
 });
 

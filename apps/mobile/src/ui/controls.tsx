@@ -171,6 +171,7 @@ export function Choice({
       style={{
         flexGrow: 1,
         flexBasis: basis * scale,
+        maxWidth: '100%',
         borderRadius: radius.m,
         borderWidth: 1.5,
         borderColor: selected ? theme.accent : theme.edge,

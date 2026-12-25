@@ -59,6 +59,24 @@ const refusals: Record<string, string> = {
   too_large: 'That photo is too large.',
   not_a_photo: 'We couldn’t read that photo. Try another.',
   not_stored: 'That photo didn’t upload. Try again.',
+  card_required: 'Add a card first. It’s only charged once the work is done.',
+  too_many_declines: 'Your card was turned down several times today. Try again tomorrow.',
+  unpaid: 'An earlier job still needs to be paid. Open it to fix the payment.',
+  shared_card: 'You and this person have used the same card, so you can’t book each other.',
+  needs_stages: 'Work over a day is paid in stages. Split the price into at least two.',
+  bad_stages: 'Check the stages. They have to be in order and add up to your price.',
+  payment_not_ready:
+    'The customer’s card hasn’t gone through yet. We’ve told them. Don’t start until it has.',
+  money_moving: 'A payment is going through right now. Try again in a minute.',
+  bad_hours: 'Enter the hours you worked, up to the hours that were booked.',
+  card_in_use: 'This card pays for a job that isn’t finished. Add another card first.',
+  bad_amount: 'Check the amount.',
+  sign_in_again: 'Sign in again first, so we know it’s you.',
+  not_a_worker: 'Set up where you work first.',
+  pro_required: 'This is part of Pro.',
+  card_not_saved: 'That card wasn’t saved. Try again, or use another.',
+  provider_problem: 'Our payment service isn’t answering. Try again in a few minutes.',
+  phone_only: 'This works in the phone app, not in a browser.',
 };
 
 /** Database errors are plain objects, not Error instances. */

@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, use, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { signedOut } from './changes';
 import { dropAllPhotos } from './photo-files';
+import { dropShared } from './share-file';
 
 // Plain storage on the phone: drafts and preferences only. No codes, keys, or gate codes.
 const DRAFT = 'draft:';
@@ -33,6 +34,7 @@ async function forgetDrafts() {
   const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(DRAFT));
   await AsyncStorage.multiRemove(keys);
   dropAllPhotos();
+  dropShared();
 }
 
 const Context = createContext<Saved | null>(null);

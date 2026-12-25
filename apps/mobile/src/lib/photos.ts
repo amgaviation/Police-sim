@@ -1,7 +1,7 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { randomUUID } from 'expo-crypto';
 import * as Picker from 'expo-image-picker';
-import { backend } from './backend';
+import { answerOf, backend } from './backend';
 import { dropPicked, keepPhoto, photoUri } from './photo-files';
 
 /** Longest side in pixels: enough to see a leak, small enough for a weak signal. */
@@ -55,14 +55,9 @@ export async function sendPhoto(id: string, job: string, kind: 'job' | 'before' 
     headers: { 'content-type': 'image/jpeg' },
   });
   if (!result.error) return;
-  const answer = (result.error as { context?: unknown }).context;
-  if (answer instanceof Response) {
-    const { message } = (await answer.json().catch(() => ({}))) as { message?: string };
-    // Already there from an earlier try that lost its answer.
-    if (message === 'already_added') return;
-    throw new Error(message ?? 'not_stored');
-  }
-  throw new Error('network request failed');
+  const message = await answerOf(result.error);
+  // Already there from an earlier try that lost its answer.
+  if (message !== 'already_added') throw new Error(message || 'not_stored');
 }
 
 /** Links to private photos, good for an hour. */

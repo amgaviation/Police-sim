@@ -78,6 +78,8 @@ export default function RootLayout() {
                   contentStyle: { backgroundColor: theme.raised },
                 }}
               />
+              <Stack.Screen name="card" options={{ title: '', presentation: 'modal' }} />
+              <Stack.Screen name="cards" options={{ title: '', presentation: 'modal' }} />
               <Stack.Screen name="sign-in" options={{ title: '', presentation: 'modal' }} />
               <Stack.Screen name="phone" options={{ title: '', presentation: 'modal' }} />
               <Stack.Screen name="dev/components" options={{ title: 'Components' }} />

@@ -8,11 +8,14 @@ import { useSettings } from '@/lib/catalog';
 import { useGate } from '@/lib/gate';
 import { useJob } from '@/lib/jobs';
 import { lengthWords, moment } from '@/lib/time';
-import { priceWords, usd } from '@/lib/words';
+import { cancelWords, useCards } from '@/lib/money';
+import { count, usd } from '@/lib/words';
+import { Bill, type BillLine } from '@/ui/bill';
 import { Button } from '@/ui/controls';
 import { column, Message, SkeletonRows } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
 import { useTheme } from '@/ui/theme';
+import { PayWith } from './cards';
 
 /** The last look before booking: who, when, and the whole price. */
 export function AcceptScreen({ offer: id, job }: { offer: string; job: string }) {
@@ -22,6 +25,8 @@ export function AcceptScreen({ offer: id, job }: { offer: string; job: string })
   const { me } = useGate();
   const view = useJob(job, me);
   const settings = useSettings();
+  const cards = useCards();
+  const carded = cards.data?.some((c) => c.chosen);
   const { act, busy, problem } = useAct();
   const offer = view.data?.offers.find((o) => o.id === id && o.state === 'sent');
   const fee = settings.data?.customer_fee_cents;
@@ -56,35 +61,39 @@ export function AcceptScreen({ offer: id, job }: { offer: string; job: string })
     );
   } else {
     const total = offer.price_cents + fee;
-    const lines: [string, string][] = [
-      ['When', `${moment(offer.starts_at, zone)}, about ${lengthWords(offer.minutes)}`],
-      [name, priceWords(offer.price_cents, offer.hours)],
-      ...(fee > 0 ? [['Service fee', usd(fee)] as [string, string]] : []),
-      ['Total', usd(total)],
+    const stages = offer.stages ?? [];
+    const lines: BillLine[] = [
+      ...(stages.length > 0
+        ? stages.map((stage) => ({
+            what: stage.title,
+            amount: usd(stage.cents),
+            note: `Held shortly before ${moment(stage.starts_at, zone)}`,
+          }))
+        : [
+            {
+              what: offer.hours ? `${name}, ${count(offer.hours, 'hour')}` : name,
+              amount: usd(offer.price_cents),
+            },
+          ]),
+      ...(fee > 0 ? [{ what: 'Service fee', amount: usd(fee) }] : []),
     ];
+    const free = cancelWords(settings.data, offer.starts_at, zone ?? '');
     body = (
       <>
         <Text heading kind="title">
           Book {name}?
         </Text>
-        <View style={{ gap: space.m }}>
-          {lines.map(([what, value], i) => (
-            <View
-              key={what}
-              accessible
-              accessibilityLabel={`${what}: ${value}`}
-              style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.l }}
-            >
-              <Text kind={i === lines.length - 1 ? 'heading' : 'body'}>{what}</Text>
-              <Text
-                kind={i === lines.length - 1 ? 'heading' : 'body'}
-                style={{ flexShrink: 1, textAlign: 'right' }}
-              >
-                {value}
-              </Text>
-            </View>
-          ))}
-        </View>
+        <Text>
+          {moment(offer.starts_at, zone)}, about {lengthWords(offer.minutes)}
+        </Text>
+        <Bill lines={lines} total={{ what: 'Total', amount: usd(total) }} />
+        <PayWith cards={cards} />
+        <Text color="muted">
+          {stages.length > 0
+            ? 'Each stage is charged when it’s done.'
+            : 'Your card is held shortly before the start and charged when the work is done.'}
+          {offer.hours ? ' If it takes fewer hours, you pay less.' : ''} {free}
+        </Text>
         <Text color="muted">
           They’ll get your address and any notes on how to get in. The other offers are let go.
         </Text>
@@ -94,13 +103,18 @@ export function AcceptScreen({ offer: id, job }: { offer: string; job: string })
           </Text>
         ) : null}
         <Button
-          label={busy ? 'Booking' : `Book for ${usd(total)} total`}
+          label={busy ? 'Booking' : carded ? `Book for ${usd(total)} total` : 'Add a card to book'}
           busy={Boolean(busy)}
-          onPress={() =>
+          disabled={!cards.data}
+          onPress={() => {
+            if (!carded) {
+              router.push('/card');
+              return;
+            }
             void act('book', () => ask('accept_offer', { offer: id, seen_total: total })).then(
               (ok) => ok && router.back(),
-            )
-          }
+            );
+          }}
         />
         <Button kind="secondary" label="Not yet" onPress={() => router.back()} />
       </>
