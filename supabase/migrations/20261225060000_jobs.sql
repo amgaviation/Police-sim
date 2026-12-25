@@ -124,6 +124,8 @@ create table public.jobs (
   asked_cents int,
   asked_hours numeric(4, 1),
   fee_cents int not null default 0 check (fee_cents >= 0),
+  -- Our share, fixed when the job is booked so a later change to the rate cannot touch it.
+  commission_bps int check (commission_bps between 0 and 10000),
   -- The customer's window for arrival, then the agreed time inside it.
   earliest timestamptz not null,
   latest timestamptz not null,
@@ -233,7 +235,9 @@ create table public.offers (
   price_cents int not null check (price_cents between 500 and 5000000),
   hours numeric(4, 1) check (hours between 0.5 and 99),
   starts_at timestamptz not null,
-  minutes int not null check (minutes between 15 and 5940),
+  minutes int not null check (minutes between 15 and 20160),
+  -- Work over more than a day is paid in stages: [{"title", "cents", "starts_at"}].
+  stages jsonb,
   message text not null default '' check (length(message) <= 500),
   state text not null default 'sent' check (state in ('sent', 'withdrawn', 'declined', 'accepted', 'lapsed')),
   sent_at timestamptz not null default now()
@@ -405,6 +409,7 @@ begin
     submitted_at = case when t.to_state = 'submitted' then now() else submitted_at end,
     completed_at = case when t.to_state = 'completed' then now() else completed_at end
   where id = job returning * into j;
+  perform private.money_follows(j, act, move_job.actor, move_job.reason);
   if t.to_state in ('cancelled', 'expired', 'booked') then
     update public.offers o set state = 'lapsed' where o.job_id = job and o.state = 'sent';
     perform private.ping(o.worker_id, 'job', job) from (
@@ -439,8 +444,8 @@ language sql security definer set search_path = '' as $$
 $$;
 
 -- Books a job for a worker. The caller has locked the job and checked the price.
-create function private.book(job uuid, act text, actor text, worker uuid, price int, job_hours numeric, start timestamptz, minutes int)
-returns void
+create function private.book(job uuid, act text, actor text, worker uuid, price int, job_hours numeric, start timestamptz, minutes int,
+  stages jsonb default null) returns void
 language plpgsql security definer set search_path = '' as $$
 declare j public.jobs;
 begin
@@ -450,16 +455,19 @@ begin
   j.starts_at := start;
   perform private.lock_pair(worker, j.customer_id);
   if not private.may_do(worker, j) then perform private.fail('worker_not_cleared'); end if;
+  perform private.check_payer(j.customer_id, worker);
+  perform private.check_stages(stages, price, start, minutes);
   begin
     update public.jobs set worker_id = worker, price_cents = price, hours = job_hours, starts_at = start,
       ends_at = start + make_interval(mins => minutes), booked_at = now(),
       booked_by = case act when 'accept_offer' then 'offer' when 'take_open' then 'take' else 'direct' end,
-      fee_cents = private.setting_int('customer_fee_cents')
+      fee_cents = private.setting_int('customer_fee_cents'), commission_bps = private.commission_for(worker)
     where id = job;
     perform private.move_job(job, act, actor, auth.uid());
   exception when exclusion_violation then
     perform private.fail('worker_busy');
   end;
+  perform private.plan_payments(job, stages);
   perform private.open_thread(job, worker, j.customer_id);
 end $$;
 
@@ -563,6 +571,11 @@ begin
     if not pricing = any (svc.pricing) and pricing <> 'offers' then perform private.fail('pricing_not_allowed'); end if;
   elsif private.words_tier(title || ' . ' || details) = 5 then
     perform private.fail('not_allowed');
+  end if;
+  -- Someone may take it at any moment, so it has to be ready to pay for, and short enough for one payment.
+  if first_come then
+    perform private.check_payer(me);
+    if job_hours > 24 then perform private.fail('needs_stages'); end if;
   end if;
   if (pricing = 'offers') <> (price is null) or (pricing = 'hourly') <> (job_hours is not null) then
     perform private.fail('bad_price');
@@ -678,15 +691,15 @@ end $$;
 
 -- Offers --------------------------------------------------------------------------------------
 
-create function public.make_offer(new_id uuid, job uuid, price int, job_hours numeric, start timestamptz, minutes int, message text)
-returns void
+create function public.make_offer(new_id uuid, job uuid, price int, job_hours numeric, start timestamptz, minutes int, message text,
+  stages jsonb default null) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
   me uuid := private.require_member();
   j public.jobs;
 begin
   if exists (select 1 from public.offers o where o.id = new_id and o.worker_id = me and o.job_id = job and o.price_cents = price
-    and o.hours is not distinct from job_hours and o.starts_at = start and o.message = trim(coalesce(make_offer.message, ''))) then return; end if;
+    and o.hours is not distinct from job_hours and o.starts_at = start and o.stages is not distinct from make_offer.stages and o.message = trim(coalesce(make_offer.message, ''))) then return; end if;
   if exists (select 1 from public.offers o where o.id = new_id) then perform private.fail('already_sent'); end if;
   select * into j from public.jobs where id = job for update;
   -- The same answer for a job that is gone and one this worker may not see.
@@ -695,10 +708,12 @@ begin
   if not private.within_limit('offer:' || me, private.setting_int('offers_per_day'), '1 day') then perform private.fail('too_many'); end if;
   if start < greatest(j.earliest, now() - interval '5 minutes') or start > j.latest then perform private.fail('time_not_in_window'); end if;
   if (j.pricing = 'hourly') <> (job_hours is not null) then perform private.fail('bad_price'); end if;
+  if stages is null then minutes := coalesce((job_hours * 60)::int, minutes); end if;
+  perform private.check_stages(stages, price, start, minutes);
   -- A new offer replaces the last one.
   update public.offers o set state = 'withdrawn' where o.job_id = job and o.worker_id = me and o.state = 'sent';
-  insert into public.offers (id, job_id, worker_id, price_cents, hours, starts_at, minutes, message)
-  values (new_id, job, me, price, job_hours, start, coalesce((job_hours * 60)::int, minutes), trim(coalesce(message, '')));
+  insert into public.offers (id, job_id, worker_id, price_cents, hours, starts_at, minutes, stages, message)
+  values (new_id, job, me, price, job_hours, start, minutes, stages, trim(coalesce(message, '')));
   perform private.open_thread(job, me, j.customer_id);
   perform private.ping(j.customer_id, 'offer', job);
 end $$;
@@ -736,7 +751,7 @@ begin
   if o.price_cents + private.setting_int('customer_fee_cents') <> seen_total then perform private.fail('price_changed'); end if;
   if o.starts_at < now() - interval '5 minutes' then perform private.fail('offer_time_passed'); end if;
   update public.offers x set state = 'accepted' where x.id = offer;
-  perform private.book(o.job_id, 'accept_offer', 'customer', o.worker_id, o.price_cents, o.hours, o.starts_at, o.minutes);
+  perform private.book(o.job_id, 'accept_offer', 'customer', o.worker_id, o.price_cents, o.hours, o.starts_at, o.minutes, o.stages);
 end $$;
 
 create function private.recent_drops(worker uuid) returns int
@@ -752,7 +767,8 @@ declare
 begin
   select * into j from public.jobs where id = job for update;
   if j.worker_id = me and j.state = 'booked' then return; end if;
-  if j.id is null or j.state <> 'open' or not j.first_come or not private.may_do(me, j) then perform private.fail('job_gone'); end if;
+  if j.id is null or j.state <> 'open' or not j.first_come or not private.may_do(me, j)
+    or not private.can_pay(j.customer_id) then perform private.fail('job_gone'); end if;
   if j.price_cents <> seen_price then perform private.fail('price_changed'); end if;
   if private.recent_drops(me) >= private.setting_int('worker_drop_limit') then perform private.fail('too_many_drops'); end if;
   perform private.book(job, 'take_open', 'worker', me, j.price_cents, j.hours, start,
@@ -821,6 +837,7 @@ declare j public.jobs := private.my_job(job, 'worker');
 begin
   if j.starts_at > now() + interval '4 hours' then perform private.fail('too_early'); end if;
   if not private.may_do(j.worker_id, j) then perform private.fail('worker_not_cleared'); end if;
+  if not private.payment_ready(job) then perform private.fail('payment_not_ready'); end if;
   perform private.move_job(job, 'head_out', 'worker', j.worker_id);
 end $$;
 
@@ -830,13 +847,16 @@ declare j public.jobs := private.my_job(job, 'worker');
 begin
   if j.starts_at > now() + interval '4 hours' then perform private.fail('too_early'); end if;
   if not private.may_do(j.worker_id, j) then perform private.fail('worker_not_cleared'); end if;
+  if not private.payment_ready(job) then perform private.fail('payment_not_ready'); end if;
   perform private.move_job(job, case j.state when 'en_route' then 'start_arrived' else 'start_booked' end, 'worker', j.worker_id);
 end $$;
 
-create function public.submit_job(job uuid, note text default null) returns void
+-- worked is for hourly work that took less time than agreed. The customer then pays for less.
+create function public.submit_job(job uuid, note text default null, worked numeric default null) returns void
 language plpgsql security definer set search_path = '' as $$
 declare j public.jobs := private.my_job(job, 'worker');
 begin
+  perform private.check_submit(j, worked);
   perform private.move_job(job, 'submit', 'worker', j.worker_id, note => note);
   -- Finishing early frees the rest of the slot.
   update public.jobs x set ends_at = greatest(x.starts_at + interval '1 minute', least(x.ends_at, now())) where x.id = job;
@@ -906,7 +926,9 @@ begin
     end if;
     return;
   end if;
-  update private.address_views v set dropped_at = now() where v.job_id = job and v.worker_id = me;
+  -- Leaving because the customer's card failed is not a dropped job.
+  update private.address_views v set dropped_at = now()
+  where v.job_id = job and v.worker_id = me and not private.payment_failed(job);
   if found and private.recent_drops(me) >= private.setting_int('worker_drop_limit') then
     insert into private.concerns (kind, member_id, job_id, detail)
     values ('address_drops', me, job, private.recent_drops(me) || ' jobs dropped in 30 days after seeing the address');
@@ -916,7 +938,7 @@ begin
     perform private.move_job(job, 'cancel_' || j.state, 'worker', me, reason, note);
   else
     perform private.move_job(job, 'reopen_' || j.state, 'worker', me, reason, note);
-    update public.jobs set worker_id = null, starts_at = null, ends_at = null, booked_at = null, booked_by = null, fee_cents = 0,
+    update public.jobs set worker_id = null, starts_at = null, ends_at = null, booked_at = null, booked_by = null, fee_cents = 0, commission_bps = null,
       price_cents = asked_cents, hours = asked_hours
     where id = job;
     perform private.ping(me, 'job', job);

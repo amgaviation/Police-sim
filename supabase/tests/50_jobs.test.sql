@@ -58,6 +58,21 @@ create function pg_temp.offer(n int, job int, price int default 4000, ahead inte
 create function pg_temp.state(n int) returns text language sql security definer as $$ select state from public.jobs where id = pg_temp.job(n) $$;
 grant execute on function pg_temp.post, pg_temp.offer, pg_temp.state to public;
 
+-- Plays the payment provider: everything asked for works.
+create function pg_temp.settle() returns void language plpgsql security definer as $$
+declare o jsonb;
+begin
+  for i in 1..5 loop
+    for o in select claim_money((select decrypted_secret from vault.decrypted_secrets where name = 'sender_key')) loop
+      perform finish_money((o ->> 'id')::uuid, jsonb_build_object('done', jsonb_build_object('intent', 'pi_' || (o ->> 'id'),
+        'charge', 'ch_' || (o ->> 'id'), 'entry', 'txn_' || (o ->> 'id'), 'cost', 100, 'capture_before', now() + interval '6 days')));
+    end loop;
+  end loop;
+end $$;
+grant execute on function pg_temp.settle to public;
+insert into cards (user_id, method_ref, fingerprint, brand, last4, exp_month, exp_year, chosen)
+select pg_temp.id(who), 'pm_' || who, 'print_' || who, 'visa', '4242', 12, 2030, true from unnest(array['a', 'd']) who;
+
 -- Places
 select is((select states from private.zip_place('48220')), '{MI}', 'a ZIP code knows its state');
 select isnt((select point from private.zip_place('48222')), null, 'a mailbox ZIP code still has a place');
@@ -197,6 +212,7 @@ create temp table kept as select id, starts_at, ends_at, earliest from jobs wher
 update jobs set earliest = now() - interval '1 hour', starts_at = now() - interval '20 minutes', ends_at = now() + interval '40 minutes' where id = pg_temp.job(1);
 select pg_temp.as_user('b');
 select throws_ok($$ select cancel_job(pg_temp.job(1), 'no_show') $$, 'P0001', 'head_out_first', 'or a worker who set out');
+select pg_temp.settle();
 select head_out(pg_temp.job(1));
 select throws_ok($$ select cancel_job(pg_temp.job(1), 'no_show') $$, 'P0001', 'too_early', 'and then waited');
 select pg_temp.as_server();
@@ -242,6 +258,7 @@ select pg_temp.as_user('a');
 select lives_ok($$ select pg_temp.book(30, 'b', now() + interval '1 hour', 4500) $$, 'an instant booking works');
 select is(pg_temp.state(30), 'booked', 'and is booked');
 select pg_temp.as_user('b');
+select pg_temp.settle();
 select lives_ok($$ select head_out(pg_temp.job(30)) $$, 'on the way');
 select throws_ok($$ select submit_job(pg_temp.job(30)) $$, 'P0001', 'not_possible_now', 'steps cannot be skipped');
 select lives_ok($$ select start_job(pg_temp.job(30)) $$, 'started');

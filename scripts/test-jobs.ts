@@ -5,7 +5,22 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { createClient, REALTIME_SUBSCRIBE_STATES } from '@supabase/supabase-js';
-import { api, call, join, key, message, pass, sql, type Json } from './local.ts';
+import {
+  addCard,
+  api,
+  call,
+  held,
+  join,
+  key,
+  message,
+  pass,
+  retire,
+  rpc,
+  sql,
+  vouchFor,
+  works,
+  type Json,
+} from './local.ts';
 
 const run = Date.now().toString(36);
 const [ana, ben, cy] = [
@@ -13,20 +28,7 @@ const [ana, ben, cy] = [
   await join(`ben-${run}@example.com`),
   await join(`cy-${run}@example.com`),
 ];
-const everyone = `'${ana.id}', '${ben.id}', '${cy.id}'`;
-const rpc = (who: { token: string }, name: string, body: Json) =>
-  call(`/rest/v1/rpc/${name}`, { token: who.token, body });
-const works = async (who: { token: string }, name: string, body: Json) => {
-  const { status, body: answer } = await rpc(who, name, body);
-  assert(status < 300, `${name}: ${status} ${JSON.stringify(answer)}`);
-  return answer as unknown;
-};
-
-// Phone and ID checks have their own tests. Here they are set directly.
-sql(`update auth.users set phone = '1555' || right(translate(id::text, '-abcdef', ''), 7), phone_confirmed_at = now() where id in (${everyone});
-  update accounts set adult_attested_at = now() where user_id in (${everyone});
-  update profiles set display_name = 'Test Person' where user_id in (${everyone});
-  insert into verifications (user_id, kind, status) values ('${ben.id}', 'identity', 'passed'), ('${cy.id}', 'identity', 'passed');`);
+vouchFor([ana, ben, cy], [ben, cy]);
 const service = sql(
   "select id from services where tier = 1 and trade is null and 'fixed' = any (pricing) order by id limit 1",
 );
@@ -107,6 +109,7 @@ for (const { worker, id } of offers) {
   });
 }
 pass('both see the job without its address, and offer');
+await addCard(ana);
 
 const accepted = await Promise.all(
   offers.map(({ id }) => rpc(ana, 'accept_offer', { offer: id, seen_total: 4000 })),
@@ -168,6 +171,7 @@ const direct = await fetch(`${api}/storage/v1/object/job-photos/${randomUUID()}`
 assert.notEqual(direct.status, 200);
 pass('a photo loses its location, and only the two people on the job can open it');
 
+await held(job);
 for (const step of ['head_out', 'start_job', 'submit_job']) await works(winner, step, { job });
 assert.equal(message((await rpc(winner, 'approve_job', { job })).body), 'not_your_job');
 await works(ana, 'approve_job', { job });
@@ -183,5 +187,4 @@ assert(heard.includes('offer') && heard.includes('job') && heard.includes('revie
 pass('the customer’s phone was told about each change');
 
 await phone.removeAllChannels();
-sql(`delete from reviews where job_id = '${job}'; delete from offers where job_id = '${job}'; delete from jobs where id = '${job}';
-  delete from auth.users where id in (${everyone})`);
+retire([ben, cy]);

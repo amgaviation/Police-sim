@@ -454,7 +454,12 @@
   "functions": {
     // The database calls it with its own key, which claim_messages checks.
     "send": { "verify_jwt": false },
-    "photo": { "verify_jwt": true }
+    "photo": { "verify_jwt": true },
+    // Also called by the database, with the same key.
+    "pay": { "verify_jwt": false },
+    // Payment and membership providers call it. Every message has to be signed.
+    "hook": { "verify_jwt": false },
+    "wallet": { "verify_jwt": true }
   },
 
   "edge_runtime": {

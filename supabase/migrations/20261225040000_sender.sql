@@ -6,7 +6,7 @@ create extension if not exists pg_cron;
 -- Only the database and the function's caller header ever hold this, so nobody has to copy it anywhere.
 select vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'sender_key', 'Lets the database wake the sender.');
 
-create function private.wake_sender() returns void
+create function private.wake(called text) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
   functions_url text := (select decrypted_secret from vault.decrypted_secrets where name = 'functions_url');
@@ -14,7 +14,7 @@ begin
   -- Unset until the project is launched: see docs/LAUNCH.md.
   if functions_url is null then return; end if;
   perform net.http_post(
-    url := functions_url || '/send',
+    url := functions_url || '/' || called,
     headers := jsonb_build_object('content-type', 'application/json', 'x-sender-key',
       (select decrypted_secret from vault.decrypted_secrets where name = 'sender_key')),
     body := '{}'::jsonb,
@@ -24,7 +24,7 @@ end $$;
 create function private.on_message() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  perform private.wake_sender();
+  perform private.wake('send');
   return null;
 end $$;
 create trigger wake_sender after insert on private.outbox for each statement execute function private.on_message();
@@ -67,7 +67,7 @@ language sql security definer set search_path = '' as $$
 $$;
 
 select cron.schedule('retry-messages', '* * * * *', $$
-  select private.wake_sender() where exists (
+  select private.wake('send') where exists (
     select 1 from private.outbox where sent_at is null and next_try_at <= now() and expires_at > now() and attempts < 5)
 $$);
 select cron.schedule('sweep', '17 * * * *', 'select private.sweep()');

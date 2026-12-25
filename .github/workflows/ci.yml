@@ -46,6 +46,7 @@ jobs:
       - run: pnpm test:sign-in
       - run: pnpm test:sender
       - run: pnpm test:jobs
+      - run: pnpm test:payments
 
   security:
     runs-on: ubuntu-24.04

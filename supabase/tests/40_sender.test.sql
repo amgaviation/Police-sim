@@ -12,7 +12,7 @@ select ok(length((select key from held)) = 64, 'the database made its own sender
 select set_config('role', 'authenticated', true);
 select throws_ok($$ select * from claim_messages((select key from held)) $$, '42501', null, 'a member cannot read waiting messages');
 select throws_ok($$ select finish_message(1) $$, '42501', null, 'a member cannot mark a message sent');
-select throws_ok($$ select private.wake_sender() $$, '42501', null, 'a member cannot wake the sender');
+select throws_ok($$ select private.wake('send') $$, '42501', null, 'a member cannot wake the sender');
 select set_config('role', 'anon', true);
 select throws_ok($$ select * from claim_messages((select key from held)) $$, '42501', null, 'a guest cannot either');
 

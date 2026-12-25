@@ -2,7 +2,7 @@
  * Fills the local backend with made-up neighbors near ZIP code 48220, so the app has people and jobs to show.
  * Safe to run again. Needs a running backend: pnpm db:start
  */
-import { join, sql } from './local.ts';
+import { addCard, join, sql } from './local.ts';
 
 interface Neighbor {
   name: string;
@@ -77,6 +77,8 @@ ready(customer.id, 'Sam Carter', 1);
 sql(`insert into addresses (user_id, label, line1, city, state, zip)
   select '${customer.id}', 'Home', '100 Example St', 'Ferndale', 'MI', '48220'
   where not exists (select 1 from addresses where user_id = '${customer.id}')`);
+if (sql(`select count(*) from cards where user_id = '${customer.id}'`) === '0')
+  await addCard(customer);
 
 for (const [n, who] of neighbors.entries()) {
   const email = `demo.${who.name.toLowerCase().replace(' ', '.')}@example.com`;

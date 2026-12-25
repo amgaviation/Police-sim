@@ -87,6 +87,52 @@ export type Database = {
         };
         Relationships: [];
       };
+      cards: {
+        Row: {
+          added_at: string;
+          brand: string;
+          chosen: boolean;
+          exp_month: number;
+          exp_year: number;
+          fingerprint: string;
+          id: string;
+          last4: string;
+          method_ref: string;
+          removed_at: string | null;
+          user_id: string;
+          wallet: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          added_at?: string;
+          brand: string;
+          chosen?: boolean;
+          exp_month: number;
+          exp_year: number;
+          fingerprint: string;
+          id?: string;
+          last4: string;
+          method_ref: string;
+          removed_at?: string | null;
+          user_id: string;
+          wallet?: string | null;
+        };
+        Update: {
+          added_at?: string;
+          brand?: string;
+          chosen?: boolean;
+          exp_month?: number;
+          exp_year?: number;
+          fingerprint?: string;
+          id?: string;
+          last4?: string;
+          method_ref?: string;
+          removed_at?: string | null;
+          user_id?: string;
+          wallet?: string | null;
+        };
+        Relationships: [];
+      };
       categories: {
         Row: {
           enabled: boolean;
@@ -106,6 +152,171 @@ export type Database = {
           id?: string;
           name?: string;
           position?: number;
+        };
+        Relationships: [];
+      };
+      change_orders: {
+        Row: {
+          answered_at: string | null;
+          asked_at: string;
+          cents: number;
+          id: string;
+          job_id: string;
+          payment_id: string | null;
+          reason: string;
+          state: string;
+          title: string;
+          worker_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          answered_at?: string | null;
+          asked_at?: string;
+          cents: number;
+          id: string;
+          job_id: string;
+          payment_id?: string | null;
+          reason?: string;
+          state?: string;
+          title: string;
+          worker_id: string;
+        };
+        Update: {
+          answered_at?: string | null;
+          asked_at?: string;
+          cents?: number;
+          id?: string;
+          job_id?: string;
+          payment_id?: string | null;
+          reason?: string;
+          state?: string;
+          title?: string;
+          worker_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'change_orders_job_id_fkey';
+            columns: ['job_id'];
+            isOneToOne: false;
+            referencedRelation: 'jobs';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'change_orders_payment_id_fkey';
+            columns: ['payment_id'];
+            isOneToOne: false;
+            referencedRelation: 'payments';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      earnings: {
+        Row: {
+          available_at: string;
+          commission_cents: number;
+          earned_at: string;
+          gross_cents: number;
+          id: string;
+          job_id: string;
+          kind: string;
+          net_cents: number;
+          offset_cents: number;
+          payment_id: string;
+          reversed_cents: number;
+          sent_at: string | null;
+          sent_cents: number;
+          state: string;
+          title: string;
+          transfer_ref: string | null;
+          worker_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          available_at: string;
+          commission_cents: number;
+          earned_at?: string;
+          gross_cents: number;
+          id?: string;
+          job_id: string;
+          kind: string;
+          net_cents: number;
+          offset_cents?: number;
+          payment_id: string;
+          reversed_cents?: number;
+          sent_at?: string | null;
+          sent_cents?: number;
+          state?: string;
+          title: string;
+          transfer_ref?: string | null;
+          worker_id: string;
+        };
+        Update: {
+          available_at?: string;
+          commission_cents?: number;
+          earned_at?: string;
+          gross_cents?: number;
+          id?: string;
+          job_id?: string;
+          kind?: string;
+          net_cents?: number;
+          offset_cents?: number;
+          payment_id?: string;
+          reversed_cents?: number;
+          sent_at?: string | null;
+          sent_cents?: number;
+          state?: string;
+          title?: string;
+          transfer_ref?: string | null;
+          worker_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'earnings_job_id_fkey';
+            columns: ['job_id'];
+            isOneToOne: false;
+            referencedRelation: 'jobs';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'earnings_payment_id_fkey';
+            columns: ['payment_id'];
+            isOneToOne: true;
+            referencedRelation: 'payments';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      expenses: {
+        Row: {
+          cents: number | null;
+          created_at: string;
+          id: string;
+          kind: string;
+          miles: number | null;
+          note: string;
+          on_day: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cents?: number | null;
+          created_at?: string;
+          id?: string;
+          kind: string;
+          miles?: number | null;
+          note?: string;
+          on_day: string;
+          user_id?: string;
+        };
+        Update: {
+          cents?: number | null;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          miles?: number | null;
+          note?: string;
+          on_day?: string;
+          user_id?: string;
         };
         Relationships: [];
       };
@@ -236,6 +447,54 @@ export type Database = {
           },
         ];
       };
+      job_parts: {
+        Row: {
+          approved_at: string | null;
+          cents: number;
+          created_at: string;
+          id: string;
+          job_id: string;
+          kind: string;
+          starts_at: string;
+          state: string;
+          submitted_at: string | null;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          approved_at?: string | null;
+          cents: number;
+          created_at?: string;
+          id?: string;
+          job_id: string;
+          kind: string;
+          starts_at: string;
+          state?: string;
+          submitted_at?: string | null;
+          title: string;
+        };
+        Update: {
+          approved_at?: string | null;
+          cents?: number;
+          created_at?: string;
+          id?: string;
+          job_id?: string;
+          kind?: string;
+          starts_at?: string;
+          state?: string;
+          submitted_at?: string | null;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'job_parts_job_id_fkey';
+            columns: ['job_id'];
+            isOneToOne: false;
+            referencedRelation: 'jobs';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       job_photos: {
         Row: {
           added_at: string;
@@ -280,6 +539,7 @@ export type Database = {
           booked_at: string | null;
           booked_by: string | null;
           city: string;
+          commission_bps: number | null;
           completed_at: string | null;
           created_at: string;
           customer_id: string;
@@ -318,6 +578,7 @@ export type Database = {
           booked_at?: string | null;
           booked_by?: string | null;
           city: string;
+          commission_bps?: number | null;
           completed_at?: string | null;
           created_at?: string;
           customer_id: string;
@@ -355,6 +616,7 @@ export type Database = {
           booked_at?: string | null;
           booked_by?: string | null;
           city?: string;
+          commission_bps?: number | null;
           completed_at?: string | null;
           created_at?: string;
           customer_id?: string;
@@ -443,6 +705,31 @@ export type Database = {
           },
         ];
       };
+      memberships: {
+        Row: {
+          checked_at: string;
+          renews: boolean;
+          store: string;
+          until: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          checked_at?: string;
+          renews: boolean;
+          store: string;
+          until: string;
+          user_id: string;
+        };
+        Update: {
+          checked_at?: string;
+          renews?: boolean;
+          store?: string;
+          until?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       messages: {
         Row: {
           body: string;
@@ -479,6 +766,31 @@ export type Database = {
           },
         ];
       };
+      offer_templates: {
+        Row: {
+          created_at: string;
+          id: string;
+          message: string;
+          name: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          message: string;
+          name: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          message?: string;
+          name?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       offers: {
         Row: {
           hours: number | null;
@@ -488,6 +800,7 @@ export type Database = {
           minutes: number;
           price_cents: number;
           sent_at: string;
+          stages: Json | null;
           starts_at: string;
           state: string;
           worker_id: string;
@@ -501,6 +814,7 @@ export type Database = {
           minutes: number;
           price_cents: number;
           sent_at?: string;
+          stages?: Json | null;
           starts_at: string;
           state?: string;
           worker_id: string;
@@ -513,6 +827,7 @@ export type Database = {
           minutes?: number;
           price_cents?: number;
           sent_at?: string;
+          stages?: Json | null;
           starts_at?: string;
           state?: string;
           worker_id?: string;
@@ -526,6 +841,141 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      payments: {
+        Row: {
+          authorize_at: string;
+          bank_dispute: string | null;
+          capture_before: string | null;
+          card_id: string | null;
+          cents: number;
+          charge_ref: string | null;
+          commission_bps: number;
+          created_at: string;
+          customer_id: string;
+          fee_cents: number;
+          goal: string;
+          held_cents: number | null;
+          id: string;
+          intent_ref: string | null;
+          job_id: string;
+          kind: string;
+          paid_at: string | null;
+          part_id: string | null;
+          problem: string | null;
+          refunded_cents: number;
+          state: string;
+          tried_at: string | null;
+          tries: number;
+          worker_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          authorize_at: string;
+          bank_dispute?: string | null;
+          capture_before?: string | null;
+          card_id?: string | null;
+          cents: number;
+          charge_ref?: string | null;
+          commission_bps: number;
+          created_at?: string;
+          customer_id: string;
+          fee_cents?: number;
+          goal?: string;
+          held_cents?: number | null;
+          id?: string;
+          intent_ref?: string | null;
+          job_id: string;
+          kind: string;
+          paid_at?: string | null;
+          part_id?: string | null;
+          problem?: string | null;
+          refunded_cents?: number;
+          state?: string;
+          tried_at?: string | null;
+          tries?: number;
+          worker_id: string;
+        };
+        Update: {
+          authorize_at?: string;
+          bank_dispute?: string | null;
+          capture_before?: string | null;
+          card_id?: string | null;
+          cents?: number;
+          charge_ref?: string | null;
+          commission_bps?: number;
+          created_at?: string;
+          customer_id?: string;
+          fee_cents?: number;
+          goal?: string;
+          held_cents?: number | null;
+          id?: string;
+          intent_ref?: string | null;
+          job_id?: string;
+          kind?: string;
+          paid_at?: string | null;
+          part_id?: string | null;
+          problem?: string | null;
+          refunded_cents?: number;
+          state?: string;
+          tried_at?: string | null;
+          tries?: number;
+          worker_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'payments_card_id_fkey';
+            columns: ['card_id'];
+            isOneToOne: false;
+            referencedRelation: 'cards';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'payments_job_id_fkey';
+            columns: ['job_id'];
+            isOneToOne: false;
+            referencedRelation: 'jobs';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'payments_part_id_fkey';
+            columns: ['part_id'];
+            isOneToOne: false;
+            referencedRelation: 'job_parts';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      payouts: {
+        Row: {
+          arrives_on: string | null;
+          at: string;
+          cents: number;
+          id: string;
+          payout_ref: string;
+          state: string;
+          worker_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          arrives_on?: string | null;
+          at?: string;
+          cents: number;
+          id?: string;
+          payout_ref: string;
+          state: string;
+          worker_id: string;
+        };
+        Update: {
+          arrives_on?: string | null;
+          at?: string;
+          cents?: number;
+          id?: string;
+          payout_ref?: string;
+          state?: string;
+          worker_id?: string;
+        };
+        Relationships: [];
       };
       profiles: {
         Row: {
@@ -545,6 +995,48 @@ export type Database = {
           user_id?: string;
         };
         Relationships: [];
+      };
+      refunds: {
+        Row: {
+          at: string;
+          by_staff: string | null;
+          cents: number;
+          customer_id: string;
+          id: string;
+          payment_id: string;
+          refund_ref: string | null;
+          state: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          at?: string;
+          by_staff?: string | null;
+          cents: number;
+          customer_id: string;
+          id?: string;
+          payment_id: string;
+          refund_ref?: string | null;
+          state?: string;
+        };
+        Update: {
+          at?: string;
+          by_staff?: string | null;
+          cents?: number;
+          customer_id?: string;
+          id?: string;
+          payment_id?: string;
+          refund_ref?: string | null;
+          state?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'refunds_payment_id_fkey';
+            columns: ['payment_id'];
+            isOneToOne: false;
+            referencedRelation: 'payments';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       reviews: {
         Row: {
@@ -889,7 +1381,17 @@ export type Database = {
       accept_offer: { Args: { offer: string; seen_total: number }; Returns: undefined };
       add_photo: { Args: { job: string; kind: string; new_id: string }; Returns: undefined };
       allow_contact_change: { Args: Record<PropertyKey, never>; Returns: undefined };
+      am_pro: { Args: Record<PropertyKey, never>; Returns: boolean };
+      answer_extra: {
+        Args: { approve: boolean; extra: string; seen_total?: number };
+        Returns: undefined;
+      };
       approve_job: { Args: { job: string }; Returns: undefined };
+      approve_stage: { Args: { part: string }; Returns: undefined };
+      ask_for_more: {
+        Args: { cents: number; job: string; new_id: string; reason: string; title: string };
+        Returns: undefined;
+      };
       block_member: { Args: { member: string }; Returns: undefined };
       book_worker: {
         Args: {
@@ -907,6 +1409,7 @@ export type Database = {
         Returns: undefined;
       };
       cancel_job: { Args: { job: string; note?: string; reason: string }; Returns: undefined };
+      choose_card: { Args: { card: string }; Returns: undefined };
       claim_messages: {
         Args: { sender_key: string };
         Returns: {
@@ -917,7 +1420,9 @@ export type Database = {
           subject: string;
         }[];
       };
+      claim_money: { Args: { sender_key: string }; Returns: Json[] };
       confirm_adult: { Args: Record<PropertyKey, never>; Returns: undefined };
+      decide_dispute: { Args: { back: number; job: string; note: string }; Returns: undefined };
       decide_held: {
         Args: {
           job: string;
@@ -930,6 +1435,14 @@ export type Database = {
       };
       decline_offer: { Args: { offer: string }; Returns: undefined };
       dispute_job: { Args: { job: string; note: string }; Returns: undefined };
+      drop_tip: { Args: { payment: string }; Returns: undefined };
+      event_done: { Args: { event: string; kind: string }; Returns: undefined };
+      event_seen: { Args: { event: string }; Returns: boolean };
+      fake_list: { Args: { of_kind: string; only_id?: string; since?: string }; Returns: Json[] };
+      fake_put: { Args: { data: Json; id: string; kind: string }; Returns: undefined };
+      find_intent: { Args: { member: string; payment: string }; Returns: string };
+      find_payer: { Args: { member: string }; Returns: string };
+      find_payout_account: { Args: { member: string }; Returns: string };
       find_workers: {
         Args: { max_results?: number; named?: string; near_zip: string; service?: string };
         Returns: {
@@ -950,6 +1463,7 @@ export type Database = {
         Args: { keep_body?: boolean; message_id: number; problem?: string };
         Returns: undefined;
       };
+      finish_money: { Args: { op: string; outcome: Json }; Returns: undefined };
       finish_photo: { Args: { photo: string }; Returns: undefined };
       go_live: { Args: Record<PropertyKey, never>; Returns: undefined };
       head_out: { Args: { job: string }; Returns: undefined };
@@ -994,6 +1508,23 @@ export type Database = {
           title: string;
         }[];
       };
+      job_money: {
+        Args: { job: string };
+        Returns: {
+          cents: number;
+          kind: string;
+          part_id: string;
+          part_state: string;
+          payment_id: string;
+          pays: string;
+          problem: string;
+          refunded_cents: number;
+          starts_at: string;
+          title: string;
+          worker_cents: number;
+          worker_state: string;
+        }[];
+      };
       job_reviews: {
         Args: { job: string };
         Returns: {
@@ -1011,15 +1542,38 @@ export type Database = {
           minutes: number;
           new_id: string;
           price: number;
+          stages?: Json;
           start: string;
         };
         Returns: undefined;
+      };
+      may_add_card: { Args: Record<PropertyKey, never>; Returns: undefined };
+      may_set_up_payouts: { Args: Record<PropertyKey, never>; Returns: undefined };
+      my_clients: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          customer_id: string;
+          jobs: number;
+          last_at: string;
+          name: string;
+          net_cents: number;
+        }[];
       };
       my_live_services: {
         Args: Record<PropertyKey, never>;
         Returns: {
           live: boolean;
           service_id: string;
+        }[];
+      };
+      my_months: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          jobs: number;
+          month: string;
+          net_cents: number;
+          offers: number;
+          won: number;
         }[];
       };
       my_worker_area: {
@@ -1068,9 +1622,39 @@ export type Database = {
         }[];
       };
       not_offered_yet: { Args: { query: string }; Returns: string };
+      note_bank_dispute: {
+        Args: {
+          amount: number;
+          charge: string;
+          cost: number;
+          dispute: string;
+          now_is: string;
+          returned?: string;
+          taken: string;
+        };
+        Returns: undefined;
+      };
+      note_intent: { Args: { facts: Json; intent: string }; Returns: undefined };
+      note_payout: {
+        Args: { account: string; amount: number; arrives: string; now_is: string; payout: string };
+        Returns: undefined;
+      };
+      note_refund_failed: { Args: { entry: string; refund: string }; Returns: undefined };
       open_times: {
         Args: { days?: number; from_day: string; minutes: number; worker: string };
         Returns: string[];
+      };
+      payout_status: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          bank_last4: string;
+          hold_until: string;
+          needs_more: boolean;
+          owed_cents: number;
+          ready: boolean;
+          started: boolean;
+          waiting_cents: number;
+        }[];
       };
       post_job: {
         Args: {
@@ -1092,7 +1676,20 @@ export type Database = {
         Returns: string;
       };
       read_thread: { Args: { job: string; worker: string }; Returns: undefined };
+      reconcile: { Args: { for_day: string; rows: Json; sender_key: string }; Returns: number };
+      refresh_payout_account: { Args: { account: Json }; Returns: undefined };
+      refund_payment: { Args: { back: number; note: string; payment: string }; Returns: undefined };
+      remove_card: { Args: { card: string }; Returns: undefined };
       request_fix: { Args: { job: string; note: string }; Returns: undefined };
+      retry_money: { Args: { op: string }; Returns: undefined };
+      retry_payment: { Args: { payment: string }; Returns: undefined };
+      save_card: { Args: { card: Json; member: string }; Returns: string };
+      save_membership: {
+        Args: { ends?: string; from_store?: string; member: string; will_renew?: boolean };
+        Returns: undefined;
+      };
+      save_payer: { Args: { customer: string; member: string }; Returns: string };
+      save_payout_account: { Args: { account: Json; member: string }; Returns: undefined };
       search_services: {
         Args: { max_results?: number; query: string };
         Returns: {
@@ -1108,8 +1705,11 @@ export type Database = {
         Returns: undefined;
       };
       start_job: { Args: { job: string }; Returns: undefined };
-      submit_job: { Args: { job: string; note?: string }; Returns: undefined };
+      submit_job: { Args: { job: string; note?: string; worked?: number }; Returns: undefined };
+      submit_stage: { Args: { part: string }; Returns: undefined };
+      take_back_extra: { Args: { extra: string }; Returns: undefined };
       take_job: { Args: { job: string; seen_price: number; start: string }; Returns: undefined };
+      tip_job: { Args: { cents: number; job: string; new_id: string }; Returns: undefined };
       withdraw_offer: { Args: { offer: string }; Returns: undefined };
       worker_page: {
         Args: { near_zip?: string; worker: string };
