@@ -65,6 +65,16 @@ export function resolveProviders(env: Readonly<Record<string, string | undefined
 const isPlaceholder = (id: typeof identity) =>
   id.bundleId.startsWith('com.example.') || /(^|\.)example(\.(com|org|net))?$/.test(id.domain);
 
+export function requireNamedRelease(env: Readonly<Record<string, string | undefined>>) {
+  const releaseBuild =
+    env['NODE_ENV'] === 'production' || Boolean(env['EAS_BUILD']) || Boolean(env['VERCEL']);
+  if (releaseBuild && !env['APP_ENV']) {
+    throw new ProviderConfigError(
+      'A release build must set APP_ENV to development, preview, or production.',
+    );
+  }
+}
+
 /**
  * The gate every build passes through. Stricter than resolveProviders:
  * - a release build must name its environment, so forgetting APP_ENV cannot ship fakes;
@@ -75,13 +85,7 @@ export function resolveReleaseConfig(
   env: Readonly<Record<string, string | undefined>>,
   appIdentity: typeof identity = identity,
 ) {
-  const releaseBuild =
-    env['NODE_ENV'] === 'production' || Boolean(env['EAS_BUILD']) || Boolean(env['VERCEL']);
-  if (releaseBuild && !env['APP_ENV']) {
-    throw new ProviderConfigError(
-      'A release build must set APP_ENV to development, preview, or production.',
-    );
-  }
+  requireNamedRelease(env);
   const resolved = resolveProviders(env);
   const productionTarget =
     env['VERCEL_ENV'] === 'production' || env['EAS_BUILD_PROFILE'] === 'production';

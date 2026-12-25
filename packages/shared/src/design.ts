@@ -56,6 +56,12 @@ export const palettes: Record<'light' | 'dark', Palette> = {
 
 export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 20, xxl: 28 } as const;
 export const radius = { s: 10, m: 14, l: 18, sheet: 26, full: 999 } as const;
+/** inline sits in a line of text, control in a button or row, feature in an empty state. */
+export const iconSize = { inline: 18, control: 24, feature: 44 } as const;
+/** Milliseconds. Every animation also stops when the phone asks for reduced motion. */
+export const motion = { stagger: 70, pulse: 800 } as const;
+/** Only for things that float over a drawing. Everything else separates by color. */
+export const elevation = { floating: '0px 2px 8px rgba(6, 24, 26, 0.22)' } as const;
 /** Smallest touch target: covers both 44 pt on iOS and 48 dp on Android. */
 export const touchTarget = 48;
 

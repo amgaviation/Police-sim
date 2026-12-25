@@ -1,4 +1,4 @@
-import { radius, space } from '@illdoit/shared';
+import { motion, radius, space, iconSize } from '@illdoit/shared';
 import CloudOff from 'lucide-react-native/icons/cloud-off';
 import type { LucideIcon } from 'lucide-react-native';
 import { useEffect, type ReactNode } from 'react';
@@ -118,7 +118,7 @@ export function Banner({
         backgroundColor: theme.accent,
       }}
     >
-      <Icon size={24} color={theme.onAccent} />
+      <Icon size={iconSize.control} color={theme.onAccent} />
       <View style={{ flex: 1 }}>
         <Text kind="strong" color="onAccent">
           {title}
@@ -137,16 +137,24 @@ export function Message({
   title,
   detail,
   action,
+  announce = false,
 }: {
   picture?: ReactNode;
   title: string;
   detail: string;
   action?: { label: string; onPress: () => void };
+  /** Say the title when this replaces content the reader was using. */
+  announce?: boolean;
 }) {
   return (
     <View style={[column, { alignItems: 'center', padding: space.xxl, gap: space.s }]}>
       {picture}
-      <Text heading kind="title" style={{ textAlign: 'center' }}>
+      <Text
+        heading
+        kind="title"
+        announce={announce ? title : undefined}
+        style={{ textAlign: 'center' }}
+      >
         {title}
       </Text>
       <Text color="muted" style={{ textAlign: 'center', maxWidth: 360 }}>
@@ -161,6 +169,8 @@ export function Message({
   );
 }
 
+const offline = 'No signal. Your changes are saved on this phone and will send when you’re back.';
+
 export function OfflineNote() {
   const theme = useTheme();
   return (
@@ -174,9 +184,9 @@ export function OfflineNote() {
         backgroundColor: theme.fill,
       }}
     >
-      <CloudOff size={20} color={theme.ink} />
-      <Text kind="detail" announce style={{ flex: 1 }}>
-        No signal. Your changes are saved on this phone and will send when you’re back.
+      <CloudOff size={iconSize.inline} color={theme.ink} />
+      <Text kind="detail" announce={offline} style={{ flex: 1 }}>
+        {offline}
       </Text>
     </View>
   );
@@ -195,7 +205,7 @@ function Bone({
   const glow = useSharedValue(1);
   useEffect(() => {
     glow.value = withRepeat(
-      withTiming(0.5, { duration: 800 }),
+      withTiming(0.5, { duration: motion.pulse }),
       -1,
       true,
       undefined,

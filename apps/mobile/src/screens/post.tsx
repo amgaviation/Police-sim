@@ -15,6 +15,8 @@ const parts = [
   ['sides', 'Sides'],
 ] as const;
 
+const preview = 'This is a preview. Posting isn’t connected yet, so nothing was sent.';
+
 export function PostScreen() {
   const theme = useTheme();
   const { height } = useWindowDimensions();
@@ -44,11 +46,10 @@ export function PostScreen() {
               toggle(part);
             }}
           />
-          <Choices label="Parts of the yard">
+          <Choices many label="Parts of the yard">
             {parts.map(([part, label]) => (
               <Choice
                 key={part}
-                many
                 label={label}
                 selected={selected.has(part)}
                 onPress={() => toggle(part)}
@@ -101,8 +102,8 @@ export function PostScreen() {
       </ScrollView>
       <ActionBar>
         {tried ? (
-          <Text kind="detail" announce>
-            This is a preview. Posting isn’t connected yet, so nothing was sent.
+          <Text kind="detail" announce={preview}>
+            {preview}
           </Text>
         ) : null}
         <Button

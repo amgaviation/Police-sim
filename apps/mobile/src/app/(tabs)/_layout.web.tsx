@@ -1,3 +1,4 @@
+import { iconSize } from '@illdoit/shared';
 import { TabList, Tabs, TabSlot, TabTrigger } from 'expo-router/ui';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import Inbox from 'lucide-react-native/icons/inbox';
@@ -24,7 +25,7 @@ function Tab({
       aria-selected={isFocused ?? false}
       style={{ flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center', gap: 2 }}
     >
-      <Icon size={23} color={theme[color]} />
+      <Icon size={iconSize.control} color={theme[color]} />
       <Text kind="label" color={color}>
         {label}
       </Text>

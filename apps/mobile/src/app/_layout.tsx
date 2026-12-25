@@ -2,7 +2,7 @@ import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium';
 import { Figtree_700Bold } from '@expo-google-fonts/figtree/700Bold';
 import { Gabarito_700Bold } from '@expo-google-fonts/gabarito/700Bold';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -30,30 +30,45 @@ export default function RootLayout() {
   }, [show]);
   if (!show) return null;
 
+  // Without this the system draws headers and tabs in light style even in dark mode.
+  const base = theme.dark ? DarkTheme : DefaultTheme;
+  const navigation = {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary: theme.accent,
+      background: theme.bg,
+      card: theme.raised,
+      text: theme.ink,
+      border: theme.line,
+    },
+  };
+
   return (
-    <PreviewTextScale value={previewScale}>
-      <StatusBar style="auto" />
-      <Stack
-        screenOptions={{
-          headerTintColor: theme.ink,
-          headerStyle: { backgroundColor: theme.bg },
-          headerShadowVisible: false,
-          headerBackButtonDisplayMode: 'minimal',
-          contentStyle: { backgroundColor: theme.bg },
-        }}
-      >
-        <Stack.Screen name="(tabs)" options={{ title: 'Block', headerShown: false }} />
-        <Stack.Screen name="post" options={{ title: 'Mowing' }} />
-        <Stack.Screen
-          name="worker/[id]"
-          options={{
-            title: '',
-            headerTransparent: true,
-            headerStyle: { backgroundColor: 'transparent' },
+    <ThemeProvider value={navigation}>
+      <PreviewTextScale value={previewScale}>
+        <StatusBar style="auto" />
+        <Stack
+          screenOptions={{
+            headerTintColor: theme.ink,
+            headerStyle: { backgroundColor: theme.bg },
+            headerShadowVisible: false,
+            headerBackButtonDisplayMode: 'minimal',
+            contentStyle: { backgroundColor: theme.bg },
           }}
-        />
-        <Stack.Screen name="dev/components" options={{ title: 'Components' }} />
-      </Stack>
-    </PreviewTextScale>
+        >
+          <Stack.Screen name="(tabs)" options={{ title: 'Block', headerShown: false }} />
+          <Stack.Screen name="post" options={{ title: 'Mowing' }} />
+          <Stack.Screen
+            name="worker/[id]"
+            options={{
+              title: '',
+              headerStyle: { backgroundColor: theme.map.land },
+            }}
+          />
+          <Stack.Screen name="dev/components" options={{ title: 'Components' }} />
+        </Stack>
+      </PreviewTextScale>
+    </ThemeProvider>
   );
 }

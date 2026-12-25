@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(13);
+select plan(14);
 
 -- Rules for every object any migration adds. Extension-owned objects are excluded.
 create temp view app_class as
@@ -25,7 +25,7 @@ select is_empty(
   'public has no materialized views or foreign tables, which ignore row-level security');
 select is_empty(
   $$ select oid::regclass from app_class where relkind in ('r', 'p', 'v')
-     and (has_table_privilege('anon', oid, 'insert') or has_table_privilege('anon', oid, 'update')
+     and (has_any_column_privilege('anon', oid, 'insert') or has_table_privilege('anon', oid, 'update')
        or has_table_privilege('anon', oid, 'delete') or has_table_privilege('anon', oid, 'truncate')
        or has_table_privilege('authenticated', oid, 'truncate')) $$,
   'signed-out users can write nothing, and no client can truncate');
@@ -69,8 +69,14 @@ select isnt_empty(
   'the definer rule sees a function open to signed-out users');
 grant insert on public.probe to anon;
 select isnt_empty(
-  $$ select 1 from app_class where relkind = 'r' and has_table_privilege('anon', oid, 'insert') $$,
+  $$ select 1 from app_class where relkind = 'r' and has_any_column_privilege('anon', oid, 'insert') $$,
   'the write rule sees a table open to signed-out users');
+
+revoke insert on public.probe from anon;
+grant update (id) on public.probe to anon;
+select isnt_empty(
+  $$ select 1 from app_class where relkind = 'r' and has_any_column_privilege('anon', oid, 'update') $$,
+  'the write rule sees a single column open to signed-out users');
 
 select * from finish();
 rollback;

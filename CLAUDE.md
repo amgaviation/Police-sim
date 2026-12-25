@@ -4,7 +4,7 @@ Marketplace app. Read `docs/SPEC.md` (requirements), `docs/PLAN.md` (where we ar
 
 - Ask the owner first: see G1 in `docs/SPEC.md`.
 - Public repository: no secrets, no real personal data.
-- Commands: `pnpm check`, `pnpm build:web`, `pnpm export:mobile`, `pnpm db:start`, `pnpm db:test`.
+- Commands: `pnpm check`, `APP_ENV=development pnpm build:web`, `APP_ENV=development pnpm export:mobile`, `pnpm db:start`, `pnpm db:test`.
 - Every new table: RLS, explicit grants, and a two-user test in the same change.
 - Money is integer cents, server-side, idempotent. Never write "escrow".
 - Fees and times are database settings, not constants.

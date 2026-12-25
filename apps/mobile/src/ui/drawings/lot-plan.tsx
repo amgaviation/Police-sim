@@ -11,6 +11,14 @@ const areas = [
   { part: 'sides', x: 304, y: 90, width: 22, height: 122 },
 ] as const;
 
+/** Larger than the drawn parts and never overlapping, so each is at least 44 points at any size. */
+const touchAreas = [
+  { part: 'back', x: 0, y: 0, width: 340, height: 84 },
+  { part: 'front', x: 0, y: 150, width: 230, height: 78 },
+  { part: 'sides', x: 0, y: 84, width: 74, height: 66 },
+  { part: 'sides', x: 236, y: 84, width: 104, height: 144 },
+] as const;
+
 /** The customer's lot from above. Tap a part of the yard to add or remove it. */
 export function LotPlan({
   selected,
@@ -81,7 +89,7 @@ export function LotPlan({
           opacity={0.5}
         />
       </Svg>
-      {areas.map(({ part, x, y, width, height: tall }) => (
+      {touchAreas.map(({ part, x, y, width, height: tall }) => (
         <Pressable
           key={`${part}-${x}`}
           focusable={false}

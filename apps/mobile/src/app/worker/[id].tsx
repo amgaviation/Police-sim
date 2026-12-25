@@ -19,9 +19,7 @@ export default function WorkerRoute() {
   if (!worker) {
     return (
       <ScrollView>
-        <Stack.Screen
-          options={{ headerTransparent: false, headerStyle: { backgroundColor: theme.bg } }}
-        />
+        <Stack.Screen options={{ headerStyle: { backgroundColor: theme.bg } }} />
         <SafeAreaView edges={['bottom']}>
           <Message
             title="This person isn’t here anymore"

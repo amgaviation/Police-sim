@@ -17,7 +17,8 @@ Resume here. Each phase ends with a fresh-eyes review against `SPEC.md`, fixes, 
 - [x] Three directions shown; the owner picked The Block (D-012)
 - [x] Tokens with contrast tests, core components, tab shell, home, post, and profile screens
 - [x] Loading, empty, error, and offline components (`/dev/components`, development only)
-- [ ] Fresh-eyes review
+- [x] Fresh-eyes review: 10 findings, all fixed except the sheet below
+- [ ] Native sheet and the `confirm` haptic, built with their first use in Phase 4
 - [ ] Check on a real iPhone and Android phone: native tabs, headers, haptics, VoiceOver, TalkBack, 200% text
 
 Screens read invented data from `apps/mobile/src/samples.ts`. Delete that file when Phase 4 wires the last of them. Preview in a browser with `?scale=2` for 200% text.

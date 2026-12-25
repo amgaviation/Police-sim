@@ -1,4 +1,4 @@
-import { radius, space } from '@illdoit/shared';
+import { radius, space, iconSize } from '@illdoit/shared';
 import ShieldCheck from 'lucide-react-native/icons/shield-check';
 import Star from 'lucide-react-native/icons/star';
 import { useState } from 'react';
@@ -11,6 +11,8 @@ import { ActionBar, column } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
 import { useTheme } from '@/ui/theme';
 
+const preview = 'This is a preview. Booking isn’t connected yet, so nothing was sent.';
+
 export function WorkerScreen({ worker }: { worker: Worker }) {
   const theme = useTheme();
   const { height } = useWindowDimensions();
@@ -20,7 +22,7 @@ export function WorkerScreen({ worker }: { worker: Worker }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
-      <ScrollView contentInsetAdjustmentBehavior="never">
+      <ScrollView>
         <Street height={map} ring />
         <View style={{ paddingHorizontal: space.xl, paddingBottom: space.xxl, marginTop: -50 }}>
           <View style={[column, { gap: space.m }]}>
@@ -46,7 +48,7 @@ export function WorkerScreen({ worker }: { worker: Worker }) {
               <View
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%' }}
               >
-                <Star size={18} color={theme.ink} fill={theme.ink} />
+                <Star size={iconSize.inline} color={theme.ink} fill={theme.ink} />
                 <Text kind="detailStrong" style={{ flexShrink: 1 }}>
                   {worker.rating} from {worker.jobs} jobs
                 </Text>
@@ -54,7 +56,7 @@ export function WorkerScreen({ worker }: { worker: Worker }) {
               <View
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%' }}
               >
-                <ShieldCheck size={19} color={theme.accent} />
+                <ShieldCheck size={iconSize.inline} color={theme.accent} />
                 <Text kind="detailStrong" style={{ flexShrink: 1 }}>
                   ID and background checked
                 </Text>
@@ -116,8 +118,8 @@ export function WorkerScreen({ worker }: { worker: Worker }) {
       </ScrollView>
       <ActionBar>
         {tried ? (
-          <Text kind="detail" announce>
-            This is a preview. Booking isn’t connected yet, so nothing was sent.
+          <Text kind="detail" announce={preview}>
+            {preview}
           </Text>
         ) : null}
         <Button label={`Book ${slots[slot]?.spoken ?? ''}`} onPress={() => setTried(true)} />

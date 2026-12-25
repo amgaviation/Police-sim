@@ -21,7 +21,7 @@ Without Docker, see the [native runtime](https://supabase.com/docs/guides/local-
 ```sh
 pnpm check         # types, lint, format, unit tests
 pnpm db:test       # database tests, needs pnpm db:start
-pnpm build:web && pnpm export:mobile
+APP_ENV=development pnpm build:web && APP_ENV=development pnpm export:mobile
 bash scripts/check-fake-guard.sh
 bash scripts/secret-scan.sh
 ```

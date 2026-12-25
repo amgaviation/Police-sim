@@ -1,9 +1,17 @@
-import { radius, space } from '@illdoit/shared';
+import { motion, elevation, radius, space, iconSize } from '@illdoit/shared';
 import { useRouter } from 'expo-router';
 import Snowflake from 'lucide-react-native/icons/snowflake';
 import Star from 'lucide-react-native/icons/star';
-import { useState } from 'react';
-import { Platform, ScrollView, useWindowDimensions, View, type DimensionValue } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import {
+  Keyboard,
+  Platform,
+  ScrollView,
+  useWindowDimensions,
+  View,
+  type DimensionValue,
+  type ScrollViewInstance,
+} from 'react-native';
 import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { workers, type Worker } from '@/samples';
@@ -32,7 +40,14 @@ function Pin({ worker, top, onPress }: { worker: Worker; top: number; onPress: (
       onPress={onPress}
       style={{ alignItems: 'center' }}
     >
-      <View style={{ padding: 3, borderRadius: radius.full, backgroundColor: theme.raised }}>
+      <View
+        style={{
+          padding: 3,
+          borderRadius: radius.full,
+          backgroundColor: theme.raised,
+          boxShadow: elevation.floating,
+        }}
+      >
         <Portrait who={worker.id} size={top > 300 ? 56 : 52} />
       </View>
       <View
@@ -52,6 +67,22 @@ function Pin({ worker, top, onPress }: { worker: Worker; top: number; onPress: (
   );
 }
 
+/** Space the keyboard covers, so the page can scroll clear of it on both platforms. */
+function useKeyboardHeight() {
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    const shown = Keyboard.addListener('keyboardDidShow', (e) =>
+      setHeight(e.endCoordinates.height),
+    );
+    const hidden = Keyboard.addListener('keyboardDidHide', () => setHeight(0));
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
+  return height;
+}
+
 export function HomeScreen() {
   const theme = useTheme();
   const router = useRouter();
@@ -59,12 +90,24 @@ export function HomeScreen() {
   const { height } = useWindowDimensions();
   const [query, setQuery] = useState('');
   const map = Math.round(Math.min(420, Math.max(230, height * 0.4))) + insets.top;
+  const keyboard = useKeyboardHeight();
+  const page = useRef<ScrollViewInstance>(null);
+  const field = useRef(0);
+  // While typing, the field sits at the top and results get the space above the keyboard.
+  useEffect(() => {
+    if (keyboard === 0) return;
+    const pulledUp = Platform.OS === 'ios' ? insets.top : 0;
+    const top = map - pulledUp - radius.sheet + space.xl + field.current;
+    page.current?.scrollTo({ y: top - insets.top - space.s });
+  }, [keyboard, map, insets.top]);
   const words = query.trim().toLowerCase();
   const found = workers.filter((w) => `${w.name} ${w.does}`.toLowerCase().includes(words));
   const open = (id: string) => router.push({ pathname: '/worker/[id]', params: { id } });
 
   return (
     <ScrollView
+      ref={page}
+      contentContainerStyle={{ paddingBottom: keyboard }}
       style={{ flex: 1, backgroundColor: theme.raised }}
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
@@ -75,7 +118,7 @@ export function HomeScreen() {
         {workers.map((w, i) => (
           <Animated.View
             key={w.id}
-            entering={FadeInDown.delay(i * 70).reduceMotion(ReduceMotion.System)}
+            entering={FadeInDown.delay(i * motion.stagger).reduceMotion(ReduceMotion.System)}
             style={{
               position: 'absolute',
               left: spots[w.id].left,
@@ -95,12 +138,13 @@ export function HomeScreen() {
             alignItems: 'center',
             gap: space.s,
             borderRadius: radius.full,
+            boxShadow: elevation.floating,
             backgroundColor: theme.raised,
             paddingHorizontal: space.m,
             paddingVertical: space.s,
           }}
         >
-          <Hand size={20} color={theme.accent} />
+          <Hand size={iconSize.inline} color={theme.accent} />
           <Text kind="strong">Ferndale</Text>
         </View>
       </View>
@@ -117,12 +161,14 @@ export function HomeScreen() {
           <Text heading kind="hero">
             What needs doing?
           </Text>
-          <SearchField
-            label="Search for a job or a person"
-            hint="My sink is leaking"
-            value={query}
-            onChange={setQuery}
-          />
+          <View onLayout={(e) => (field.current = e.nativeEvent.layout.y)}>
+            <SearchField
+              label="Search for a job or a person"
+              hint="My sink is leaking"
+              value={query}
+              onChange={setQuery}
+            />
+          </View>
           {words ? null : (
             <Banner
               icon={Snowflake}
@@ -143,7 +189,7 @@ export function HomeScreen() {
                 trailing={
                   <View style={{ alignItems: 'flex-end' }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-                      <Star size={14} color={theme.ink} fill={theme.ink} />
+                      <Star size={iconSize.inline} color={theme.ink} fill={theme.ink} />
                       <Text kind="detailStrong">{w.rating}</Text>
                     </View>
                     <Text kind="detail" color="muted">
@@ -155,6 +201,7 @@ export function HomeScreen() {
             ))}
             {found.length === 0 ? (
               <Message
+                announce
                 title="No match nearby"
                 detail="Try fewer words, or post the job and let people come to you."
                 action={{ label: 'Post a job', onPress: () => router.push('/post') }}

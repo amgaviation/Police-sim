@@ -1,11 +1,11 @@
-import { radius, space } from '@illdoit/shared';
+import { radius, space, iconSize } from '@illdoit/shared';
 import Check from 'lucide-react-native/icons/check';
 import Minus from 'lucide-react-native/icons/minus';
 import Plus from 'lucide-react-native/icons/plus';
 import Search from 'lucide-react-native/icons/search';
 import X from 'lucide-react-native/icons/x';
 import type { LucideIcon } from 'lucide-react-native';
-import { useState, type ReactNode } from 'react';
+import { createContext, use, useState, type ReactNode } from 'react';
 import { TextInput, View } from 'react-native';
 import { feel } from './haptics';
 import { Tap } from './tap';
@@ -86,7 +86,7 @@ export function IconButton({
       }}
     >
       <Icon
-        size={24}
+        size={iconSize.control}
         color={disabled ? theme.muted : on ? theme.accent : theme.ink}
         fill={on ? theme.accent : 'none'}
       />
@@ -94,15 +94,29 @@ export function IconButton({
   );
 }
 
+const ChoiceGroup = createContext({ label: '', many: false });
+
 /** Wraps to more lines as text grows, so choices never clip. */
-export function Choices({ children, label }: { children: ReactNode; label: string }) {
+export function Choices({
+  children,
+  label,
+  many = false,
+}: {
+  children: ReactNode;
+  label: string;
+  /** True when several can be selected at once. */
+  many?: boolean;
+}) {
   return (
-    <View
-      accessibilityLabel={label}
-      style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}
-    >
-      {children}
-    </View>
+    <ChoiceGroup value={{ label, many }}>
+      <View
+        accessibilityRole={many ? undefined : 'radiogroup'}
+        accessibilityLabel={label}
+        style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}
+      >
+        {children}
+      </View>
+    </ChoiceGroup>
   );
 }
 
@@ -110,23 +124,21 @@ export function Choice({
   label,
   caption,
   selected,
-  many = false,
   onPress,
 }: {
   label: string;
   /** Small line above the label, such as a weekday. */
   caption?: string;
   selected: boolean;
-  /** True when several can be selected at once. */
-  many?: boolean;
   onPress: () => void;
 }) {
   const theme = useTheme();
   const scale = useTextScale();
+  const { label: group, many } = use(ChoiceGroup);
   const text = selected ? 'onAccent' : 'ink';
   return (
     <Tap
-      label={caption ? `${caption} ${label}` : label}
+      label={`${caption ? `${caption} ${label}` : label}, ${group}`}
       role={many ? 'checkbox' : 'radio'}
       state={{ checked: selected }}
       onPress={() => {
@@ -152,7 +164,9 @@ export function Choice({
         </Text>
       ) : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        {many && selected ? <Check size={18} strokeWidth={3} color={theme.onAccent} /> : null}
+        {many && selected ? (
+          <Check size={iconSize.inline} strokeWidth={3} color={theme.onAccent} />
+        ) : null}
         <Text kind={caption ? 'heading' : 'strong'} color={text}>
           {label}
         </Text>
@@ -179,10 +193,12 @@ export function Stepper({
   step: number;
   onChange: (next: number) => void;
 }) {
+  const [changed, setChanged] = useState(false);
   const move = (by: number) => {
     const next = Math.min(max, Math.max(min, value + by));
     if (next === value) return;
     feel('select');
+    setChanged(true);
     onChange(next);
   };
   return (
@@ -202,7 +218,9 @@ export function Stepper({
         disabled={value <= min}
         onPress={() => move(-step)}
       />
-      <Text kind="hero">{text}</Text>
+      <Text kind="hero" announce={changed ? text : undefined}>
+        {text}
+      </Text>
       <IconButton
         icon={Plus}
         label={`Raise ${label}`}
@@ -242,7 +260,7 @@ export function SearchField({
         backgroundColor: theme.fill,
       }}
     >
-      <Search size={21} color={theme.muted} />
+      <Search size={iconSize.control} color={theme.muted} />
       <TextInput
         accessibilityLabel={label}
         placeholder={hint}
