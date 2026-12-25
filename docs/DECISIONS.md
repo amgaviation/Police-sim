@@ -45,3 +45,11 @@ Newest last. Locked decisions are in `SPEC.md` section 1 and need the owner's ap
 **D-021 What counts as a recent sign-in.** Only a code or an outside account. Passwords are refused outright and only staff can enroll an authenticator, because either could be added from a stolen session. Auth's own email limits are set high on purpose: `private.send_email` applies ours, and refuses a change before anyone is emailed.
 
 **D-022 Accepted for now.** Auth's `/otp` tells a caller who sets `create_user: false` whether an email has an account. The app never sets it. Closing this needs a proxy in front of Auth. Guessing a code is limited per internet address only, so a captcha is needed before launch (TM18).
+
+**D-023 Places are ZIP codes.** Every distance is measured between the middles of ZIP codes, from public US Census data, so no distance can narrow down a home (TM3, TM4). The state comes from the ZIP code too, because it decides which license rules apply. An exact point for an address needs a maps provider and is only for the booked worker.
+
+**D-024 One channel per member.** The database tells a member's own private channel that something changed, and the phone then reads what it is allowed to. No job or chat has a channel, so there is none to leak or to remove people from (TM35). Live projects must switch off public access in the Realtime settings.
+
+**D-025 Photos go through our server.** The phone sends a JPEG to the `photo` function, which copies only what is needed to draw it. Originals are never stored, and clients cannot write to the bucket (TM6, TM7).
+
+**D-026 Held jobs.** "Something else" opens by itself only when its words clearly mean work in the home or with pets, at tier 2. Prohibited words are refused. Everything else waits for a person, and so does a normal job whose text mentions gated or prohibited work, or whose state has no approved license rule. The word list is ours and is a first filter, not a guarantee.

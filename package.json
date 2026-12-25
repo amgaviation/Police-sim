@@ -16,7 +16,8 @@
     "db:test": "supabase test db",
     "test:sign-in": "node scripts/test-sign-in.ts",
     "test:sender": "node scripts/test-sender.ts",
-    "typecheck": "pnpm -r --parallel run typecheck && tsc -p scripts && deno check --config supabase/functions/send/deno.json supabase/functions/send/index.ts",
+    "test:jobs": "node scripts/test-jobs.ts",
+    "typecheck": "pnpm -r --parallel run typecheck && tsc -p scripts && deno check --config supabase/functions/send/deno.json supabase/functions/send/index.ts && deno check --config supabase/functions/photo/deno.json supabase/functions/photo/index.ts",
     "lint": "eslint . --max-warnings=0 && prettier --check .",
     "format": "prettier --write .",
     "test": "pnpm -r run test",
@@ -25,8 +26,9 @@
     "check": "pnpm typecheck && pnpm lint && pnpm test"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
     "@eslint/js": "^10.0.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "@types/node": "^22.0.0",
     "deno": "^2.9.10",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",

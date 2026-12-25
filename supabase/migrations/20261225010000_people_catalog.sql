@@ -315,52 +315,65 @@ language sql stable security definer set search_path = '' as $$
 $$;
 grant execute on function public.my_worker_area to authenticated;
 
--- When this worker stops being allowed to do this service in this state. Null means not allowed now.
-create function private.qualified_until(worker uuid, service text, in_state text, in_zip text) returns timestamptz
+-- When this worker's checks for this kind of work run out in this state. Null means not cleared now.
+create function private.cleared_until(worker uuid, tier int, trade text, service text, in_state text) returns timestamptz
 language plpgsql stable security definer set search_path = '' as $$
 declare
-  svc public.services;
   rule public.license_rules;
   until timestamptz;
   limit_at timestamptz;
 begin
-  select * into svc from public.services s where s.id = service and s.enabled;
-  if not found then return null; end if;
+  -- Work without a tier yet, or with a licensed tier but no named trade, is cleared for nobody.
+  if tier is null or (tier = 3 and trade is null) then return null; end if;
   if not exists (select 1 from public.accounts a where a.user_id = worker and a.status = 'active') then
     return null;
   end if;
-  if not private.flag_on(svc.category_id, in_state, in_zip, unset := svc.tier < 4)
-    or (svc.gate is not null and not private.flag_on(svc.gate, in_state, in_zip)) then return null; end if;
-
   select coalesce(v.expires_at, 'infinity') into until from public.verifications v
   where v.user_id = worker and v.kind = 'identity' and v.status = 'passed';
   if until is null then return null; end if;
 
-  if svc.tier >= 2 then
+  if tier >= 2 then
     select coalesce(v.expires_at, 'infinity') into limit_at from public.verifications v
     where v.user_id = worker and v.kind = 'background' and v.status = 'passed';
     if limit_at is null then return null; end if;
     until := least(until, limit_at);
   end if;
 
-  -- Any service that names a trade needs an approved rule. No rule means blocked.
-  if svc.trade is not null then
+  -- Any work that names a trade needs an approved rule. No rule means blocked.
+  if trade is not null then
     select * into rule from public.license_rules r
-    where r.status = 'approved' and r.state = in_state and r.trade = svc.trade
-      and (r.service_id is null or r.service_id = svc.id)
+    where r.status = 'approved' and r.state = in_state and r.trade = cleared_until.trade
+      and (r.service_id is null or r.service_id = service)
     order by r.service_id nulls last limit 1;
     if not found then return null; end if;
     if rule.license_required then
       -- Good through the end of the printed date, at the earliest US midnight.
       select max((l.expires_on + 1)::timestamp at time zone 'America/New_York') into limit_at
       from public.worker_licenses l
-      where l.worker_id = worker and l.status = 'approved' and l.trade = svc.trade and l.state = in_state;
+      where l.worker_id = worker and l.status = 'approved' and l.trade = cleared_until.trade and l.state = in_state;
       if limit_at is null then return null; end if;
       until := least(until, limit_at);
     end if;
   end if;
   return case when until > now() then until end;
 end $$;
+
+-- True when the service is switched on at this place.
+create function private.offered_at(service text, in_state text, in_zip text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.services s join public.categories c on c.id = s.category_id
+    where s.id = service and s.enabled and c.enabled
+      and private.flag_on(s.category_id, in_state, in_zip, unset := s.tier < 4)
+      and (s.gate is null or private.flag_on(s.gate, in_state, in_zip)))
+$$;
+
+-- When this worker stops being allowed to do this service at this place. Null means not allowed now.
+create function private.qualified_until(worker uuid, service text, in_state text, in_zip text) returns timestamptz
+language sql stable security definer set search_path = '' as $$
+  select private.cleared_until(worker, s.tier, s.trade, s.id, in_state) from public.services s
+  where s.id = service and private.offered_at(s.id, in_state, in_zip)
+$$;
 
 create table public.worker_services (
   worker_id uuid not null default auth.uid() references public.worker_profiles on delete cascade,
@@ -441,6 +454,8 @@ create trigger recheck after insert or update or delete on public.license_rules
 create trigger recheck after insert or update or delete on public.feature_flags
   for each statement execute function private.recheck_all();
 create trigger recheck after update of tier, trade, gate, pricing, category_id, enabled on public.services
+  for each statement execute function private.recheck_all();
+create trigger recheck after update of enabled on public.categories
   for each statement execute function private.recheck_all();
 
 -- Tells workers which of their services are live, without saying when a check runs out.

@@ -453,7 +453,8 @@
 
   "functions": {
     // The database calls it with its own key, which claim_messages checks.
-    "send": { "verify_jwt": false }
+    "send": { "verify_jwt": false },
+    "photo": { "verify_jwt": true }
   },
 
   "edge_runtime": {

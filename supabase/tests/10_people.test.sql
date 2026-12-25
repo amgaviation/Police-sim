@@ -146,7 +146,8 @@ select lives_ok($$ update accounts set status = 'suspended' where user_id = pg_t
 select lives_ok($$ insert into feature_flags (key, enabled) values ('t-other', true) $$, 'or a change of settings');
 update worker_profiles set location = extensions.st_point(-83, 42) where user_id = pg_temp.id('b');
 update worker_profiles set zip = '90001', state = 'CA' where user_id = pg_temp.id('b');
-select is((select location from worker_profiles where user_id = pg_temp.id('b')), null, 'moving forgets the old map point');
+select is((select location from worker_profiles where user_id = pg_temp.id('b')), (select point from private.zip_place('90001')),
+  'moving moves the map point to the new ZIP code');
 select lives_ok($$ delete from auth.users where id = pg_temp.id('b') $$, 'a worker with checks and services can be deleted');
 select is_empty($$ select 1 from worker_services where worker_id = pg_temp.id('b') $$, 'and their services go too');
 

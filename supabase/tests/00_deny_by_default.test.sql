@@ -34,8 +34,10 @@ select is_empty(
      and not coalesce(proconfig @> array['search_path=""'], false) $$,
   'every definer function pins an empty search_path');
 select is_empty(
-  $$ select oid::regprocedure from app_proc where prosecdef and has_function_privilege('anon', oid, 'execute') $$,
-  'signed-out users can call no definer function');
+  $$ select oid::regprocedure from app_proc where prosecdef and has_function_privilege('anon', oid, 'execute')
+     -- Returns only what a worker's public page shows.
+     and oid <> 'public.find_workers(text, text, text, integer)'::regprocedure $$,
+  'signed-out users can call no definer function that is not on the list');
 
 -- Prove the defaults on objects created the way a migration creates them.
 create table public.probe (id int);

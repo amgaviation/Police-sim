@@ -41,12 +41,17 @@ Screens read invented data from `apps/mobile/src/samples.ts`. Delete that file w
 
 ## Phase 4: core loop
 
-- [ ] "Something else" jobs held for a tier (C4, J8), a "not offered yet" answer when a search matches a switched-off category,, and a screen for browsing by category
-- [ ] Post, offer, book, chat, do the job, approve, review
-- [ ] Address privacy, photo metadata removal, live status
+- [ ] "Something else" jobs held for a tier (C4, J8), a "not offered yet" answer when a search matches a switched-off category, and a screen for browsing by category
+- [x] Database: jobs, offers, invites, instant booking, chat, reviews, blocking, history, time limits, with RLS and two-user tests (J1, J7 to J12, S2)
+- [x] Address privacy, photo metadata removal, live updates (TM3 to TM7, TM35), tested over HTTP by `pnpm test:jobs`
+- [ ] App screens for all of the above
+- [ ] Video on a job (CU2). Needs its own metadata removal
+- [ ] Arrival tracking on a map (CU6, TM43). Needs the maps provider
+- [ ] Phase review and fixes
 
 ## Phase 5: payments
 
+- [ ] Change orders (W3, J6), with the new authorization they need
 - [ ] Ledger, authorization, capture, transfer, refunds, disputes, reversals (P1 to P11)
 - [ ] Pro membership
 
