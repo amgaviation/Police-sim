@@ -1,6 +1,6 @@
 begin;
 set local search_path = public, extensions;
-select plan(157);
+select plan(162);
 
 -- Ana hires. Ben and Cy work. Dee is unrelated.
 create function pg_temp.id(who text) returns uuid language sql immutable as $$ select ('00000000-0000-4000-8000-00000000000' || who)::uuid $$;
@@ -360,6 +360,21 @@ insert into jobs (id, customer_id, service_id, title, state, tier, pricing, pric
 select pg_temp.job(990), pg_temp.id('a'), 't-mow', 'Test mowing', 'open', 1, 'fixed', 4000, now(), now() + interval '2 days', 'Ferndale', 'MI', '48220', z.point, z.time_zone, 'x' from private.zips z where z.zip = '48220';
 select pg_temp.as_user('b');
 select results_eq($$ select id from nearby_jobs() $$, $$ values (pg_temp.job(990)) $$, 'two hundred jobs they may not take do not hide the one they may');
+select pg_temp.as_server();
+-- Where we work at all
+select pg_temp.as_server();
+insert into jobs (id, customer_id, worker_id, service_id, title, state, tier, pricing, price_cents, earliest, latest, starts_at, ends_at, booked_by, city, in_state, zip, point, time_zone, sent_hash)
+select pg_temp.job(991), pg_temp.id('a'), pg_temp.id('b'), 't-mow', 'Test mowing', 'booked', 1, 'fixed', 4000, now(), now() + interval '2 days', now() + interval '40 days', now() + interval '41 days', 'offer', 'Ferndale', 'MI', '48220', z.point, z.time_zone, 'x' from private.zips z where z.zip = '48220';
+update feature_flags set enabled = false where key = 'service-area';
+select pg_temp.as_user('a');
+select throws_ok($$ select pg_temp.post(992, service => null, title => 'Clean my kitchen', details => 'All of it') $$, 'P0001', 'not_offered_here', 'closed means closed, for work in your own words too');
+select throws_ok($$ select pg_temp.post(993) $$, 'P0001', 'not_offered_here', 'and for the rest');
+select pg_temp.as_server();
+select ok(private.may_do(pg_temp.id('b'), j), 'but a job that is booked goes on') from jobs j where id = pg_temp.job(991);
+select ok(not private.may_do(pg_temp.id('b'), j), 'and an open one does not') from jobs j where id = pg_temp.job(990);
+insert into feature_flags (key, state, zip, enabled) values ('service-area', 'MI', '48220', true);
+select pg_temp.as_user('a');
+select lives_ok($$ select pg_temp.post(993) $$, 'one ZIP code can open by itself');
 select pg_temp.as_server();
 select * from finish();
 rollback;

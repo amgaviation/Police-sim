@@ -48,7 +48,7 @@ BUILT FOR TRUST
 • Work that needs a license needs one here.
 • Reviews come only from finished jobs. We never remove one for being bad.
 • Your exact address stays private until you book. Your phone number is never shown.
-• Share a job with someone you trust, or call 911 from any job.
+• Share a job with someone you trust, or call 911 from a booked job.
 
 GO PRO (OPTIONAL)
 Pro is for people who work here a lot. You keep 92% of the price, save messages you send often, and see your months, your regulars, and your full history. Pro never changes where you show up in search.

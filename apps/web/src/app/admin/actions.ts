@@ -158,6 +158,7 @@ const commands: Record<string, Command> = {
       author: text(f, 'author'),
       show: yes(f, 'show'),
       note: text(f, 'note'),
+      ...(text(f, 'rule') ? { rule: text(f, 'rule') } : {}),
     }),
     'Decided.',
   ],

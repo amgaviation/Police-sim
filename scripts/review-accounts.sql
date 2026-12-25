@@ -6,6 +6,8 @@ declare
   work uuid := (select id from auth.users where email = 'review-work@DOMAIN');
 begin
   if hire is null or work is null then raise exception 'Sign in once with each account first.'; end if;
+  insert into private.review_members values (hire), (work) on conflict do nothing;
+  update public.verifications set recheck_by = null where user_id in (hire, work);
   update auth.users set phone = case id when hire then '19075550100' else '19075550101' end, phone_confirmed_at = now() where id in (hire, work);
   update public.accounts set adult_attested_at = now(), terms_version = private.setting_text('terms_version'), terms_accepted_at = now(),
     work_terms_version = private.setting_text('work_terms_version'), work_terms_accepted_at = now() where user_id in (hire, work);

@@ -79,6 +79,7 @@ const config: ExpoConfig = {
     package: identity.bundleId,
     // What the app keeps for places with no signal stays on this phone.
     allowBackup: false,
+    ...(push ? { googleServicesFile: push.firebase } : {}),
     adaptiveIcon: {
       foregroundImage: './assets/android-front.png',
       backgroundImage: './assets/android-back.png',
@@ -105,6 +106,11 @@ const config: ExpoConfig = {
   plugins: [
     ['expo-router', { asyncRoutes: false }],
     'expo-font',
+    [
+      'expo-build-properties',
+      // The same missing part of Stripe's as in noLintInReleases. Nothing of ours calls it.
+      { android: { extraProguardRules: '-dontwarn com.stripe.android.pushProvisioning.**' } },
+    ],
     [
       'expo-notifications',
       { icon: './assets/notice.png', color: palettes.light.accent, defaultChannel: 'jobs' },
@@ -163,7 +169,8 @@ const config: ExpoConfig = {
     ...(stripe ? { stripe } : {}),
     ...(revenuecat ? { revenuecat } : {}),
     ...(attestation ? { attestation } : {}),
-    ...(push ? { push } : {}),
+    ...(push ? { push: { project: push.project } } : {}),
+    ...(process.env['EAS_PROJECT_ID'] ? { eas: { projectId: process.env['EAS_PROJECT_ID'] } } : {}),
     ...(maps ? { androidMap: true } : {}),
     ...(release.providers.captcha === 'turnstile' ? { captcha: true } : {}),
     apple: process.env['APPLE_SIGN_IN'] === 'on',

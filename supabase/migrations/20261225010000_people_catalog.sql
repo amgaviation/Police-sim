@@ -50,7 +50,9 @@ grant select on public.feature_flags to anon, authenticated, service_role;
 
 -- Off until the owner enables them.
 insert into public.feature_flags (key, enabled) values
-  ('childcare', false), ('senior-help', false), ('passenger-transport', false);
+  ('childcare', false), ('senior-help', false), ('passenger-transport', false),
+  -- Where we work at all. Off everywhere and on for one state or ZIP code opens just that place.
+  ('service-area', true);
 
 create function private.flag_on(flag text, in_state text, in_zip text, unset boolean default false) returns boolean
 language plpgsql stable set search_path = '' as $$
@@ -403,7 +405,7 @@ begin
   return (
   select exists (
     select 1 from public.services s join public.categories c on c.id = s.category_id
-    where s.id = service and s.enabled and c.enabled
+    where s.id = service and s.enabled and c.enabled and private.flag_on('service-area', in_state, in_zip, unset := true)
       and private.flag_on(s.category_id, in_state, in_zip, unset := s.tier < 4)
       and (s.gate is null or private.flag_on(s.gate, in_state, in_zip))));
 end $$;
@@ -510,7 +512,7 @@ begin
   insert into private.rechecks select w.worker_id, w.service_id from public.worker_services w join public.services s on s.id = w.service_id
   where case tg_table_name
     when 'license_rules' then s.trade in (was ->> 'trade', now_is ->> 'trade')
-    when 'feature_flags' then s.category_id in (was ->> 'key', now_is ->> 'key') or s.gate in (was ->> 'key', now_is ->> 'key')
+    when 'feature_flags' then 'service-area' in (was ->> 'key', now_is ->> 'key') or s.category_id in (was ->> 'key', now_is ->> 'key') or s.gate in (was ->> 'key', now_is ->> 'key')
     when 'categories' then s.category_id = now_is ->> 'id'
     else s.id = now_is ->> 'id' end
   on conflict do nothing;

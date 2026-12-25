@@ -125,7 +125,14 @@ export function resolveStoreKeys(
           }
         : null,
     /** The project notifications are sent for. Not a secret. */
-    push: providers.push === 'expo' ? { project: need('EAS_PROJECT_ID', /^[0-9a-f-]{36}$/) } : null,
+    push:
+      providers.push === 'expo'
+        ? {
+            project: need('EAS_PROJECT_ID', /^[0-9a-f-]{36}$/),
+            /** Where the build finds Firebase's file. Android cannot get a notification without it. */
+            firebase: need('GOOGLE_SERVICES_JSON', /./),
+          }
+        : null,
     /** Google's map on Android. Apple's needs no key. Restrict it to this app in the Google console. */
     maps:
       providers.maps === 'census' ? { androidKey: need('GOOGLE_MAPS_ANDROID_KEY', /^AIza/) } : null,

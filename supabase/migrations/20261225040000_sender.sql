@@ -34,7 +34,7 @@ begin
 end $$;
 create trigger wake_sender after insert on private.outbox for each statement execute function private.on_message();
 
--- Takes a batch. A message that is not finished comes back later, with longer waits, up to five times.
+-- Takes a batch. A message that is not finished comes back later, with waits that grow to an hour, until it expires.
 create function public.claim_messages(sender_key text)
 returns table (id bigint, channel text, recipient text, subject text, body text, link text, replaces text)
 language plpgsql security definer set search_path = '' as $$
@@ -44,10 +44,10 @@ begin
   end if;
   return query
   update private.outbox o
-  set attempts = o.attempts + 1, next_try_at = now() + interval '20 seconds' * (o.attempts + 1) ^ 2
+  set attempts = o.attempts + 1, next_try_at = now() + least(interval '20 seconds' * (o.attempts + 1) ^ 2, interval '1 hour')
   where o.id in (
     select w.id from private.outbox w
-    where w.sent_at is null and w.next_try_at <= now() and w.expires_at > now() and w.attempts < 5
+    where w.sent_at is null and w.next_try_at <= now() and w.expires_at > now() and w.attempts < 40
     -- Someone is waiting for a code. A notification can wait for the code.
     order by w.channel = 'push', w.id limit 100 for update skip locked)
   returning o.id, o.channel, o.recipient, o.subject, o.body, o.link, o.replaces;
@@ -66,14 +66,14 @@ grant execute on function public.claim_messages, public.finish_message to servic
 -- Deletes what is no longer needed: message text and phone numbers, counters, and used-up permissions.
 create function private.sweep() returns void
 language sql security definer set search_path = '' as $$
-  delete from private.outbox where created_at < now() - interval '1 day';
+  delete from private.outbox where created_at < now() - interval '1 day' and (sent_at is not null or expires_at < now());
   delete from private.rate_counts where window_start < now() - interval '2 days';
   delete from private.sensitive_grants where expires_at < now();
 $$;
 
 select cron.schedule('retry-messages', '* * * * *', $$
   select private.wake('send') where exists (
-    select 1 from private.outbox where sent_at is null and next_try_at <= now() and expires_at > now() and attempts < 5)
+    select 1 from private.outbox where sent_at is null and next_try_at <= now() and expires_at > now() and attempts < 40)
 $$);
 select cron.schedule('sweep', '17 * * * *', 'select private.sweep()');
 select cron.schedule('recheck', '5 seconds', 'select private.recheck_some(3000) where exists (select 1 from private.rechecks)');

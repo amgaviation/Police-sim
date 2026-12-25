@@ -1,31 +1,56 @@
 {
-  "cli": { "appVersionSource": "remote", "requireCommit": true },
+  "cli": {
+    "appVersionSource": "remote",
+    "requireCommit": true
+  },
   "build": {
-    "base": { "node": "22.24.0", "pnpm": "10.28.0" },
+    "base": {
+      "node": "22.24.0",
+      "pnpm": "10.28.0"
+    },
     "development": {
       "extends": "base",
       "developmentClient": true,
       "distribution": "internal",
       "environment": "development",
-      "env": { "APP_ENV": "development" }
+      "env": {
+        "APP_ENV": "development"
+      }
     },
     "preview": {
       "extends": "base",
       "distribution": "internal",
       "environment": "preview",
-      "env": { "APP_ENV": "preview" },
-      "android": { "buildType": "apk" }
+      "env": {
+        "APP_ENV": "preview"
+      },
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "preview-store": {
+      "extends": "base",
+      "environment": "preview",
+      "env": {
+        "APP_ENV": "preview"
+      },
+      "autoIncrement": true
     },
     "production": {
       "extends": "base",
       "environment": "production",
-      "env": { "APP_ENV": "production" },
+      "env": {
+        "APP_ENV": "production"
+      },
       "autoIncrement": true
     }
   },
   "submit": {
     "production": {
-      "android": { "track": "internal", "releaseStatus": "draft" }
+      "android": {
+        "track": "internal",
+        "releaseStatus": "draft"
+      }
     }
   }
 }

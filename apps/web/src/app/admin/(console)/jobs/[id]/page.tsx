@@ -1,5 +1,5 @@
 import { may, read, reasonGiven, type Person } from '@/lib/staff';
-import { moment, money, plain, statesWords } from '@/lib/words';
+import { moment, money, plain, statesWords, reviewRules } from '@/lib/words';
 import { Items, Table, Who } from '@/ui/bits';
 import { AskWhy, Change, Field, Pick, Why } from '@/ui/form';
 
@@ -252,17 +252,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
                     hidden={{ id, about: r.id }}
                     buttons={[{ label: 'Take the words down', kind: 'danger' }]}
                   >
-                    <Pick
-                      label="Rule it breaks"
-                      name="rule"
-                      options={[
-                        ['threat', 'Threat'],
-                        ['hate', 'Hate'],
-                        ['private_details', 'Private details'],
-                        ['sexual', 'Sexual'],
-                        ['not_this_job', 'Not about this job'],
-                      ]}
-                    />
+                    <Pick label="Rule it breaks" name="rule" options={reviewRules} />
                     <Why />
                   </Change>
                 </details>

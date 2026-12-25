@@ -15,7 +15,7 @@ Paste this into App Review Information (Apple) and App access (Google). Fill in 
 >
 > **Payments.** Jobs are services done in person, so they are paid by card, Apple Pay, or Google Pay (App Review Guideline 3.1.3(e)). Pro is a digital subscription for workers, sold only through in-app purchase: You, Work on the block, Go Pro.
 >
-> **Safety.** Text and pictures are filtered before others see them. Anyone can report a person, message, picture, or review, and block anyone, right where they see it. Staff look at every report. The Safety button on a job calls 911. Contact: support@DOMAIN.
+> **Safety.** Text and pictures are filtered before others see them. Anyone can report a person, message, picture, or review, and block anyone, right where they see it. Staff look at every report. The Safety button on a booked job calls 911. Contact: support@DOMAIN.
 >
 > **Location.** Asked for only when a worker who is on the way taps Show them. It stops when the job starts. We never ask for "Always".
 >

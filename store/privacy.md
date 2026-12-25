@@ -33,9 +33,11 @@ Leave out "Search History", contacts, browsing, health, usage data, and diagnost
 
 **For the owner to decide:** a background check's result is "passed" or "failed", without the reason. Apple's list for Sensitive Info does not name it. Declaring it is the careful answer.
 
+**Also for the owner and the attorney:** Stripe's and Checkr's own pages, opened from the app, take ID pictures, a face scan, a birth date, a Social Security number, and bank details. They never reach us, and those companies have their own notices. Apple counts what a partner collects in your app, so ask whether to add Sensitive Info for the face scan and Other Financial Info for bank details. License numbers, which we do keep, are under Other User Content and Google's Other info.
+
 ## Google Play: Data safety
 
-"Shared" is no for everything: Stripe, Checkr, Supabase, and the others work for us, and what one member sees of another is something the member chose to do.
+"Shared" is no for everything but one: Stripe, Checkr, Supabase, and the others work for us, and what one member sees of another is something the member chose to do. **Address is shared**, for app functionality: the US Census Bureau turns a job's street address into a point on the map, and it does not work for us.
 
 | Google's name                | Collected | Required or optional | Purposes                                             |
 | ---------------------------- | --------- | -------------------- | ---------------------------------------------------- |

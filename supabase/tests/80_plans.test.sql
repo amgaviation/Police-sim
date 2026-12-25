@@ -161,7 +161,7 @@ select is_empty($$ select * from where_is(pg_temp.n(100)) $$, 'the worker''s own
 select share_spot(pg_temp.n(100), 42.40, -83.1);
 select start_job(pg_temp.n(100));
 select pg_temp.as_server();
-select is_empty($$ select 1 from private.spots $$, 'where they were is gone once they start');
+select is_empty($$ select 1 from private.spots where job_id = pg_temp.n(100) $$, 'where they were is gone once they start');
 select isnt_empty($$ select 1 from private.concerns where kind = 'far_start' and job_id = pg_temp.n(100) $$, 'starting from miles away is noticed');
 select pg_temp.as_user('b');
 select submit_job(pg_temp.n(100));

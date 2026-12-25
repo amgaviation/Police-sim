@@ -2,7 +2,7 @@
 
 What only the owner can do, in order. Prices are from each company's own page on December 25, 2026, in US dollars. "Not shown" means the page gave no number. Check again before you pay.
 
-`DOMAIN` is your real domain and `REF` is the Supabase project's reference. Real keys go only where a step says. Never in this repository, which is public.
+`DOMAIN` is your real domain and `REF` is a Supabase project's reference. Real keys go only where a step says. Never in this repository, which is public.
 
 ## What it costs
 
@@ -49,7 +49,9 @@ Nothing below is worth paying for until an attorney has said yes to these.
 
 ## 3. The backend: Supabase
 
-- [ ] Make a project on the [Pro plan](https://supabase.com/pricing), in the US, on Postgres 17. Turn on point-in-time recovery ($100 a month for 7 days) before real money moves.
+You need **two projects**: one for testing, and a fresh one for real members. Never switch the test one to live keys: it remembers test cards, test workers, and test money, and the ledger cannot be emptied. Do steps 3 to 7 with the test project, then steps 3 to 6 again for the real one.
+
+- [ ] Make the project on the [Pro plan](https://supabase.com/pricing), in the US, on Postgres 17. A second project adds about $10 a month. On the real one, turn on point-in-time recovery ($100 a month for 7 days) before real money moves.
 - [ ] From this repository: `pnpm exec supabase login`, `pnpm exec supabase link --project-ref REF`, `pnpm exec supabase db push`, `pnpm exec supabase functions deploy`.
 - [ ] In the SQL editor, so the database can wake the functions:
       `select vault.create_secret('https://REF.supabase.co/functions/v1', 'functions_url');`
@@ -73,25 +75,27 @@ Nothing below is worth paying for until an attorney has said yes to these.
 
 ## 4. The services
 
-Each has a test mode. Do all of this with test keys first (`APP_ENV=preview`), and with live keys only when step 7 passes.
+Each has a test mode. The test project gets test keys and `APP_ENV=preview`. The real one gets live keys, its own webhooks with their own signing secrets, and `APP_ENV=production`.
 
 - [ ] **Stripe** ([Connect](https://stripe.com/connect), [Identity](https://stripe.com/identity)). Turn on Connect as a platform that sets its own prices, with Accounts v2 and the recipient configuration. Turn on Apple Pay, Google Pay, and tax forms. Stripe reviews platforms: tell them you hold money until work is approved. Make these keys: publishable, secret, and one restricted key that can only read Identity.
       Webhooks, each with its own signing secret:
 
-| Address                                              | Events                                                                       |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `https://REF.supabase.co/functions/v1/hook/payments` | Your account: `payment_intent.*`, `charge.dispute.*`, `refund.*`, `payout.*` |
-| The same address again, for connected accounts       | `account.*`, `v2.core.account*`, `payout.*`                                  |
-| `https://REF.supabase.co/functions/v1/hook/identity` | `identity.verification_session.*`                                            |
+| Address                                                      | Events                                                                       |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `https://REF.supabase.co/functions/v1/hook/payments`         | Your account: `payment_intent.*`, `charge.dispute.*`, `refund.*`, `payout.*` |
+| The same address again, for connected accounts               | `account.*`, `payout.*`                                                      |
+| The same address a third time, as a "thin" event destination | `v2.core.account*`, for connected accounts                                   |
+| `https://REF.supabase.co/functions/v1/hook/identity`         | `identity.verification_session.*`                                            |
 
 - [ ] **Checkr** ([sign up](https://checkr.com/pricing)). They check your business before you can order. Choose a package with your attorney. Webhook: `https://REF.supabase.co/functions/v1/hook/background`.
-- [ ] **RevenueCat** ([sign up](https://www.revenuecat.com)). One entitlement called `pro`. One offering, set as current, with a monthly package. Sandbox access: **Allowed App User IDs only**, or test purchases give real Pro. Webhook: `https://REF.supabase.co/functions/v1/hook/membership`, signed.
+- [ ] **RevenueCat** ([sign up](https://www.revenuecat.com)). One entitlement called `pro`. One offering, set as current, with a monthly package. Sandbox access: **Allowed App User IDs only**, or test purchases give real Pro. Then add the user IDs of your own test accounts and, before a store review, of both review accounts, or their test purchases give nothing. You find an ID in the console, on the person's page. Webhook: `https://REF.supabase.co/functions/v1/hook/membership`, signed.
 - [ ] **Twilio** ([sign up](https://www.twilio.com)). Buy a toll-free number, have it verified, and put it in a Messaging Service. Allow a few weeks. Make an API key, not the main token.
 - [ ] **Resend** ([sign up](https://resend.com)). Verify the domain: SPF, DKIM, and DMARC.
 - [ ] **AWS** ([Rekognition](https://aws.amazon.com/rekognition/)). A user that may only call `rekognition:DetectModerationLabels`.
 - [ ] **Cloudflare Turnstile** ([sign up](https://www.cloudflare.com/application-services/products/turnstile/)). Free. A widget for `DOMAIN`. The site key goes on the website, the secret key into Supabase Auth.
 - [ ] **Google Cloud** ([console](https://console.cloud.google.com)). Turn on Maps SDK for Android and Play Integrity. Limit the maps key to your Android app. Make a service account for Play Integrity.
-- [ ] **Expo** ([sign up](https://expo.dev)). Make a project. Turn on enhanced security for push, and make an access token. Upload Apple's push key and Google's FCM v1 key: `eas credentials`.
+- [ ] **Firebase** ([console](https://console.firebase.google.com)), free, in the same Google Cloud project. Add an Android app with your bundle ID and download `google-services.json`. Make a key for the FCM v1 service account. Without both, no Android phone gets a notification.
+- [ ] **Expo** ([sign up](https://expo.dev)). In `apps/mobile`: `npx eas-cli login`, then `eas init`. It cannot write to our config by itself, so copy the project's ID into `EAS_PROJECT_ID` everywhere it is asked for. Turn on enhanced security for push, and make an access token. Then `eas credentials` for Apple's push key and Google's FCM v1 key.
 - [ ] **Weather and addresses** need no account.
 
 ### Function secrets
@@ -100,12 +104,12 @@ Put them in a file outside this folder, then `pnpm exec supabase secrets set --e
 
 `APP_ENV=production` and every provider: `PROVIDER_PAYMENTS=stripe`, `PROVIDER_IDENTITY=stripe_identity`, `PROVIDER_BACKGROUND=checkr`, `PROVIDER_SMS=twilio`, `PROVIDER_PUSH=expo`, `PROVIDER_EMAIL=resend`, `PROVIDER_MAPS=census`, `PROVIDER_WEATHER=nws`, `PROVIDER_IMAGE_MODERATION=rekognition`, `PROVIDER_MEMBERSHIP=revenuecat`, `PROVIDER_ATTESTATION=platform`, `PROVIDER_CAPTCHA=turnstile`.
 
-`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRETS` (both payment endpoints, with a comma between), `STRIPE_IDENTITY_KEY`, `STRIPE_IDENTITY_WEBHOOK_SECRETS`, `CHECKR_API_KEY`, `CHECKR_PACKAGE`, `PRIVACY_EMAIL`, `REVENUECAT_SECRET_KEY`, `REVENUECAT_WEBHOOK_SECRET`, `TWILIO_ACCOUNT_SID`, `TWILIO_API_KEY_SID`, `TWILIO_API_KEY_SECRET`, `TWILIO_MESSAGING_SERVICE_SID`, `RESEND_API_KEY`, `EMAIL_FROM`, `EXPO_ACCESS_TOKEN`, `NWS_USER_AGENT`, `AWS_REKOGNITION_REGION`, `AWS_REKOGNITION_KEY_ID`, `AWS_REKOGNITION_SECRET`, `APPLE_TEAM_ID`, `APPLE_SIGN_IN_KEY_ID`, `APPLE_SIGN_IN_KEY`, `GOOGLE_PLAY_SERVICE_ACCOUNT`, `GOOGLE_CLOUD_PROJECT_NUMBER`, `SITE_URL`. Only during a store review: `REVIEW_SIGN_IN`.
+`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRETS` (all three payment endpoints, with commas between), `STRIPE_IDENTITY_KEY`, `STRIPE_IDENTITY_WEBHOOK_SECRETS`, `CHECKR_API_KEY`, `CHECKR_PACKAGE`, `PRIVACY_EMAIL`, `REVENUECAT_SECRET_KEY`, `REVENUECAT_WEBHOOK_SECRET`, `TWILIO_ACCOUNT_SID`, `TWILIO_API_KEY_SID`, `TWILIO_API_KEY_SECRET`, `TWILIO_MESSAGING_SERVICE_SID`, `RESEND_API_KEY`, `EMAIL_FROM`, `EXPO_ACCESS_TOKEN`, `NWS_USER_AGENT`, `AWS_REKOGNITION_REGION`, `AWS_REKOGNITION_KEY_ID`, `AWS_REKOGNITION_SECRET`, `APPLE_TEAM_ID`, `APPLE_SIGN_IN_KEY_ID`, `APPLE_SIGN_IN_KEY`, `GOOGLE_PLAY_SERVICE_ACCOUNT`, `GOOGLE_CLOUD_PROJECT_NUMBER`, `SITE_URL`. Only during a store review: `REVIEW_SIGN_IN`.
 
 ## 5. The website: Vercel
 
 - [ ] Make a project from this repository with the folder `apps/web`. The [Pro plan](https://vercel.com/pricing), because this is a business.
-- [ ] Production settings: `APP_ENV=production`, every `PROVIDER_` line above, `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY` (the publishable key), `TURNSTILE_SITE_KEY`, `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256` (from step 6).
+- [ ] Production settings: `APP_ENV=production`, every `PROVIDER_` line above, `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY` (the publishable key), `TURNSTILE_SITE_KEY`, `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256` (from step 6, then deploy again).
 - [ ] Point the domain at it. Open `/support`, `/privacy`, and `/delete-account`.
 - [ ] Make yourself the first owner. Sign in once at `/admin`, then in the SQL editor:
       `insert into private.staff (user_id, role) select id, 'owner' from auth.users where email = 'YOU@DOMAIN';`
@@ -115,13 +119,13 @@ Put them in a file outside this folder, then `pnpm exec supabase secrets set --e
 
 - [ ] Apple, for your bundle ID: turn on Sign in with Apple, Push Notifications, Associated Domains, App Attest, In-App Purchase, and Apple Pay with the merchant ID `merchant.` and your bundle ID. Make a Sign in with Apple key (`.p8`). Turn Apple on in Supabase Auth with the bundle ID as the client ID.
 - [ ] Both stores: make the app, sign their paid-apps agreements, add bank and tax details, and make one monthly subscription for $19.99. It must match `pro_monthly_cents` in the console. Connect both to RevenueCat.
-- [ ] In `apps/mobile`: `npx eas-cli login`, then `eas init`. Put these in Expo's production environment: every `PROVIDER_` line, `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY`, `EAS_PROJECT_ID`, `STRIPE_PUBLISHABLE_KEY`, `REVENUECAT_IOS_KEY`, `REVENUECAT_ANDROID_KEY`, `GOOGLE_MAPS_ANDROID_KEY`, `GOOGLE_CLOUD_PROJECT_NUMBER`, `TURNSTILE_SITE_KEY`, `APPLE_SIGN_IN=on`. Leave `GOOGLE_SIGN_IN` off until you have set Google up and tried it on real phones.
-- [ ] `eas build --profile preview --platform all`, for the phones in step 7. The build stops by itself if a stand-in is still on, the bundle ID is still `com.example`, or a live key is in a test build.
+- [ ] Fill in two environments on Expo, as "plain text" or "sensitive", not "secret", because the build reads them on your computer too. `preview` points at the test project with test keys. `production` points at the real one. Both need: every `PROVIDER_` line, `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY`, `EAS_PROJECT_ID`, `GOOGLE_SERVICES_JSON` (a file), `STRIPE_PUBLISHABLE_KEY`, `REVENUECAT_IOS_KEY`, `REVENUECAT_ANDROID_KEY`, `GOOGLE_MAPS_ANDROID_KEY`, `GOOGLE_CLOUD_PROJECT_NUMBER`, `TURNSTILE_SITE_KEY`, `APPLE_SIGN_IN=on`. Leave `GOOGLE_SIGN_IN` off until you have set Google up and tried it on real phones.
+- [ ] For the phones in step 7: `eas build --profile preview --platform ios`. For Android, `eas build --profile preview-store --platform android`, then upload it to internal testing in the Play Console: Google proves a phone and sells Pro only to apps that came from its store. A test build refuses a live Stripe key. A production build also refuses any stand-in and `com.example`.
 - [ ] Copy the SHA-256 fingerprint from Play Console, App signing, into `ANDROID_CERT_SHA256` on Vercel.
 
 ## 7. Try it on real phones
 
-None of this could be checked while building. Use an iPhone and an Android phone, with test keys.
+None of this could be checked while building. Use an iPhone and an Android phone, the test project, and test keys.
 
 - [ ] Sign in with an email code, and with Apple. The Cloudflare check opens and closes by itself.
 - [ ] Notifications arrive with the app closed, and open the right screen.
@@ -138,15 +142,15 @@ None of this could be checked while building. Use an iPhone and an Android phone
 ## 8. The stores
 
 - [ ] Take the pictures again on those phones. Fill in both listings from `store/listing.md`, and the privacy forms from `store/privacy.md`.
-- [ ] Set `REVIEW_SIGN_IN`, sign in once with both review accounts, run `scripts/review-accounts.sql`, and paste `store/review-notes.md`.
+- [ ] Set `REVIEW_SIGN_IN`, sign in once with both review accounts, run `scripts/review-accounts.sql` in the real project, add both IDs in RevenueCat, and paste `store/review-notes.md`.
 - [ ] Record the two videos those files ask for.
 - [ ] Apple also asks about encryption (only what is exempt), content rights, and whether you are a trader in the EU.
-- [ ] Switch to live keys everywhere. `eas build --profile production --platform all`, then `eas submit --profile production --platform all`. Google's starts as a draft for internal testers.
+- [ ] Check that the real project is empty of test data, and that every key in it is live. `eas build --profile production --platform all`, then `eas submit --profile production --platform all`. Google's starts as a draft for internal testers.
 - [ ] After approval, take `REVIEW_SIGN_IN` away and delete both review accounts.
 
 ## 9. Open the doors
 
-- [ ] Start in one city. In the console, use switches by state and ZIP code to keep the rest closed.
+- [ ] Start in one city. In the console, Settings, switch `Service area` off everywhere, then on for each ZIP code you open. It covers every kind of work, and work in people's own words. Searching and signing up work everywhere.
 - [ ] Find workers first, about ten for each common job, or customers will find nobody.
 - [ ] Childcare, senior help, and driving people stay off until you decide.
 - [ ] Decide the invite reward. It is $0, and it comes out of your money.

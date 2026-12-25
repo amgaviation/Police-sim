@@ -51,3 +51,11 @@ export const refusal = (message: string) =>
       : /duplicate|violates/i.test(message)
         ? 'That’s already there, or one of the values isn’t allowed.'
         : 'That didn’t work. Try again.');
+/** The only grounds for taking a review's words down. */
+export const reviewRules: [string, string][] = [
+  ['threat', 'Threat'],
+  ['hate', 'Hate'],
+  ['private_details', 'Private details'],
+  ['sexual', 'Sexual'],
+  ['not_this_job', 'Not about this job'],
+];

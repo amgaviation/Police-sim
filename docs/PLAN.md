@@ -110,4 +110,5 @@ Preview in a browser with `?scale=2` for 200% text.
 - [x] `eas.json`, invite links that open the app, privacy manifest, no backups on Android, no permission the app does not use
 - [x] `docs/LAUNCH.md` and `docs/RUNBOOK.md`
 - [ ] Pictures and both videos on real phones, and everything in step 7 of `LAUNCH.md`
-- [ ] Phase review
+- [x] An Android release build, made here with Gradle: shrunk, signed with a test key, 46 MB. It found three problems that would have stopped the first build on Expo's servers
+- [x] Phase review: 16 findings, all fixed but one left as it is (CI runs on pull requests and `main`, not on every branch push)

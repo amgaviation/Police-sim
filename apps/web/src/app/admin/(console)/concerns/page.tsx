@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { may, read, type Person } from '@/lib/staff';
-import { moment, plain } from '@/lib/words';
+import { moment, plain, reviewRules } from '@/lib/words';
 import { Items, JobLink, Who } from '@/ui/bits';
-import { Change, Why } from '@/ui/form';
+import { Change, Why, Pick } from '@/ui/form';
 
 interface Concern {
   id: number;
@@ -144,13 +144,23 @@ export default async function ConcernsPage({
                   row
                   name="held_review"
                   hidden={{ id: c.job ?? '', author: c.item ?? '' }}
-                  buttons={[
-                    { label: 'Show the words', name: 'show', value: 'yes', kind: 'main' },
-                    { label: 'Leave them out', name: 'show', value: 'no', kind: 'danger' },
-                  ]}
+                  buttons={[{ label: 'Show the words', name: 'show', value: 'yes', kind: 'main' }]}
                 >
                   <Why />
                 </Change>
+                <details>
+                  <summary>They break a rule</summary>
+                  <Change
+                    name="held_review"
+                    hidden={{ id: c.job ?? '', author: c.item ?? '' }}
+                    buttons={[
+                      { label: 'Leave them out', name: 'show', value: 'no', kind: 'danger' },
+                    ]}
+                  >
+                    <Pick label="Rule it breaks" name="rule" options={reviewRules} />
+                    <Why />
+                  </Change>
+                </details>
               </>
             ) : null}
             {closed ? (

@@ -432,7 +432,9 @@ begin
   return (
   select worker <> j.customer_id and not private.blocked(worker, j.customer_id)
     and exists (select 1 from public.worker_profiles w where w.user_id = worker and w.status = 'active')
-    and (j.service_id is null or private.offered_at(j.service_id, j.in_state, j.zip))
+    -- A switch turned off later never strands two people who already have a booking.
+    and (j.state not in ('draft', 'held', 'open') or case when j.service_id is null then private.flag_on('service-area', j.in_state, j.zip, unset := true)
+      else private.offered_at(j.service_id, j.in_state, j.zip) end)
     and coalesce(private.cleared_until(worker, j.tier, j.trade, j.service_id, j.in_state)
       > greatest(now(), coalesce(j.starts_at, j.latest)), false));
 end $$;
@@ -630,6 +632,7 @@ begin
   -- The ZIP code decides which state's license rules apply, so it has to agree with the state.
   select * into place from private.zip_place(home.zip);
   if place.point is null or not home.state = any (place.states) then perform private.fail('zip_not_in_state'); end if;
+  if not private.flag_on('service-area', home.state, home.zip, unset := true) then perform private.fail('not_offered_here'); end if;
   if latest < now() or latest > now() + interval '180 days' or latest - earliest > interval '24 hours' then
     perform private.fail('bad_time');
   end if;

@@ -394,20 +394,22 @@ begin
 end $$;
 
 -- A review whose words matched the rules for threats. Showing them is the rule; the stars counted from the start.
-create function public.decide_review(job uuid, author uuid, show boolean, note text) returns void
+create function public.decide_review(job uuid, author uuid, show boolean, note text, rule text default null) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
   me uuid := private.require_staff('trust');
   h private.held_reviews;
 begin
   perform private.need_reason(note);
+  -- The same rules as for taking words down later. That it is a bad review is not one of them.
+  if not show and (rule is null or rule not in ('threat', 'hate', 'private_details', 'sexual', 'not_this_job')) then perform private.fail('reason_required'); end if;
   delete from private.held_reviews x where x.job_id = job and x.author_id = author returning * into h;
   if h.job_id is null then perform private.fail('not_found'); end if;
   perform private.not_about_me(me, r.author_id, r.subject_id) from public.reviews r where r.job_id = job and r.author_id = author;
   if show then update public.reviews r set body = h.body where r.job_id = job and r.author_id = author; end if;
   update private.concerns c set closed_at = now(), closed_by = me, note = trim(decide_review.note)
   where c.kind = 'review_words' and c.job_id = job and c.item = author and c.closed_at is null;
-  perform private.note_down(me, 'decide_review', 'jobs:' || job, jsonb_build_object('show', show, 'note', trim(note)));
+  perform private.note_down(me, 'decide_review', 'jobs:' || job, jsonb_build_object('show', show, 'rule', rule, 'note', trim(note)));
 end $$;
 
 -- A job that should never have been up. One that is booked is cancelled by suspending someone or by the people on it.

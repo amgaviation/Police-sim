@@ -409,6 +409,7 @@ select pg_temp.as_server();
 select results_eq($$ select stars, body from reviews where job_id = pg_temp.job(3) $$, $$ values (1::smallint, '') $$, 'the stars count at once');
 select pg_temp.as_user('t', 'aal2');
 select is((select c ->> 'detail' from jsonb_array_elements(staff_concerns()) c where c ->> 'kind' = 'review_words'), 'They said I will kill you', 'and a person reads the words');
+select throws_ok($$ select decide_review(pg_temp.job(3), pg_temp.id('a'), false, 'It is a bad review') $$, 'P0001', 'reason_required', 'words stay out only for a rule they break');
 select decide_review(pg_temp.job(3), pg_temp.id('a'), true, 'A true account of a threat');
 select pg_temp.as_server();
 select is((select body from reviews where job_id = pg_temp.job(3)), 'They said I will kill you', 'which are shown when they are an account of one');
@@ -503,5 +504,11 @@ select lives_ok($$ select * from find_workers('48220') $$, 'one of its addresses
 select set_config('request.headers', '{"cf-connecting-ip":"2001:db8:1:2:ffff::3"}', true);
 select throws_ok($$ select * from find_workers('48220') $$, 'P0001', 'too_many', 'a home with many addresses counts once');
 reset role;
+-- The stores' reviewers
+insert into private.review_members values (pg_temp.id('c'));
+insert into verifications (user_id, kind, status) values (pg_temp.id('c'), 'identity', 'passed') on conflict (user_id, kind) do update set status = 'passed', recheck_by = null;
+insert into worker_profiles (user_id, state, zip, status) values (pg_temp.id('c'), 'MI', '48220', 'active') on conflict (user_id) do update set status = 'active';
+select note_phone(gen_random_uuid(), pg_temp.id('c'), 'ios', false), note_phone(gen_random_uuid(), pg_temp.id('c'), 'android', false);
+select is((select recheck_by from verifications where user_id = pg_temp.id('c') and kind = 'identity'), null, 'a reviewer''s next phone asks for no face');
 select * from finish();
 rollback;

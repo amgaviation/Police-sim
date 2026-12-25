@@ -133,3 +133,7 @@ Newest last. Locked decisions are in `SPEC.md` section 1 and need the owner's ap
 **D-065 How a store reviewer gets in.** There are no passwords, and reviewers cannot read a mailbox. While `REVIEW_SIGN_IN` is set, addresses that start with "review" on our own domain take a fixed code, 20 tries an hour for all of them together. The answer is an ordinary code, so nothing else about signing in changes. Both accounts are in a ZIP code far from members. The setting comes off after the review.
 
 **D-066 Android's release check is off.** It wants every optional part of every library, and one of Stripe's is only given to card issuers, so the build cannot finish with it on. Our own checks run in CI.
+
+**D-067 Where we work is its own switch.** `Service area` covers every kind of work and posts in people's own words, by state and ZIP code. A switch stops new posts and offers. It never touches a job that is already booked, because two people are counting on it.
+
+**D-068 Two hosted projects.** One for testing and one for members. The database remembers the payment provider's test records, and the ledger only grows, so a test project can never become the real one.

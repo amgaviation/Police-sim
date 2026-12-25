@@ -30,8 +30,8 @@ create table private.outbox (
   subject text,
   body text not null,
   created_at timestamptz not null default now(),
-  -- A code is useless once it expires, so it is not sent late.
-  expires_at timestamptz not null default now() + interval '1 day',
+  -- A code is useless once it expires, so it is not sent late. A receipt still matters after a day without the provider.
+  expires_at timestamptz not null default now() + interval '2 days',
   attempts int not null default 0,
   next_try_at timestamptz not null default now(),
   sent_at timestamptz,

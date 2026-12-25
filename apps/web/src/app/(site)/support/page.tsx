@@ -16,11 +16,12 @@ export default function SupportPage() {
         about, and use the email you sign in with. Never send a card number or a sign-in code.
       </p>
       <h2>If someone is in danger</h2>
-      <p>Call 911 first. In the app, every job has a Safety button that does this too.</p>
+      <p>Call 911 first. In the app, a booked job has a Safety button that does this too.</p>
       <h2>Something went wrong with a job</h2>
       <p>
-        Open the job in the app and tap “Report a problem”. The money is held while we look at it.
-        The <a href="/cancellation">cancellation policy</a> says what comes back and when.
+        Open the job in the app and tap “Report a problem”. You have three days after you approve
+        it. If the worker hasn’t been paid yet, we hold the money while we look. The{' '}
+        <a href="/cancellation">cancellation policy</a> says what comes back and when.
       </p>
       <h2>Someone broke the rules</h2>
       <p>

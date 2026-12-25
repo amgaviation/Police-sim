@@ -1936,7 +1936,7 @@ export type Database = {
       };
       decide_photo: { Args: { note: string; photo: string; show: boolean }; Returns: undefined };
       decide_review: {
-        Args: { author: string; job: string; note: string; show: boolean };
+        Args: { author: string; job: string; note: string; rule?: string; show: boolean };
         Returns: undefined;
       };
       decide_rule: {

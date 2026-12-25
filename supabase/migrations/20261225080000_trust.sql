@@ -347,6 +347,9 @@ create function public.find_phone(phone uuid, member uuid) returns table (key_id
 language sql stable security definer set search_path = '' as $$
   select p.key_id, p.public_key, p.used_count from private.phones p where p.id = phone and p.user_id = member
 $$;
+-- The stores' reviewers share two accounts of ours on many phones. Nobody can show a face for those.
+create table private.review_members (user_id uuid primary key references auth.users on delete cascade);
+alter table private.review_members enable row level security;
 create function public.note_phone(phone uuid, member uuid, platform text, proved boolean, key text default null, public_key text default null,
   used bigint default 0) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -359,7 +362,8 @@ begin
     used_count = greatest(excluded.used_count, p.used_count), proved_at = coalesce(excluded.proved_at, p.proved_at)
   returning xmax = 0 into fresh;
   -- An account handed to someone else usually moves to another phone.
-  if fresh and (select count(*) from private.phones p where p.user_id = member) > 1 then
+  if fresh and (select count(*) from private.phones p where p.user_id = member) > 1
+    and not exists (select 1 from private.review_members r where r.user_id = member) then
     update public.verifications v set recheck_by = least(v.recheck_by, now() + make_interval(days => private.setting_int('new_phone_recheck_days')))
     where v.user_id = member and v.kind = 'identity' and v.status = 'passed'
       and exists (select 1 from public.worker_profiles w where w.user_id = member and w.status = 'active');

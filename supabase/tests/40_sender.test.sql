@@ -27,7 +27,7 @@ select ok((select sent_at is null and next_try_at > now() and problem = 'Twilio 
 select lives_ok($$ select finish_message(id) from private.outbox where body = 'one' $$, 'a success is recorded');
 select ok((select sent_at is not null and body = '' and problem is null from private.outbox where recipient = '+13135550101'), 'a sent text is erased');
 
-update private.outbox set created_at = now() - interval '2 days';
+update private.outbox set created_at = now() - interval '2 days', expires_at = now() - interval '1 minute';
 select private.sweep();
 select is_empty($$ select 1 from private.outbox $$, 'old messages are deleted');
 select is((select count(*)::int from cron.job where jobname in ('retry-messages', 'sweep')), 2, 'both timers are set');
