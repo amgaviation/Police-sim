@@ -43,6 +43,7 @@ jobs:
       - run: pnpm db:start
         env: { SUPABASE_INTERNAL_IMAGE_REGISTRY: ghcr.io }
       - run: pnpm db:test
+      - run: pnpm test:sign-in
 
   security:
     runs-on: ubuntu-24.04

@@ -1,0 +1,851 @@
+{
+  "id": "assembly-mounting",
+  "name": "Assembly and mounting",
+  "services": [
+    {
+      "id": "assemble-flat-pack-furniture",
+      "name": "Assemble flat-pack furniture",
+      "synonyms": [
+        "put together furniture",
+        "furniture in a box",
+        "confusing instructions",
+        "furniture assembly"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "pieces",
+          "ask": "What are you putting together?",
+          "type": "many",
+          "options": ["Table", "Chairs", "Bookcase", "Nightstand", "TV stand", "Other"]
+        },
+        { "id": "count", "ask": "How many boxes are there?", "type": "number", "unit": "boxes" },
+        { "id": "manual", "ask": "Do you have the instructions?", "type": "yes_no" },
+        { "id": "model", "ask": "What brand and model are they?", "type": "text" }
+      ],
+      "photos": ["The boxes with labels showing"]
+    },
+    {
+      "id": "assemble-bed-frame",
+      "name": "Assemble a bed frame",
+      "synonyms": ["put together bed", "bunk bed assembly", "platform bed", "bed frame wobbly"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "style",
+          "ask": "What kind of bed is it?",
+          "type": "one",
+          "options": ["Basic frame", "Platform", "Storage bed", "Bunk or loft", "Adjustable"]
+        },
+        {
+          "id": "size",
+          "ask": "What size is it?",
+          "type": "one",
+          "options": ["Twin", "Full", "Queen", "King"]
+        },
+        { "id": "mattress", "ask": "Does the old bed need to be taken apart?", "type": "yes_no" }
+      ],
+      "photos": ["The parts or box", "The room where it goes"]
+    },
+    {
+      "id": "assemble-desk",
+      "name": "Assemble a desk or office chair",
+      "synonyms": [
+        "office furniture assembly",
+        "standing desk setup",
+        "computer desk",
+        "office chair in a box"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "items",
+          "ask": "What needs assembling?",
+          "type": "many",
+          "options": [
+            "Simple desk",
+            "L-shaped desk",
+            "Standing desk",
+            "Office chair",
+            "File cabinet"
+          ]
+        },
+        { "id": "stations", "ask": "How many workstations?", "type": "number", "unit": "stations" },
+        { "id": "cables", "ask": "Do you want cables tied up underneath?", "type": "yes_no" }
+      ],
+      "photos": ["The boxes", "The spot for the desk"]
+    },
+    {
+      "id": "assemble-crib",
+      "name": "Assemble a crib or nursery furniture",
+      "synonyms": [
+        "put together crib",
+        "baby bed setup",
+        "changing table assembly",
+        "nursery setup"
+      ],
+      "tier": 2,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "baby",
+          "ask": "What needs assembling?",
+          "type": "many",
+          "options": ["Crib", "Changing table", "Glider", "Dresser"]
+        },
+        {
+          "id": "used",
+          "ask": "Is the crib new or used?",
+          "type": "one",
+          "options": ["New in box", "Used, all parts", "Used, parts may be missing"]
+        },
+        { "id": "convert", "ask": "Are you converting it to a toddler bed?", "type": "yes_no" }
+      ],
+      "photos": ["The crib parts or box", "The hardware bag"]
+    },
+    {
+      "id": "assemble-wardrobe",
+      "name": "Assemble a wardrobe or dresser",
+      "synonyms": [
+        "closet cabinet assembly",
+        "armoire setup",
+        "chest of drawers assembly",
+        "drawers won't line up"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "unit",
+          "ask": "Which is it?",
+          "type": "one",
+          "options": ["Dresser", "Hinged-door wardrobe", "Sliding-door wardrobe"]
+        },
+        { "id": "tall", "ask": "How tall is it when built?", "type": "number", "unit": "inches" },
+        { "id": "ceiling", "ask": "How high is the ceiling?", "type": "number", "unit": "feet" },
+        { "id": "drawers", "ask": "How many drawers?", "type": "number", "unit": "drawers" }
+      ],
+      "photos": ["The boxes with labels showing", "The wall where it goes"]
+    },
+    {
+      "id": "anchor-furniture",
+      "name": "Anchor furniture to a wall",
+      "synonyms": ["dresser tip over", "childproof bookshelf", "strap tv", "furniture straps"],
+      "tier": 2,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "secure",
+          "ask": "How many pieces need anchoring?",
+          "type": "number",
+          "unit": "pieces"
+        },
+        {
+          "id": "wall",
+          "ask": "What are the walls made of?",
+          "type": "one",
+          "options": ["Drywall", "Plaster", "Brick or concrete", "Not sure"]
+        },
+        { "id": "kit", "ask": "Do you have anchor straps?", "type": "yes_no" }
+      ],
+      "photos": ["Each piece against its wall"]
+    },
+    {
+      "id": "disassemble-furniture",
+      "name": "Take furniture apart for a move",
+      "synonyms": [
+        "disassemble bed",
+        "take apart wardrobe",
+        "furniture won't fit through door",
+        "break down desk"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        { "id": "apart", "ask": "What needs to come apart?", "type": "text" },
+        {
+          "id": "again",
+          "ask": "Will it be put back together later?",
+          "type": "one",
+          "options": ["Yes, by them", "Yes, by me", "No"]
+        },
+        {
+          "id": "built",
+          "ask": "Is any of it glued or built in?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["Each piece to take apart"]
+    },
+    {
+      "id": "install-wall-bed",
+      "name": "Install a wall bed",
+      "synonyms": ["murphy bed", "fold down bed", "bed cabinet", "guest room bed in wall"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "fold",
+          "ask": "How does it fold?",
+          "type": "one",
+          "options": ["Vertical", "Sideways", "Not sure"]
+        },
+        {
+          "id": "studs",
+          "ask": "What is behind the wall surface?",
+          "type": "one",
+          "options": ["Wood studs", "Metal studs", "Brick or concrete", "Not sure"]
+        },
+        { "id": "side", "ask": "Are there side cabinets too?", "type": "yes_no" },
+        { "id": "maker", "ask": "What brand and model is it?", "type": "text" }
+      ],
+      "photos": ["The wall where it goes", "The boxes"]
+    },
+    {
+      "id": "install-closet-system",
+      "name": "Install a closet system",
+      "synonyms": [
+        "closet organizer",
+        "closet shelves and rods",
+        "wire shelving",
+        "closet rod fell down"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "wide", "ask": "How wide is the closet?", "type": "number", "unit": "feet" },
+        {
+          "id": "system",
+          "ask": "What kind is it?",
+          "type": "one",
+          "options": ["Wire", "Wood or laminate", "Metal rails", "Not chosen yet"]
+        },
+        { "id": "remove", "ask": "Are there old shelves to remove?", "type": "yes_no" }
+      ],
+      "photos": ["The empty closet", "The boxes, if you have them"]
+    },
+    {
+      "id": "mount-tv",
+      "name": "Mount a TV on a wall",
+      "synonyms": ["tv installation", "hang tv", "tv wall bracket", "tv over fireplace"],
+      "tier": 2,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "inches", "ask": "How big is the TV?", "type": "number", "unit": "inches" },
+        {
+          "id": "wall",
+          "ask": "What kind of wall is it?",
+          "type": "one",
+          "options": ["Drywall", "Plaster", "Brick or stone", "Tile", "Not sure"]
+        },
+        {
+          "id": "bracket",
+          "ask": "Do you have the bracket?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure if it fits"]
+        },
+        {
+          "id": "wires",
+          "ask": "What about the wires?",
+          "type": "one",
+          "options": ["Leave them visible", "Cover them on the wall", "Already hidden"]
+        }
+      ],
+      "photos": ["The wall and nearest outlet", "The back of the TV"]
+    },
+    {
+      "id": "hang-shelves",
+      "name": "Hang shelves on a wall",
+      "synonyms": [
+        "floating shelves",
+        "shelf falling off wall",
+        "install shelving",
+        "book shelf wall mount"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        { "id": "shelves", "ask": "How many shelves?", "type": "number", "unit": "shelves" },
+        {
+          "id": "load",
+          "ask": "What will they hold?",
+          "type": "one",
+          "options": ["Light decor", "Books", "Kitchen items", "Heavy items"]
+        },
+        {
+          "id": "behind",
+          "ask": "What kind of wall is it?",
+          "type": "one",
+          "options": ["Drywall", "Plaster", "Brick or concrete", "Tile", "Not sure"]
+        }
+      ],
+      "photos": ["The wall", "The shelves and hardware"]
+    },
+    {
+      "id": "hang-mirror",
+      "name": "Hang a heavy mirror",
+      "synonyms": [
+        "mount mirror",
+        "large mirror on wall",
+        "gym mirror install",
+        "mirror too heavy to hang"
+      ],
+      "tier": 2,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "lbs", "ask": "About how heavy is it?", "type": "number", "unit": "pounds" },
+        {
+          "id": "back",
+          "ask": "What is on the back of it?",
+          "type": "one",
+          "options": ["Wire", "D-rings", "Cleat", "Nothing", "Not sure"]
+        },
+        {
+          "id": "surface",
+          "ask": "Where will it hang?",
+          "type": "one",
+          "options": ["Drywall", "Tile", "Brick", "Door"]
+        }
+      ],
+      "photos": ["The front and back of the mirror", "The spot on the wall"]
+    },
+    {
+      "id": "hang-pictures",
+      "name": "Hang pictures or a gallery wall",
+      "synonyms": ["hang artwork", "picture hanging", "arrange frames", "crooked pictures"],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        { "id": "frames", "ask": "How many pieces?", "type": "number", "unit": "pieces" },
+        {
+          "id": "layout",
+          "ask": "Do you have a layout in mind?",
+          "type": "one",
+          "options": ["Yes", "No, help me plan it"]
+        },
+        {
+          "id": "largest",
+          "ask": "How wide is the largest piece?",
+          "type": "number",
+          "unit": "inches"
+        }
+      ],
+      "photos": ["The pieces laid out on the floor", "The wall"]
+    },
+    {
+      "id": "mount-whiteboard",
+      "name": "Mount a whiteboard or bulletin board",
+      "synonyms": [
+        "hang cork board",
+        "office whiteboard",
+        "chalkboard install",
+        "glass board mounting"
+      ],
+      "tier": 2,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "board",
+          "ask": "What kind of board is it?",
+          "type": "one",
+          "options": ["Whiteboard", "Glass", "Cork", "Chalkboard"]
+        },
+        { "id": "across", "ask": "How wide is it?", "type": "number", "unit": "feet" },
+        {
+          "id": "room",
+          "ask": "Where is it going?",
+          "type": "one",
+          "options": ["Home", "Office", "Classroom", "Other"]
+        }
+      ],
+      "photos": ["The board", "The wall where it goes"]
+    },
+    {
+      "id": "hang-curtain-rods",
+      "name": "Hang curtain rods",
+      "synonyms": ["curtain installation", "drapes hanging", "curtain rod fell", "install drapery"],
+      "tier": 2,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "windows", "ask": "How many windows?", "type": "number", "unit": "windows" },
+        {
+          "id": "rod",
+          "ask": "What kind of rods?",
+          "type": "one",
+          "options": ["Single", "Double", "Ceiling track", "Not bought yet"]
+        },
+        { "id": "anchors", "ask": "Have old rods pulled out of the wall?", "type": "yes_no" }
+      ],
+      "photos": ["Each window with the wall above it"]
+    },
+    {
+      "id": "install-window-blinds",
+      "name": "Install window blinds or shades",
+      "synonyms": ["hang blinds", "roller shades", "blinds broken", "put up mini blinds"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "number", "ask": "How many blinds or shades?", "type": "number", "unit": "blinds" },
+        {
+          "id": "mount",
+          "ask": "Where should they mount?",
+          "type": "one",
+          "options": ["Inside the frame", "Outside the frame", "Not sure"]
+        },
+        { "id": "old", "ask": "Do old ones need to come down?", "type": "yes_no" },
+        {
+          "id": "bought",
+          "ask": "Have you bought them?",
+          "type": "one",
+          "options": ["Yes", "No, I need measurements", "Ordered"]
+        }
+      ],
+      "photos": ["Each window straight on"]
+    },
+    {
+      "id": "assemble-exercise-equipment",
+      "name": "Assemble exercise equipment",
+      "synonyms": [
+        "treadmill assembly",
+        "home gym setup",
+        "put together exercise bike",
+        "weight rack"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "machine",
+          "ask": "What are they assembling?",
+          "type": "one",
+          "options": [
+            "Treadmill",
+            "Bike or rower",
+            "Elliptical",
+            "Weight rack",
+            "Multi-station gym",
+            "Other"
+          ]
+        },
+        {
+          "id": "where",
+          "ask": "Which floor is it going on?",
+          "type": "one",
+          "options": ["Ground floor", "Upstairs", "Basement", "Garage"]
+        },
+        { "id": "near", "ask": "Is the box already in that room?", "type": "yes_no" }
+      ],
+      "photos": ["The box or parts", "The spot where it goes"]
+    },
+    {
+      "id": "assemble-game-table",
+      "name": "Assemble a game table",
+      "synonyms": [
+        "ping pong table setup",
+        "foosball table assembly",
+        "air hockey table",
+        "put together arcade cabinet"
+      ],
+      "tier": 2,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "game",
+          "ask": "Which game is it?",
+          "type": "one",
+          "options": ["Table tennis", "Foosball", "Air hockey", "Arcade cabinet", "Other"]
+        },
+        { "id": "space", "ask": "How large is the room?", "type": "text" },
+        {
+          "id": "levels",
+          "ask": "Does the floor slope?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The box or parts"]
+    },
+    {
+      "id": "mount-garage-storage",
+      "name": "Mount garage racks or overhead storage",
+      "synonyms": ["garage shelving", "ceiling storage rack", "bike hooks", "wall track system"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "racks",
+          "ask": "What is going up?",
+          "type": "many",
+          "options": ["Wall shelves", "Ceiling racks", "Bike hooks", "Slat wall", "Other"]
+        },
+        {
+          "id": "joists",
+          "ask": "Is the ceiling or wall finished?",
+          "type": "one",
+          "options": ["Drywall", "Bare studs", "Concrete or block", "Not sure"]
+        },
+        { "id": "sets", "ask": "How many units?", "type": "number", "unit": "units" }
+      ],
+      "photos": ["The garage wall or ceiling", "The parts or boxes"]
+    },
+    {
+      "id": "set-up-artificial-tree",
+      "name": "Set up an artificial Christmas tree",
+      "synonyms": [
+        "put up christmas tree",
+        "fake tree assembly",
+        "fluff tree",
+        "tree too heavy to lift"
+      ],
+      "tier": 2,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "height", "ask": "How tall is the tree?", "type": "number", "unit": "feet" },
+        {
+          "id": "lit",
+          "ask": "Does it have built-in lights?",
+          "type": "one",
+          "options": ["Yes, all working", "Yes, some out", "No"]
+        },
+        { "id": "trim", "ask": "Should they put on ornaments too?", "type": "yes_no" },
+        {
+          "id": "stored",
+          "ask": "Where is it stored?",
+          "type": "one",
+          "options": ["Attic", "Basement", "Closet", "Garage"]
+        }
+      ],
+      "photos": ["The tree box", "The spot where it goes"]
+    },
+    {
+      "id": "hang-holiday-lights",
+      "name": "Hang outdoor holiday lights",
+      "synonyms": [
+        "christmas lights on house",
+        "light installers",
+        "roofline lights",
+        "put lights in trees"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "places",
+          "ask": "Where should lights go?",
+          "type": "many",
+          "options": ["Roofline", "Trees", "Bushes", "Railings", "Windows"]
+        },
+        {
+          "id": "stories",
+          "ask": "How many stories is the house?",
+          "type": "one",
+          "options": ["One", "Two", "Three or more"]
+        },
+        {
+          "id": "strings",
+          "ask": "Do you have the lights and clips?",
+          "type": "one",
+          "options": ["Both", "Lights only", "Neither"]
+        },
+        {
+          "id": "outlets",
+          "ask": "Is there an outdoor outlet?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The front of the house", "The lights you have"]
+    },
+    {
+      "id": "take-down-holiday-lights",
+      "name": "Take down holiday lights",
+      "synonyms": [
+        "remove christmas lights",
+        "lights still up",
+        "take lights off roof",
+        "pack holiday decorations"
+      ],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "height",
+          "ask": "How high are the highest lights?",
+          "type": "one",
+          "options": ["Reachable from the ground", "One story", "Two stories", "Higher"]
+        },
+        { "id": "feet", "ask": "About how many feet of lights?", "type": "number", "unit": "feet" },
+        {
+          "id": "pack",
+          "ask": "How should they be left?",
+          "type": "one",
+          "options": ["Wound and boxed", "In a pile", "Thrown away"]
+        }
+      ],
+      "photos": ["The lights as they hang now"]
+    },
+    {
+      "id": "assemble-grill",
+      "name": "Assemble a grill or smoker",
+      "synonyms": [
+        "put together bbq",
+        "new grill in box",
+        "pellet grill setup",
+        "propane grill assembly"
+      ],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "fuel",
+          "ask": "What does it burn?",
+          "type": "one",
+          "options": ["Propane", "Charcoal", "Pellets", "Electric"]
+        },
+        { "id": "brand", "ask": "What brand and model is it?", "type": "text" },
+        { "id": "haul", "ask": "Should the old grill be moved aside?", "type": "yes_no" }
+      ],
+      "photos": ["The box label", "The patio or deck where it goes"]
+    },
+    {
+      "id": "assemble-patio-furniture",
+      "name": "Assemble patio furniture",
+      "synonyms": [
+        "outdoor table setup",
+        "deck chairs assembly",
+        "put together patio set",
+        "outdoor sectional"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "set",
+          "ask": "What is in the set?",
+          "type": "many",
+          "options": ["Table", "Chairs", "Sofa or sectional", "Umbrella", "Storage box"]
+        },
+        { "id": "seats", "ask": "How many seats?", "type": "number", "unit": "seats" },
+        {
+          "id": "rust",
+          "ask": "Is it new in the box?",
+          "type": "one",
+          "options": ["Yes", "No, used", "Some of each"]
+        }
+      ],
+      "photos": ["The boxes or parts"]
+    },
+    {
+      "id": "assemble-playset",
+      "name": "Assemble a swing set or playset",
+      "synonyms": [
+        "build playground",
+        "swing set installation",
+        "backyard fort",
+        "slide and swings"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "material",
+          "ask": "What is it made of?",
+          "type": "one",
+          "options": ["Wood", "Metal", "Plastic"]
+        },
+        {
+          "id": "yard",
+          "ask": "Is the ground level?",
+          "type": "one",
+          "options": ["Yes", "Slight slope", "Steep slope"]
+        },
+        {
+          "id": "anchor",
+          "ask": "How will it be anchored?",
+          "type": "one",
+          "options": ["Ground stakes", "Concrete", "Not sure"]
+        },
+        {
+          "id": "cartons",
+          "ask": "How many boxes did it come in?",
+          "type": "number",
+          "unit": "boxes"
+        }
+      ],
+      "photos": ["The boxes", "The part of the yard where it goes"]
+    },
+    {
+      "id": "assemble-trampoline",
+      "name": "Assemble a trampoline",
+      "synonyms": [
+        "trampoline setup",
+        "trampoline net",
+        "take down trampoline",
+        "trampoline springs"
+      ],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "across", "ask": "How wide is it?", "type": "number", "unit": "feet" },
+        {
+          "id": "task",
+          "ask": "What do you need?",
+          "type": "one",
+          "options": ["Set up new", "Move it", "Take it down", "Replace net or mat"]
+        },
+        { "id": "net", "ask": "Does it have a safety net?", "type": "yes_no" }
+      ],
+      "photos": ["The trampoline or box", "The spot in the yard"]
+    },
+    {
+      "id": "install-basketball-hoop",
+      "name": "Install a basketball hoop",
+      "synonyms": [
+        "basketball goal",
+        "hoop in driveway",
+        "put up backboard",
+        "portable hoop assembly"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "kind",
+          "ask": "What kind of hoop is it?",
+          "type": "one",
+          "options": ["Portable", "In-ground pole", "Wall or garage mount"]
+        },
+        {
+          "id": "dig",
+          "ask": "What is the ground like there?",
+          "type": "one",
+          "options": ["Concrete", "Asphalt", "Grass", "Not sure"]
+        },
+        { "id": "pole", "ask": "Is there an old hoop to remove?", "type": "yes_no" }
+      ],
+      "photos": ["The box or parts", "The spot where it goes"]
+    },
+    {
+      "id": "put-up-gazebo",
+      "name": "Put up a gazebo or canopy",
+      "synonyms": ["pergola kit", "pop up canopy", "backyard gazebo assembly", "screen house"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "shape",
+          "ask": "What are you putting up?",
+          "type": "one",
+          "options": ["Pop-up canopy", "Soft-top gazebo", "Hard-top gazebo", "Pergola kit"]
+        },
+        {
+          "id": "base",
+          "ask": "What will it stand on?",
+          "type": "one",
+          "options": ["Grass", "Deck", "Concrete", "Pavers"]
+        },
+        { "id": "dims", "ask": "What are its length and width?", "type": "text" },
+        { "id": "season", "ask": "Does it come down after the event or season?", "type": "yes_no" }
+      ],
+      "photos": ["The box or parts", "The spot where it will stand"]
+    },
+    {
+      "id": "build-shed-kit",
+      "name": "Build a storage shed from a kit",
+      "synonyms": ["shed assembly", "resin shed", "metal shed kit", "backyard shed in a box"],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "walls",
+          "ask": "What is the shed made of?",
+          "type": "one",
+          "options": ["Resin", "Metal", "Wood", "Not sure"]
+        },
+        { "id": "foot", "ask": "What are its length and width?", "type": "text" },
+        {
+          "id": "floor",
+          "ask": "Is there a base ready?",
+          "type": "one",
+          "options": ["Concrete slab", "Gravel", "Wood platform", "Nothing yet"]
+        }
+      ],
+      "photos": ["The kit", "The spot where it goes"]
+    },
+    {
+      "id": "hang-hammock-swing",
+      "name": "Hang a hammock or porch swing",
+      "synonyms": ["porch swing install", "hammock between trees", "hanging chair", "swing chains"],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "hang",
+          "ask": "What are you hanging?",
+          "type": "one",
+          "options": ["Hammock", "Porch swing", "Hanging chair", "Tree swing"]
+        },
+        {
+          "id": "from",
+          "ask": "What will it hang from?",
+          "type": "one",
+          "options": ["Porch beam", "Trees", "Posts", "Not sure"]
+        },
+        { "id": "hooks", "ask": "Do you have the chains or hooks?", "type": "yes_no" }
+      ],
+      "photos": ["The swing or hammock", "The beam or trees"]
+    },
+    {
+      "id": "assemble-bike",
+      "name": "Assemble a new bike",
+      "synonyms": [
+        "bike in a box",
+        "put together bicycle",
+        "kids bike assembly",
+        "electric bike setup"
+      ],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "bikes", "ask": "How many bikes?", "type": "number", "unit": "bikes" },
+        {
+          "id": "sort",
+          "ask": "What kind of bike?",
+          "type": "one",
+          "options": ["Kids", "Road", "Mountain", "Electric", "Other"]
+        },
+        {
+          "id": "done",
+          "ask": "How much is already together?",
+          "type": "one",
+          "options": ["Nothing", "Mostly built", "I started and got stuck"]
+        }
+      ],
+      "photos": ["The bike or box with its label"]
+    },
+    {
+      "id": "assemble-kids-toys",
+      "name": "Assemble ride-on toys or a play kitchen",
+      "synonyms": ["toy assembly", "christmas eve toys", "ride-on car setup", "dollhouse assembly"],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "toys", "ask": "How many toys?", "type": "number", "unit": "toys" },
+        { "id": "which", "ask": "What are they?", "type": "text" },
+        {
+          "id": "charge",
+          "ask": "Does anything have a battery to charge first?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        { "id": "decals", "ask": "Should they put the stickers on?", "type": "yes_no" }
+      ],
+      "photos": ["The toy boxes"]
+    }
+  ]
+}

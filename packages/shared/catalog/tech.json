@@ -1,0 +1,808 @@
+{
+  "id": "tech",
+  "name": "Tech help and smart home",
+  "services": [
+    {
+      "id": "fix-home-wifi",
+      "name": "Fix weak or dropping wifi",
+      "synonyms": [
+        "wifi keeps dropping",
+        "slow internet",
+        "no signal upstairs",
+        "internet not working",
+        "dead zone"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "problem",
+          "ask": "What is going wrong?",
+          "type": "one",
+          "options": [
+            "Drops out",
+            "Slow everywhere",
+            "Weak in some rooms",
+            "No connection at all",
+            "Not sure"
+          ]
+        },
+        { "id": "rooms", "ask": "Which rooms have trouble?", "type": "text" },
+        { "id": "others", "ask": "Have you restarted the router?", "type": "yes_no" }
+      ],
+      "photos": ["The router and modem where they sit", "The room with the worst signal"]
+    },
+    {
+      "id": "set-up-router",
+      "name": "Set up a new router or mesh wifi",
+      "synonyms": [
+        "install mesh wifi",
+        "new modem setup",
+        "replace old router",
+        "wifi extender setup"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "have", "ask": "Do you have the new equipment?", "type": "yes_no" },
+        { "id": "units", "ask": "How many units need placing?", "type": "number", "unit": "units" },
+        {
+          "id": "devices",
+          "ask": "About how many devices need reconnecting?",
+          "type": "number",
+          "unit": "devices"
+        }
+      ],
+      "photos": ["The new equipment and its box", "Where the internet line enters the home"]
+    },
+    {
+      "id": "fix-printer-connection",
+      "name": "Get a printer working",
+      "synonyms": [
+        "printer offline",
+        "printer won't print",
+        "connect printer to wifi",
+        "printer setup",
+        "paper jam"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "issue",
+          "ask": "What does the printer need?",
+          "type": "one",
+          "options": [
+            "First setup",
+            "Shows offline",
+            "Paper jam",
+            "Poor print quality",
+            "Something else"
+          ]
+        },
+        {
+          "id": "link",
+          "ask": "How should it connect?",
+          "type": "one",
+          "options": ["Wifi", "Cable", "Not sure"]
+        },
+        {
+          "id": "computers",
+          "ask": "How many devices should print to it?",
+          "type": "number",
+          "unit": "devices"
+        }
+      ],
+      "photos": ["The front of the printer", "The ports on the back"]
+    },
+    {
+      "id": "set-up-new-computer",
+      "name": "Set up a new computer",
+      "synonyms": [
+        "new laptop setup",
+        "help with new pc",
+        "install programs on computer",
+        "first time computer setup"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "kind",
+          "ask": "What kind of computer is it?",
+          "type": "one",
+          "options": ["Windows laptop", "Windows desktop", "Mac", "Chromebook", "Not sure"]
+        },
+        {
+          "id": "needs",
+          "ask": "What should be set up?",
+          "type": "many",
+          "options": ["Email", "Printer", "Office programs", "Backup", "Parental controls", "Other"]
+        },
+        { "id": "old", "ask": "Do files need to come from an old computer?", "type": "yes_no" }
+      ],
+      "photos": ["The computer and anything that plugs into it"]
+    },
+    {
+      "id": "transfer-computer-data",
+      "name": "Move files to a new computer",
+      "synonyms": [
+        "transfer data from old laptop",
+        "copy files to new pc",
+        "old computer to new computer",
+        "move photos and documents"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "boots", "ask": "Does the old computer still turn on?", "type": "yes_no" },
+        {
+          "id": "amount",
+          "ask": "About how much is there to move?",
+          "type": "one",
+          "options": ["Under 100 GB", "100 to 500 GB", "Over 500 GB", "Not sure"]
+        },
+        {
+          "id": "what",
+          "ask": "What needs to move?",
+          "type": "many",
+          "options": ["Photos", "Documents", "Email", "Music and video", "Programs", "Other"]
+        }
+      ],
+      "photos": ["Both computers side by side with screens off"]
+    },
+    {
+      "id": "speed-up-slow-computer",
+      "name": "Speed up a slow computer",
+      "synonyms": [
+        "computer running slow",
+        "laptop freezing",
+        "pc takes forever to start",
+        "computer tune up"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "years",
+          "ask": "About how old is the computer?",
+          "type": "number",
+          "unit": "years"
+        },
+        {
+          "id": "when",
+          "ask": "When is it slow?",
+          "type": "one",
+          "options": ["Starting up", "Browsing the web", "In one program", "All the time"]
+        },
+        {
+          "id": "upgrade",
+          "ask": "Would you pay for new parts if they help?",
+          "type": "one",
+          "options": ["Yes", "No", "Tell me first"]
+        }
+      ],
+      "photos": ["The computer, including the model label"]
+    },
+    {
+      "id": "remove-computer-virus",
+      "name": "Remove a virus or pop-ups",
+      "synonyms": [
+        "computer has a virus",
+        "pop ups won't stop",
+        "malware removal",
+        "browser hijacked",
+        "scam pop up"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "signs",
+          "ask": "What are you seeing?",
+          "type": "many",
+          "options": [
+            "Pop-ups",
+            "Strange browser page",
+            "Locked screen",
+            "Programs you did not install",
+            "Other"
+          ]
+        },
+        {
+          "id": "access",
+          "ask": "Did a caller or website get control of the computer?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "machines",
+          "ask": "How many computers are affected?",
+          "type": "number",
+          "unit": "computers"
+        }
+      ],
+      "photos": ["The computer with its screen off"]
+    },
+    {
+      "id": "recover-lost-files",
+      "name": "Recover files from a dead computer or drive",
+      "synonyms": [
+        "recover deleted files",
+        "hard drive died",
+        "computer won't turn on need photos",
+        "data recovery"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "device",
+          "ask": "Where were the files?",
+          "type": "one",
+          "options": ["Laptop", "Desktop", "External drive", "Memory card", "USB stick"]
+        },
+        {
+          "id": "cause",
+          "ask": "What happened?",
+          "type": "one",
+          "options": ["Deleted by mistake", "Dropped", "Got wet", "Stopped working", "Not sure"]
+        },
+        { "id": "files", "ask": "Which files matter most?", "type": "text" }
+      ],
+      "photos": ["The drive or computer, showing any damage"]
+    },
+    {
+      "id": "repair-laptop-parts",
+      "name": "Replace a laptop battery, keyboard, or screen",
+      "synonyms": [
+        "laptop won't hold a charge",
+        "broken laptop screen",
+        "keys not working",
+        "cracked laptop display"
+      ],
+      "tier": 3,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "part",
+          "ask": "What needs replacing?",
+          "type": "many",
+          "options": ["Battery", "Keyboard", "Screen", "Charging port", "Hinge", "Not sure"]
+        },
+        { "id": "model", "ask": "What are the make and model?", "type": "text" },
+        { "id": "parts", "ask": "Do you already have the part?", "type": "yes_no" }
+      ],
+      "photos": ["The damaged area with the laptop off", "The model label underneath"],
+      "trade": "electronics_repair"
+    },
+    {
+      "id": "build-desktop-computer",
+      "name": "Build or upgrade a desktop computer",
+      "synonyms": [
+        "build gaming pc",
+        "add more ram",
+        "install graphics card",
+        "swap hard drive for ssd"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "job",
+          "ask": "What do you want done?",
+          "type": "one",
+          "options": [
+            "Full build",
+            "Add memory",
+            "New drive",
+            "New graphics card",
+            "Several upgrades"
+          ]
+        },
+        {
+          "id": "parts",
+          "ask": "Do you have the parts?",
+          "type": "one",
+          "options": ["All of them", "Some", "None, need advice"]
+        },
+        { "id": "system", "ask": "Should they install the operating system?", "type": "yes_no" }
+      ],
+      "photos": ["The parts or the inside of the computer"]
+    },
+    {
+      "id": "replace-phone-screen",
+      "name": "Replace a cracked phone or tablet screen",
+      "synonyms": [
+        "broken phone screen",
+        "cracked tablet",
+        "phone glass shattered",
+        "touch screen not responding"
+      ],
+      "tier": 3,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "model", "ask": "What model is it?", "type": "text" },
+        {
+          "id": "touch",
+          "ask": "Does touch still work?",
+          "type": "one",
+          "options": ["Yes", "Partly", "No"]
+        },
+        {
+          "id": "damage",
+          "ask": "Is anything else damaged?",
+          "type": "many",
+          "options": ["Battery", "Back glass", "Camera", "Buttons", "Nothing else", "Not sure"]
+        }
+      ],
+      "photos": ["The cracked screen with the device off"],
+      "trade": "electronics_repair"
+    },
+    {
+      "id": "set-up-phone",
+      "name": "Set up a new phone or tablet",
+      "synonyms": [
+        "switch to new phone",
+        "help with new smartphone",
+        "move contacts to new phone",
+        "tablet setup"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "switch",
+          "ask": "What are you switching between?",
+          "type": "one",
+          "options": [
+            "Same kind of phone",
+            "iOS to Android",
+            "Android to iOS",
+            "First smartphone",
+            "Not sure"
+          ]
+        },
+        {
+          "id": "move",
+          "ask": "What should come across?",
+          "type": "many",
+          "options": ["Contacts", "Photos", "Messages", "Apps", "Nothing"]
+        },
+        {
+          "id": "line",
+          "ask": "Is the new phone's service already active?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The new device and its box"]
+    },
+    {
+      "id": "free-phone-storage",
+      "name": "Free up space on a phone",
+      "synonyms": [
+        "phone storage full",
+        "can't take more photos",
+        "phone running slow",
+        "delete old apps"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "phone",
+          "ask": "What kind of phone is it?",
+          "type": "one",
+          "options": ["iOS", "Android", "Not sure"]
+        },
+        {
+          "id": "full",
+          "ask": "What is taking up the space?",
+          "type": "many",
+          "options": ["Photos and videos", "Apps", "Messages", "Not sure"]
+        },
+        { "id": "keep", "ask": "Is there a computer or drive to move things to?", "type": "yes_no" }
+      ],
+      "photos": ["The phone and any drive or computer to use"]
+    },
+    {
+      "id": "set-up-tv-streaming",
+      "name": "Set up streaming on a TV",
+      "synonyms": [
+        "smart tv won't connect",
+        "cut the cord",
+        "streaming stick setup",
+        "get apps on tv",
+        "replace cable tv"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        { "id": "tvs", "ask": "How many TVs?", "type": "number", "unit": "TVs" },
+        {
+          "id": "box",
+          "ask": "What will you stream with?",
+          "type": "one",
+          "options": ["Smart TV", "Streaming stick or box", "Both", "Need advice"]
+        },
+        {
+          "id": "goal",
+          "ask": "What do you want to watch?",
+          "type": "many",
+          "options": ["Movies and shows", "Live sports", "Local channels", "News", "Other"]
+        }
+      ],
+      "photos": ["Each TV and the ports on its back"]
+    },
+    {
+      "id": "connect-home-theater",
+      "name": "Connect a soundbar or home theater",
+      "synonyms": ["surround sound setup", "no sound from tv", "hook up receiver", "speaker setup"],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "gear",
+          "ask": "What are you connecting?",
+          "type": "many",
+          "options": [
+            "Soundbar",
+            "Receiver",
+            "Subwoofer",
+            "Surround speakers",
+            "Turntable",
+            "Projector"
+          ]
+        },
+        {
+          "id": "cables",
+          "ask": "Do you have the cables?",
+          "type": "one",
+          "options": ["Yes", "Some", "No", "Not sure"]
+        },
+        { "id": "speakers", "ask": "How many speakers?", "type": "number", "unit": "speakers" }
+      ],
+      "photos": ["The equipment and its ports", "The TV wall and seating"]
+    },
+    {
+      "id": "program-universal-remote",
+      "name": "Get one remote to run everything",
+      "synonyms": [
+        "too many remotes",
+        "universal remote setup",
+        "remote won't control tv",
+        "simplify remotes"
+      ],
+      "tier": 2,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "remote", "ask": "Do you have the universal remote?", "type": "yes_no" },
+        {
+          "id": "devices",
+          "ask": "What should it control?",
+          "type": "many",
+          "options": ["TV", "Cable box", "Soundbar", "Disc player", "Streaming box", "Other"]
+        }
+      ],
+      "photos": ["All the remotes laid out together"]
+    },
+    {
+      "id": "set-up-smart-lights",
+      "name": "Set up smart bulbs and plugs",
+      "synonyms": [
+        "smart light bulbs",
+        "lights on a schedule",
+        "voice control lights",
+        "smart plug setup"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        { "id": "items", "ask": "How many bulbs and plugs?", "type": "number", "unit": "items" },
+        {
+          "id": "control",
+          "ask": "How do you want to control them?",
+          "type": "many",
+          "options": ["Phone app", "Voice", "Schedule", "Motion sensor", "Remote"]
+        },
+        {
+          "id": "bought",
+          "ask": "Have you bought them?",
+          "type": "one",
+          "options": ["Yes", "No, need advice", "Some"]
+        }
+      ],
+      "photos": ["The lamps or fixtures to use", "The bulbs or plugs in their boxes"]
+    },
+    {
+      "id": "set-up-smart-thermostat",
+      "name": "Set up the app for a smart thermostat",
+      "synonyms": [
+        "thermostat won't connect to wifi",
+        "heating schedule setup",
+        "program my thermostat",
+        "thermostat offline"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "wall",
+          "ask": "Is the thermostat on the wall and working?",
+          "type": "one",
+          "options": ["Yes", "On the wall but offline", "Not sure"]
+        },
+        {
+          "id": "want",
+          "ask": "What do you need?",
+          "type": "many",
+          "options": [
+            "Wifi connection",
+            "Schedule",
+            "Phone control",
+            "Sharing with family",
+            "Show me how"
+          ]
+        },
+        { "id": "zones", "ask": "How many thermostats?", "type": "number", "unit": "thermostats" }
+      ],
+      "photos": ["The thermostat on the wall"]
+    },
+    {
+      "id": "set-up-smart-lock",
+      "name": "Set up the app for a smart lock",
+      "synonyms": [
+        "smart lock won't connect",
+        "keyless entry setup",
+        "add guest code to lock",
+        "door lock app help"
+      ],
+      "tier": 2,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "installed",
+          "ask": "Is the lock already on the door and working?",
+          "type": "yes_no"
+        },
+        {
+          "id": "people",
+          "ask": "How many people need access?",
+          "type": "number",
+          "unit": "people"
+        },
+        {
+          "id": "features",
+          "ask": "What do you want it to do?",
+          "type": "many",
+          "options": ["Lock itself", "Guest access", "Phone alerts", "Voice control", "Not sure"]
+        }
+      ],
+      "photos": ["The lock from the inside of the door"]
+    },
+    {
+      "id": "set-up-voice-assistant",
+      "name": "Set up a smart speaker or display",
+      "synonyms": [
+        "voice assistant setup",
+        "smart speaker not responding",
+        "smart home hub",
+        "connect speaker to wifi"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "speakers",
+          "ask": "How many speakers or displays?",
+          "type": "number",
+          "unit": "devices"
+        },
+        {
+          "id": "tasks",
+          "ask": "What should it do?",
+          "type": "many",
+          "options": [
+            "Music",
+            "Control lights",
+            "Timers and reminders",
+            "Video calls",
+            "Intercom",
+            "Other"
+          ]
+        },
+        { "id": "existing", "ask": "Are there smart devices to link to it?", "type": "yes_no" }
+      ],
+      "photos": ["The speaker and where it will sit"]
+    },
+    {
+      "id": "back-up-photos",
+      "name": "Back up photos and files",
+      "synonyms": [
+        "save phone photos",
+        "cloud backup setup",
+        "out of cloud storage",
+        "don't want to lose my pictures"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "from",
+          "ask": "Where are they now?",
+          "type": "many",
+          "options": ["Phone", "Computer", "Tablet", "Camera card", "Old drives"]
+        },
+        {
+          "id": "to",
+          "ask": "Where should the copies go?",
+          "type": "one",
+          "options": ["Cloud", "External drive", "Both", "Need advice"]
+        },
+        { "id": "auto", "ask": "Should backups run by themselves from now on?", "type": "yes_no" }
+      ],
+      "photos": ["The devices and drives with screens off"]
+    },
+    {
+      "id": "set-up-home-office-gear",
+      "name": "Set up a desk with monitors and a dock",
+      "synonyms": [
+        "dual monitor setup",
+        "connect laptop to monitor",
+        "docking station not working",
+        "webcam setup"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        { "id": "screens", "ask": "How many monitors?", "type": "number", "unit": "monitors" },
+        {
+          "id": "gear",
+          "ask": "What else needs connecting?",
+          "type": "many",
+          "options": ["Dock", "Webcam", "Headset", "Printer", "Speakers", "Nothing else"]
+        },
+        { "id": "tidy", "ask": "Should they tidy the cables too?", "type": "yes_no" }
+      ],
+      "photos": ["The desk and equipment", "The ports on the computer"]
+    },
+    {
+      "id": "fix-email-problems",
+      "name": "Fix email that won't send or sync",
+      "synonyms": [
+        "email not working",
+        "can't get email on phone",
+        "too much spam",
+        "set up email on computer"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "trouble",
+          "ask": "What is wrong?",
+          "type": "one",
+          "options": [
+            "Won't send",
+            "Won't receive",
+            "Missing on one device",
+            "Too much spam",
+            "Other"
+          ]
+        },
+        {
+          "id": "where",
+          "ask": "Where do you read email?",
+          "type": "many",
+          "options": ["Phone", "Tablet", "Computer program", "Web browser"]
+        },
+        { "id": "since", "ask": "Did anything change just before it started?", "type": "text" }
+      ],
+      "photos": ["The devices you read email on, screens off"]
+    },
+    {
+      "id": "set-up-parental-controls",
+      "name": "Set up parental controls",
+      "synonyms": [
+        "limit screen time",
+        "block websites for kids",
+        "kid safe tablet",
+        "internet filter at home"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "devices",
+          "ask": "Which devices?",
+          "type": "many",
+          "options": ["Phone", "Tablet", "Computer", "Game console", "TV", "Home wifi"]
+        },
+        {
+          "id": "limits",
+          "ask": "What do you want to limit?",
+          "type": "many",
+          "options": [
+            "Screen time",
+            "Websites",
+            "App purchases",
+            "Games",
+            "Bedtime use",
+            "Not sure"
+          ]
+        },
+        { "id": "count", "ask": "How many devices in total?", "type": "number", "unit": "devices" }
+      ],
+      "photos": ["The devices together, screens off"]
+    },
+    {
+      "id": "set-up-game-console",
+      "name": "Set up a game console",
+      "synonyms": [
+        "connect console to tv",
+        "console won't connect to internet",
+        "vr headset setup",
+        "move games to new console"
+      ],
+      "tier": 2,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "console",
+          "ask": "What are you setting up?",
+          "type": "one",
+          "options": ["New console", "Used console", "VR headset", "Older retro console"]
+        },
+        { "id": "transfer", "ask": "Do games or saves need moving?", "type": "yes_no" },
+        {
+          "id": "online",
+          "ask": "Will it be used online?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The console and the TV ports"]
+    },
+    {
+      "id": "teach-computer-basics",
+      "name": "Learn to use a computer or phone",
+      "synonyms": [
+        "computer lessons for beginners",
+        "show me how to use my phone",
+        "learn spreadsheets",
+        "teach me technology"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "device",
+          "ask": "What do you want to learn on?",
+          "type": "one",
+          "options": ["Windows computer", "Mac", "Phone", "Tablet", "Chromebook"]
+        },
+        {
+          "id": "topics",
+          "ask": "What do you want to learn?",
+          "type": "many",
+          "options": [
+            "Email",
+            "Web and safety",
+            "Photos",
+            "Video calls",
+            "Documents and spreadsheets",
+            "Other"
+          ]
+        },
+        {
+          "id": "level",
+          "ask": "How comfortable are you now?",
+          "type": "one",
+          "options": ["Never used one", "Know the basics", "Want to go further"]
+        }
+      ],
+      "photos": ["The device you want to learn, screen off"]
+    }
+  ]
+}

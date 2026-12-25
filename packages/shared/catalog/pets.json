@@ -1,0 +1,724 @@
+{
+  "id": "pets",
+  "name": "Pets",
+  "services": [
+    {
+      "id": "walk-dog",
+      "name": "Walk a dog",
+      "synonyms": ["dog walker", "dog walking", "take my dog out", "midday dog walk"],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "dogs", "ask": "How many dogs?", "type": "number", "unit": "dogs" },
+        {
+          "id": "size",
+          "ask": "How big is the largest?",
+          "type": "one",
+          "options": ["Under 25 lb", "25 to 60 lb", "Over 60 lb"]
+        },
+        {
+          "id": "length",
+          "ask": "How long should the walk be?",
+          "type": "one",
+          "options": ["15 minutes", "30 minutes", "An hour"]
+        },
+        {
+          "id": "others",
+          "ask": "How do they do with other dogs?",
+          "type": "one",
+          "options": ["Friendly", "Keep apart", "Not sure"]
+        }
+      ],
+      "photos": ["Your dog", "The leash or harness to use"]
+    },
+    {
+      "id": "run-with-dog",
+      "name": "Take a dog running or hiking",
+      "synonyms": ["high energy dog", "dog jogging", "tire out my dog", "adventure walk"],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "breed", "ask": "What breed and age is your dog?", "type": "text" },
+        { "id": "miles", "ask": "How far should they go?", "type": "number", "unit": "miles" },
+        { "id": "used", "ask": "Is your dog used to that distance?", "type": "yes_no" },
+        {
+          "id": "leash",
+          "ask": "On or off leash?",
+          "type": "one",
+          "options": ["On leash", "Off leash where allowed", "Not sure"]
+        }
+      ],
+      "photos": ["Your dog"]
+    },
+    {
+      "id": "pet-drop-in",
+      "name": "Visit pets at home while you're out",
+      "synonyms": ["pet sitter", "feed my cat", "cat sitting", "check on my dog", "drop in visit"],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "pets", "ask": "What pets do you have?", "type": "text" },
+        { "id": "visits", "ask": "How many visits a day?", "type": "number", "unit": "visits" },
+        {
+          "id": "tasks",
+          "ask": "What should they do each time?",
+          "type": "many",
+          "options": ["Feed", "Fresh water", "Let out", "Play", "Scoop litter"]
+        },
+        { "id": "hides", "ask": "Does any pet hide or try to slip out?", "type": "yes_no" }
+      ],
+      "photos": ["Your pets", "Where the food and bowls are kept"]
+    },
+    {
+      "id": "overnight-pet-sit",
+      "name": "Stay overnight with pets",
+      "synonyms": [
+        "overnight dog sitter",
+        "pet sitter at my house",
+        "vacation pet care",
+        "live in pet sitter"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "nights", "ask": "How many nights?", "type": "number", "unit": "nights" },
+        { "id": "pets", "ask": "What pets will they care for?", "type": "text" },
+        {
+          "id": "alone",
+          "ask": "How long can the pets be left alone?",
+          "type": "number",
+          "unit": "hours"
+        },
+        {
+          "id": "sleep",
+          "ask": "Where will the sitter sleep?",
+          "type": "one",
+          "options": ["Guest room", "Couch", "Other"]
+        }
+      ],
+      "photos": ["Your pets", "Where the sitter will sleep"]
+    },
+    {
+      "id": "board-dog",
+      "name": "Board a dog at a sitter's home",
+      "synonyms": ["dog boarding", "kennel alternative", "someone to keep my dog", "dog hotel"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "nights", "ask": "How many nights?", "type": "number", "unit": "nights" },
+        {
+          "id": "weight",
+          "ask": "How much does your dog weigh?",
+          "type": "number",
+          "unit": "pounds"
+        },
+        {
+          "id": "ok",
+          "ask": "Who does your dog get along with?",
+          "type": "many",
+          "options": ["Dogs", "Cats", "Neither", "Not sure"]
+        },
+        { "id": "fixed", "ask": "Is your dog spayed or neutered?", "type": "yes_no" }
+      ],
+      "photos": ["Your dog"]
+    },
+    {
+      "id": "board-cat-small-pet",
+      "name": "Board a cat or small pet",
+      "synonyms": [
+        "cat boarding",
+        "watch my hamster",
+        "rabbit sitter",
+        "someone to keep my guinea pig"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "pet",
+          "ask": "What kind of pet?",
+          "type": "one",
+          "options": ["Cat", "Rabbit", "Guinea pig or hamster", "Bird", "Other"]
+        },
+        { "id": "count", "ask": "How many?", "type": "number", "unit": "pets" },
+        { "id": "nights", "ask": "For how many nights?", "type": "number", "unit": "nights" },
+        { "id": "cage", "ask": "Will you send a cage or carrier?", "type": "yes_no" }
+      ],
+      "photos": ["Your pet", "The cage or carrier"]
+    },
+    {
+      "id": "dog-day-care",
+      "name": "Watch a dog for the day",
+      "synonyms": [
+        "doggy daycare",
+        "dog cannot be left alone",
+        "separation anxiety dog",
+        "day sitter for dog"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "hours", "ask": "How many hours?", "type": "number", "unit": "hours" },
+        {
+          "id": "where",
+          "ask": "Where should they watch your dog?",
+          "type": "one",
+          "options": ["My home", "Their home", "Either"]
+        },
+        { "id": "anxious", "ask": "Does your dog get upset when left alone?", "type": "yes_no" }
+      ],
+      "photos": ["Your dog"]
+    },
+    {
+      "id": "puppy-potty-visit",
+      "name": "Let a puppy out for potty breaks",
+      "synonyms": ["puppy sitter", "midday puppy visit", "new puppy help", "puppy cannot hold it"],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "age", "ask": "How old is the puppy?", "type": "number", "unit": "weeks" },
+        { "id": "visits", "ask": "How many visits a day?", "type": "number", "unit": "visits" },
+        {
+          "id": "shots",
+          "ask": "Are the puppy shots finished?",
+          "type": "one",
+          "options": ["Yes", "Not yet", "Not sure"]
+        },
+        {
+          "id": "kept",
+          "ask": "Where is the puppy kept?",
+          "type": "one",
+          "options": ["Crate", "Pen", "Loose in a room"]
+        }
+      ],
+      "photos": ["Your puppy", "The potty spot"]
+    },
+    {
+      "id": "pet-event-attendant",
+      "name": "Look after a pet at a wedding or event",
+      "synonyms": [
+        "dog at wedding",
+        "dog of honor",
+        "pet attendant",
+        "someone to hold my dog at photos"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "event",
+          "ask": "What is the event?",
+          "type": "one",
+          "options": ["Wedding", "Photo session", "Party", "Other"]
+        },
+        { "id": "hours", "ask": "How many hours?", "type": "number", "unit": "hours" },
+        { "id": "home", "ask": "Should they take your pet home after?", "type": "yes_no" },
+        {
+          "id": "crowds",
+          "ask": "How does your pet do in crowds?",
+          "type": "one",
+          "options": ["Fine", "Nervous", "Not sure"]
+        }
+      ],
+      "photos": ["Your pet"]
+    },
+    {
+      "id": "scoop-litter-box",
+      "name": "Scoop and change a litter box",
+      "synonyms": [
+        "cat litter cleaning",
+        "litter box smells",
+        "cannot clean litter",
+        "kitty litter"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "boxes", "ask": "How many boxes?", "type": "number", "unit": "boxes" },
+        {
+          "id": "job",
+          "ask": "What do you need?",
+          "type": "one",
+          "options": ["Scoop", "Full change and wash", "Both"]
+        },
+        { "id": "litter", "ask": "Is there fresh litter on hand?", "type": "yes_no" }
+      ],
+      "photos": ["The litter boxes"]
+    },
+    {
+      "id": "scoop-yard-poop",
+      "name": "Pick up dog poop in a yard",
+      "synonyms": ["pooper scooper", "dog waste removal", "yard full of dog poop", "poop scooping"],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        { "id": "dogs", "ask": "How many dogs use the yard?", "type": "number", "unit": "dogs" },
+        {
+          "id": "since",
+          "ask": "When was it last cleaned?",
+          "type": "one",
+          "options": ["This week", "This month", "Longer ago"]
+        },
+        {
+          "id": "size",
+          "ask": "How big is the area?",
+          "type": "one",
+          "options": ["Small run", "Average yard", "Large yard"]
+        },
+        { "id": "loose", "ask": "Will a dog be loose in the yard?", "type": "yes_no" }
+      ],
+      "photos": ["The yard", "The gate they will use"]
+    },
+    {
+      "id": "clean-dog-kennel",
+      "name": "Clean a dog kennel or run",
+      "synonyms": ["wash dog run", "smelly kennel", "dog pen cleaning", "crate cleaning"],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "kennels",
+          "ask": "How many kennels or runs?",
+          "type": "number",
+          "unit": "kennels"
+        },
+        {
+          "id": "floor",
+          "ask": "What is the floor?",
+          "type": "one",
+          "options": ["Concrete", "Gravel", "Dirt", "Crate tray"]
+        },
+        { "id": "hose", "ask": "Is there a hose nearby?", "type": "yes_no" }
+      ],
+      "photos": ["The kennel or run"]
+    },
+    {
+      "id": "bathe-dog",
+      "name": "Bathe a dog",
+      "synonyms": ["dog wash", "smelly dog", "mobile dog bath", "dog rolled in mud", "skunked dog"],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "weight",
+          "ask": "How much does your dog weigh?",
+          "type": "number",
+          "unit": "pounds"
+        },
+        {
+          "id": "coat",
+          "ask": "What is the coat like?",
+          "type": "one",
+          "options": ["Short", "Long", "Curly", "Double coat"]
+        },
+        {
+          "id": "where",
+          "ask": "Where should the bath happen?",
+          "type": "one",
+          "options": ["My tub", "My yard", "Their place"]
+        },
+        { "id": "nervous", "ask": "Is your dog scared of baths?", "type": "yes_no" }
+      ],
+      "photos": ["Your dog and the coat"]
+    },
+    {
+      "id": "brush-out-pet",
+      "name": "Brush out a shedding or tangled coat",
+      "synonyms": [
+        "deshedding",
+        "dog shedding everywhere",
+        "cat mats",
+        "undercoat blowout",
+        "matted fur"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "pet", "ask": "Dog or cat?", "type": "one", "options": ["Dog", "Cat", "Other"] },
+        {
+          "id": "mats",
+          "ask": "Are there mats?",
+          "type": "one",
+          "options": ["None", "A few", "Many"]
+        },
+        {
+          "id": "mood",
+          "ask": "How does your pet handle brushing?",
+          "type": "one",
+          "options": ["Relaxed", "Squirms", "May bite", "Not sure"]
+        }
+      ],
+      "photos": ["The coat, including any mats"]
+    },
+    {
+      "id": "groom-dog",
+      "name": "Give a dog a haircut",
+      "synonyms": [
+        "dog groomer",
+        "mobile grooming",
+        "doodle haircut",
+        "dog hair too long",
+        "face and paw trim"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        { "id": "breed", "ask": "What breed or mix is your dog?", "type": "text" },
+        {
+          "id": "cut",
+          "ask": "What do you want?",
+          "type": "one",
+          "options": ["Short all over", "Trim and tidy", "Face, feet, and rear only", "Not sure"]
+        },
+        {
+          "id": "last",
+          "ask": "When was the last haircut?",
+          "type": "one",
+          "options": ["Under 2 months", "Longer ago", "Never"]
+        },
+        { "id": "matted", "ask": "Is the coat matted?", "type": "yes_no" }
+      ],
+      "photos": ["Your dog from the side", "The haircut you want"]
+    },
+    {
+      "id": "trim-pet-nails",
+      "name": "Trim a pet's nails",
+      "synonyms": [
+        "dog nail trim",
+        "cat claw clipping",
+        "nails clicking on floor",
+        "nail grinding"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "pets", "ask": "How many pets?", "type": "number", "unit": "pets" },
+        { "id": "kind", "ask": "What kind of pets are they?", "type": "text" },
+        {
+          "id": "mood",
+          "ask": "How do they handle nail trims?",
+          "type": "one",
+          "options": ["Fine", "Need two people", "May bite", "Never done"]
+        },
+        { "id": "dark", "ask": "Are the nails dark?", "type": "yes_no" }
+      ],
+      "photos": ["The nails up close"]
+    },
+    {
+      "id": "clean-fish-tank",
+      "name": "Clean a fish tank",
+      "synonyms": [
+        "aquarium cleaning",
+        "green tank",
+        "cloudy fish tank",
+        "water change",
+        "algae in tank"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "gallons", "ask": "How big is the tank?", "type": "number", "unit": "gallons" },
+        {
+          "id": "water",
+          "ask": "What kind of water?",
+          "type": "one",
+          "options": ["Fresh", "Salt", "Reef", "Not sure"]
+        },
+        {
+          "id": "last",
+          "ask": "When was the last water change?",
+          "type": "one",
+          "options": ["This month", "Longer ago", "Not sure"]
+        }
+      ],
+      "photos": ["The whole tank", "The filter"]
+    },
+    {
+      "id": "set-up-aquarium",
+      "name": "Set up or move an aquarium",
+      "synonyms": [
+        "new fish tank setup",
+        "relocate fish tank",
+        "saltwater tank setup",
+        "start an aquarium"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "job",
+          "ask": "What do you need?",
+          "type": "one",
+          "options": ["New setup", "Move in the home", "Move to a new home"]
+        },
+        { "id": "gallons", "ask": "How big is the tank?", "type": "number", "unit": "gallons" },
+        { "id": "fish", "ask": "Are there fish in it now?", "type": "yes_no" },
+        { "id": "equipment", "ask": "Do you have the stand, filter, and heater?", "type": "yes_no" }
+      ],
+      "photos": ["The tank and equipment", "The spot where it will go"]
+    },
+    {
+      "id": "clean-backyard-pond",
+      "name": "Clean a fish pond",
+      "synonyms": [
+        "koi pond cleaning",
+        "green pond",
+        "pond algae",
+        "pond pump clogged with leaves"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "gallons",
+          "ask": "About how big is the pond?",
+          "type": "number",
+          "unit": "gallons"
+        },
+        { "id": "fish", "ask": "Are there fish in it?", "type": "yes_no" },
+        {
+          "id": "problem",
+          "ask": "What is wrong?",
+          "type": "many",
+          "options": ["Green water", "Sludge", "Leaves", "Pump clogged", "Not sure"]
+        }
+      ],
+      "photos": ["The pond", "The pump or filter"]
+    },
+    {
+      "id": "clean-pet-cage",
+      "name": "Clean a cage or hutch",
+      "synonyms": [
+        "hamster cage smells",
+        "bird cage cleaning",
+        "rabbit hutch cleaning",
+        "guinea pig bedding change"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "animal",
+          "ask": "What lives in it?",
+          "type": "one",
+          "options": ["Bird", "Rabbit", "Hamster or guinea pig", "Ferret", "Other"]
+        },
+        { "id": "cages", "ask": "How many cages?", "type": "number", "unit": "cages" },
+        { "id": "bedding", "ask": "Is there fresh bedding or liner?", "type": "yes_no" },
+        { "id": "handle", "ask": "Will they need to move the animal out?", "type": "yes_no" }
+      ],
+      "photos": ["The cage or hutch"]
+    },
+    {
+      "id": "care-for-reptile",
+      "name": "Care for a reptile or exotic pet",
+      "synonyms": [
+        "snake sitter",
+        "lizard sitter",
+        "bearded dragon care",
+        "turtle tank care",
+        "feed my gecko"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "animal", "ask": "What kind of animal is it?", "type": "text" },
+        {
+          "id": "food",
+          "ask": "What does it eat?",
+          "type": "many",
+          "options": ["Live insects", "Frozen rodents", "Greens", "Pellets", "Other"]
+        },
+        { "id": "handle", "ask": "Will they need to handle it?", "type": "yes_no" },
+        {
+          "id": "days",
+          "ask": "How many days do you need covered?",
+          "type": "number",
+          "unit": "days"
+        }
+      ],
+      "photos": ["The animal in its tank", "The heat and light setup"]
+    },
+    {
+      "id": "drive-pet-to-vet",
+      "name": "Drive a pet to the vet or groomer",
+      "synonyms": ["pet taxi", "no ride to the vet", "dog transport", "take my cat to the vet"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "trip",
+          "ask": "Which trips?",
+          "type": "one",
+          "options": ["There", "Back", "Both"]
+        },
+        { "id": "miles", "ask": "About how far is it one way?", "type": "number", "unit": "miles" },
+        { "id": "stay", "ask": "Should they wait during the visit?", "type": "yes_no" },
+        {
+          "id": "ride",
+          "ask": "How does your pet ride?",
+          "type": "one",
+          "options": ["Carrier or crate", "Seat harness", "Not sure"]
+        }
+      ],
+      "photos": ["Your pet", "The carrier, if you have one"]
+    },
+    {
+      "id": "train-dog-manners",
+      "name": "Train a dog in basic manners",
+      "synonyms": [
+        "dog trainer",
+        "obedience training",
+        "dog jumps on people",
+        "dog does not listen",
+        "teach dog to sit"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit", "hourly", "offers"],
+      "questions": [
+        { "id": "age", "ask": "How old is your dog?", "type": "number", "unit": "months" },
+        {
+          "id": "goals",
+          "ask": "What do you want to work on?",
+          "type": "many",
+          "options": [
+            "Sit and stay",
+            "Coming when called",
+            "Jumping up",
+            "Barking",
+            "Door manners",
+            "Other"
+          ]
+        },
+        {
+          "id": "where",
+          "ask": "Where should lessons be?",
+          "type": "one",
+          "options": ["My home", "A park", "Their place"]
+        },
+        { "id": "bitten", "ask": "Has your dog ever bitten anyone?", "type": "yes_no" }
+      ],
+      "photos": ["Your dog"]
+    },
+    {
+      "id": "house-train-puppy",
+      "name": "House-train or crate-train a puppy",
+      "synonyms": [
+        "puppy peeing in house",
+        "potty training dog",
+        "puppy cries in crate",
+        "puppy training"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        { "id": "age", "ask": "How old is the puppy?", "type": "number", "unit": "weeks" },
+        {
+          "id": "goal",
+          "ask": "What do you need help with?",
+          "type": "one",
+          "options": ["Potty training", "Crate training", "Both"]
+        },
+        {
+          "id": "alone",
+          "ask": "How long is the puppy alone each day?",
+          "type": "number",
+          "unit": "hours"
+        }
+      ],
+      "photos": ["Your puppy", "The crate or pen"]
+    },
+    {
+      "id": "leash-train-dog",
+      "name": "Teach a dog to walk on a leash",
+      "synonyms": ["dog pulls on leash", "loose leash walking", "dog drags me", "leash training"],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "weight",
+          "ask": "How much does your dog weigh?",
+          "type": "number",
+          "unit": "pounds"
+        },
+        {
+          "id": "does",
+          "ask": "What happens on walks?",
+          "type": "many",
+          "options": [
+            "Pulls",
+            "Lunges at dogs",
+            "Barks at people",
+            "Refuses to walk",
+            "Chases things"
+          ]
+        },
+        { "id": "gear", "ask": "What collar or harness do you use now?", "type": "text" }
+      ],
+      "photos": ["Your dog wearing the walking gear"]
+    },
+    {
+      "id": "socialize-shy-dog",
+      "name": "Help a shy or reactive dog",
+      "synonyms": [
+        "fearful dog",
+        "rescue dog scared",
+        "aggressive to other dogs",
+        "dog afraid of strangers"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "triggers",
+          "ask": "What sets your dog off?",
+          "type": "many",
+          "options": [
+            "Other dogs",
+            "Strangers",
+            "Children",
+            "Loud noises",
+            "Being alone",
+            "Not sure"
+          ]
+        },
+        {
+          "id": "reacts",
+          "ask": "What does your dog do?",
+          "type": "one",
+          "options": ["Hides", "Barks", "Growls or snaps", "Has bitten"]
+        },
+        {
+          "id": "history",
+          "ask": "How long have you had your dog and what have you tried?",
+          "type": "text"
+        }
+      ],
+      "photos": ["Your dog somewhere it feels calm"]
+    },
+    {
+      "id": "search-lost-pet",
+      "name": "Search for a lost pet",
+      "synonyms": ["missing cat", "my dog ran away", "find my dog", "lost pet flyers"],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "pet", "ask": "What does your pet look like?", "type": "text" },
+        { "id": "seen", "ask": "Where and when was it last seen?", "type": "text" },
+        {
+          "id": "help",
+          "ask": "What do you need?",
+          "type": "many",
+          "options": ["Walk the area", "Put up flyers", "Watch a spot", "Check shelters"]
+        },
+        {
+          "id": "strangers",
+          "ask": "How does it act with strangers?",
+          "type": "one",
+          "options": ["Comes over", "Runs away", "May bite"]
+        }
+      ],
+      "photos": ["A clear picture of your pet", "The place it was last seen"]
+    }
+  ]
+}

@@ -1,0 +1,792 @@
+{
+  "id": "cleaning",
+  "name": "Cleaning",
+  "services": [
+    {
+      "id": "clean-home",
+      "name": "Clean a home",
+      "synonyms": [
+        "house cleaning",
+        "maid",
+        "cleaning lady",
+        "housekeeper",
+        "apartment cleaning",
+        "weekly cleaning"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "per_visit", "offers"],
+      "questions": [
+        { "id": "bedrooms", "ask": "How many bedrooms?", "type": "number", "unit": "bedrooms" },
+        { "id": "bathrooms", "ask": "How many bathrooms?", "type": "number", "unit": "bathrooms" },
+        {
+          "id": "often",
+          "ask": "How often?",
+          "type": "one",
+          "options": ["Once", "Weekly", "Every two weeks", "Monthly"]
+        },
+        { "id": "supplies", "ask": "Do you have supplies and a vacuum?", "type": "yes_no" }
+      ],
+      "photos": ["The kitchen", "The main living area"]
+    },
+    {
+      "id": "deep-clean-home",
+      "name": "Deep clean a home",
+      "synonyms": [
+        "spring cleaning",
+        "really dirty house",
+        "top to bottom cleaning",
+        "detailed cleaning"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "size",
+          "ask": "About how big is the home?",
+          "type": "number",
+          "unit": "square feet"
+        },
+        {
+          "id": "last",
+          "ask": "When was it last fully cleaned?",
+          "type": "one",
+          "options": ["Within 3 months", "Within a year", "Longer ago", "Not sure"]
+        },
+        {
+          "id": "extras",
+          "ask": "What should be included?",
+          "type": "many",
+          "options": ["Inside oven", "Inside fridge", "Inside cabinets", "Baseboards", "Blinds"]
+        }
+      ],
+      "photos": ["The rooms that need the most work"]
+    },
+    {
+      "id": "move-out-clean",
+      "name": "Clean for moving out or in",
+      "synonyms": [
+        "end of lease cleaning",
+        "get my deposit back",
+        "empty apartment cleaning",
+        "move in cleaning"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "bedrooms", "ask": "How many bedrooms?", "type": "number", "unit": "bedrooms" },
+        { "id": "bathrooms", "ask": "How many bathrooms?", "type": "number", "unit": "bathrooms" },
+        { "id": "empty", "ask": "Will the place be empty?", "type": "yes_no" },
+        {
+          "id": "inside",
+          "ask": "What should they clean inside?",
+          "type": "many",
+          "options": ["Oven", "Fridge", "Cabinets", "Closets", "Windows"]
+        }
+      ],
+      "photos": ["The kitchen", "Each bathroom"]
+    },
+    {
+      "id": "clean-after-building-work",
+      "name": "Clean up after building work",
+      "synonyms": [
+        "post construction cleaning",
+        "drywall dust everywhere",
+        "after remodel cleaning",
+        "renovation dust"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "work", "ask": "What work was done?", "type": "text" },
+        {
+          "id": "area",
+          "ask": "About how big is the area?",
+          "type": "number",
+          "unit": "square feet"
+        },
+        { "id": "done", "ask": "Is all the work finished?", "type": "yes_no" },
+        {
+          "id": "left",
+          "ask": "What is left behind?",
+          "type": "many",
+          "options": ["Fine dust", "Paint drips", "Stickers on glass", "Scraps"]
+        }
+      ],
+      "photos": ["The dusty areas"]
+    },
+    {
+      "id": "clean-bathroom",
+      "name": "Scrub a bathroom",
+      "synonyms": [
+        "dirty shower",
+        "soap scum",
+        "toilet ring",
+        "hard water stains",
+        "bathroom cleaning"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "bathrooms", "ask": "How many bathrooms?", "type": "number", "unit": "bathrooms" },
+        {
+          "id": "worst",
+          "ask": "What is the worst part?",
+          "type": "many",
+          "options": ["Shower or tub", "Toilet", "Floor", "Sink and counter", "Glass door"]
+        },
+        { "id": "hardwater", "ask": "Are there hard water stains?", "type": "yes_no" }
+      ],
+      "photos": ["The shower or tub", "The toilet and floor"]
+    },
+    {
+      "id": "degrease-kitchen",
+      "name": "Degrease a kitchen",
+      "synonyms": [
+        "greasy cabinets",
+        "sticky kitchen",
+        "range hood cleaning",
+        "kitchen deep clean",
+        "grease on backsplash"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "areas",
+          "ask": "What is greasy?",
+          "type": "many",
+          "options": ["Cabinets", "Range hood", "Stovetop", "Backsplash", "Floor", "Counters"]
+        },
+        {
+          "id": "finish",
+          "ask": "What are the cabinets?",
+          "type": "one",
+          "options": ["Painted", "Wood", "Laminate", "Not sure"]
+        },
+        { "id": "inside", "ask": "Should they clean inside the cabinets?", "type": "yes_no" }
+      ],
+      "photos": ["The greasiest spots"]
+    },
+    {
+      "id": "clean-oven",
+      "name": "Clean an oven",
+      "synonyms": ["oven smokes when on", "burnt food in oven", "greasy oven", "stove cleaning"],
+      "tier": 2,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "ovens", "ask": "How many ovens?", "type": "number", "unit": "ovens" },
+        { "id": "stovetop", "ask": "Should they clean the stovetop too?", "type": "yes_no" },
+        {
+          "id": "state",
+          "ask": "How bad is it?",
+          "type": "one",
+          "options": ["A few spills", "Baked-on grease", "Never been cleaned"]
+        }
+      ],
+      "photos": ["The inside of the oven"]
+    },
+    {
+      "id": "clean-refrigerator",
+      "name": "Clean out a refrigerator",
+      "synonyms": ["fridge smells", "spill in fridge", "freezer cleaning", "moldy food in fridge"],
+      "tier": 2,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "what",
+          "ask": "What needs cleaning?",
+          "type": "one",
+          "options": ["Fridge", "Freezer", "Both"]
+        },
+        { "id": "toss", "ask": "Should they throw out expired food?", "type": "yes_no" },
+        { "id": "behind", "ask": "Should they clean behind and under it?", "type": "yes_no" }
+      ],
+      "photos": ["The inside of the refrigerator"]
+    },
+    {
+      "id": "wash-windows",
+      "name": "Wash windows",
+      "synonyms": ["window cleaning", "streaky windows", "dirty windows", "window washer"],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        { "id": "windows", "ask": "How many windows?", "type": "number", "unit": "windows" },
+        {
+          "id": "sides",
+          "ask": "Which sides?",
+          "type": "one",
+          "options": ["Inside", "Outside", "Both"]
+        },
+        { "id": "stories", "ask": "How many stories?", "type": "number", "unit": "stories" },
+        { "id": "storms", "ask": "Are there storm windows to take apart?", "type": "yes_no" }
+      ],
+      "photos": ["The front and back of the home"]
+    },
+    {
+      "id": "clean-window-tracks",
+      "name": "Clean window tracks and screens",
+      "synonyms": [
+        "dirt in window sill",
+        "dead bugs in window track",
+        "wash screens",
+        "gunk in sliding door track"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "windows",
+          "ask": "How many windows and sliding doors?",
+          "type": "number",
+          "unit": "openings"
+        },
+        { "id": "screens", "ask": "Do the screens need washing too?", "type": "yes_no" },
+        {
+          "id": "dirt",
+          "ask": "What is in the tracks?",
+          "type": "one",
+          "options": ["Dust", "Packed dirt", "Dead bugs", "Not sure"]
+        }
+      ],
+      "photos": ["A dirty track up close"]
+    },
+    {
+      "id": "clean-blinds",
+      "name": "Clean blinds or shades",
+      "synonyms": ["dusty blinds", "greasy blinds", "window blind cleaning", "shutters cleaning"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "blinds", "ask": "How many blinds?", "type": "number", "unit": "blinds" },
+        {
+          "id": "kind",
+          "ask": "What kind?",
+          "type": "one",
+          "options": ["Slats", "Vertical", "Fabric shades", "Shutters"]
+        },
+        {
+          "id": "dirt",
+          "ask": "What is on them?",
+          "type": "one",
+          "options": ["Dust", "Grease", "Stains"]
+        }
+      ],
+      "photos": ["One of the blinds up close"]
+    },
+    {
+      "id": "shampoo-carpet",
+      "name": "Clean carpet",
+      "synonyms": ["carpet shampoo", "stains on carpet", "steam clean carpet", "carpet smells"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "rooms", "ask": "How many carpeted rooms?", "type": "number", "unit": "rooms" },
+        { "id": "stairs", "ask": "How many carpeted stairs?", "type": "number", "unit": "stairs" },
+        {
+          "id": "stains",
+          "ask": "Any stains?",
+          "type": "many",
+          "options": ["Pet", "Wine or coffee", "Food", "Mud", "Not sure", "None"]
+        },
+        { "id": "move", "ask": "Does furniture need moving?", "type": "yes_no" }
+      ],
+      "photos": ["The stains", "Each carpeted room"]
+    },
+    {
+      "id": "clean-area-rug",
+      "name": "Clean an area rug",
+      "synonyms": ["rug cleaning", "wool rug stain", "persian rug cleaning", "dog peed on rug"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "size", "ask": "What size is the rug?", "type": "text" },
+        {
+          "id": "fiber",
+          "ask": "What is it made of?",
+          "type": "one",
+          "options": ["Wool", "Synthetic", "Silk", "Cotton or jute", "Not sure"]
+        },
+        {
+          "id": "where",
+          "ask": "Where should they clean it?",
+          "type": "one",
+          "options": ["At home", "Take it away", "Either"]
+        }
+      ],
+      "photos": ["The whole rug", "Any stains and the tag"]
+    },
+    {
+      "id": "clean-upholstery",
+      "name": "Clean a couch or chairs",
+      "synonyms": [
+        "upholstery cleaning",
+        "sofa stain",
+        "couch smells",
+        "sectional cleaning",
+        "dining chair stains"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "pieces", "ask": "Which pieces, and how many seats?", "type": "text" },
+        {
+          "id": "fabric",
+          "ask": "What is the cover?",
+          "type": "one",
+          "options": ["Fabric", "Microfiber", "Leather", "Velvet", "Not sure"]
+        },
+        { "id": "cushions", "ask": "Do the covers come off?", "type": "yes_no" }
+      ],
+      "photos": ["Each piece of furniture", "The stains and the care tag"]
+    },
+    {
+      "id": "clean-mattress",
+      "name": "Clean a mattress",
+      "synonyms": ["mattress stain", "pee on mattress", "dust mites", "bed smells"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "mattresses",
+          "ask": "How many mattresses?",
+          "type": "number",
+          "unit": "mattresses"
+        },
+        {
+          "id": "size",
+          "ask": "What size is the largest?",
+          "type": "one",
+          "options": ["Crib or twin", "Full", "Queen", "King"]
+        },
+        {
+          "id": "stain",
+          "ask": "What needs to come out?",
+          "type": "one",
+          "options": ["Sweat", "Urine", "Spill", "Just freshen it", "Not sure"]
+        }
+      ],
+      "photos": ["The top of the mattress"]
+    },
+    {
+      "id": "remove-pet-hair-odor",
+      "name": "Remove pet hair and odors",
+      "synonyms": ["house smells like dog", "cat pee smell", "pet hair everywhere", "urine odor"],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "pets",
+          "ask": "What pets live there?",
+          "type": "many",
+          "options": ["Dogs", "Cats", "Other"]
+        },
+        {
+          "id": "where",
+          "ask": "Where is the hair or smell?",
+          "type": "many",
+          "options": ["Carpet", "Couch", "Floors", "Whole home", "Not sure"]
+        },
+        { "id": "accidents", "ask": "Have there been accidents on the floor?", "type": "yes_no" }
+      ],
+      "photos": ["The furniture or floors affected"]
+    },
+    {
+      "id": "scrub-tile-grout",
+      "name": "Scrub tile and grout",
+      "synonyms": ["dirty grout", "black grout lines", "whiten grout", "tile floor cleaning"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "where",
+          "ask": "Where is the tile?",
+          "type": "one",
+          "options": ["Kitchen floor", "Bathroom floor", "Shower walls", "Entry", "Other"]
+        },
+        { "id": "area", "ask": "About how big is it?", "type": "number", "unit": "square feet" },
+        { "id": "seal", "ask": "Should they seal the grout after?", "type": "yes_no" }
+      ],
+      "photos": ["The dirty grout up close"]
+    },
+    {
+      "id": "polish-wood-floors",
+      "name": "Clean and polish wood floors",
+      "synonyms": ["dull hardwood floors", "mop wood floors", "scuffed floor", "wood floor shine"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "area", "ask": "About how much floor?", "type": "number", "unit": "square feet" },
+        {
+          "id": "finish",
+          "ask": "What is the finish?",
+          "type": "one",
+          "options": ["Shiny sealed", "Matte sealed", "Waxed", "Not sure"]
+        },
+        { "id": "scratches", "ask": "Are there deep scratches?", "type": "yes_no" }
+      ],
+      "photos": ["The floor in daylight"]
+    },
+    {
+      "id": "strip-wax-floors",
+      "name": "Strip and wax hard floors",
+      "synonyms": [
+        "vinyl floor waxing",
+        "yellowed floor wax",
+        "commercial floor polish",
+        "floor buffing"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "floor",
+          "ask": "What is the floor?",
+          "type": "one",
+          "options": ["Vinyl tile", "Linoleum", "Concrete", "Terrazzo", "Not sure"]
+        },
+        { "id": "area", "ask": "How big is the floor?", "type": "number", "unit": "square feet" },
+        { "id": "clear", "ask": "Will furniture be moved out first?", "type": "yes_no" },
+        { "id": "night", "ask": "Does it have to be done after hours?", "type": "yes_no" }
+      ],
+      "photos": ["The floor and any yellowed areas"]
+    },
+    {
+      "id": "dust-high-places",
+      "name": "Dust ceiling fans and high spots",
+      "synonyms": [
+        "dusty ceiling fan",
+        "cobwebs",
+        "high dusting",
+        "vaulted ceiling dust",
+        "dust on beams"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "fans", "ask": "How many ceiling fans?", "type": "number", "unit": "fans" },
+        {
+          "id": "height",
+          "ask": "How high is the highest spot?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "else",
+          "ask": "What else needs dusting?",
+          "type": "many",
+          "options": ["Light fixtures", "Beams", "Vent covers", "Tall shelves", "Cobwebs"]
+        }
+      ],
+      "photos": ["The high spots from below"]
+    },
+    {
+      "id": "clean-chandelier",
+      "name": "Clean a chandelier",
+      "synonyms": [
+        "dusty chandelier",
+        "crystal light cleaning",
+        "cloudy crystals",
+        "hanging light cleaning"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "height", "ask": "How high does it hang?", "type": "number", "unit": "feet" },
+        {
+          "id": "kind",
+          "ask": "What is it made of?",
+          "type": "one",
+          "options": ["Crystal", "Glass", "Metal", "Other"]
+        },
+        { "id": "lowers", "ask": "Can it be lowered?", "type": "yes_no" }
+      ],
+      "photos": ["The chandelier from below"]
+    },
+    {
+      "id": "wash-walls-baseboards",
+      "name": "Wash walls and baseboards",
+      "synonyms": [
+        "scuff marks on wall",
+        "dirty baseboards",
+        "crayon on wall",
+        "wall cleaning",
+        "nicotine on walls"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "rooms", "ask": "How many rooms?", "type": "number", "unit": "rooms" },
+        {
+          "id": "marks",
+          "ask": "What is on them?",
+          "type": "many",
+          "options": ["Dust", "Scuffs", "Crayon or marker", "Grease", "Smoke film"]
+        },
+        {
+          "id": "paint",
+          "ask": "What is the paint finish?",
+          "type": "one",
+          "options": ["Flat", "Shiny", "Wallpaper", "Not sure"]
+        }
+      ],
+      "photos": ["The marks on the walls"]
+    },
+    {
+      "id": "wash-dishes-tidy",
+      "name": "Wash dishes and tidy a kitchen",
+      "synonyms": [
+        "sink full of dishes",
+        "dishwasher broken",
+        "dirty dishes piling up",
+        "quick tidy"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "amount",
+          "ask": "How many dishes are there?",
+          "type": "one",
+          "options": ["One sink full", "Sink and counters", "More"]
+        },
+        { "id": "dishwasher", "ask": "Is there a working dishwasher?", "type": "yes_no" },
+        { "id": "putaway", "ask": "Should they put everything away?", "type": "yes_no" }
+      ],
+      "photos": ["The sink and counters"]
+    },
+    {
+      "id": "laundry-at-home",
+      "name": "Wash, dry, and fold laundry at home",
+      "synonyms": [
+        "laundry help",
+        "mountain of laundry",
+        "fold clothes",
+        "change sheets",
+        "laundry day"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "per_visit"],
+      "questions": [
+        { "id": "loads", "ask": "How many loads?", "type": "number", "unit": "loads" },
+        {
+          "id": "machines",
+          "ask": "Where are the machines?",
+          "type": "one",
+          "options": ["In the home", "Shared room in the building"]
+        },
+        { "id": "beds", "ask": "Should they change the beds?", "type": "yes_no" },
+        { "id": "care", "ask": "Any special washing instructions?", "type": "text" }
+      ],
+      "photos": ["The laundry pile"]
+    },
+    {
+      "id": "iron-clothes",
+      "name": "Iron clothes",
+      "synonyms": [
+        "ironing",
+        "wrinkled shirts",
+        "press shirts",
+        "steam clothes",
+        "iron tablecloth"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "per_visit"],
+      "questions": [
+        { "id": "pieces", "ask": "How many pieces?", "type": "number", "unit": "pieces" },
+        {
+          "id": "kinds",
+          "ask": "What are they?",
+          "type": "many",
+          "options": ["Shirts", "Pants", "Dresses", "Table linens", "Curtains"]
+        },
+        { "id": "iron", "ask": "Do you have an iron and board?", "type": "yes_no" }
+      ],
+      "photos": ["The clothes to be ironed"]
+    },
+    {
+      "id": "clean-garage",
+      "name": "Sweep and clean a garage",
+      "synonyms": [
+        "dirty garage",
+        "garage floor oil stain",
+        "garage dust",
+        "spider webs in garage"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "cars", "ask": "How many cars does it hold?", "type": "number", "unit": "cars" },
+        {
+          "id": "full",
+          "ask": "How full is it?",
+          "type": "one",
+          "options": ["Nearly empty", "Some storage", "Packed"]
+        },
+        { "id": "oil", "ask": "Are there oil stains on the floor?", "type": "yes_no" }
+      ],
+      "photos": ["The whole garage from the door"]
+    },
+    {
+      "id": "clean-basement-attic",
+      "name": "Sweep and dust a basement or attic",
+      "synonyms": [
+        "dusty basement",
+        "cobwebs in attic",
+        "dirty crawl space storage",
+        "unfinished basement cleaning"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "which",
+          "ask": "Which one?",
+          "type": "one",
+          "options": ["Basement", "Attic", "Both"]
+        },
+        { "id": "dry", "ask": "Is it dry now?", "type": "yes_no" },
+        {
+          "id": "floor",
+          "ask": "What is the floor?",
+          "type": "one",
+          "options": ["Concrete", "Boards", "Carpet", "Partly open joists"]
+        },
+        { "id": "light", "ask": "Are there working lights?", "type": "yes_no" }
+      ],
+      "photos": ["The space from the stairs"]
+    },
+    {
+      "id": "clean-office",
+      "name": "Clean an office",
+      "synonyms": [
+        "janitor",
+        "commercial cleaning",
+        "office cleaner",
+        "empty office trash",
+        "nightly cleaning"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "area",
+          "ask": "About how big is the office?",
+          "type": "number",
+          "unit": "square feet"
+        },
+        { "id": "restrooms", "ask": "How many restrooms?", "type": "number", "unit": "restrooms" },
+        {
+          "id": "often",
+          "ask": "How often?",
+          "type": "one",
+          "options": ["Once", "Weekly", "Several times a week", "Every weekday"]
+        },
+        {
+          "id": "when",
+          "ask": "When can they work?",
+          "type": "one",
+          "options": ["Business hours", "Evenings", "Weekends"]
+        }
+      ],
+      "photos": ["The main work area", "The restroom and break room"]
+    },
+    {
+      "id": "clean-building-hallways",
+      "name": "Clean shared hallways and stairs",
+      "synonyms": [
+        "apartment lobby cleaning",
+        "condo common area",
+        "dirty stairwell",
+        "building cleaner"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        { "id": "floors", "ask": "How many floors?", "type": "number", "unit": "floors" },
+        {
+          "id": "areas",
+          "ask": "What is shared?",
+          "type": "many",
+          "options": ["Lobby", "Hallways", "Stairs", "Elevator", "Laundry room"]
+        },
+        {
+          "id": "floor",
+          "ask": "What is the flooring?",
+          "type": "one",
+          "options": ["Carpet", "Tile", "Wood", "Mixed"]
+        }
+      ],
+      "photos": ["The lobby and one hallway"]
+    },
+    {
+      "id": "clean-shop-restaurant",
+      "name": "Clean a shop or restaurant after closing",
+      "synonyms": [
+        "store cleaning",
+        "cafe cleaner",
+        "restaurant floor cleaning",
+        "retail cleaning",
+        "salon cleaning"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "kind",
+          "ask": "What kind of business is it?",
+          "type": "one",
+          "options": ["Store", "Restaurant or cafe", "Salon", "Gym", "Other"]
+        },
+        {
+          "id": "areas",
+          "ask": "What needs cleaning?",
+          "type": "many",
+          "options": ["Customer area", "Kitchen", "Restrooms", "Front glass", "Stock room"]
+        },
+        { "id": "hours", "ask": "What time do you close and open?", "type": "text" }
+      ],
+      "photos": ["The customer area", "The kitchen or back room"]
+    },
+    {
+      "id": "clean-grill",
+      "name": "Clean a barbecue grill",
+      "synonyms": ["greasy grill", "bbq cleaning", "rusty grill grates", "grill flare ups"],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "fuel",
+          "ask": "What kind of grill?",
+          "type": "one",
+          "options": ["Gas", "Charcoal", "Pellet", "Built-in gas"]
+        },
+        { "id": "burners", "ask": "How many burners?", "type": "number", "unit": "burners" },
+        { "id": "grates", "ask": "Do the grates need replacing?", "type": "yes_no" }
+      ],
+      "photos": ["The inside of the grill with the lid open"]
+    },
+    {
+      "id": "wash-patio-furniture",
+      "name": "Wash patio furniture",
+      "synonyms": [
+        "dirty outdoor chairs",
+        "mildew on cushions",
+        "pollen on patio furniture",
+        "outdoor cushion cleaning"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "pieces", "ask": "How many pieces?", "type": "number", "unit": "pieces" },
+        {
+          "id": "made",
+          "ask": "What is it made of?",
+          "type": "one",
+          "options": ["Metal", "Wicker", "Wood", "Plastic", "Mixed"]
+        },
+        { "id": "cushions", "ask": "Are there cushions or an umbrella to wash?", "type": "yes_no" }
+      ],
+      "photos": ["The furniture as it looks now"]
+    }
+  ]
+}

@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./release": "./src/node/release.ts",
+    "./catalog": "./src/node/catalog.ts",
     "./identity.json": "./identity.json"
   },
   "scripts": {

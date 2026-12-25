@@ -14,7 +14,7 @@
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "test:sign-in": "node scripts/test-sign-in.ts",
-    "typecheck": "pnpm -r --parallel run typecheck",
+    "typecheck": "pnpm -r --parallel run typecheck && tsc -p scripts",
     "lint": "eslint . --max-warnings=0 && prettier --check .",
     "format": "prettier --write .",
     "test": "pnpm -r run test",
@@ -23,6 +23,7 @@
     "check": "pnpm typecheck && pnpm lint && pnpm test"
   },
   "devDependencies": {
+    "@types/node": "^22.0.0",
     "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",

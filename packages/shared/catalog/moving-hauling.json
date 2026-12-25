@@ -1,0 +1,724 @@
+{
+  "id": "moving-hauling",
+  "name": "Moving and hauling",
+  "services": [
+    {
+      "id": "load-moving-truck",
+      "name": "Load a moving truck",
+      "synonyms": ["help loading", "movers for truck", "load storage pod", "moving labor"],
+      "tier": 2,
+      "pricing": ["hourly", "fixed", "offers"],
+      "questions": [
+        {
+          "id": "home",
+          "ask": "How big is the home?",
+          "type": "one",
+          "options": ["Studio", "One bedroom", "Two bedrooms", "Three or more bedrooms"]
+        },
+        {
+          "id": "into",
+          "ask": "What are they loading?",
+          "type": "one",
+          "options": ["Rental truck", "Portable container", "Trailer", "Other"]
+        },
+        {
+          "id": "stairs",
+          "ask": "How many flights of stairs?",
+          "type": "number",
+          "unit": "flights"
+        },
+        {
+          "id": "gear",
+          "ask": "What do you already have?",
+          "type": "many",
+          "options": ["Dolly", "Straps", "Moving blankets", "None of these"]
+        }
+      ],
+      "photos": ["The biggest items to load", "The path from the door to the truck"]
+    },
+    {
+      "id": "unload-moving-truck",
+      "name": "Unload a moving truck",
+      "synonyms": ["help unloading", "movers to unload", "unload storage pod", "unload my truck"],
+      "tier": 2,
+      "pricing": ["hourly", "fixed", "offers"],
+      "questions": [
+        {
+          "id": "full",
+          "ask": "How full is the truck or container?",
+          "type": "one",
+          "options": ["A quarter", "Half", "Full"]
+        },
+        {
+          "id": "feet",
+          "ask": "How long is the truck or container?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "carry",
+          "ask": "How do they get to your door?",
+          "type": "one",
+          "options": ["Ground floor", "Stairs", "Elevator"]
+        },
+        { "id": "place", "ask": "Should furniture go in specific rooms?", "type": "yes_no" }
+      ],
+      "photos": ["The open truck or container", "The entrance to the home"]
+    },
+    {
+      "id": "move-within-building",
+      "name": "Move to another unit in the same building",
+      "synonyms": [
+        "same building move",
+        "change apartments",
+        "move across the hall",
+        "move down a floor"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "fixed", "offers"],
+      "questions": [
+        {
+          "id": "rooms",
+          "ask": "How many rooms are you moving?",
+          "type": "number",
+          "unit": "rooms"
+        },
+        {
+          "id": "floors",
+          "ask": "How many floors apart are the units?",
+          "type": "number",
+          "unit": "floors"
+        },
+        {
+          "id": "lift",
+          "ask": "Is there an elevator you can use?",
+          "type": "one",
+          "options": ["Yes", "Yes, with a reservation", "No"]
+        },
+        { "id": "boxed", "ask": "Will everything be boxed?", "type": "yes_no" }
+      ],
+      "photos": ["Each room to be moved"]
+    },
+    {
+      "id": "move-dorm",
+      "name": "Move into or out of a dorm",
+      "synonyms": ["college move in", "dorm move out", "move student stuff", "campus moving help"],
+      "tier": 3,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "way",
+          "ask": "Which way are you moving?",
+          "type": "one",
+          "options": ["In", "Out", "Between dorms"]
+        },
+        {
+          "id": "load",
+          "ask": "About how many boxes and bags?",
+          "type": "number",
+          "unit": "pieces"
+        },
+        { "id": "floor", "ask": "What floor is the room on?", "type": "number", "unit": "floor" },
+        {
+          "id": "fridge",
+          "ask": "What bulky items are there?",
+          "type": "many",
+          "options": ["Mini fridge", "Futon", "Loft kit", "TV", "None"]
+        }
+      ],
+      "photos": ["Everything to be moved, in one pile"],
+      "trade": "moving"
+    },
+    {
+      "id": "move-heavy-item",
+      "name": "Move one heavy item",
+      "synonyms": [
+        "couch won't fit",
+        "heavy lifting help",
+        "move a dresser",
+        "need two strong people"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "item", "ask": "What is the item?", "type": "text" },
+        {
+          "id": "weight",
+          "ask": "About how heavy is it?",
+          "type": "one",
+          "options": ["Under 100 pounds", "100 to 200 pounds", "Over 200 pounds", "Not sure"]
+        },
+        {
+          "id": "route",
+          "ask": "What is on the route?",
+          "type": "many",
+          "options": ["Stairs", "Tight corner", "Narrow door", "Elevator", "None of these"]
+        }
+      ],
+      "photos": ["The item", "The tightest spot on the route"]
+    },
+    {
+      "id": "move-piano",
+      "name": "Move a piano",
+      "synonyms": ["piano movers", "upright piano", "baby grand moving", "relocate piano"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "type",
+          "ask": "What kind of piano is it?",
+          "type": "one",
+          "options": ["Spinet or console", "Upright", "Baby grand", "Grand", "Not sure"]
+        },
+        {
+          "id": "steps",
+          "ask": "How many steps are there in total?",
+          "type": "number",
+          "unit": "steps"
+        },
+        {
+          "id": "far",
+          "ask": "How far is it going?",
+          "type": "one",
+          "options": ["Within the home", "Across town", "Farther"]
+        }
+      ],
+      "photos": ["The whole piano", "Any stairs on the way"]
+    },
+    {
+      "id": "move-pool-table",
+      "name": "Move a pool table",
+      "synonyms": ["billiard table movers", "take apart pool table", "pool table relocation"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "length",
+          "ask": "How long is the table?",
+          "type": "one",
+          "options": ["Seven feet", "Eight feet", "Nine feet", "Not sure"]
+        },
+        {
+          "id": "slate",
+          "ask": "Is the bed made of slate?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        { "id": "felt", "ask": "Do you want new felt when it is set up?", "type": "yes_no" },
+        {
+          "id": "dest",
+          "ask": "Where is it going?",
+          "type": "one",
+          "options": ["Another room", "Another home", "Out for good"]
+        }
+      ],
+      "photos": ["The whole table", "The underside of the table"]
+    },
+    {
+      "id": "move-heavy-safe",
+      "name": "Move a heavy safe",
+      "synonyms": ["safe movers", "fire safe moving", "safe too heavy", "relocate safe"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "pounds",
+          "ask": "About how much does it weigh?",
+          "type": "number",
+          "unit": "pounds"
+        },
+        {
+          "id": "bolted",
+          "ask": "Is it bolted down?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "level",
+          "ask": "What will it have to cross?",
+          "type": "many",
+          "options": ["Stairs", "Carpet", "Gravel or grass", "Nothing but hard floor"]
+        }
+      ],
+      "photos": ["The closed safe", "The route it has to take"]
+    },
+    {
+      "id": "hoist-furniture-window",
+      "name": "Hoist furniture through a window",
+      "synonyms": [
+        "couch won't fit stairs",
+        "balcony hoist",
+        "sofa stuck in stairwell",
+        "lift furniture to second floor"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "piece", "ask": "What needs lifting?", "type": "text" },
+        {
+          "id": "story",
+          "ask": "Which story is it going to?",
+          "type": "one",
+          "options": ["Second", "Third", "Fourth or higher"]
+        },
+        {
+          "id": "opening",
+          "ask": "How wide is the window or balcony door?",
+          "type": "number",
+          "unit": "inches"
+        },
+        {
+          "id": "frame",
+          "ask": "Can the window sash come out?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The outside wall and opening", "The item to lift"]
+    },
+    {
+      "id": "rearrange-furniture",
+      "name": "Rearrange furniture in a home",
+      "synonyms": [
+        "move furniture around",
+        "swap bedrooms",
+        "move couch to another room",
+        "clear room for painters"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "pieces",
+          "ask": "How many pieces need moving?",
+          "type": "number",
+          "unit": "pieces"
+        },
+        {
+          "id": "between",
+          "ask": "Where are they going?",
+          "type": "one",
+          "options": ["Same room", "Another room", "Another floor"]
+        },
+        { "id": "rug", "ask": "Is there a rug to lift or lay?", "type": "yes_no" }
+      ],
+      "photos": ["The room as it is now"]
+    },
+    {
+      "id": "pack-home",
+      "name": "Pack a home for a move",
+      "synonyms": ["packing help", "pack my apartment", "movers packers", "box up house"],
+      "tier": 2,
+      "pricing": ["hourly", "fixed", "offers"],
+      "questions": [
+        {
+          "id": "which",
+          "ask": "Which rooms need packing?",
+          "type": "many",
+          "options": ["Kitchen", "Bedrooms", "Living room", "Garage", "Closets"]
+        },
+        {
+          "id": "supplies",
+          "ask": "Do you have boxes and tape?",
+          "type": "one",
+          "options": ["Yes", "Some", "No"]
+        },
+        { "id": "days", "ask": "How many days until the move?", "type": "number", "unit": "days" }
+      ],
+      "photos": ["Each room to pack", "Inside the closets and cabinets"]
+    },
+    {
+      "id": "pack-fragile-items",
+      "name": "Pack art, china, and other fragile items",
+      "synonyms": ["wrap dishes", "pack glassware", "crate artwork", "pack antiques"],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "kinds",
+          "ask": "What needs packing?",
+          "type": "many",
+          "options": [
+            "Dishes and glass",
+            "Framed art",
+            "Mirrors",
+            "Sculpture",
+            "Electronics",
+            "Other"
+          ]
+        },
+        {
+          "id": "count",
+          "ask": "About how many items are there?",
+          "type": "number",
+          "unit": "items"
+        },
+        {
+          "id": "ship",
+          "ask": "How will they travel?",
+          "type": "one",
+          "options": ["By car", "In a moving truck", "Shipped", "Into storage"]
+        }
+      ],
+      "photos": ["The fragile items together"]
+    },
+    {
+      "id": "wrap-furniture",
+      "name": "Wrap furniture for moving or storage",
+      "synonyms": [
+        "furniture padding",
+        "moving blankets",
+        "shrink wrap couch",
+        "protect furniture"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "qty",
+          "ask": "How many pieces need wrapping?",
+          "type": "number",
+          "unit": "pieces"
+        },
+        {
+          "id": "wrap",
+          "ask": "What do you have on hand?",
+          "type": "many",
+          "options": ["Blankets", "Stretch wrap", "Mattress bags", "Nothing"]
+        },
+        {
+          "id": "store",
+          "ask": "How long will they stay wrapped?",
+          "type": "one",
+          "options": ["Moving day only", "A few weeks", "Months"]
+        }
+      ],
+      "photos": ["The furniture to wrap"]
+    },
+    {
+      "id": "unpack-boxes",
+      "name": "Unpack boxes after a move",
+      "synonyms": [
+        "unpacking help",
+        "boxes everywhere",
+        "settle into new home",
+        "set up kitchen after move"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "fixed"],
+      "questions": [
+        { "id": "boxes", "ask": "About how many boxes?", "type": "number", "unit": "boxes" },
+        {
+          "id": "first",
+          "ask": "Which rooms come first?",
+          "type": "many",
+          "options": ["Kitchen", "Bedroom", "Bathroom", "Living room", "Office"]
+        },
+        { "id": "empties", "ask": "Should they take the empty boxes away?", "type": "yes_no" }
+      ],
+      "photos": ["The stacked boxes"]
+    },
+    {
+      "id": "haul-junk",
+      "name": "Haul away junk",
+      "synonyms": ["junk removal", "get rid of stuff", "clutter pickup", "trash too big for bin"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "volume",
+          "ask": "How much is there?",
+          "type": "one",
+          "options": ["A few items", "Half a pickup load", "A full pickup load", "Several loads"]
+        },
+        {
+          "id": "spot",
+          "ask": "Where is it?",
+          "type": "one",
+          "options": ["Curb", "Garage", "Inside", "Basement or attic"]
+        },
+        {
+          "id": "what",
+          "ask": "What is in the pile?",
+          "type": "many",
+          "options": ["Furniture", "Boxes", "Electronics", "Metal", "Wood", "Other"]
+        }
+      ],
+      "photos": ["The whole pile"]
+    },
+    {
+      "id": "remove-old-furniture",
+      "name": "Remove old furniture",
+      "synonyms": ["couch removal", "sofa disposal", "get rid of dresser", "furniture pickup"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "list",
+          "ask": "Which pieces are going?",
+          "type": "many",
+          "options": ["Sofa", "Table or chairs", "Dresser", "Desk", "Shelving", "Other"]
+        },
+        {
+          "id": "apart",
+          "ask": "Does anything need to come apart first?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "exit",
+          "ask": "How do they get it out?",
+          "type": "one",
+          "options": ["Straight out the door", "Stairs", "Elevator"]
+        }
+      ],
+      "photos": ["Each piece to remove"]
+    },
+    {
+      "id": "remove-mattress",
+      "name": "Take away an old mattress",
+      "synonyms": [
+        "mattress disposal",
+        "box spring removal",
+        "old bed pickup",
+        "mattress recycling"
+      ],
+      "tier": 2,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "beds",
+          "ask": "How many mattresses and box springs?",
+          "type": "number",
+          "unit": "pieces"
+        },
+        {
+          "id": "largest",
+          "ask": "What is the largest size?",
+          "type": "one",
+          "options": ["Twin", "Full", "Queen", "King"]
+        },
+        {
+          "id": "bugs",
+          "ask": "Have there been bed bugs?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The mattress where it is now"]
+    },
+    {
+      "id": "clear-out-home",
+      "name": "Clear out a whole home or estate",
+      "synonyms": ["estate cleanout", "hoarder cleanout", "empty a house", "eviction cleanout"],
+      "tier": 2,
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        {
+          "id": "property",
+          "ask": "What is being emptied?",
+          "type": "one",
+          "options": ["Apartment", "House", "Garage or basement", "Storage building"]
+        },
+        {
+          "id": "keep",
+          "ask": "How should items be sorted?",
+          "type": "one",
+          "options": ["Everything goes", "Set aside items on a list", "I will be there to sort"]
+        },
+        { "id": "rooms", "ask": "How many rooms are full?", "type": "number", "unit": "rooms" },
+        { "id": "donate", "ask": "Should usable things be donated?", "type": "yes_no" }
+      ],
+      "photos": ["Each room from the doorway"]
+    },
+    {
+      "id": "empty-storage-unit",
+      "name": "Empty or fill a storage unit",
+      "synonyms": [
+        "storage unit cleanout",
+        "move into storage",
+        "storage locker help",
+        "clear storage unit"
+      ],
+      "tier": 1,
+      "pricing": ["hourly", "fixed", "offers"],
+      "questions": [
+        {
+          "id": "dir",
+          "ask": "What is the job?",
+          "type": "one",
+          "options": ["Fill the unit", "Empty the unit", "Move to another unit"]
+        },
+        {
+          "id": "dims",
+          "ask": "How big is the unit?",
+          "type": "one",
+          "options": ["About 5 by 5", "About 5 by 10", "About 10 by 10", "Bigger"]
+        },
+        {
+          "id": "access",
+          "ask": "How do you reach the unit?",
+          "type": "one",
+          "options": ["Drive-up", "Indoor hallway", "Elevator"]
+        },
+        { "id": "truck", "ask": "Do you have a truck?", "type": "yes_no" }
+      ],
+      "photos": ["The unit with the door open"]
+    },
+    {
+      "id": "drop-off-donations",
+      "name": "Take donations to a charity",
+      "synonyms": [
+        "donation pickup",
+        "drop off clothes",
+        "donate furniture",
+        "thrift store drop off"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "goods",
+          "ask": "What are you donating?",
+          "type": "many",
+          "options": ["Clothes", "Housewares", "Books", "Furniture", "Toys", "Other"]
+        },
+        {
+          "id": "vehicle",
+          "ask": "What would it all fit in?",
+          "type": "one",
+          "options": ["A car trunk", "An SUV", "A pickup or van"]
+        },
+        { "id": "charity", "ask": "Is there a charity you prefer?", "type": "text" },
+        { "id": "receipt", "ask": "Do you want a donation receipt brought back?", "type": "yes_no" }
+      ],
+      "photos": ["The bags and items to donate"]
+    },
+    {
+      "id": "take-load-to-dump",
+      "name": "Take a load to the dump",
+      "synonyms": ["dump run", "landfill trip", "transfer station", "need a pickup truck"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        { "id": "ready", "ask": "Is it bagged or stacked outside?", "type": "yes_no" },
+        { "id": "loads", "ask": "How many pickup loads?", "type": "number", "unit": "loads" },
+        {
+          "id": "fee",
+          "ask": "Who pays the dump fee?",
+          "type": "one",
+          "options": ["Include it in the price", "I will pay it separately", "Not sure"]
+        }
+      ],
+      "photos": ["The load, with something for scale"]
+    },
+    {
+      "id": "haul-yard-debris",
+      "name": "Haul away brush and yard debris",
+      "synonyms": ["branch pickup", "leaf bag removal", "brush pile", "haul tree limbs"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "debris",
+          "ask": "What is in the pile?",
+          "type": "many",
+          "options": ["Branches", "Leaves", "Logs", "Grass or weeds", "Soil"]
+        },
+        {
+          "id": "longest",
+          "ask": "How long are the longest pieces?",
+          "type": "number",
+          "unit": "feet"
+        },
+        { "id": "near", "ask": "Can a truck back up to it?", "type": "yes_no" }
+      ],
+      "photos": ["The brush pile"]
+    },
+    {
+      "id": "haul-remodeling-debris",
+      "name": "Haul away remodeling debris",
+      "synonyms": [
+        "construction debris",
+        "drywall disposal",
+        "old cabinets removal",
+        "renovation cleanup haul"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "scraps",
+          "ask": "What needs to go?",
+          "type": "many",
+          "options": ["Drywall", "Lumber", "Tile or concrete", "Cabinets", "Carpet", "Other"]
+        },
+        {
+          "id": "heap",
+          "ask": "How big is the pile?",
+          "type": "one",
+          "options": ["Fits in a pickup", "Fits in a dump trailer", "Bigger"]
+        },
+        {
+          "id": "bagged",
+          "ask": "Is it bagged or loose?",
+          "type": "one",
+          "options": ["Bagged", "Loose", "Some of both"]
+        }
+      ],
+      "photos": ["The debris pile"]
+    },
+    {
+      "id": "haul-scrap-metal",
+      "name": "Pick up scrap metal",
+      "synonyms": ["scrap pickup", "metal recycling", "old pipes and wire", "get rid of metal"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "metal",
+          "ask": "What kind of metal is it?",
+          "type": "many",
+          "options": ["Steel or iron", "Aluminum", "Copper or brass", "Old machines", "Not sure"]
+        },
+        {
+          "id": "heavy",
+          "ask": "About how heavy is the largest piece?",
+          "type": "number",
+          "unit": "pounds"
+        },
+        { "id": "cut", "ask": "Does anything need cutting to fit in a truck?", "type": "yes_no" }
+      ],
+      "photos": ["The scrap metal together"]
+    },
+    {
+      "id": "haul-dirt-gravel",
+      "name": "Haul dirt, gravel, or mulch",
+      "synonyms": ["dirt removal", "bring gravel", "extra soil", "pickup load of mulch"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "way",
+          "ask": "What do you need?",
+          "type": "one",
+          "options": ["Bring it in", "Take it away"]
+        },
+        {
+          "id": "kind",
+          "ask": "Which material?",
+          "type": "one",
+          "options": ["Dirt", "Gravel", "Mulch", "Sand", "Rock"]
+        },
+        {
+          "id": "yards",
+          "ask": "About how many cubic yards?",
+          "type": "number",
+          "unit": "cubic yards"
+        },
+        { "id": "dump", "ask": "Can a truck reach the spot?", "type": "yes_no" }
+      ],
+      "photos": ["The pile or the spot where it should go"]
+    }
+  ]
+}

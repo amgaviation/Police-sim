@@ -1,0 +1,1175 @@
+{
+  "id": "plumbing",
+  "name": "Plumbing",
+  "services": [
+    {
+      "id": "fix-leaking-sink",
+      "name": "Fix a leaking sink",
+      "synonyms": [
+        "my sink is leaking",
+        "water under sink",
+        "leak under kitchen sink",
+        "sink pipe dripping",
+        "wet cabinet under sink"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "room",
+          "ask": "Which sink is leaking?",
+          "type": "one",
+          "options": ["Kitchen", "Bathroom", "Laundry or utility", "Bar"]
+        },
+        {
+          "id": "from",
+          "ask": "Where does the water show up?",
+          "type": "one",
+          "options": ["Under the sink", "Around the faucet", "Around the drain", "Not sure"]
+        },
+        {
+          "id": "when",
+          "ask": "When does it leak?",
+          "type": "one",
+          "options": ["All the time", "Only when water runs", "Only when it drains", "Not sure"]
+        }
+      ],
+      "photos": ["The pipes under the sink", "The sink and faucet from above"]
+    },
+    {
+      "id": "repair-dripping-faucet",
+      "name": "Repair a dripping faucet",
+      "synonyms": [
+        "faucet won't stop dripping",
+        "leaky faucet",
+        "tap drips all night",
+        "faucet handle leaking"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "room",
+          "ask": "Which faucet is it?",
+          "type": "one",
+          "options": ["Kitchen", "Bathroom sink", "Tub or shower", "Laundry"]
+        },
+        {
+          "id": "handles",
+          "ask": "How many handles does it have?",
+          "type": "one",
+          "options": ["One", "Two", "Touchless"]
+        },
+        {
+          "id": "drip",
+          "ask": "Where does it drip from?",
+          "type": "one",
+          "options": ["The spout", "The handle", "The base", "Not sure"]
+        }
+      ],
+      "photos": ["The faucet with its handles showing"]
+    },
+    {
+      "id": "replace-faucet",
+      "name": "Replace a faucet",
+      "synonyms": [
+        "install new faucet",
+        "swap kitchen faucet",
+        "change bathroom faucet",
+        "faucet installation"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "room",
+          "ask": "Where is the faucet?",
+          "type": "one",
+          "options": ["Kitchen", "Bathroom sink", "Laundry sink", "Bar sink"]
+        },
+        { "id": "have", "ask": "Do you already have the new faucet?", "type": "yes_no" },
+        {
+          "id": "holes",
+          "ask": "How many holes does the sink have?",
+          "type": "one",
+          "options": ["One", "Two", "Three", "Four", "Not sure"]
+        }
+      ],
+      "photos": ["The current faucet", "The connections under the sink"]
+    },
+    {
+      "id": "unclog-sink",
+      "name": "Unclog a sink",
+      "synonyms": [
+        "sink won't drain",
+        "slow draining sink",
+        "kitchen sink backed up",
+        "standing water in sink",
+        "drain cleaning"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "room",
+          "ask": "Which sink is clogged?",
+          "type": "one",
+          "options": ["Kitchen", "Bathroom", "Laundry or utility"]
+        },
+        {
+          "id": "flow",
+          "ask": "How bad is the clog?",
+          "type": "one",
+          "options": ["Drains slowly", "Does not drain at all", "Backs up into another sink"]
+        },
+        {
+          "id": "tried",
+          "ask": "What have you tried?",
+          "type": "many",
+          "options": ["Plunger", "Drain cleaner", "Snake", "Nothing yet"]
+        }
+      ],
+      "photos": ["The sink with any standing water", "The pipes under the sink"]
+    },
+    {
+      "id": "unclog-toilet",
+      "name": "Unclog a toilet",
+      "synonyms": [
+        "toilet won't flush",
+        "toilet backed up",
+        "toilet overflowing",
+        "plunger not working",
+        "clogged toilet"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "cause",
+          "ask": "What went down it?",
+          "type": "one",
+          "options": ["Paper or waste", "A toy or other object", "Wipes", "Not sure"]
+        },
+        { "id": "others", "ask": "Are other drains slow too?", "type": "yes_no" },
+        { "id": "tried", "ask": "Have you tried a plunger?", "type": "yes_no" }
+      ],
+      "photos": ["The toilet and the floor around it"]
+    },
+    {
+      "id": "unclog-tub-shower",
+      "name": "Clear a tub or shower drain",
+      "synonyms": [
+        "shower won't drain",
+        "water pooling in shower",
+        "hair in drain",
+        "tub drains slow"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "which",
+          "ask": "What is draining slowly?",
+          "type": "one",
+          "options": ["Tub", "Shower stall", "Tub with shower"]
+        },
+        {
+          "id": "stopper",
+          "ask": "Is there a stopper stuck in the drain?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        { "id": "chemical", "ask": "Have you poured in drain cleaner?", "type": "yes_no" }
+      ],
+      "photos": ["The drain opening up close"]
+    },
+    {
+      "id": "fix-running-toilet",
+      "name": "Fix a running toilet",
+      "synonyms": [
+        "toilet keeps running",
+        "toilet won't stop filling",
+        "phantom flush",
+        "toilet hissing",
+        "toilet tank won't fill"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "sound",
+          "ask": "What does the toilet do?",
+          "type": "one",
+          "options": [
+            "Runs nonstop",
+            "Runs on and off",
+            "Fills very slowly",
+            "Needs the handle held"
+          ]
+        },
+        {
+          "id": "parts",
+          "ask": "Have any tank parts been replaced?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "count",
+          "ask": "How many toilets have this problem?",
+          "type": "number",
+          "unit": "toilets"
+        }
+      ],
+      "photos": ["Inside the tank with the lid off"]
+    },
+    {
+      "id": "fix-toilet-base-leak",
+      "name": "Stop a toilet leaking at the base",
+      "synonyms": [
+        "water around toilet",
+        "toilet leaking on floor",
+        "wax ring replacement",
+        "wobbly toilet"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "when",
+          "ask": "When does water appear?",
+          "type": "one",
+          "options": ["After a flush", "All the time", "Not sure"]
+        },
+        { "id": "rock", "ask": "Does the toilet rock when you sit?", "type": "yes_no" },
+        {
+          "id": "floor",
+          "ask": "Is the floor soft or stained?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The base of the toilet", "The ceiling below if it is stained"]
+    },
+    {
+      "id": "replace-toilet",
+      "name": "Replace a toilet",
+      "synonyms": [
+        "install new toilet",
+        "toilet installation",
+        "swap old toilet",
+        "cracked toilet"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "have", "ask": "Do you have the new toilet?", "type": "yes_no" },
+        { "id": "count", "ask": "How many toilets?", "type": "number", "unit": "toilets" },
+        {
+          "id": "rough",
+          "ask": "How far is the floor bolt from the wall?",
+          "type": "one",
+          "options": ["About 10 inches", "About 12 inches", "About 14 inches", "Not sure"]
+        },
+        { "id": "haul", "ask": "Should they take the old one away?", "type": "yes_no" }
+      ],
+      "photos": ["The toilet from the side with the wall showing"]
+    },
+    {
+      "id": "fix-garbage-disposal",
+      "name": "Fix a jammed garbage disposal",
+      "synonyms": [
+        "disposal humming",
+        "disposal stuck",
+        "garbage disposal not working",
+        "disposal leaking"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What is it doing?",
+          "type": "one",
+          "options": ["Humming but not turning", "Completely dead", "Leaking", "Loud grinding"]
+        },
+        {
+          "id": "fell",
+          "ask": "Did something fall into it?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        { "id": "reset", "ask": "Have you pressed the reset button?", "type": "yes_no" }
+      ],
+      "photos": ["The disposal under the sink"]
+    },
+    {
+      "id": "install-garbage-disposal",
+      "name": "Install a garbage disposal",
+      "synonyms": [
+        "replace garbage disposal",
+        "new disposal",
+        "food waste disposer",
+        "swap out disposal"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "now", "ask": "Is there a disposal there now?", "type": "yes_no" },
+        { "id": "unit", "ask": "Do you have the new unit?", "type": "yes_no" },
+        {
+          "id": "power",
+          "ask": "Is there an outlet or switch for it?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["Under the sink with the drain and any outlet"]
+    },
+    {
+      "id": "repair-water-heater",
+      "name": "Repair a water heater",
+      "synonyms": [
+        "no hot water",
+        "water not hot enough",
+        "water heater leaking",
+        "pilot light won't stay lit",
+        "hot water runs out fast"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What is wrong?",
+          "type": "one",
+          "options": [
+            "No hot water",
+            "Runs out fast",
+            "Leaking",
+            "Makes noise",
+            "Water is discolored",
+            "Other"
+          ]
+        },
+        {
+          "id": "fuel",
+          "ask": "What does it run on?",
+          "type": "one",
+          "options": ["Gas", "Electric", "Propane", "Not sure"]
+        },
+        {
+          "id": "age",
+          "ask": "About how old is it?",
+          "type": "one",
+          "options": ["Under 5 years", "5 to 10 years", "Over 10 years", "Not sure"]
+        }
+      ],
+      "photos": ["The whole water heater", "The label on its side"]
+    },
+    {
+      "id": "replace-water-heater",
+      "name": "Replace a tank water heater",
+      "synonyms": [
+        "new water heater",
+        "water heater installation",
+        "old water heater",
+        "swap hot water tank"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "fuel",
+          "ask": "What does the current one run on?",
+          "type": "one",
+          "options": ["Gas", "Electric", "Propane", "Not sure"]
+        },
+        {
+          "id": "size",
+          "ask": "How many gallons is it?",
+          "type": "one",
+          "options": ["30", "40", "50", "75 or more", "Not sure"]
+        },
+        {
+          "id": "place",
+          "ask": "Where does it sit?",
+          "type": "one",
+          "options": ["Garage", "Basement", "Closet", "Attic", "Outside"]
+        }
+      ],
+      "photos": ["The water heater and the pipes above it", "The label on its side"]
+    },
+    {
+      "id": "install-tankless-heater",
+      "name": "Install a tankless water heater",
+      "synonyms": [
+        "on demand water heater",
+        "endless hot water",
+        "tankless conversion",
+        "tankless installation"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "now",
+          "ask": "What heats your water now?",
+          "type": "one",
+          "options": ["A gas tank", "An electric tank", "An older tankless unit", "Not sure"]
+        },
+        {
+          "id": "baths",
+          "ask": "How many bathrooms does it serve?",
+          "type": "number",
+          "unit": "bathrooms"
+        },
+        {
+          "id": "fuel",
+          "ask": "Which type do you want?",
+          "type": "one",
+          "options": ["Gas", "Electric", "Need advice"]
+        }
+      ],
+      "photos": ["The current water heater", "The wall where the new one could go"]
+    },
+    {
+      "id": "flush-water-heater",
+      "name": "Flush a water heater",
+      "synonyms": [
+        "drain water heater",
+        "sediment in water heater",
+        "water heater popping noise",
+        "descale tankless"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "type",
+          "ask": "Which kind is it?",
+          "type": "one",
+          "options": ["Tank", "Tankless", "Not sure"]
+        },
+        {
+          "id": "last",
+          "ask": "When was it last flushed?",
+          "type": "one",
+          "options": ["Within a year", "Over a year ago", "Never", "Not sure"]
+        },
+        {
+          "id": "drain",
+          "ask": "Is there a floor drain or door to outside nearby?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The heater and its drain valve"]
+    },
+    {
+      "id": "repair-sump-pump",
+      "name": "Repair a sump pump",
+      "synonyms": [
+        "sump pump not working",
+        "sump pump keeps running",
+        "sump pump alarm",
+        "water in sump pit"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What is the pump doing?",
+          "type": "one",
+          "options": [
+            "Will not turn on",
+            "Never shuts off",
+            "Runs but water stays",
+            "Alarm is going off"
+          ]
+        },
+        { "id": "water", "ask": "Is there water on the floor now?", "type": "yes_no" },
+        {
+          "id": "backup",
+          "ask": "Is there a battery backup?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The sump pit and pump"]
+    },
+    {
+      "id": "install-sump-pump",
+      "name": "Install a sump pump",
+      "synonyms": [
+        "replace sump pump",
+        "new sump pump",
+        "battery backup sump pump",
+        "basement water pump"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "pit", "ask": "Is there already a pit in the floor?", "type": "yes_no" },
+        {
+          "id": "want",
+          "ask": "What do you want installed?",
+          "type": "many",
+          "options": ["Main pump", "Battery backup", "High water alarm"]
+        },
+        {
+          "id": "line",
+          "ask": "Is there a pipe that carries water outside?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The pit or the spot for one", "The wall where the pipe goes out"]
+    },
+    {
+      "id": "repair-hose-bib",
+      "name": "Repair an outdoor faucet",
+      "synonyms": [
+        "spigot leaking",
+        "hose bib dripping",
+        "outside tap won't turn off",
+        "broken outdoor spigot"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What is wrong with it?",
+          "type": "one",
+          "options": ["Drips when off", "Leaks at the handle", "No water comes out", "Broken off"]
+        },
+        {
+          "id": "froze",
+          "ask": "Did it freeze recently?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "shutoff",
+          "ask": "Is there a shutoff for it inside?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The outdoor faucet and the wall around it"]
+    },
+    {
+      "id": "add-hose-bib",
+      "name": "Add an outdoor faucet",
+      "synonyms": [
+        "new hose bib",
+        "install spigot outside",
+        "need water in backyard",
+        "frost free spigot"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "wall",
+          "ask": "What is the outside wall made of?",
+          "type": "one",
+          "options": ["Siding", "Brick", "Stucco", "Other"]
+        },
+        {
+          "id": "near",
+          "ask": "What is on the inside of that wall?",
+          "type": "one",
+          "options": ["Kitchen or bath", "Basement or crawl space", "Garage", "Not sure"]
+        },
+        { "id": "temp", "ask": "Do you want hot water there too?", "type": "yes_no" }
+      ],
+      "photos": ["The outside wall", "The inside of the same wall"]
+    },
+    {
+      "id": "thaw-frozen-pipes",
+      "name": "Thaw frozen pipes",
+      "synonyms": [
+        "pipes froze",
+        "no water after freeze",
+        "frozen water line",
+        "no water coming out"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        {
+          "id": "affected",
+          "ask": "Which taps have no water?",
+          "type": "one",
+          "options": ["One tap", "Several taps", "The whole house"]
+        },
+        {
+          "id": "reach",
+          "ask": "Can you see the frozen pipe?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "off",
+          "ask": "Is the main water shutoff closed?",
+          "type": "one",
+          "options": ["Yes", "No", "Do not know where it is"]
+        }
+      ],
+      "photos": ["The pipe or the area you think is frozen"]
+    },
+    {
+      "id": "repair-burst-pipe",
+      "name": "Repair a burst or leaking pipe",
+      "synonyms": [
+        "pipe burst",
+        "water pouring from pipe",
+        "broken water pipe",
+        "pinhole leak",
+        "pipe leaking in basement"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        { "id": "off", "ask": "Is the water shut off now?", "type": "yes_no" },
+        {
+          "id": "place",
+          "ask": "Where is the pipe?",
+          "type": "one",
+          "options": [
+            "Inside a wall",
+            "In a ceiling",
+            "Basement or crawl space",
+            "Outdoors",
+            "Not sure"
+          ]
+        },
+        {
+          "id": "material",
+          "ask": "What is the pipe made of?",
+          "type": "one",
+          "options": ["Copper", "Plastic", "Galvanized steel", "Not sure"]
+        }
+      ],
+      "photos": ["The damaged pipe", "Any wet wall or ceiling"]
+    },
+    {
+      "id": "find-hidden-leak",
+      "name": "Find a hidden water leak",
+      "synonyms": [
+        "high water bill",
+        "water stain on ceiling",
+        "leak detection",
+        "sound of water in wall",
+        "slab leak"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "sign",
+          "ask": "What makes you think there is a leak?",
+          "type": "many",
+          "options": [
+            "High bill",
+            "Stain or damp spot",
+            "Sound of water",
+            "Warm spot on floor",
+            "Meter keeps moving"
+          ]
+        },
+        {
+          "id": "floor",
+          "ask": "What is the house built on?",
+          "type": "one",
+          "options": ["Slab", "Crawl space", "Basement", "Not sure"]
+        },
+        {
+          "id": "constant",
+          "ask": "Has the damp spot grown lately?",
+          "type": "one",
+          "options": ["Yes", "No", "There is no spot"]
+        }
+      ],
+      "photos": ["Any stain or damp area", "The water meter"]
+    },
+    {
+      "id": "clear-main-sewer",
+      "name": "Clear a main sewer line",
+      "synonyms": [
+        "all drains backed up",
+        "sewer backup",
+        "sewage coming up drain",
+        "roots in sewer line",
+        "hydro jetting"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "where",
+          "ask": "Where is it backing up?",
+          "type": "many",
+          "options": ["Toilets", "Tub or shower", "Floor drain", "Outside"]
+        },
+        {
+          "id": "cleanout",
+          "ask": "Do you have an outdoor cleanout pipe?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "before",
+          "ask": "Has the line been cleared before?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The cleanout pipe if you can find it", "The drain that is backing up"]
+    },
+    {
+      "id": "inspect-sewer-camera",
+      "name": "Inspect a sewer line with a camera",
+      "synonyms": [
+        "sewer scope",
+        "drain camera inspection",
+        "check sewer before buying house",
+        "video pipe inspection"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "reason",
+          "ask": "Why do you want it checked?",
+          "type": "one",
+          "options": ["Buying a home", "Repeat clogs", "Smell or wet yard", "Other"]
+        },
+        {
+          "id": "age",
+          "ask": "About when was the house built?",
+          "type": "one",
+          "options": ["Before 1960", "1960 to 1990", "After 1990", "Not sure"]
+        },
+        { "id": "video", "ask": "Do you want a copy of the video?", "type": "yes_no" }
+      ],
+      "photos": ["The cleanout or the drain they can use"]
+    },
+    {
+      "id": "repair-sewer-line",
+      "name": "Repair or replace a sewer line",
+      "synonyms": [
+        "broken sewer pipe",
+        "collapsed sewer line",
+        "trenchless sewer repair",
+        "sewer pipe replacement"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["offers"],
+      "questions": [
+        { "id": "found", "ask": "Has a camera already found the damage?", "type": "yes_no" },
+        {
+          "id": "over",
+          "ask": "What is above the pipe?",
+          "type": "many",
+          "options": ["Lawn", "Driveway", "Trees", "House or slab", "Not sure"]
+        },
+        {
+          "id": "length",
+          "ask": "About how long is the damaged part?",
+          "type": "number",
+          "unit": "feet"
+        }
+      ],
+      "photos": ["The ground above the line", "A still from the camera video if you have one"]
+    },
+    {
+      "id": "install-water-softener",
+      "name": "Install a water softener",
+      "synonyms": [
+        "hard water",
+        "white buildup on faucets",
+        "water softener installation",
+        "scale on dishes"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "have", "ask": "Have you bought the softener?", "type": "yes_no" },
+        {
+          "id": "loop",
+          "ask": "Is there a softener loop or old unit?",
+          "type": "one",
+          "options": ["Softener loop", "Old unit to replace", "Neither", "Not sure"]
+        },
+        {
+          "id": "people",
+          "ask": "How many people live in the home?",
+          "type": "number",
+          "unit": "people"
+        }
+      ],
+      "photos": ["The spot for the softener", "Where the main water pipe comes in"]
+    },
+    {
+      "id": "repair-water-softener",
+      "name": "Repair a water softener",
+      "synonyms": [
+        "softener not using salt",
+        "water softener not working",
+        "salt bridge",
+        "softener keeps running"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What is it doing?",
+          "type": "one",
+          "options": [
+            "Water is still hard",
+            "Not using salt",
+            "Runs all the time",
+            "Leaking",
+            "Shows an error"
+          ]
+        },
+        {
+          "id": "age",
+          "ask": "How old is the softener?",
+          "type": "one",
+          "options": ["Under 5 years", "5 to 15 years", "Over 15 years", "Not sure"]
+        }
+      ],
+      "photos": ["The softener and its display", "Inside the salt tank"]
+    },
+    {
+      "id": "install-water-filter",
+      "name": "Install a drinking water filter",
+      "synonyms": [
+        "under sink filter",
+        "reverse osmosis",
+        "whole house water filter",
+        "water tastes bad"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "type",
+          "ask": "What kind of filter?",
+          "type": "one",
+          "options": ["Under the sink", "Whole house", "Reverse osmosis", "Need advice"]
+        },
+        { "id": "have", "ask": "Do you have the filter already?", "type": "yes_no" },
+        {
+          "id": "tap",
+          "ask": "Does it need its own small faucet?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["Under the sink or where the filter will go"]
+    },
+    {
+      "id": "fix-water-pressure",
+      "name": "Fix low water pressure",
+      "synonyms": [
+        "weak shower",
+        "water barely comes out",
+        "no pressure upstairs",
+        "pressure regulator"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        {
+          "id": "where",
+          "ask": "Where is the pressure low?",
+          "type": "one",
+          "options": ["One fixture", "One room", "The whole house"]
+        },
+        {
+          "id": "temp",
+          "ask": "Is it hot or cold water?",
+          "type": "one",
+          "options": ["Hot only", "Cold only", "Both"]
+        },
+        {
+          "id": "start",
+          "ask": "How did it start?",
+          "type": "one",
+          "options": ["Suddenly", "Slowly over time", "Always been low"]
+        }
+      ],
+      "photos": ["The fixture with weak flow", "The main valve where water enters"]
+    },
+    {
+      "id": "replace-shutoff-valve",
+      "name": "Replace a water shutoff valve",
+      "synonyms": [
+        "shutoff valve stuck",
+        "valve won't turn",
+        "main water valve leaking",
+        "angle stop leaking"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "valve",
+          "ask": "Which valve is it?",
+          "type": "one",
+          "options": ["Main house valve", "Under a sink", "Behind a toilet", "Behind a washer"]
+        },
+        {
+          "id": "problem",
+          "ask": "What is wrong with it?",
+          "type": "one",
+          "options": ["Stuck", "Leaks", "Does not stop the water"]
+        },
+        {
+          "id": "count",
+          "ask": "How many valves need replacing?",
+          "type": "number",
+          "unit": "valves"
+        }
+      ],
+      "photos": ["Each valve and the pipe around it"]
+    },
+    {
+      "id": "repair-shower-valve",
+      "name": "Repair a shower valve",
+      "synonyms": [
+        "shower won't stay hot",
+        "shower handle hard to turn",
+        "shower temperature changes",
+        "shower won't turn off"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What does the shower do?",
+          "type": "one",
+          "options": [
+            "Will not get hot",
+            "Gets too hot or cold",
+            "Will not shut off",
+            "Handle is stuck or loose"
+          ]
+        },
+        {
+          "id": "access",
+          "ask": "Can the back of that wall be reached?",
+          "type": "one",
+          "options": ["Yes through a panel", "Yes from a closet", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The shower handle and trim", "The other side of the wall"]
+    },
+    {
+      "id": "replace-sink",
+      "name": "Install a new sink",
+      "synonyms": ["sink replacement", "cracked sink", "swap kitchen sink", "pedestal sink"],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "room",
+          "ask": "Which room is it for?",
+          "type": "one",
+          "options": ["Kitchen", "Bathroom", "Laundry", "Garage"]
+        },
+        {
+          "id": "mount",
+          "ask": "How does the sink sit?",
+          "type": "one",
+          "options": [
+            "Drops in from above",
+            "Mounted under the counter",
+            "Pedestal",
+            "Wall-hung",
+            "Not sure"
+          ]
+        },
+        {
+          "id": "same",
+          "ask": "Is the new sink the same size as the old one?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The current sink and counter", "The pipes under it"]
+    },
+    {
+      "id": "run-gas-line",
+      "name": "Run a new gas line",
+      "synonyms": [
+        "gas pipe installation",
+        "gas line for grill",
+        "gas line for stove",
+        "gas line for fire pit"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "for",
+          "ask": "What will it feed?",
+          "type": "one",
+          "options": [
+            "Range",
+            "Dryer",
+            "Grill",
+            "Fire pit or fireplace",
+            "Generator",
+            "Pool heater",
+            "Other"
+          ]
+        },
+        {
+          "id": "length",
+          "ask": "About how far is it from the meter?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "fuel",
+          "ask": "Which gas do you have?",
+          "type": "one",
+          "options": ["Natural gas", "Propane", "Not sure"]
+        }
+      ],
+      "photos": ["The gas meter or tank", "The spot where the line should end"]
+    },
+    {
+      "id": "repipe-house",
+      "name": "Repipe a house",
+      "synonyms": [
+        "replace old pipes",
+        "galvanized pipe replacement",
+        "rusty water",
+        "whole house repipe"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "baths",
+          "ask": "How many bathrooms are there?",
+          "type": "number",
+          "unit": "bathrooms"
+        },
+        {
+          "id": "pipe",
+          "ask": "What are the pipes now?",
+          "type": "one",
+          "options": ["Galvanized steel", "Copper", "Gray plastic", "Other", "Not sure"]
+        },
+        {
+          "id": "stories",
+          "ask": "How many stories is the home?",
+          "type": "one",
+          "options": ["One", "Two", "Three or more"]
+        }
+      ],
+      "photos": ["Any visible pipes", "The water heater connections"]
+    },
+    {
+      "id": "winterize-plumbing",
+      "name": "Winterize a home's plumbing",
+      "synonyms": [
+        "drain pipes for winter",
+        "winterize cabin",
+        "blow out water lines",
+        "vacant house pipes"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "empty", "ask": "Will the home be empty all winter?", "type": "yes_no" },
+        {
+          "id": "baths",
+          "ask": "How many bathrooms are there?",
+          "type": "number",
+          "unit": "bathrooms"
+        },
+        {
+          "id": "extra",
+          "ask": "What else holds water?",
+          "type": "many",
+          "options": ["Dishwasher", "Washer", "Water softener", "Outdoor shower", "None"]
+        }
+      ],
+      "photos": ["The main shutoff", "The water heater"]
+    },
+    {
+      "id": "test-backflow",
+      "name": "Test a backflow preventer",
+      "synonyms": [
+        "backflow testing",
+        "annual backflow test",
+        "backflow inspection",
+        "water department letter"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "use",
+          "ask": "What is the device on?",
+          "type": "one",
+          "options": ["Lawn sprinklers", "Whole building", "Fire sprinklers", "Boiler", "Not sure"]
+        },
+        {
+          "id": "count",
+          "ask": "How many devices need testing?",
+          "type": "number",
+          "unit": "devices"
+        },
+        { "id": "tag", "ask": "Is there a tag from the last test?", "type": "yes_no" }
+      ],
+      "photos": ["The backflow device and any tag"]
+    }
+  ]
+}

@@ -1,0 +1,1115 @@
+{
+  "id": "farm-land",
+  "name": "Farm, land, livestock",
+  "services": [
+    {
+      "id": "feed-livestock",
+      "name": "Feed and water livestock",
+      "synonyms": [
+        "farm chores",
+        "feed cows",
+        "feed horses",
+        "morning feeding",
+        "someone to do chores"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "animals",
+          "ask": "What animals?",
+          "type": "many",
+          "options": ["Horses", "Cattle", "Goats or sheep", "Pigs", "Poultry", "Other"]
+        },
+        { "id": "head", "ask": "How many animals?", "type": "number", "unit": "animals" },
+        { "id": "times", "ask": "How many feedings a day?", "type": "number", "unit": "feedings" },
+        {
+          "id": "feed",
+          "ask": "What are they fed?",
+          "type": "one",
+          "options": ["Hay", "Grain", "Both", "Other"]
+        }
+      ],
+      "photos": ["The animals", "Where the feed is kept"]
+    },
+    {
+      "id": "farm-sit",
+      "name": "Look after a farm while you're away",
+      "synonyms": ["farm sitter", "ranch sitter", "vacation help on farm", "overnight farm care"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "days", "ask": "How many days?", "type": "number", "unit": "days" },
+        { "id": "animals", "ask": "What animals are there and how many?", "type": "text" },
+        { "id": "overnight", "ask": "Should they stay overnight?", "type": "yes_no" },
+        {
+          "id": "chores",
+          "ask": "What else needs doing?",
+          "type": "many",
+          "options": ["Milking", "Egg collecting", "Watering", "Moving animals", "Checking fences"]
+        }
+      ],
+      "photos": ["The barn and pens", "The feed and water setup"]
+    },
+    {
+      "id": "muck-stalls",
+      "name": "Muck out stalls",
+      "synonyms": [
+        "stall cleaning",
+        "clean horse barn",
+        "barn chores",
+        "manure in stalls",
+        "change bedding"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "stalls", "ask": "How many stalls?", "type": "number", "unit": "stalls" },
+        {
+          "id": "bedding",
+          "ask": "What bedding do you use?",
+          "type": "one",
+          "options": ["Shavings", "Straw", "Pellets", "Other"]
+        },
+        { "id": "turned", "ask": "Will the animals be out of the stalls?", "type": "yes_no" },
+        { "id": "distance", "ask": "How far is the manure pile?", "type": "number", "unit": "feet" }
+      ],
+      "photos": ["One of the stalls", "The manure pile"]
+    },
+    {
+      "id": "clean-chicken-coop",
+      "name": "Clean a chicken coop",
+      "synonyms": ["coop smells", "chicken poop", "poultry house cleaning", "change coop bedding"],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "birds", "ask": "How many birds?", "type": "number", "unit": "birds" },
+        {
+          "id": "last",
+          "ask": "When was it last cleaned out?",
+          "type": "one",
+          "options": ["This month", "Within 6 months", "Longer ago"]
+        },
+        { "id": "standup", "ask": "Can a person stand up inside?", "type": "yes_no" },
+        { "id": "bedding", "ask": "Is fresh bedding on hand?", "type": "yes_no" }
+      ],
+      "photos": ["The inside of the coop"]
+    },
+    {
+      "id": "tend-chickens",
+      "name": "Look after backyard chickens",
+      "synonyms": [
+        "chicken sitter",
+        "feed chickens",
+        "collect eggs",
+        "let chickens out",
+        "lock up hens"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "birds", "ask": "How many chickens?", "type": "number", "unit": "chickens" },
+        {
+          "id": "times",
+          "ask": "When do they need a visit?",
+          "type": "many",
+          "options": ["Morning", "Midday", "Dusk"]
+        },
+        { "id": "door", "ask": "Is there an automatic coop door?", "type": "yes_no" },
+        {
+          "id": "eggs",
+          "ask": "What about the eggs?",
+          "type": "one",
+          "options": ["Save them", "Worker keeps them", "Split them"]
+        }
+      ],
+      "photos": ["The coop and run"]
+    },
+    {
+      "id": "milk-goats-cows",
+      "name": "Milk goats or cows",
+      "synonyms": ["relief milker", "milking help", "goat milking", "milk my cow"],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "animal",
+          "ask": "What needs milking?",
+          "type": "one",
+          "options": ["Goats", "Cows", "Sheep"]
+        },
+        { "id": "head", "ask": "How many?", "type": "number", "unit": "animals" },
+        {
+          "id": "how",
+          "ask": "How do you milk?",
+          "type": "one",
+          "options": ["By hand", "Machine"]
+        },
+        { "id": "times", "ask": "How many times a day?", "type": "number", "unit": "milkings" }
+      ],
+      "photos": ["The milking area"]
+    },
+    {
+      "id": "clean-water-troughs",
+      "name": "Clean and fill water troughs",
+      "synonyms": [
+        "stock tank algae",
+        "dirty water trough",
+        "green horse trough",
+        "fill stock tanks"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "troughs", "ask": "How many troughs?", "type": "number", "unit": "troughs" },
+        { "id": "gallons", "ask": "How big is the largest?", "type": "number", "unit": "gallons" },
+        {
+          "id": "water",
+          "ask": "How do they get filled?",
+          "type": "one",
+          "options": ["Hose", "Automatic valve", "Hauled water"]
+        },
+        { "id": "ice", "ask": "Do they ice over in winter?", "type": "yes_no" }
+      ],
+      "photos": ["Each trough and its water source"]
+    },
+    {
+      "id": "exercise-horse",
+      "name": "Groom and exercise a horse",
+      "synonyms": [
+        "ride my horse",
+        "lunge horse",
+        "horse grooming",
+        "horse needs work",
+        "turnout help"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "horses", "ask": "How many horses?", "type": "number", "unit": "horses" },
+        {
+          "id": "work",
+          "ask": "What do they need?",
+          "type": "many",
+          "options": ["Grooming", "Lunging", "Riding", "Hand walking", "Turnout"]
+        },
+        {
+          "id": "temper",
+          "ask": "How is the horse to handle?",
+          "type": "one",
+          "options": ["Easy", "Green or young", "Spirited"]
+        }
+      ],
+      "photos": ["The horse", "The arena or riding area"]
+    },
+    {
+      "id": "trim-hooves",
+      "name": "Trim hooves or shoe a horse",
+      "synonyms": ["farrier", "horse lost a shoe", "goat hoof trimming", "overgrown hooves"],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "animal",
+          "ask": "What animal?",
+          "type": "one",
+          "options": ["Horse", "Donkey or mule", "Goat", "Sheep", "Other"]
+        },
+        { "id": "head", "ask": "How many?", "type": "number", "unit": "animals" },
+        {
+          "id": "job",
+          "ask": "What do they need?",
+          "type": "one",
+          "options": ["Trim", "Front shoes", "All four shoes", "Not sure"]
+        },
+        { "id": "stands", "ask": "Do they stand quietly?", "type": "yes_no" }
+      ],
+      "photos": ["The hooves from the side"]
+    },
+    {
+      "id": "shear-sheep-alpaca",
+      "name": "Shear sheep or alpacas",
+      "synonyms": ["sheep shearing", "wool too long", "alpaca shearer", "shear llama"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "animal",
+          "ask": "What needs shearing?",
+          "type": "one",
+          "options": ["Sheep", "Alpacas", "Llamas", "Goats"]
+        },
+        { "id": "head", "ask": "How many?", "type": "number", "unit": "animals" },
+        { "id": "penned", "ask": "Will they be penned and dry?", "type": "yes_no" },
+        { "id": "fleece", "ask": "Do you want to keep the fleece?", "type": "yes_no" }
+      ],
+      "photos": ["The animals", "The pen or shearing area"]
+    },
+    {
+      "id": "haul-livestock",
+      "name": "Haul horses or livestock",
+      "synonyms": [
+        "horse trailer",
+        "move cattle",
+        "livestock trailer",
+        "horse transport",
+        "take animals to auction"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "animals", "ask": "What animals and how many?", "type": "text" },
+        { "id": "miles", "ask": "About how far?", "type": "number", "unit": "miles" },
+        { "id": "load", "ask": "Do they load easily?", "type": "yes_no" },
+        { "id": "trailer", "ask": "Do you have a trailer they can use?", "type": "yes_no" }
+      ],
+      "photos": ["The animals", "The loading area"]
+    },
+    {
+      "id": "round-up-livestock",
+      "name": "Round up or sort livestock",
+      "synonyms": [
+        "cows got out",
+        "gather cattle",
+        "move cows to new pasture",
+        "loose horse",
+        "sort calves"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        { "id": "animals", "ask": "What animals and how many?", "type": "text" },
+        {
+          "id": "now",
+          "ask": "Where are they now?",
+          "type": "one",
+          "options": ["In a pasture", "Loose off the property", "In a pen"]
+        },
+        { "id": "acres", "ask": "How big is the area?", "type": "number", "unit": "acres" },
+        { "id": "pens", "ask": "Are there pens or a chute ready?", "type": "yes_no" }
+      ],
+      "photos": ["The pasture and pens"]
+    },
+    {
+      "id": "tend-beehives",
+      "name": "Check and tend beehives",
+      "synonyms": ["beekeeper help", "hive inspection", "honey harvest", "bee hive care"],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        { "id": "hives", "ask": "How many hives?", "type": "number", "unit": "hives" },
+        {
+          "id": "tasks",
+          "ask": "What do you need?",
+          "type": "many",
+          "options": ["Inspection", "Feeding", "Honey harvest", "Winter prep", "Not sure"]
+        },
+        { "id": "gear", "ask": "Do you have a suit and smoker?", "type": "yes_no" }
+      ],
+      "photos": ["The hives from a safe distance"]
+    },
+    {
+      "id": "relocate-bee-swarm",
+      "name": "Move a bee swarm or hive",
+      "synonyms": ["bees in wall", "swarm in tree", "live bee removal", "honeybees in shed"],
+      "tier": 3,
+      "trade": "pest_control",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "where",
+          "ask": "Where are the bees?",
+          "type": "one",
+          "options": ["Tree or bush", "Wall or roof", "Shed or box", "Ground"]
+        },
+        { "id": "height", "ask": "How high up are they?", "type": "number", "unit": "feet" },
+        {
+          "id": "since",
+          "ask": "How long have they been there?",
+          "type": "one",
+          "options": ["Today", "A few days", "Weeks or more", "Not sure"]
+        }
+      ],
+      "photos": ["The bees from a safe distance"]
+    },
+    {
+      "id": "repair-farm-fence",
+      "name": "Repair a pasture fence",
+      "synonyms": [
+        "barbed wire down",
+        "cows getting out",
+        "broken fence rail",
+        "fence mending",
+        "tree on pasture fence"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "kind",
+          "ask": "What kind of fence?",
+          "type": "one",
+          "options": ["Barbed wire", "Woven wire", "Board", "Pipe", "High tensile"]
+        },
+        { "id": "length", "ask": "About how much is damaged?", "type": "number", "unit": "feet" },
+        {
+          "id": "posts",
+          "ask": "How many posts need replacing?",
+          "type": "number",
+          "unit": "posts"
+        },
+        { "id": "animals", "ask": "Are animals in that field now?", "type": "yes_no" }
+      ],
+      "photos": ["The damaged fence"]
+    },
+    {
+      "id": "fix-electric-fence",
+      "name": "Fix an electric livestock fence",
+      "synonyms": [
+        "fence not shocking",
+        "hot wire down",
+        "fence charger not working",
+        "electric fence short"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "charger",
+          "ask": "What powers it?",
+          "type": "one",
+          "options": ["Plug-in charger", "Solar", "Battery", "Not sure"]
+        },
+        {
+          "id": "problem",
+          "ask": "What is happening?",
+          "type": "one",
+          "options": ["No shock", "Weak shock", "Wire is down", "Not sure"]
+        },
+        { "id": "length", "ask": "About how long is the fence?", "type": "number", "unit": "feet" }
+      ],
+      "photos": ["The charger", "Any broken wire"]
+    },
+    {
+      "id": "build-pasture-fence",
+      "name": "Build a new pasture fence",
+      "synonyms": ["farm fencing", "horse fence installation", "fence my acreage", "field fence"],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["offers"],
+      "questions": [
+        { "id": "length", "ask": "How many feet of fence?", "type": "number", "unit": "feet" },
+        {
+          "id": "for",
+          "ask": "What does it need to hold?",
+          "type": "many",
+          "options": ["Horses", "Cattle", "Goats or sheep", "Dogs", "Keep deer out"]
+        },
+        {
+          "id": "kind",
+          "ask": "What kind do you want?",
+          "type": "one",
+          "options": ["Woven wire", "Board", "Pipe", "Barbed wire", "Not sure"]
+        },
+        {
+          "id": "ground",
+          "ask": "What is the ground like?",
+          "type": "one",
+          "options": ["Flat and open", "Hilly", "Rocky", "Wooded"]
+        }
+      ],
+      "photos": ["The fence line from each end"]
+    },
+    {
+      "id": "pull-old-fence",
+      "name": "Take out old farm fence and wire",
+      "synonyms": ["remove barbed wire", "old fence posts", "fence tear out", "wire in weeds"],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "length", "ask": "About how many feet?", "type": "number", "unit": "feet" },
+        {
+          "id": "posts",
+          "ask": "What are the posts?",
+          "type": "one",
+          "options": ["Wood", "Steel", "Set in concrete", "Mixed"]
+        },
+        { "id": "grown", "ask": "Is brush grown into it?", "type": "yes_no" },
+        {
+          "id": "scrap",
+          "ask": "What about the old material?",
+          "type": "one",
+          "options": ["Pile it", "Take it away", "Save the posts"]
+        }
+      ],
+      "photos": ["The old fence line"]
+    },
+    {
+      "id": "dig-post-holes",
+      "name": "Dig post holes",
+      "synonyms": [
+        "auger holes",
+        "fence post holes",
+        "post hole digger",
+        "holes for deck posts",
+        "drill holes in ground"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "holes", "ask": "How many holes?", "type": "number", "unit": "holes" },
+        { "id": "deep", "ask": "How deep?", "type": "number", "unit": "inches" },
+        { "id": "wide", "ask": "How wide?", "type": "number", "unit": "inches" },
+        {
+          "id": "soil",
+          "ask": "What is the soil like?",
+          "type": "one",
+          "options": ["Soft", "Clay", "Rocky", "Not sure"]
+        }
+      ],
+      "photos": ["The marked spots or the line for the posts"]
+    },
+    {
+      "id": "clear-brush-land",
+      "name": "Clear brush and saplings",
+      "synonyms": [
+        "land clearing",
+        "overgrown lot",
+        "remove thicket",
+        "clear a trail",
+        "firebreak",
+        "briars"
+      ],
+      "tier": 1,
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        { "id": "acres", "ask": "About how many acres?", "type": "number", "unit": "acres" },
+        {
+          "id": "thick",
+          "ask": "How thick are the biggest stems?",
+          "type": "number",
+          "unit": "inches"
+        },
+        {
+          "id": "leave",
+          "ask": "What should be left?",
+          "type": "one",
+          "options": ["Bare ground", "Chipped mulch", "Brush piles", "Not sure"]
+        },
+        {
+          "id": "access",
+          "ask": "Can machines get in?",
+          "type": "one",
+          "options": ["Yes", "Only on foot", "Not sure"]
+        }
+      ],
+      "photos": ["The brush from the edge", "The way in for equipment"]
+    },
+    {
+      "id": "mow-field-tractor",
+      "name": "Mow a field or pasture with a tractor",
+      "synonyms": [
+        "bush hogging",
+        "brush hogging",
+        "field mowing",
+        "mow acreage",
+        "tall pasture grass"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "per_visit", "offers"],
+      "questions": [
+        { "id": "acres", "ask": "How many acres?", "type": "number", "unit": "acres" },
+        { "id": "height", "ask": "How tall is the growth?", "type": "number", "unit": "feet" },
+        {
+          "id": "hazards",
+          "ask": "What is in the field?",
+          "type": "many",
+          "options": ["Rocks", "Stumps", "Ditches", "Steep slopes", "Wet spots", "None"]
+        },
+        { "id": "gate", "ask": "How wide is the gate?", "type": "number", "unit": "feet" }
+      ],
+      "photos": ["The field from the gate"]
+    },
+    {
+      "id": "cut-bale-hay",
+      "name": "Cut and bale hay",
+      "synonyms": [
+        "hay baling",
+        "custom haying",
+        "someone to cut my hay",
+        "round bales",
+        "hay on shares"
+      ],
+      "tier": 1,
+      "pricing": ["offers"],
+      "questions": [
+        { "id": "acres", "ask": "How many acres?", "type": "number", "unit": "acres" },
+        {
+          "id": "bales",
+          "ask": "What kind of bales?",
+          "type": "one",
+          "options": ["Small square", "Large square", "Round", "Whatever they make"]
+        },
+        {
+          "id": "deal",
+          "ask": "How do you want to split it?",
+          "type": "one",
+          "options": ["Pay for all of it", "Share the hay", "They keep it", "Not sure"]
+        },
+        { "id": "grass", "ask": "What is growing there?", "type": "text" }
+      ],
+      "photos": ["The hay field"]
+    },
+    {
+      "id": "stack-hay",
+      "name": "Load and stack hay bales",
+      "synonyms": ["unload hay", "put up hay", "hay in barn loft", "bucking bales"],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "bales", "ask": "How many bales?", "type": "number", "unit": "bales" },
+        {
+          "id": "weight",
+          "ask": "About how much does each weigh?",
+          "type": "number",
+          "unit": "pounds"
+        },
+        {
+          "id": "where",
+          "ask": "Where are they going?",
+          "type": "one",
+          "options": ["Ground floor", "Loft", "Trailer"]
+        },
+        { "id": "elevator", "ask": "Is there a hay elevator or loader?", "type": "yes_no" }
+      ],
+      "photos": ["The bales", "The place to stack them"]
+    },
+    {
+      "id": "till-garden",
+      "name": "Till a garden plot",
+      "synonyms": [
+        "rototilling",
+        "break up soil",
+        "garden tiller",
+        "turn over dirt",
+        "new garden plot"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "size", "ask": "About how big is the plot?", "type": "text" },
+        {
+          "id": "now",
+          "ask": "What is there now?",
+          "type": "one",
+          "options": ["Old garden", "Grass", "Weeds", "Bare dirt"]
+        },
+        { "id": "add", "ask": "Should they mix in compost or manure?", "type": "yes_no" },
+        { "id": "gate", "ask": "How wide is the way in?", "type": "number", "unit": "feet" }
+      ],
+      "photos": ["The plot and the way in"]
+    },
+    {
+      "id": "plow-plant-field",
+      "name": "Plow, disc, or plant a field",
+      "synonyms": [
+        "field prep",
+        "tractor work",
+        "disc my field",
+        "seed a pasture",
+        "drill seed",
+        "plant food plot"
+      ],
+      "tier": 1,
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        { "id": "acres", "ask": "How many acres?", "type": "number", "unit": "acres" },
+        {
+          "id": "work",
+          "ask": "What work is needed?",
+          "type": "many",
+          "options": ["Plow", "Disc", "Seed", "Drag smooth", "Not sure"]
+        },
+        { "id": "crop", "ask": "What will grow there?", "type": "text" },
+        { "id": "seed", "ask": "Do you have the seed?", "type": "yes_no" }
+      ],
+      "photos": ["The field"]
+    },
+    {
+      "id": "spread-manure-compost",
+      "name": "Spread manure or compost on a field",
+      "synonyms": [
+        "manure pile too big",
+        "compost spreading",
+        "manure spreader",
+        "fertilize pasture with manure"
+      ],
+      "tier": 1,
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        {
+          "id": "loads",
+          "ask": "About how many tractor loads?",
+          "type": "number",
+          "unit": "loads"
+        },
+        {
+          "id": "acres",
+          "ask": "How many acres will it cover?",
+          "type": "number",
+          "unit": "acres"
+        },
+        { "id": "spreader", "ask": "Do you have a spreader?", "type": "yes_no" },
+        {
+          "id": "water",
+          "ask": "Is there a well, creek, or pond near the field?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The pile", "The field where it goes"]
+    },
+    {
+      "id": "harvest-crops",
+      "name": "Pick or harvest crops",
+      "synonyms": [
+        "farm hand",
+        "pick vegetables",
+        "harvest help",
+        "pick berries",
+        "field worker for a day"
+      ],
+      "tier": 1,
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        { "id": "crop", "ask": "What is being picked?", "type": "text" },
+        {
+          "id": "workers",
+          "ask": "How many people do you need?",
+          "type": "number",
+          "unit": "people"
+        },
+        { "id": "hours", "ask": "How many hours a day?", "type": "number", "unit": "hours" },
+        { "id": "pack", "ask": "Should they wash or pack it too?", "type": "yes_no" }
+      ],
+      "photos": ["The rows or trees to harvest"]
+    },
+    {
+      "id": "split-firewood",
+      "name": "Split and stack firewood",
+      "synonyms": ["firewood splitting", "logs need splitting", "stack wood", "wood splitter"],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "cords", "ask": "About how many cords?", "type": "number", "unit": "cords" },
+        {
+          "id": "now",
+          "ask": "What shape is the wood in?",
+          "type": "one",
+          "options": ["Cut to length", "Long logs", "Already split"]
+        },
+        { "id": "splitter", "ask": "Do you have a splitter?", "type": "yes_no" },
+        {
+          "id": "distance",
+          "ask": "How far away should it be stacked?",
+          "type": "number",
+          "unit": "feet"
+        }
+      ],
+      "photos": ["The wood pile"]
+    },
+    {
+      "id": "grade-gravel-driveway",
+      "name": "Grade a gravel driveway or farm road",
+      "synonyms": [
+        "potholes in dirt road",
+        "washboard driveway",
+        "ruts in driveway",
+        "box blade",
+        "driveway washed out"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "length", "ask": "How long is it?", "type": "number", "unit": "feet" },
+        {
+          "id": "problem",
+          "ask": "What is wrong?",
+          "type": "many",
+          "options": ["Potholes", "Ruts", "Washouts", "Water runs down it", "Thin gravel"]
+        },
+        { "id": "gravel", "ask": "Do you need more gravel brought in?", "type": "yes_no" }
+      ],
+      "photos": ["The worst spots", "The whole length"]
+    },
+    {
+      "id": "dig-pond-trench",
+      "name": "Dig a pond, trench, or building pad",
+      "synonyms": [
+        "excavation",
+        "backhoe work",
+        "dig a farm pond",
+        "trench for water line",
+        "dirt work"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        {
+          "id": "what",
+          "ask": "What needs digging?",
+          "type": "one",
+          "options": ["Pond", "Trench", "Building pad", "Ditch", "Other"]
+        },
+        { "id": "size", "ask": "How long, wide, and deep?", "type": "text" },
+        { "id": "marked", "ask": "Have buried lines been marked?", "type": "yes_no" },
+        {
+          "id": "soil",
+          "ask": "What about the extra dirt?",
+          "type": "one",
+          "options": ["Leave on site", "Spread it", "Haul it away"]
+        }
+      ],
+      "photos": ["The spot to dig", "The way in for equipment"]
+    },
+    {
+      "id": "spray-pasture-weeds",
+      "name": "Spray weeds or brush in a pasture",
+      "synonyms": [
+        "thistle in pasture",
+        "pasture weed control",
+        "kill mesquite",
+        "noxious weeds",
+        "blackberry in field"
+      ],
+      "tier": 3,
+      "trade": "pest_control",
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        { "id": "weeds", "ask": "What weeds or brush, if you know?", "type": "text" },
+        { "id": "acres", "ask": "How many acres?", "type": "number", "unit": "acres" },
+        { "id": "grazing", "ask": "Are animals grazing there now?", "type": "yes_no" },
+        { "id": "organic", "ask": "Do you or a neighbor grow organic crops?", "type": "yes_no" }
+      ],
+      "photos": ["The weeds up close", "The pasture"]
+    },
+    {
+      "id": "trap-gophers-moles",
+      "name": "Get rid of gophers, moles, or groundhogs",
+      "synonyms": [
+        "gopher holes",
+        "mole tunnels",
+        "ground squirrels",
+        "holes in pasture",
+        "groundhog under barn"
+      ],
+      "tier": 3,
+      "trade": "pest_control",
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "animal",
+          "ask": "What is digging?",
+          "type": "one",
+          "options": ["Gophers", "Moles", "Ground squirrels", "Groundhogs", "Not sure"]
+        },
+        {
+          "id": "holes",
+          "ask": "About how many fresh holes or mounds?",
+          "type": "number",
+          "unit": "holes"
+        },
+        { "id": "acres", "ask": "How big is the area?", "type": "number", "unit": "acres" },
+        { "id": "pets", "ask": "Are there pets or livestock in the area?", "type": "yes_no" }
+      ],
+      "photos": ["The holes or mounds"]
+    },
+    {
+      "id": "drill-water-well",
+      "name": "Drill a water well",
+      "synonyms": ["new well", "well driller", "need water on my land", "replace dry well"],
+      "tier": 3,
+      "trade": "water_well",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "use",
+          "ask": "What is the water for?",
+          "type": "one",
+          "options": ["Home", "Livestock", "Irrigation", "Several uses"]
+        },
+        { "id": "existing", "ask": "Is there a well on the land now?", "type": "yes_no" },
+        { "id": "neighbors", "ask": "Do you know how deep nearby wells are?", "type": "yes_no" },
+        {
+          "id": "access",
+          "ask": "Can a large drill truck reach the spot?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["Where you want the well", "The road in"]
+    },
+    {
+      "id": "repair-well-pump",
+      "name": "Fix a well pump",
+      "synonyms": [
+        "no water from well",
+        "well pump keeps running",
+        "low well pressure",
+        "pressure tank problem",
+        "well stopped working"
+      ],
+      "tier": 3,
+      "trade": "water_well",
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        {
+          "id": "problem",
+          "ask": "What is happening?",
+          "type": "one",
+          "options": [
+            "No water",
+            "Low pressure",
+            "Pump never stops",
+            "Sputtering or air",
+            "Not sure"
+          ]
+        },
+        {
+          "id": "deep",
+          "ask": "How deep is the well, if you know?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "age",
+          "ask": "How old is the pump, if you know?",
+          "type": "number",
+          "unit": "years"
+        },
+        { "id": "breaker", "ask": "Has the breaker tripped?", "type": "yes_no" }
+      ],
+      "photos": ["The well head", "The pressure tank and gauge"]
+    },
+    {
+      "id": "test-well-water",
+      "name": "Test or disinfect a well",
+      "synonyms": [
+        "well water smells",
+        "brown well water",
+        "well water test",
+        "bacteria in well",
+        "rotten egg smell water"
+      ],
+      "tier": 3,
+      "trade": "water_well",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "job",
+          "ask": "What do you need?",
+          "type": "one",
+          "options": ["Water test", "Disinfect", "Both", "Not sure"]
+        },
+        {
+          "id": "signs",
+          "ask": "What have you noticed?",
+          "type": "many",
+          "options": ["Smell", "Color", "Taste", "After a flood", "Nothing, just checking"]
+        },
+        { "id": "sale", "ask": "Is this for a home sale?", "type": "yes_no" }
+      ],
+      "photos": ["The well head and cap"]
+    },
+    {
+      "id": "pump-septic-tank",
+      "name": "Pump a septic tank",
+      "synonyms": [
+        "septic pumping",
+        "septic full",
+        "sewage backing up",
+        "honey wagon",
+        "toilet gurgling"
+      ],
+      "tier": 3,
+      "trade": "septic",
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "gallons",
+          "ask": "How big is the tank, if you know?",
+          "type": "number",
+          "unit": "gallons"
+        },
+        {
+          "id": "last",
+          "ask": "When was it last pumped?",
+          "type": "one",
+          "options": ["Within 3 years", "Longer ago", "Never", "Not sure"]
+        },
+        { "id": "lid", "ask": "Is the lid uncovered and easy to find?", "type": "yes_no" },
+        { "id": "backup", "ask": "Is anything backing up inside?", "type": "yes_no" }
+      ],
+      "photos": ["The tank lid or where you think it is"]
+    },
+    {
+      "id": "inspect-septic",
+      "name": "Inspect a septic system",
+      "synonyms": [
+        "septic inspection for home sale",
+        "find my septic tank",
+        "septic certification",
+        "locate drain field"
+      ],
+      "tier": 3,
+      "trade": "septic",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "why",
+          "ask": "Why do you need it checked?",
+          "type": "one",
+          "options": ["Buying or selling", "Routine check", "A problem", "Adding on to the home"]
+        },
+        {
+          "id": "bedrooms",
+          "ask": "How many bedrooms does the home have?",
+          "type": "number",
+          "unit": "bedrooms"
+        },
+        {
+          "id": "map",
+          "ask": "Do you know where the tank and field are?",
+          "type": "one",
+          "options": ["Both", "Only the tank", "No"]
+        }
+      ],
+      "photos": ["The yard over the tank and field"]
+    },
+    {
+      "id": "repair-septic-drain-field",
+      "name": "Repair a septic system or drain field",
+      "synonyms": [
+        "leach field failing",
+        "soggy ground over septic",
+        "septic smell in yard",
+        "broken septic lid"
+      ],
+      "tier": 3,
+      "trade": "septic",
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        {
+          "id": "signs",
+          "ask": "What have you noticed?",
+          "type": "many",
+          "options": ["Wet ground", "Smell", "Slow drains", "Broken lid or pipe", "Alarm going off"]
+        },
+        {
+          "id": "age",
+          "ask": "How old is the system, if you know?",
+          "type": "number",
+          "unit": "years"
+        },
+        { "id": "pumped", "ask": "Has it been pumped in the last year?", "type": "yes_no" }
+      ],
+      "photos": ["The wet or damaged area", "The tank lid or alarm box"]
+    },
+    {
+      "id": "install-septic-system",
+      "name": "Install a septic system",
+      "synonyms": ["new septic", "septic for new house", "replace septic tank", "perc test"],
+      "tier": 3,
+      "trade": "septic",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "bedrooms",
+          "ask": "How many bedrooms will it serve?",
+          "type": "number",
+          "unit": "bedrooms"
+        },
+        {
+          "id": "job",
+          "ask": "What is this for?",
+          "type": "one",
+          "options": ["New building", "Replace an old system", "Not sure"]
+        },
+        {
+          "id": "soil",
+          "ask": "Has the soil been tested?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The area where the system would go"]
+    },
+    {
+      "id": "mark-property-lines",
+      "name": "Survey property lines",
+      "synonyms": [
+        "land surveyor",
+        "where is my property line",
+        "boundary survey",
+        "neighbor fence dispute",
+        "find property pins"
+      ],
+      "tier": 3,
+      "trade": "land_survey",
+      "pricing": ["offers"],
+      "questions": [
+        { "id": "acres", "ask": "How many acres?", "type": "number", "unit": "acres" },
+        {
+          "id": "why",
+          "ask": "What is it for?",
+          "type": "one",
+          "options": ["Fence", "Sale or purchase", "Building", "Splitting the land", "Other"]
+        },
+        {
+          "id": "old",
+          "ask": "Is there an earlier survey?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "land",
+          "ask": "What is the land like?",
+          "type": "one",
+          "options": ["Open", "Wooded", "Hilly", "Built up"]
+        }
+      ],
+      "photos": ["The corners or markers you know of"]
+    },
+    {
+      "id": "survey-land-contours",
+      "name": "Map land height and features",
+      "synonyms": [
+        "topographic survey",
+        "topo map",
+        "site plan survey",
+        "elevation survey",
+        "flood elevation"
+      ],
+      "tier": 3,
+      "trade": "land_survey",
+      "pricing": ["offers"],
+      "questions": [
+        { "id": "acres", "ask": "How many acres need mapping?", "type": "number", "unit": "acres" },
+        {
+          "id": "for",
+          "ask": "What will you use it for?",
+          "type": "one",
+          "options": ["Building design", "Drainage", "Flood paperwork", "Other"]
+        },
+        {
+          "id": "show",
+          "ask": "What should it show?",
+          "type": "many",
+          "options": ["Slopes", "Trees", "Buildings", "Utilities", "Not sure"]
+        }
+      ],
+      "photos": ["The land from its highest and lowest points"]
+    }
+  ]
+}

@@ -1,0 +1,1133 @@
+{
+  "id": "lawn-garden",
+  "name": "Lawn and garden",
+  "services": [
+    {
+      "id": "mow-lawn",
+      "name": "Mow a lawn",
+      "synonyms": [
+        "grass cutting",
+        "cut my grass",
+        "lawn mowing",
+        "grass is too long",
+        "lawn care"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "size",
+          "ask": "How big is the lawn?",
+          "type": "one",
+          "options": [
+            "Small, under 5,000 sq ft",
+            "Medium, up to 1/4 acre",
+            "Large, up to 1/2 acre",
+            "Bigger",
+            "Not sure"
+          ]
+        },
+        {
+          "id": "height",
+          "ask": "About how tall is the grass?",
+          "type": "number",
+          "unit": "inches"
+        },
+        { "id": "mower", "ask": "Is there a mower they can use?", "type": "yes_no" },
+        {
+          "id": "clippings",
+          "ask": "What about the clippings?",
+          "type": "one",
+          "options": ["Leave them", "Bag them", "Take them away"]
+        }
+      ],
+      "photos": ["The front lawn", "The back lawn"]
+    },
+    {
+      "id": "edge-lawn",
+      "name": "Edge along walks and driveways",
+      "synonyms": [
+        "lawn edging",
+        "grass growing over sidewalk",
+        "clean edges",
+        "overgrown sidewalk edge"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "where",
+          "ask": "What needs edging?",
+          "type": "many",
+          "options": ["Front walk", "Driveway", "Public sidewalk", "Garden beds", "Patio"]
+        },
+        { "id": "length", "ask": "About how many feet in all?", "type": "number", "unit": "feet" },
+        {
+          "id": "overgrown",
+          "ask": "Has grass grown more than a few inches over the edge?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The edges that need work"]
+    },
+    {
+      "id": "string-trim-grass",
+      "name": "Trim grass along fences and walls",
+      "synonyms": [
+        "weed whacking",
+        "string trimmer",
+        "weed wacker",
+        "tall grass by fence",
+        "trim around trees"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "around",
+          "ask": "What should they trim around?",
+          "type": "many",
+          "options": ["Fence", "House walls", "Trees", "Ditch or slope", "Other"]
+        },
+        { "id": "tool", "ask": "Do you have a trimmer they can use?", "type": "yes_no" },
+        { "id": "tall", "ask": "About how tall is it?", "type": "number", "unit": "inches" }
+      ],
+      "photos": ["The grass along the fence or wall"]
+    },
+    {
+      "id": "cut-overgrown-yard",
+      "name": "Cut back an overgrown yard",
+      "synonyms": [
+        "jungle yard",
+        "yard cleanup",
+        "weeds waist high",
+        "got a notice about my yard",
+        "neglected yard"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "height",
+          "ask": "How high is the growth?",
+          "type": "one",
+          "options": ["Knee", "Waist", "Over your head"]
+        },
+        {
+          "id": "size",
+          "ask": "How much of the yard is overgrown?",
+          "type": "one",
+          "options": ["One corner", "Half", "All of it"]
+        },
+        {
+          "id": "hidden",
+          "ask": "Could there be junk, stumps, or holes under it?",
+          "type": "yes_no"
+        },
+        {
+          "id": "waste",
+          "ask": "What should happen to the cuttings?",
+          "type": "one",
+          "options": ["Leave in a pile", "Bag them", "Take them away"]
+        }
+      ],
+      "photos": ["The whole yard from two corners"]
+    },
+    {
+      "id": "rake-leaves",
+      "name": "Rake or blow leaves",
+      "synonyms": [
+        "leaf removal",
+        "leaf blowing",
+        "fall cleanup",
+        "yard full of leaves",
+        "leaf pickup"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "depth",
+          "ask": "How thick are the leaves?",
+          "type": "one",
+          "options": ["Light cover", "Ankle deep", "Deeper"]
+        },
+        {
+          "id": "pile",
+          "ask": "Where should they go?",
+          "type": "one",
+          "options": ["Bags", "The curb", "Compost or woods", "Taken away"]
+        },
+        {
+          "id": "areas",
+          "ask": "Which areas?",
+          "type": "many",
+          "options": ["Front yard", "Back yard", "Beds", "Driveway"]
+        }
+      ],
+      "photos": ["The yard with the leaves"]
+    },
+    {
+      "id": "bag-yard-debris",
+      "name": "Gather branches and yard debris",
+      "synonyms": [
+        "storm cleanup",
+        "sticks all over yard",
+        "pick up branches",
+        "yard waste bags",
+        "brush to curb"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "what",
+          "ask": "What needs picking up?",
+          "type": "many",
+          "options": ["Sticks", "Large branches", "Clippings", "Pine needles or cones", "Other"]
+        },
+        {
+          "id": "load",
+          "ask": "About how many yard bags would it fill?",
+          "type": "number",
+          "unit": "bags"
+        },
+        {
+          "id": "end",
+          "ask": "Where should it end up?",
+          "type": "one",
+          "options": ["The curb", "A pile in the yard", "My yard waste bin"]
+        }
+      ],
+      "photos": ["The debris with something for scale"]
+    },
+    {
+      "id": "clean-garden-beds",
+      "name": "Clean out garden beds",
+      "synonyms": [
+        "flower bed cleanup",
+        "messy flower beds",
+        "cut back dead plants",
+        "spring garden cleanup"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "beds", "ask": "How many beds?", "type": "number", "unit": "beds" },
+        {
+          "id": "tasks",
+          "ask": "What needs doing?",
+          "type": "many",
+          "options": ["Clear dead plants", "Remove leaves", "Cut back perennials", "Reshape edges"]
+        },
+        { "id": "keep", "ask": "Are there plants they must not touch?", "type": "yes_no" }
+      ],
+      "photos": ["Each bed as it looks now"]
+    },
+    {
+      "id": "pull-weeds",
+      "name": "Pull weeds",
+      "synonyms": [
+        "weeding",
+        "weeds taking over",
+        "garden weeding",
+        "weeds in driveway cracks",
+        "hand weeding"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "where",
+          "ask": "Where are the weeds?",
+          "type": "many",
+          "options": [
+            "Flower beds",
+            "Vegetable garden",
+            "Gravel",
+            "Paver or driveway cracks",
+            "Lawn"
+          ]
+        },
+        {
+          "id": "area",
+          "ask": "About how big is the area?",
+          "type": "number",
+          "unit": "square feet"
+        },
+        {
+          "id": "density",
+          "ask": "How bad is it?",
+          "type": "one",
+          "options": ["A few here and there", "Thick patches", "Completely covered"]
+        }
+      ],
+      "photos": ["The weediest spots"]
+    },
+    {
+      "id": "spread-mulch",
+      "name": "Spread mulch",
+      "synonyms": ["mulching", "mulch flower beds", "bark mulch", "refresh mulch", "wood chips"],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "yards",
+          "ask": "How much mulch, if you know?",
+          "type": "number",
+          "unit": "cubic yards"
+        },
+        { "id": "have", "ask": "Is the mulch already there?", "type": "yes_no" },
+        {
+          "id": "distance",
+          "ask": "How far from the pile to the beds?",
+          "type": "number",
+          "unit": "feet"
+        },
+        { "id": "weed", "ask": "Do the beds need weeding first?", "type": "yes_no" }
+      ],
+      "photos": ["The beds to mulch", "The mulch pile, if it is there"]
+    },
+    {
+      "id": "spread-yard-gravel",
+      "name": "Spread gravel or landscape rock",
+      "synonyms": [
+        "river rock",
+        "rock garden bed",
+        "gravel path",
+        "move a pile of stone",
+        "pea gravel"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "for",
+          "ask": "What is it for?",
+          "type": "one",
+          "options": ["Path", "Garden bed", "Patio base", "Other"]
+        },
+        { "id": "tons", "ask": "How much rock, if you know?", "type": "number", "unit": "tons" },
+        { "id": "fabric", "ask": "Do you want weed fabric under it?", "type": "yes_no" },
+        { "id": "delivered", "ask": "Is the rock already there?", "type": "yes_no" }
+      ],
+      "photos": ["The area to cover", "The rock pile, if it is there"]
+    },
+    {
+      "id": "install-bed-edging",
+      "name": "Install garden bed edging",
+      "synonyms": [
+        "landscape edging",
+        "metal edging",
+        "stone border",
+        "keep grass out of flower bed"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "length", "ask": "How many feet of edging?", "type": "number", "unit": "feet" },
+        {
+          "id": "material",
+          "ask": "What kind?",
+          "type": "one",
+          "options": ["Metal", "Plastic", "Stone or brick", "Wood", "Not sure"]
+        },
+        { "id": "bought", "ask": "Do you already have the edging?", "type": "yes_no" }
+      ],
+      "photos": ["The beds where edging will go"]
+    },
+    {
+      "id": "plant-flowers",
+      "name": "Plant flowers or bulbs",
+      "synonyms": [
+        "annuals",
+        "plant tulips",
+        "fill planters",
+        "curb appeal flowers",
+        "put in perennials"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "plants", "ask": "How many plants or bulbs?", "type": "number", "unit": "plants" },
+        {
+          "id": "where",
+          "ask": "Where are they going?",
+          "type": "one",
+          "options": ["Beds", "Pots", "Both"]
+        },
+        { "id": "bought", "ask": "Do you have the plants already?", "type": "yes_no" },
+        {
+          "id": "sun",
+          "ask": "How much sun does the spot get?",
+          "type": "one",
+          "options": ["Full sun", "Part shade", "Shade", "Not sure"]
+        }
+      ],
+      "photos": ["The bed or pots to plant"]
+    },
+    {
+      "id": "plant-tree-shrub",
+      "name": "Plant a tree or shrub",
+      "synonyms": [
+        "plant a bush",
+        "privacy trees",
+        "put in arborvitae",
+        "dig a hole for a tree",
+        "fruit tree planting"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "count", "ask": "How many trees or shrubs?", "type": "number", "unit": "plants" },
+        {
+          "id": "size",
+          "ask": "How big are they?",
+          "type": "one",
+          "options": ["Small pot", "5 to 15 gallon pot", "Root ball needing two people", "Not sure"]
+        },
+        {
+          "id": "soil",
+          "ask": "What is the ground like?",
+          "type": "one",
+          "options": ["Easy to dig", "Hard clay", "Rocky", "Not sure"]
+        }
+      ],
+      "photos": ["The planting spot", "The plants, if you have them"]
+    },
+    {
+      "id": "dig-out-bush",
+      "name": "Dig out a bush or shrub",
+      "synonyms": ["remove shrubs", "bush removal", "pull out old bushes", "get rid of roots"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "bushes", "ask": "How many bushes?", "type": "number", "unit": "bushes" },
+        { "id": "height", "ask": "How tall is the biggest?", "type": "number", "unit": "feet" },
+        { "id": "roots", "ask": "Do the roots need to come out too?", "type": "yes_no" },
+        { "id": "pipes", "ask": "Are there pipes, wires, or a wall close by?", "type": "yes_no" }
+      ],
+      "photos": ["Each bush and what is around it"]
+    },
+    {
+      "id": "trim-hedges",
+      "name": "Trim hedges and bushes",
+      "synonyms": ["hedge trimming", "bushes blocking window", "shrub trimming", "overgrown hedge"],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "length",
+          "ask": "How long is the hedge, or how many bushes?",
+          "type": "number",
+          "unit": "feet or bushes"
+        },
+        { "id": "tall", "ask": "How tall is it?", "type": "number", "unit": "feet" },
+        { "id": "ladder", "ask": "Will they need a ladder?", "type": "yes_no" },
+        {
+          "id": "waste",
+          "ask": "What about the clippings?",
+          "type": "one",
+          "options": ["Leave them", "Bag them", "Take them away"]
+        }
+      ],
+      "photos": ["The hedge from both sides"]
+    },
+    {
+      "id": "prune-roses-shrubs",
+      "name": "Prune roses and flowering shrubs",
+      "synonyms": ["rose pruning", "cut back hydrangeas", "prune crepe myrtle", "deadheading"],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "per_visit"],
+      "questions": [
+        { "id": "kinds", "ask": "What plants are they, if you know?", "type": "text" },
+        { "id": "plants", "ask": "How many plants?", "type": "number", "unit": "plants" },
+        {
+          "id": "state",
+          "ask": "When were they last pruned?",
+          "type": "one",
+          "options": ["Within a year", "Longer ago", "Never", "Not sure"]
+        }
+      ],
+      "photos": ["The plants up close"]
+    },
+    {
+      "id": "remove-ivy-vines",
+      "name": "Remove ivy or vines",
+      "synonyms": [
+        "ivy on house",
+        "kudzu",
+        "vines on fence",
+        "vines choking tree",
+        "wisteria out of control"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "on",
+          "ask": "What are the vines growing on?",
+          "type": "many",
+          "options": ["House wall", "Fence", "Trees", "Ground"]
+        },
+        { "id": "high", "ask": "How high do they reach?", "type": "number", "unit": "feet" },
+        { "id": "roots", "ask": "Should they dig out the roots?", "type": "yes_no" },
+        {
+          "id": "itchy",
+          "ask": "Could any of it be poison ivy or oak?",
+          "type": "one",
+          "options": ["No", "Yes", "Not sure"]
+        }
+      ],
+      "photos": ["The vines and what they are on"]
+    },
+    {
+      "id": "lay-sod",
+      "name": "Lay sod",
+      "synonyms": [
+        "new grass",
+        "instant lawn",
+        "sod installation",
+        "roll out turf",
+        "replace dead lawn"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "area", "ask": "How big is the area?", "type": "number", "unit": "square feet" },
+        {
+          "id": "old",
+          "ask": "What is there now?",
+          "type": "one",
+          "options": ["Bare dirt", "Dead grass", "Living grass", "Weeds"]
+        },
+        { "id": "sod", "ask": "Do you need them to supply the sod?", "type": "yes_no" },
+        { "id": "water", "ask": "Is there a faucet or sprinkler nearby?", "type": "yes_no" }
+      ],
+      "photos": ["The area to cover"]
+    },
+    {
+      "id": "overseed-lawn",
+      "name": "Seed thin or bare grass",
+      "synonyms": [
+        "overseeding",
+        "bald spots in lawn",
+        "patchy grass",
+        "plant grass seed",
+        "grass will not grow"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "area",
+          "ask": "About how much needs seed?",
+          "type": "number",
+          "unit": "square feet"
+        },
+        {
+          "id": "cause",
+          "ask": "What caused the bare spots?",
+          "type": "one",
+          "options": ["Shade", "Dogs", "Foot traffic", "Drought", "Not sure"]
+        },
+        {
+          "id": "seed",
+          "ask": "Do you have seed?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure what kind"]
+        }
+      ],
+      "photos": ["The thin or bare spots"]
+    },
+    {
+      "id": "aerate-lawn",
+      "name": "Aerate a lawn",
+      "synonyms": ["core aeration", "compacted soil", "hard soil lawn", "lawn plugging"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "size",
+          "ask": "How big is the lawn?",
+          "type": "one",
+          "options": ["Under 5,000 sq ft", "5,000 to 10,000 sq ft", "Bigger", "Not sure"]
+        },
+        {
+          "id": "buried",
+          "ask": "Are there sprinkler heads or a buried dog fence?",
+          "type": "yes_no"
+        },
+        { "id": "gate", "ask": "Is there a gate at least 3 feet wide?", "type": "yes_no" }
+      ],
+      "photos": ["The lawn and the gate into it"]
+    },
+    {
+      "id": "dethatch-lawn",
+      "name": "Dethatch a lawn",
+      "synonyms": ["power raking", "thatch buildup", "spongy lawn", "dead grass layer"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "thatch",
+          "ask": "How thick is the brown layer under the grass?",
+          "type": "number",
+          "unit": "inches"
+        },
+        {
+          "id": "area",
+          "ask": "About how big is the lawn?",
+          "type": "number",
+          "unit": "square feet"
+        },
+        { "id": "haul", "ask": "Should they take the thatch away?", "type": "yes_no" }
+      ],
+      "photos": ["A close-up of the grass at soil level"]
+    },
+    {
+      "id": "level-lawn",
+      "name": "Level low spots in a lawn",
+      "synonyms": ["bumpy yard", "fill holes in yard", "sunken spots", "topsoil", "uneven lawn"],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "spots", "ask": "How many low spots?", "type": "number", "unit": "spots" },
+        { "id": "deep", "ask": "How deep is the worst one?", "type": "number", "unit": "inches" },
+        { "id": "soil", "ask": "Is there soil on site already?", "type": "yes_no" },
+        {
+          "id": "cause",
+          "ask": "What made them?",
+          "type": "one",
+          "options": ["Digging animals", "Old stump", "Settling", "Not sure"]
+        }
+      ],
+      "photos": ["The low spots with something for scale"]
+    },
+    {
+      "id": "fix-yard-drainage",
+      "name": "Fix a soggy yard",
+      "synonyms": [
+        "french drain",
+        "standing water in yard",
+        "yard floods when it rains",
+        "swampy lawn",
+        "water pooling by house"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        {
+          "id": "where",
+          "ask": "Where does the water collect?",
+          "type": "one",
+          "options": ["Next to the house", "Middle of the yard", "Along a fence", "Driveway"]
+        },
+        {
+          "id": "lasts",
+          "ask": "How long does it stay after rain?",
+          "type": "one",
+          "options": ["A day", "Several days", "Always wet"]
+        },
+        { "id": "inside", "ask": "Does water get into the house or basement?", "type": "yes_no" }
+      ],
+      "photos": ["The wet area, after rain if you can", "The slope of the yard"]
+    },
+    {
+      "id": "build-raised-beds",
+      "name": "Build raised garden beds",
+      "synonyms": ["garden boxes", "planter boxes", "vegetable bed frame", "raised planter"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "beds", "ask": "How many beds?", "type": "number", "unit": "beds" },
+        { "id": "size", "ask": "What size should each one be?", "type": "text" },
+        { "id": "kit", "ask": "Do you have a kit or lumber?", "type": "yes_no" },
+        { "id": "fill", "ask": "Should they fill the beds with soil?", "type": "yes_no" }
+      ],
+      "photos": ["The spot for the beds"]
+    },
+    {
+      "id": "tend-vegetable-garden",
+      "name": "Plant and tend a vegetable garden",
+      "synonyms": [
+        "veggie garden help",
+        "start a garden",
+        "plant tomatoes",
+        "garden help weekly",
+        "kitchen garden"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "per_visit"],
+      "questions": [
+        { "id": "crops", "ask": "What do you want to grow?", "type": "text" },
+        {
+          "id": "stage",
+          "ask": "What do you have now?",
+          "type": "one",
+          "options": ["Bare ground", "Empty beds", "A growing garden"]
+        },
+        {
+          "id": "often",
+          "ask": "How often do you want help?",
+          "type": "one",
+          "options": ["Once to set up", "Weekly", "Every two weeks", "Not sure"]
+        }
+      ],
+      "photos": ["The garden space"]
+    },
+    {
+      "id": "repot-patio-plants",
+      "name": "Repot patio plants",
+      "synonyms": [
+        "plant too big for pot",
+        "root bound plant",
+        "change potting soil",
+        "replant containers"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        { "id": "pots", "ask": "How many pots?", "type": "number", "unit": "pots" },
+        {
+          "id": "largest",
+          "ask": "How wide is the largest pot?",
+          "type": "number",
+          "unit": "inches"
+        },
+        { "id": "supplies", "ask": "Do you have new pots and soil?", "type": "yes_no" }
+      ],
+      "photos": ["The plants and the new pots"]
+    },
+    {
+      "id": "cover-plants-frost",
+      "name": "Cover plants before a frost",
+      "synonyms": [
+        "freeze warning plants",
+        "frost cloth",
+        "protect citrus from freeze",
+        "bring plants in"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "plants", "ask": "How many plants or beds?", "type": "number", "unit": "plants" },
+        { "id": "covers", "ask": "Do you have covers or old sheets?", "type": "yes_no" },
+        { "id": "uncover", "ask": "Should they come back to uncover them?", "type": "yes_no" },
+        { "id": "move", "ask": "Do any heavy pots need moving?", "type": "yes_no" }
+      ],
+      "photos": ["The plants to protect"]
+    },
+    {
+      "id": "pick-backyard-fruit",
+      "name": "Pick fruit from backyard trees",
+      "synonyms": [
+        "too much fruit on tree",
+        "harvest apples",
+        "pick oranges",
+        "fruit rotting on ground"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "fruit", "ask": "What kind of fruit?", "type": "text" },
+        { "id": "trees", "ask": "How many trees?", "type": "number", "unit": "trees" },
+        { "id": "ground", "ask": "Should they clear fallen fruit too?", "type": "yes_no" },
+        {
+          "id": "share",
+          "ask": "Who keeps the fruit?",
+          "type": "one",
+          "options": ["You", "The worker", "Split it", "Donate it"]
+        }
+      ],
+      "photos": ["The trees with the fruit"]
+    },
+    {
+      "id": "fertilize-lawn",
+      "name": "Fertilize a lawn",
+      "synonyms": [
+        "yellow grass",
+        "feed my lawn",
+        "lawn treatment",
+        "make grass greener",
+        "spread fertilizer"
+      ],
+      "tier": 3,
+      "trade": "pest_control",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "area",
+          "ask": "About how big is the lawn?",
+          "type": "number",
+          "unit": "square feet"
+        },
+        {
+          "id": "last",
+          "ask": "When was it last fertilized?",
+          "type": "one",
+          "options": ["This season", "Last year", "Never", "Not sure"]
+        },
+        { "id": "kids_pets", "ask": "Do children or pets use the lawn?", "type": "yes_no" },
+        { "id": "water", "ask": "Is there a pond, creek, or well close by?", "type": "yes_no" }
+      ],
+      "photos": ["The lawn, including any yellow areas"]
+    },
+    {
+      "id": "spray-lawn-weeds",
+      "name": "Spray weeds in a lawn",
+      "synonyms": ["dandelions", "crabgrass", "weed killer", "weed control", "clover taking over"],
+      "tier": 3,
+      "trade": "pest_control",
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "weeds",
+          "ask": "What weeds do you see?",
+          "type": "one",
+          "options": ["Dandelions", "Crabgrass", "Clover", "Several kinds", "Not sure"]
+        },
+        {
+          "id": "area",
+          "ask": "About how big is the area?",
+          "type": "number",
+          "unit": "square feet"
+        },
+        { "id": "garden", "ask": "Is there a vegetable garden nearby?", "type": "yes_no" },
+        {
+          "id": "type",
+          "ask": "Any preference on product?",
+          "type": "one",
+          "options": ["Lowest toxicity", "Whatever works", "Not sure"]
+        }
+      ],
+      "photos": ["A close-up of the weeds", "The whole lawn"]
+    },
+    {
+      "id": "spray-mosquitoes-ticks",
+      "name": "Treat a yard for mosquitoes and ticks",
+      "synonyms": ["mosquito control", "eaten alive in backyard", "tick spray", "bugs in yard"],
+      "tier": 3,
+      "trade": "pest_control",
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "pests",
+          "ask": "What is bothering you?",
+          "type": "many",
+          "options": ["Mosquitoes", "Ticks", "Fleas", "Not sure"]
+        },
+        {
+          "id": "yard",
+          "ask": "How big is the yard?",
+          "type": "one",
+          "options": ["Under 1/4 acre", "1/4 to 1/2 acre", "Bigger"]
+        },
+        { "id": "water", "ask": "Is there standing water anywhere?", "type": "yes_no" },
+        { "id": "bees", "ask": "Are there beehives or a fish pond close by?", "type": "yes_no" }
+      ],
+      "photos": ["The yard, including shady and wet spots"]
+    },
+    {
+      "id": "treat-fire-ants",
+      "name": "Treat ant hills in a yard",
+      "synonyms": ["fire ants", "ant mounds", "ants biting in yard", "ant bed"],
+      "tier": 3,
+      "trade": "pest_control",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "mounds", "ask": "About how many mounds?", "type": "number", "unit": "mounds" },
+        {
+          "id": "kind",
+          "ask": "Are they fire ants?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        { "id": "play", "ask": "Are any near a play area or pet run?", "type": "yes_no" }
+      ],
+      "photos": ["The mounds from a safe distance"]
+    },
+    {
+      "id": "treat-sick-plants",
+      "name": "Treat plants for bugs or disease",
+      "synonyms": [
+        "spots on leaves",
+        "aphids",
+        "tree is dying",
+        "white powder on plants",
+        "grubs in lawn"
+      ],
+      "tier": 3,
+      "trade": "pest_control",
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        { "id": "plant", "ask": "Which plants are sick?", "type": "text" },
+        {
+          "id": "signs",
+          "ask": "What do you see?",
+          "type": "many",
+          "options": ["Spots", "Holes in leaves", "Yellowing", "Insects", "Wilting", "White powder"]
+        },
+        {
+          "id": "since",
+          "ask": "When did it start?",
+          "type": "one",
+          "options": ["This week", "This month", "Longer ago"]
+        }
+      ],
+      "photos": ["A close-up of the damage", "The whole plant"]
+    },
+    {
+      "id": "winterize-sprinklers",
+      "name": "Blow out sprinklers for winter",
+      "synonyms": [
+        "sprinkler winterization",
+        "irrigation blowout",
+        "drain sprinkler system",
+        "shut off sprinklers"
+      ],
+      "tier": 3,
+      "trade": "irrigation",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "zones", "ask": "How many zones?", "type": "number", "unit": "zones" },
+        {
+          "id": "valve",
+          "ask": "Do you know where the shutoff is?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        { "id": "backflow", "ask": "Is there a backflow device above ground?", "type": "yes_no" }
+      ],
+      "photos": ["The control box", "The shutoff or backflow device"]
+    },
+    {
+      "id": "repair-sprinklers",
+      "name": "Repair a sprinkler system",
+      "synonyms": [
+        "broken sprinkler head",
+        "sprinkler leaking",
+        "zone not turning on",
+        "geyser in yard",
+        "sprinkler low pressure"
+      ],
+      "tier": 3,
+      "trade": "irrigation",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "problem",
+          "ask": "What is wrong?",
+          "type": "many",
+          "options": [
+            "Broken head",
+            "Leak",
+            "Zone will not run",
+            "Will not shut off",
+            "Weak spray",
+            "Not sure"
+          ]
+        },
+        { "id": "zones", "ask": "How many zones have trouble?", "type": "number", "unit": "zones" },
+        { "id": "off", "ask": "Is the water to the system off now?", "type": "yes_no" }
+      ],
+      "photos": ["The broken head or wet spot", "The controller"]
+    },
+    {
+      "id": "install-sprinkler-system",
+      "name": "Install a sprinkler system",
+      "synonyms": [
+        "lawn irrigation",
+        "automatic sprinklers",
+        "underground sprinklers",
+        "new irrigation"
+      ],
+      "tier": 3,
+      "trade": "irrigation",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "area",
+          "ask": "About how much area needs water?",
+          "type": "number",
+          "unit": "square feet"
+        },
+        {
+          "id": "source",
+          "ask": "Where will the water come from?",
+          "type": "one",
+          "options": ["City water", "Well", "Pond", "Not sure"]
+        },
+        { "id": "lawn", "ask": "Is there a finished lawn there now?", "type": "yes_no" },
+        {
+          "id": "timer",
+          "ask": "Is there a power outlet near where the controller would go?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["Each part of the yard to be watered", "The water meter or outdoor faucet"]
+    },
+    {
+      "id": "install-drip-lines",
+      "name": "Install drip lines for garden beds",
+      "synonyms": [
+        "drip irrigation",
+        "soaker hose setup",
+        "water garden automatically",
+        "micro irrigation"
+      ],
+      "tier": 3,
+      "trade": "irrigation",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "beds", "ask": "How many beds or pots?", "type": "number", "unit": "beds" },
+        {
+          "id": "run",
+          "ask": "How far is the farthest bed from a faucet?",
+          "type": "number",
+          "unit": "feet"
+        },
+        { "id": "timer", "ask": "Do you want it on a timer?", "type": "yes_no" }
+      ],
+      "photos": ["The beds and the nearest faucet"]
+    },
+    {
+      "id": "trim-trees",
+      "name": "Trim tree branches",
+      "synonyms": [
+        "tree pruning",
+        "branches touching roof",
+        "limb hanging over house",
+        "tree trimming",
+        "cut back tree"
+      ],
+      "tier": 3,
+      "trade": "tree_work",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "trees", "ask": "How many trees?", "type": "number", "unit": "trees" },
+        { "id": "height", "ask": "How high are the branches?", "type": "number", "unit": "feet" },
+        {
+          "id": "near",
+          "ask": "What are the branches close to?",
+          "type": "many",
+          "options": ["Roof", "Power lines", "Fence", "Street", "Nothing"]
+        },
+        { "id": "haul", "ask": "Should they take the branches away?", "type": "yes_no" }
+      ],
+      "photos": ["The whole tree", "The branches to cut"]
+    },
+    {
+      "id": "trim-palms",
+      "name": "Trim palm trees",
+      "synonyms": ["palm trimming", "dead palm fronds", "palm skinning", "coconut removal"],
+      "tier": 3,
+      "trade": "tree_work",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "palms", "ask": "How many palms?", "type": "number", "unit": "palms" },
+        { "id": "height", "ask": "How tall is the tallest?", "type": "number", "unit": "feet" },
+        { "id": "fruit", "ask": "Should seed pods or coconuts come off too?", "type": "yes_no" },
+        { "id": "truck", "ask": "Can a lift or truck get close?", "type": "yes_no" }
+      ],
+      "photos": ["Each palm from the ground up"]
+    },
+    {
+      "id": "remove-tree",
+      "name": "Cut down a tree",
+      "synonyms": [
+        "tree removal",
+        "dead tree",
+        "tree leaning toward house",
+        "take down a tree",
+        "tree felling"
+      ],
+      "tier": 3,
+      "trade": "tree_work",
+      "pricing": ["offers"],
+      "questions": [
+        { "id": "height", "ask": "About how tall is it?", "type": "number", "unit": "feet" },
+        {
+          "id": "trunk",
+          "ask": "How wide is the trunk at chest height?",
+          "type": "number",
+          "unit": "inches"
+        },
+        {
+          "id": "state",
+          "ask": "What shape is it in?",
+          "type": "one",
+          "options": ["Healthy", "Dead", "Leaning", "Not sure"]
+        },
+        {
+          "id": "near",
+          "ask": "What could it hit?",
+          "type": "many",
+          "options": ["House", "Power lines", "Fence", "Shed", "Nothing"]
+        }
+      ],
+      "photos": ["The whole tree and what is near it", "The trunk"]
+    },
+    {
+      "id": "grind-stump",
+      "name": "Grind out a tree stump",
+      "synonyms": [
+        "stump removal",
+        "stump grinding",
+        "old stump in yard",
+        "tree roots above ground"
+      ],
+      "tier": 3,
+      "trade": "tree_work",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "stumps", "ask": "How many stumps?", "type": "number", "unit": "stumps" },
+        { "id": "wide", "ask": "How wide is the largest?", "type": "number", "unit": "inches" },
+        {
+          "id": "gate",
+          "ask": "How wide is the narrowest gate?",
+          "type": "number",
+          "unit": "inches"
+        },
+        { "id": "fill", "ask": "Should they fill the hole after?", "type": "yes_no" }
+      ],
+      "photos": ["Each stump with something for scale"]
+    },
+    {
+      "id": "clear-fallen-tree",
+      "name": "Clear a fallen tree or limb",
+      "synonyms": [
+        "tree fell in storm",
+        "tree on fence",
+        "tree blocking driveway",
+        "big branch down",
+        "emergency tree removal"
+      ],
+      "tier": 3,
+      "trade": "tree_work",
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        {
+          "id": "on",
+          "ask": "What did it land on?",
+          "type": "many",
+          "options": ["Open yard", "House", "Vehicle", "Fence", "Driveway", "Power line"]
+        },
+        {
+          "id": "trunk",
+          "ask": "How thick is it at the widest point?",
+          "type": "number",
+          "unit": "inches"
+        },
+        {
+          "id": "wood",
+          "ask": "What about the wood?",
+          "type": "one",
+          "options": ["Take it away", "Cut it for firewood", "Stack it"]
+        }
+      ],
+      "photos": ["The fallen tree from a safe distance", "What it landed on"]
+    }
+  ]
+}

@@ -1,0 +1,743 @@
+{
+  "id": "beauty",
+  "name": "Beauty",
+  "services": [
+    {
+      "id": "cut-womens-hair",
+      "name": "Cut and style long hair",
+      "synonyms": [
+        "womens haircut",
+        "trim split ends",
+        "layers cut",
+        "haircut at home",
+        "bangs trim"
+      ],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "length",
+          "ask": "How long is your hair now?",
+          "type": "one",
+          "options": ["Chin length", "Shoulder length", "Mid-back", "Longer"]
+        },
+        {
+          "id": "change",
+          "ask": "What kind of cut do you want?",
+          "type": "one",
+          "options": ["Trim", "Layers", "Big change", "Bangs only", "Not sure"]
+        },
+        { "id": "wash", "ask": "Should they wash it first?", "type": "yes_no" }
+      ],
+      "photos": ["The chair and sink they can use"]
+    },
+    {
+      "id": "barber-haircut",
+      "name": "Give a barber haircut",
+      "synonyms": ["mens haircut", "fade", "taper", "mobile barber", "buzz cut", "need a lineup"],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "style",
+          "ask": "Which cut do you want?",
+          "type": "one",
+          "options": ["Fade", "Taper", "Buzz cut", "Scissor cut", "Not sure"]
+        },
+        { "id": "heads", "ask": "How many people need a cut?", "type": "number", "unit": "people" },
+        { "id": "beard", "ask": "Add a beard trim?", "type": "yes_no" }
+      ],
+      "photos": ["The spot where the haircut will happen"]
+    },
+    {
+      "id": "shape-beard",
+      "name": "Trim and shape a beard",
+      "synonyms": [
+        "beard trim",
+        "beard lineup",
+        "straight razor shave",
+        "scruffy beard",
+        "hot towel shave"
+      ],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "finish",
+          "ask": "What do you want done?",
+          "type": "many",
+          "options": [
+            "Shape and trim",
+            "Line up edges",
+            "Hot towel shave",
+            "Full shave",
+            "Mustache trim"
+          ]
+        },
+        {
+          "id": "growth",
+          "ask": "About how long is the beard?",
+          "type": "number",
+          "unit": "inches"
+        }
+      ],
+      "photos": ["The chair and mirror they can use"]
+    },
+    {
+      "id": "cut-kids-hair",
+      "name": "Cut a child's hair",
+      "synonyms": [
+        "kids haircut",
+        "first haircut",
+        "toddler haircut",
+        "boys haircut",
+        "girls haircut"
+      ],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "kids",
+          "ask": "How many children need a cut?",
+          "type": "number",
+          "unit": "children"
+        },
+        {
+          "id": "age",
+          "ask": "What age group?",
+          "type": "many",
+          "options": ["Under 3", "3 to 6", "7 to 12", "Teen"]
+        },
+        { "id": "still", "ask": "What helps them sit through it?", "type": "text" }
+      ],
+      "photos": ["The chair they will sit in"]
+    },
+    {
+      "id": "color-hair",
+      "name": "Color hair",
+      "synonyms": ["hair dye", "cover gray hair", "root touch up", "hair colorist", "dye my roots"],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "job",
+          "ask": "What color work do you want?",
+          "type": "one",
+          "options": ["Root touch-up", "Gray coverage", "All one color", "Bold color", "Not sure"]
+        },
+        {
+          "id": "past",
+          "ask": "Was it colored in the last year?",
+          "type": "one",
+          "options": ["No", "Salon color", "Box dye", "Not sure"]
+        },
+        {
+          "id": "hair_length",
+          "ask": "How long is it?",
+          "type": "one",
+          "options": ["Short", "Shoulder length", "Long"]
+        }
+      ],
+      "photos": ["A swatch or box in the shade you want", "The sink they can use"]
+    },
+    {
+      "id": "highlight-hair",
+      "name": "Add highlights or balayage",
+      "synonyms": ["foils", "blonde highlights", "balayage", "ombre", "lowlights"],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "look",
+          "ask": "Which look are you after?",
+          "type": "one",
+          "options": ["Fine highlights", "Chunky highlights", "Balayage", "Lowlights", "Not sure"]
+        },
+        {
+          "id": "amount",
+          "ask": "How much of the head?",
+          "type": "one",
+          "options": ["Around the face", "Top half", "All over"]
+        },
+        { "id": "base", "ask": "What is your color now?", "type": "text" }
+      ],
+      "photos": ["A color swatch close to the tone you want"]
+    },
+    {
+      "id": "fix-hair-color",
+      "name": "Fix a bad hair color",
+      "synonyms": [
+        "color correction",
+        "hair turned orange",
+        "box dye disaster",
+        "brassy hair",
+        "uneven color"
+      ],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        {
+          "id": "wrong",
+          "ask": "What went wrong?",
+          "type": "one",
+          "options": ["Too dark", "Too orange or yellow", "Patchy", "Wrong shade", "Other"]
+        },
+        {
+          "id": "layers",
+          "ask": "How many times has it been colored this year?",
+          "type": "number",
+          "unit": "times"
+        },
+        { "id": "target", "ask": "What color do you want to end up with?", "type": "text" }
+      ],
+      "photos": ["The box or tube of color that was used"]
+    },
+    {
+      "id": "braid-hair",
+      "name": "Braid hair",
+      "synonyms": [
+        "box braids",
+        "cornrows",
+        "knotless braids",
+        "french braids",
+        "braider near me",
+        "feed in braids"
+      ],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "braid",
+          "ask": "Which style?",
+          "type": "one",
+          "options": ["Box braids", "Knotless braids", "Cornrows", "French or Dutch", "Other"]
+        },
+        {
+          "id": "size",
+          "ask": "What size braids?",
+          "type": "one",
+          "options": ["Small", "Medium", "Large", "Not sure"]
+        },
+        {
+          "id": "extensions",
+          "ask": "Who brings the braiding hair?",
+          "type": "one",
+          "options": ["I have it", "Please bring it", "No added hair"]
+        }
+      ],
+      "photos": ["The braiding hair you already have"]
+    },
+    {
+      "id": "take-down-braids",
+      "name": "Take down braids or extensions",
+      "synonyms": [
+        "remove braids",
+        "braid takedown",
+        "unbraid my hair",
+        "take out sew in",
+        "detangle after braids"
+      ],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "in",
+          "ask": "What is in your hair now?",
+          "type": "one",
+          "options": ["Braids", "Twists", "Sew-in", "Tape-ins", "Other"]
+        },
+        {
+          "id": "weeks",
+          "ask": "How many weeks has it been in?",
+          "type": "number",
+          "unit": "weeks"
+        },
+        { "id": "after", "ask": "Do you want a wash and detangle after?", "type": "yes_no" }
+      ],
+      "photos": ["The detangling products you have"]
+    },
+    {
+      "id": "retwist-locs",
+      "name": "Retwist or start locs",
+      "synonyms": [
+        "loc retwist",
+        "starter locs",
+        "dreadlocks",
+        "interlocking",
+        "loose locs",
+        "loctician"
+      ],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "stage",
+          "ask": "What do you need?",
+          "type": "one",
+          "options": ["Starter locs", "Retwist", "Repair loose locs", "Loc style only"]
+        },
+        { "id": "count", "ask": "About how many locs?", "type": "number", "unit": "locs" },
+        {
+          "id": "method",
+          "ask": "Which method do you like?",
+          "type": "one",
+          "options": ["Palm roll", "Interlock", "Comb twist", "Not sure"]
+        }
+      ],
+      "photos": ["The loc products you use now"]
+    },
+    {
+      "id": "install-hair-extensions",
+      "name": "Install hair extensions or a weave",
+      "synonyms": ["sew in", "tape in extensions", "weave install", "hair too thin", "add length"],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "type",
+          "ask": "Which type?",
+          "type": "one",
+          "options": ["Sew-in", "Tape-in", "Clip-in", "Fusion", "Not sure"]
+        },
+        { "id": "have_hair", "ask": "Do you have the extensions?", "type": "yes_no" },
+        {
+          "id": "goal",
+          "ask": "What are you going for?",
+          "type": "many",
+          "options": ["Length", "Volume", "A color accent"]
+        }
+      ],
+      "photos": ["The extensions in their package"]
+    },
+    {
+      "id": "style-wig",
+      "name": "Install or style a wig",
+      "synonyms": [
+        "lace front install",
+        "wig cut",
+        "wig stylist",
+        "wig looks fake",
+        "customize wig"
+      ],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "wig",
+          "ask": "What kind of wig is it?",
+          "type": "one",
+          "options": ["Lace front", "Full lace", "Glueless", "Synthetic", "Not sure"]
+        },
+        {
+          "id": "work",
+          "ask": "What should they do?",
+          "type": "many",
+          "options": ["Cut", "Color", "Pluck and tint lace", "Install", "Wash and restyle"]
+        }
+      ],
+      "photos": ["The wig from the front", "The inside of the wig cap"]
+    },
+    {
+      "id": "blow-out-hair",
+      "name": "Blow out hair",
+      "synonyms": ["blow dry", "blowout", "hair straightening", "silk press", "frizzy hair"],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "finish",
+          "ask": "How do you want it to look?",
+          "type": "one",
+          "options": ["Sleek and straight", "Big and bouncy", "Loose waves", "Silk press"]
+        },
+        {
+          "id": "thick",
+          "ask": "How thick is your hair?",
+          "type": "one",
+          "options": ["Fine", "Medium", "Thick"]
+        },
+        { "id": "dryer", "ask": "Do you have a dryer they can use?", "type": "yes_no" }
+      ],
+      "photos": ["The mirror and outlet they can use"]
+    },
+    {
+      "id": "style-updo",
+      "name": "Style an updo for an event",
+      "synonyms": ["wedding hair", "prom hair", "bridal hairstylist", "hair for party", "bun"],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "event",
+          "ask": "What is the occasion?",
+          "type": "one",
+          "options": ["Wedding", "Prom or dance", "Photo shoot", "Party", "Other"]
+        },
+        {
+          "id": "people",
+          "ask": "How many people need styling?",
+          "type": "number",
+          "unit": "people"
+        },
+        { "id": "trial", "ask": "Do you want a practice run first?", "type": "yes_no" }
+      ],
+      "photos": ["Any veil, clip, or hairpiece to include"]
+    },
+    {
+      "id": "smooth-hair-treatment",
+      "name": "Perm or smooth hair",
+      "synonyms": ["keratin treatment", "hair relaxer", "perm", "curly to straight", "body wave"],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "treat",
+          "ask": "Which treatment?",
+          "type": "one",
+          "options": ["Smoothing", "Relaxer", "Curly perm", "Body wave", "Not sure"]
+        },
+        {
+          "id": "last",
+          "ask": "How many months since the last treatment?",
+          "type": "number",
+          "unit": "months"
+        },
+        {
+          "id": "hair_len",
+          "ask": "How long is your hair?",
+          "type": "one",
+          "options": ["Short", "Shoulder length", "Long"]
+        }
+      ],
+      "photos": ["The sink and chair they can use"]
+    },
+    {
+      "id": "apply-event-makeup",
+      "name": "Apply makeup for an event",
+      "synonyms": ["makeup artist", "bridal makeup", "prom makeup", "glam", "mua near me"],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "look",
+          "ask": "Which look do you want?",
+          "type": "one",
+          "options": ["Natural", "Soft glam", "Full glam", "Themed", "Not sure"]
+        },
+        {
+          "id": "faces",
+          "ask": "How many people need makeup?",
+          "type": "number",
+          "unit": "people"
+        },
+        { "id": "lashes", "ask": "Add strip lashes?", "type": "yes_no" }
+      ],
+      "photos": ["The outfit it needs to match"]
+    },
+    {
+      "id": "teach-makeup",
+      "name": "Teach a makeup lesson",
+      "synonyms": [
+        "learn to do makeup",
+        "makeup class",
+        "how to contour",
+        "makeup tutorial in person"
+      ],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "learn",
+          "ask": "What do you want to learn?",
+          "type": "many",
+          "options": ["Everyday look", "Eyes", "Contour", "Evening look", "Choosing products"]
+        },
+        {
+          "id": "kit",
+          "ask": "Will you use your own makeup?",
+          "type": "one",
+          "options": ["Yes", "No", "Some of it"]
+        },
+        {
+          "id": "group",
+          "ask": "How many people are learning?",
+          "type": "number",
+          "unit": "people"
+        }
+      ],
+      "photos": ["The makeup and brushes you own"]
+    },
+    {
+      "id": "manicure-nails",
+      "name": "Give a manicure",
+      "synonyms": [
+        "gel nails",
+        "mobile nail tech",
+        "polish nails",
+        "chipped nails",
+        "nails at home"
+      ],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "polish",
+          "ask": "Which finish?",
+          "type": "one",
+          "options": ["Regular polish", "Gel polish", "No polish", "Not sure"]
+        },
+        {
+          "id": "remove",
+          "ask": "What needs to come off first?",
+          "type": "one",
+          "options": ["Nothing", "Regular polish", "Gel", "Acrylic"]
+        },
+        {
+          "id": "art",
+          "ask": "Do you want nail art?",
+          "type": "one",
+          "options": ["No", "Simple accents", "Detailed designs"]
+        }
+      ],
+      "photos": ["Polish colors or designs you like"]
+    },
+    {
+      "id": "apply-nail-extensions",
+      "name": "Apply acrylic or gel nail extensions",
+      "synonyms": ["acrylic nails", "fake nails", "full set", "nail fill", "broken acrylic"],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "set",
+          "ask": "What do you need?",
+          "type": "one",
+          "options": ["New full set", "Fill", "Repair", "Take off and replace"]
+        },
+        {
+          "id": "shape",
+          "ask": "Which shape?",
+          "type": "one",
+          "options": ["Square", "Almond", "Coffin", "Round", "Not sure"]
+        },
+        {
+          "id": "nail_length",
+          "ask": "How long?",
+          "type": "one",
+          "options": ["Short", "Medium", "Long"]
+        }
+      ],
+      "photos": ["A design or color chart you like"]
+    },
+    {
+      "id": "pedicure-feet",
+      "name": "Give a pedicure",
+      "synonyms": ["pedi", "toenail polish", "at home pedicure", "dry heels", "toes done"],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "include",
+          "ask": "What should it include?",
+          "type": "many",
+          "options": ["Shape and polish", "Gel polish", "Callus smoothing", "Foot soak"]
+        },
+        { "id": "guests", "ask": "How many people want one?", "type": "number", "unit": "people" },
+        { "id": "tub", "ask": "Do you have a foot tub?", "type": "yes_no" }
+      ],
+      "photos": ["The chair and floor space they can use"]
+    },
+    {
+      "id": "apply-lash-extensions",
+      "name": "Apply lash extensions",
+      "synonyms": ["eyelash extensions", "lash fill", "lash tech", "volume lashes", "short lashes"],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "service",
+          "ask": "What do you need?",
+          "type": "one",
+          "options": ["New set", "Fill", "Removal"]
+        },
+        {
+          "id": "style",
+          "ask": "Which style?",
+          "type": "one",
+          "options": ["Classic", "Hybrid", "Volume", "Not sure"]
+        },
+        {
+          "id": "recline",
+          "ask": "Where can you lie flat?",
+          "type": "one",
+          "options": ["Bed", "Sofa", "They bring a table"]
+        }
+      ],
+      "photos": ["The spot where you can lie flat"]
+    },
+    {
+      "id": "lift-tint-lashes",
+      "name": "Lift and tint lashes",
+      "synonyms": ["lash lift", "lash perm", "eyelash tint", "straight lashes"],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "want",
+          "ask": "Lift, tint, or both?",
+          "type": "one",
+          "options": ["Lift only", "Tint only", "Both"]
+        },
+        {
+          "id": "shade",
+          "ask": "Which tint shade?",
+          "type": "one",
+          "options": ["Black", "Brown", "No tint", "Not sure"]
+        }
+      ],
+      "photos": ["The place you can lie back"]
+    },
+    {
+      "id": "shape-brows",
+      "name": "Shape and tint eyebrows",
+      "synonyms": [
+        "eyebrow threading",
+        "brow wax",
+        "brow tint",
+        "bushy eyebrows",
+        "brow lamination"
+      ],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "method",
+          "ask": "How should they be shaped?",
+          "type": "one",
+          "options": ["Threading", "Waxing", "Tweezing", "Not sure"]
+        },
+        {
+          "id": "extras",
+          "ask": "Add anything else?",
+          "type": "many",
+          "options": ["Tint", "Lamination", "Upper lip", "Nothing else"]
+        }
+      ],
+      "photos": ["The brow products you use now"]
+    },
+    {
+      "id": "wax-body-hair",
+      "name": "Wax body hair",
+      "synonyms": ["leg waxing", "hair removal", "sugaring", "arm wax", "back wax"],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "areas",
+          "ask": "Which areas?",
+          "type": "many",
+          "options": ["Legs", "Arms", "Underarms", "Back", "Chest", "Face"]
+        },
+        {
+          "id": "wax",
+          "ask": "Which method do you prefer?",
+          "type": "one",
+          "options": ["Soft wax", "Hard wax", "Sugaring", "Not sure"]
+        },
+        { "id": "waxed", "ask": "Have you had it done before?", "type": "yes_no" }
+      ],
+      "photos": ["The room and surface they can work on"]
+    },
+    {
+      "id": "spray-tan",
+      "name": "Apply a spray tan",
+      "synonyms": ["sunless tan", "airbrush tan", "mobile spray tan", "fake tan", "look less pale"],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "shade",
+          "ask": "How dark do you want it?",
+          "type": "one",
+          "options": ["Light glow", "Medium", "Dark", "Not sure"]
+        },
+        { "id": "tan_people", "ask": "How many people?", "type": "number", "unit": "people" },
+        { "id": "tent", "ask": "Is there room for a pop-up tent?", "type": "yes_no" }
+      ],
+      "photos": ["The area where the tent would go"]
+    },
+    {
+      "id": "give-facial",
+      "name": "Give a facial",
+      "synonyms": ["facial at home", "esthetician", "deep clean pores", "dull skin", "face mask"],
+      "tier": 3,
+      "trade": "beauty",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "kind",
+          "ask": "What kind of facial?",
+          "type": "one",
+          "options": ["Basic cleanse", "Hydrating", "Exfoliating", "Not sure"]
+        },
+        { "id": "minutes", "ask": "How long should it last?", "type": "number", "unit": "minutes" },
+        { "id": "lie", "ask": "Is there a place to lie flat?", "type": "yes_no" }
+      ],
+      "photos": ["The skin products you use now"]
+    },
+    {
+      "id": "plan-wardrobe",
+      "name": "Plan outfits from your closet",
+      "synonyms": [
+        "personal stylist",
+        "wardrobe consult",
+        "nothing to wear",
+        "what should i wear",
+        "closet stylist"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "for",
+          "ask": "What are the outfits for?",
+          "type": "many",
+          "options": ["Work", "Everyday", "Dates", "Trip", "Special event"]
+        },
+        {
+          "id": "outfits",
+          "ask": "How many outfits do you want?",
+          "type": "number",
+          "unit": "outfits"
+        },
+        { "id": "gaps", "ask": "Should they list pieces to buy?", "type": "yes_no" }
+      ],
+      "photos": ["The open closet", "A few pieces you like to wear"]
+    }
+  ]
+}

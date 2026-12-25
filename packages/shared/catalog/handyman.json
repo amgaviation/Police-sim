@@ -1,0 +1,734 @@
+{
+  "id": "handyman",
+  "name": "Handyman",
+  "services": [
+    {
+      "id": "small-repair-list",
+      "name": "Work through a list of small repairs",
+      "synonyms": [
+        "handyman for a day",
+        "odd jobs",
+        "honey do list",
+        "small fixes",
+        "things broken around the house"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        { "id": "list", "ask": "What is on the list?", "type": "text" },
+        { "id": "jobs", "ask": "How many items?", "type": "number", "unit": "items" },
+        { "id": "parts", "ask": "Do you have the parts and materials?", "type": "yes_no" },
+        { "id": "ladder", "ask": "Is a ladder available?", "type": "yes_no" }
+      ],
+      "photos": ["Each thing that needs fixing"]
+    },
+    {
+      "id": "patch-drywall",
+      "name": "Patch a hole in drywall",
+      "synonyms": [
+        "hole in wall",
+        "doorknob hole",
+        "wall repair",
+        "dent in wall",
+        "plaster repair"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "holes", "ask": "How many holes?", "type": "number", "unit": "holes" },
+        {
+          "id": "size",
+          "ask": "How big is the largest?",
+          "type": "one",
+          "options": ["Nail or screw", "Up to a fist", "Bigger than a fist"]
+        },
+        {
+          "id": "wall",
+          "ask": "What is the wall?",
+          "type": "one",
+          "options": ["Drywall", "Plaster", "Not sure"]
+        },
+        { "id": "paint", "ask": "Should they paint the patch?", "type": "yes_no" }
+      ],
+      "photos": ["Each hole with something for scale"]
+    },
+    {
+      "id": "patch-ceiling",
+      "name": "Patch a ceiling crack or stain",
+      "synonyms": [
+        "water stain on ceiling",
+        "ceiling peeling",
+        "crack in ceiling",
+        "ceiling repair"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "cause",
+          "ask": "What caused it?",
+          "type": "one",
+          "options": ["A leak that is fixed", "A leak not fixed yet", "Settling", "Not sure"]
+        },
+        { "id": "across", "ask": "How wide is the damage?", "type": "number", "unit": "inches" },
+        { "id": "height", "ask": "How high is the ceiling?", "type": "number", "unit": "feet" },
+        {
+          "id": "texture",
+          "ask": "What is the ceiling finish?",
+          "type": "one",
+          "options": ["Smooth", "Textured", "Tiles"]
+        }
+      ],
+      "photos": ["The damaged spot", "The whole ceiling"]
+    },
+    {
+      "id": "touch-up-paint",
+      "name": "Fill nail holes and touch up paint",
+      "synonyms": [
+        "paint touch up",
+        "scuffed walls",
+        "picture hanging holes",
+        "scratches on wall",
+        "move out wall repair"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        { "id": "rooms", "ask": "How many rooms?", "type": "number", "unit": "rooms" },
+        {
+          "id": "match",
+          "ask": "Do you have the matching paint?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure it matches"]
+        },
+        { "id": "spots", "ask": "About how many spots?", "type": "number", "unit": "spots" }
+      ],
+      "photos": ["The marks and holes", "The paint can label, if you have it"]
+    },
+    {
+      "id": "paint-door-trim",
+      "name": "Paint doors or trim",
+      "synonyms": ["paint front door", "chipped trim", "paint baseboards", "window sill peeling"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "pieces",
+          "ask": "What needs painting?",
+          "type": "many",
+          "options": ["Front door", "Inside doors", "Baseboards", "Window trim", "Other"]
+        },
+        { "id": "count", "ask": "How many doors or windows?", "type": "number", "unit": "pieces" },
+        {
+          "id": "state",
+          "ask": "What shape is the old paint in?",
+          "type": "one",
+          "options": ["Good", "Chipped or peeling", "Bare wood"]
+        }
+      ],
+      "photos": ["The doors or trim up close"]
+    },
+    {
+      "id": "fix-sticking-door",
+      "name": "Fix a door that sticks or won't latch",
+      "synonyms": [
+        "door will not close",
+        "door rubs frame",
+        "squeaky door",
+        "door latch does not line up"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "problem",
+          "ask": "What does it do?",
+          "type": "one",
+          "options": ["Sticks", "Will not latch", "Squeaks", "Swings open by itself"]
+        },
+        {
+          "id": "which",
+          "ask": "Which door is it?",
+          "type": "one",
+          "options": ["Outside door", "Inside door"]
+        },
+        { "id": "doors", "ask": "How many doors?", "type": "number", "unit": "doors" }
+      ],
+      "photos": ["The door closed, showing the gaps", "The hinges and latch"]
+    },
+    {
+      "id": "hang-interior-door",
+      "name": "Hang an interior door",
+      "synonyms": ["replace bedroom door", "install a door", "broken door", "new bathroom door"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "doors", "ask": "How many doors?", "type": "number", "unit": "doors" },
+        {
+          "id": "kind",
+          "ask": "What are you hanging?",
+          "type": "one",
+          "options": ["Door only", "Door with frame", "Barn door", "Not sure"]
+        },
+        { "id": "have", "ask": "Do you have the new door?", "type": "yes_no" },
+        { "id": "trim", "ask": "Does it need trimming to fit?", "type": "yes_no" }
+      ],
+      "photos": ["The doorway", "The new door, if you have it"]
+    },
+    {
+      "id": "fix-closet-door",
+      "name": "Fix a closet door off its track",
+      "synonyms": ["bifold door broken", "sliding closet door fell off", "closet door roller"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "kind",
+          "ask": "What kind of door?",
+          "type": "one",
+          "options": ["Bifold", "Sliding", "Mirrored sliding", "Pocket"]
+        },
+        { "id": "parts", "ask": "Are all the rollers and pins there?", "type": "yes_no" },
+        { "id": "doors", "ask": "How many closets?", "type": "number", "unit": "closets" }
+      ],
+      "photos": ["The door and its track"]
+    },
+    {
+      "id": "fix-sliding-glass-door",
+      "name": "Fix a sliding patio door that drags",
+      "synonyms": [
+        "sliding door hard to open",
+        "patio door stuck",
+        "sliding door rollers",
+        "glass door off track"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "problem",
+          "ask": "What is wrong?",
+          "type": "one",
+          "options": ["Hard to slide", "Off the track", "Will not lock", "Drafty"]
+        },
+        { "id": "wide", "ask": "How wide is the opening?", "type": "number", "unit": "feet" },
+        { "id": "cracked", "ask": "Is the glass cracked?", "type": "yes_no" }
+      ],
+      "photos": ["The whole door", "The bottom track"]
+    },
+    {
+      "id": "install-pet-door",
+      "name": "Install a pet door",
+      "synonyms": ["dog door", "cat flap", "doggie door in wall", "cut hole for dog door"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "into",
+          "ask": "What is it going into?",
+          "type": "one",
+          "options": ["Wood door", "Metal door", "Sliding glass door", "Wall", "Not sure"]
+        },
+        {
+          "id": "weight",
+          "ask": "How much does your pet weigh?",
+          "type": "number",
+          "unit": "pounds"
+        },
+        { "id": "have", "ask": "Do you have the pet door?", "type": "yes_no" }
+      ],
+      "photos": ["Both sides of the door or wall"]
+    },
+    {
+      "id": "free-stuck-window",
+      "name": "Fix a window that won't open or stay up",
+      "synonyms": [
+        "window painted shut",
+        "window falls down",
+        "window stuck",
+        "broken window crank",
+        "sash cord"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "windows", "ask": "How many windows?", "type": "number", "unit": "windows" },
+        {
+          "id": "problem",
+          "ask": "What does it do?",
+          "type": "one",
+          "options": ["Stuck shut", "Will not stay up", "Will not close", "Crank is broken"]
+        },
+        {
+          "id": "frame",
+          "ask": "What is the frame?",
+          "type": "one",
+          "options": ["Wood", "Vinyl", "Metal", "Not sure"]
+        }
+      ],
+      "photos": ["The window and its hardware"]
+    },
+    {
+      "id": "replace-window-glass",
+      "name": "Replace a broken window pane",
+      "synonyms": [
+        "cracked window",
+        "window glass repair",
+        "broken glass",
+        "baseball through window",
+        "foggy window"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "panes", "ask": "How many panes?", "type": "number", "unit": "panes" },
+        { "id": "size", "ask": "About how big is each pane?", "type": "text" },
+        {
+          "id": "glass",
+          "ask": "What kind of glass?",
+          "type": "one",
+          "options": ["Single pane", "Double pane", "Not sure"]
+        },
+        { "id": "floor", "ask": "What floor is it on?", "type": "number", "unit": "floor" }
+      ],
+      "photos": ["The whole window", "The broken pane"]
+    },
+    {
+      "id": "repair-window-screens",
+      "name": "Repair or replace window screens",
+      "synonyms": [
+        "torn screen",
+        "hole in screen",
+        "bugs getting in window",
+        "rescreen windows",
+        "missing screens"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "screens", "ask": "How many screens?", "type": "number", "unit": "screens" },
+        {
+          "id": "need",
+          "ask": "What do they need?",
+          "type": "one",
+          "options": ["New mesh", "New frame", "Not sure"]
+        },
+        {
+          "id": "mesh",
+          "ask": "Which mesh do you want?",
+          "type": "one",
+          "options": ["Standard", "Pet-proof", "Fine for tiny bugs", "Not sure"]
+        }
+      ],
+      "photos": ["Each damaged screen"]
+    },
+    {
+      "id": "fix-screen-door",
+      "name": "Fix a screen or storm door",
+      "synonyms": [
+        "screen door ripped",
+        "storm door will not close",
+        "door closer broken",
+        "screen door slams"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "kind",
+          "ask": "What kind of door is it?",
+          "type": "one",
+          "options": ["Hinged screen", "Storm door", "Sliding screen", "Pull-across"]
+        },
+        {
+          "id": "broken",
+          "ask": "What is broken?",
+          "type": "many",
+          "options": ["Mesh", "Closer", "Handle", "Hinges", "Frame", "Rollers"]
+        },
+        { "id": "replace", "ask": "Would you rather replace the door?", "type": "yes_no" }
+      ],
+      "photos": ["The door from the outside"]
+    },
+    {
+      "id": "rescreen-porch",
+      "name": "Rescreen a porch or patio",
+      "synonyms": [
+        "torn porch screen",
+        "lanai rescreen",
+        "screened porch repair",
+        "patio enclosure screen"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "panels", "ask": "How many panels?", "type": "number", "unit": "panels" },
+        { "id": "size", "ask": "How big is the largest panel?", "type": "text" },
+        { "id": "high", "ask": "Are any panels overhead?", "type": "yes_no" },
+        {
+          "id": "frame",
+          "ask": "What is the frame made of?",
+          "type": "one",
+          "options": ["Wood", "Metal", "Not sure"]
+        }
+      ],
+      "photos": ["The whole porch", "The damaged panels"]
+    },
+    {
+      "id": "recaulk-tub-shower",
+      "name": "Recaulk a tub, shower, or sink",
+      "synonyms": [
+        "caulk peeling",
+        "moldy caulk line",
+        "gap around tub",
+        "reseal shower",
+        "bathroom caulking"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "where",
+          "ask": "What needs new caulk?",
+          "type": "many",
+          "options": ["Tub", "Shower", "Sink", "Counter", "Toilet base"]
+        },
+        { "id": "old", "ask": "Is there old caulk to remove?", "type": "yes_no" },
+        { "id": "soft", "ask": "Does the wall or floor feel soft there?", "type": "yes_no" },
+        {
+          "id": "color",
+          "ask": "What color?",
+          "type": "one",
+          "options": ["White", "Clear", "Other"]
+        }
+      ],
+      "photos": ["The old caulk line up close"]
+    },
+    {
+      "id": "caulk-gaps-trim",
+      "name": "Caulk gaps around trim and windows",
+      "synonyms": [
+        "gap between wall and trim",
+        "cracks around window",
+        "seal window frame",
+        "ants coming in gaps"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "side",
+          "ask": "Inside or outside?",
+          "type": "one",
+          "options": ["Inside", "Outside", "Both"]
+        },
+        {
+          "id": "windows",
+          "ask": "How many windows or doors?",
+          "type": "number",
+          "unit": "openings"
+        },
+        { "id": "ladder", "ask": "Does any of it need a tall ladder?", "type": "yes_no" }
+      ],
+      "photos": ["The gaps up close"]
+    },
+    {
+      "id": "add-weatherstripping",
+      "name": "Add weatherstripping to doors or windows",
+      "synonyms": [
+        "drafty door",
+        "cold air under door",
+        "door sweep",
+        "winterize windows",
+        "light showing around door"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "doors", "ask": "How many doors?", "type": "number", "unit": "doors" },
+        { "id": "windows", "ask": "How many windows?", "type": "number", "unit": "windows" },
+        {
+          "id": "where",
+          "ask": "Where do you feel air?",
+          "type": "many",
+          "options": ["Bottom of door", "Sides", "Top", "Not sure"]
+        }
+      ],
+      "photos": ["The gap with the door closed"]
+    },
+    {
+      "id": "replace-cracked-tile",
+      "name": "Replace a cracked or loose tile",
+      "synonyms": ["broken tile", "tile popped up", "floor tile repair", "tile fell off wall"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "tiles", "ask": "How many tiles?", "type": "number", "unit": "tiles" },
+        {
+          "id": "where",
+          "ask": "Where are they?",
+          "type": "one",
+          "options": ["Floor", "Wall", "Shower", "Counter"]
+        },
+        { "id": "spare", "ask": "Do you have matching spare tiles?", "type": "yes_no" }
+      ],
+      "photos": ["The broken tiles", "A wider view of the area"]
+    },
+    {
+      "id": "fix-floor-planks",
+      "name": "Fix loose laminate or vinyl flooring",
+      "synonyms": [
+        "floor planks separating",
+        "vinyl lifting",
+        "gap in laminate floor",
+        "buckled flooring"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "type",
+          "ask": "What is the floor?",
+          "type": "one",
+          "options": ["Laminate", "Vinyl plank", "Sheet vinyl", "Not sure"]
+        },
+        {
+          "id": "area",
+          "ask": "How big is the damaged part?",
+          "type": "number",
+          "unit": "square feet"
+        },
+        { "id": "water", "ask": "Did water cause it?", "type": "yes_no" },
+        { "id": "spare", "ask": "Do you have leftover flooring?", "type": "yes_no" }
+      ],
+      "photos": ["The damaged floor"]
+    },
+    {
+      "id": "repair-baseboard-trim",
+      "name": "Fix loose or damaged baseboards and trim",
+      "synonyms": [
+        "baseboard coming off",
+        "chewed trim",
+        "broken molding",
+        "quarter round",
+        "crown molding gap"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "length", "ask": "About how many feet?", "type": "number", "unit": "feet" },
+        {
+          "id": "job",
+          "ask": "What does it need?",
+          "type": "one",
+          "options": ["Reattach", "Fill and smooth", "Replace a few pieces", "Not sure"]
+        },
+        { "id": "have", "ask": "Do you have matching trim?", "type": "yes_no" },
+        { "id": "paint", "ask": "Should they paint it?", "type": "yes_no" }
+      ],
+      "photos": ["The damaged trim"]
+    },
+    {
+      "id": "tighten-handrail",
+      "name": "Fix a loose handrail",
+      "synonyms": ["wobbly banister", "stair railing loose", "railing repair", "shaky handrail"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "where",
+          "ask": "Where is it?",
+          "type": "one",
+          "options": ["Inside stairs", "Porch or steps", "Deck"]
+        },
+        {
+          "id": "fixed",
+          "ask": "What is it attached to?",
+          "type": "one",
+          "options": ["Wall", "Posts", "Concrete", "Not sure"]
+        },
+        { "id": "missing", "ask": "Are any pieces broken or missing?", "type": "yes_no" }
+      ],
+      "photos": ["The rail and where it attaches"]
+    },
+    {
+      "id": "childproof-home",
+      "name": "Childproof a home",
+      "synonyms": [
+        "baby proofing",
+        "install baby gates",
+        "cabinet locks for toddler",
+        "outlet covers",
+        "anchor dresser"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "items",
+          "ask": "What do you want done?",
+          "type": "many",
+          "options": [
+            "Gates",
+            "Cabinet locks",
+            "Outlet covers",
+            "Furniture anchors",
+            "Window stops",
+            "Advice on what is needed"
+          ]
+        },
+        { "id": "rooms", "ask": "How many rooms?", "type": "number", "unit": "rooms" },
+        { "id": "stairs", "ask": "Is there a gate needed at the top of stairs?", "type": "yes_no" },
+        { "id": "have", "ask": "Do you have the hardware?", "type": "yes_no" }
+      ],
+      "photos": ["The rooms and stairs to childproof"]
+    },
+    {
+      "id": "change-smoke-alarm-batteries",
+      "name": "Change smoke alarm batteries",
+      "synonyms": [
+        "smoke detector beeping",
+        "chirping alarm",
+        "carbon monoxide detector battery",
+        "alarm too high to reach"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "alarms", "ask": "How many alarms?", "type": "number", "unit": "alarms" },
+        {
+          "id": "height",
+          "ask": "How high is the highest ceiling?",
+          "type": "number",
+          "unit": "feet"
+        },
+        { "id": "chirp", "ask": "Is one chirping now?", "type": "yes_no" }
+      ],
+      "photos": ["One of the alarms"]
+    },
+    {
+      "id": "change-high-light-bulbs",
+      "name": "Change light bulbs in high places",
+      "synonyms": [
+        "bulb too high to reach",
+        "vaulted ceiling light out",
+        "stairwell light bulb",
+        "ladder light bulb"
+      ],
+      "tier": 2,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "bulbs", "ask": "How many bulbs?", "type": "number", "unit": "bulbs" },
+        { "id": "height", "ask": "How high is the highest one?", "type": "number", "unit": "feet" },
+        { "id": "have", "ask": "Do you have the new bulbs?", "type": "yes_no" },
+        { "id": "tried", "ask": "Has a new bulb already failed to fix it?", "type": "yes_no" }
+      ],
+      "photos": ["The lights to change"]
+    },
+    {
+      "id": "replace-fence-boards",
+      "name": "Replace broken fence boards",
+      "synonyms": [
+        "fence repair",
+        "fence blown down",
+        "rotten fence picket",
+        "dog got through fence",
+        "loose fence panel"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "boards", "ask": "How many boards or panels?", "type": "number", "unit": "pieces" },
+        {
+          "id": "kind",
+          "ask": "What is the fence?",
+          "type": "one",
+          "options": ["Wood", "Vinyl", "Chain link", "Metal", "Other"]
+        },
+        { "id": "posts", "ask": "Are any posts leaning or rotten?", "type": "yes_no" },
+        { "id": "match", "ask": "Do you have matching boards?", "type": "yes_no" }
+      ],
+      "photos": ["The damaged part", "The fence from farther back"]
+    },
+    {
+      "id": "fix-sagging-gate",
+      "name": "Fix a sagging gate",
+      "synonyms": [
+        "gate will not latch",
+        "gate drags on ground",
+        "fence gate repair",
+        "broken gate hinge"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "made",
+          "ask": "What is the gate made of?",
+          "type": "one",
+          "options": ["Wood", "Metal", "Vinyl", "Chain link"]
+        },
+        { "id": "wide", "ask": "How wide is it?", "type": "number", "unit": "feet" },
+        {
+          "id": "wrong",
+          "ask": "What is wrong?",
+          "type": "many",
+          "options": ["Drags", "Will not latch", "Broken hinge", "Leaning post"]
+        }
+      ],
+      "photos": ["The gate closed", "The hinges and latch"]
+    },
+    {
+      "id": "fix-porch-step",
+      "name": "Fix a loose or broken outdoor step",
+      "synonyms": [
+        "broken stair outside",
+        "rotten porch step",
+        "wobbly stairs",
+        "front steps repair"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "steps", "ask": "How many steps are damaged?", "type": "number", "unit": "steps" },
+        {
+          "id": "made",
+          "ask": "What are they made of?",
+          "type": "one",
+          "options": ["Wood", "Concrete", "Brick or stone", "Metal"]
+        },
+        { "id": "only", "ask": "Is this the only way into the home?", "type": "yes_no" }
+      ],
+      "photos": ["The damaged steps"]
+    },
+    {
+      "id": "replace-mailbox-post",
+      "name": "Fix or replace a mailbox post",
+      "synonyms": [
+        "mailbox knocked over",
+        "leaning mailbox",
+        "mailbox hit by car",
+        "install mailbox"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "job",
+          "ask": "What does it need?",
+          "type": "one",
+          "options": ["Straighten", "New post", "New box and post"]
+        },
+        {
+          "id": "base",
+          "ask": "What is it set in?",
+          "type": "one",
+          "options": ["Dirt", "Concrete", "Brick", "Not sure"]
+        },
+        { "id": "have", "ask": "Do you have the new parts?", "type": "yes_no" }
+      ],
+      "photos": ["The mailbox and post"]
+    }
+  ]
+}

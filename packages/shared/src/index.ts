@@ -3,3 +3,4 @@ export * from './job-state.ts';
 export * from './money.ts';
 export * from './providers.ts';
 export * from './design.ts';
+export * from './catalog.ts';

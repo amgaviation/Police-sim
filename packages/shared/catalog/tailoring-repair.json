@@ -1,0 +1,1000 @@
+{
+  "id": "tailoring-repair",
+  "name": "Tailoring, furniture, and item repair",
+  "services": [
+    {
+      "id": "hem-pants",
+      "name": "Hem pants, skirts, or dresses",
+      "synonyms": ["pants too long", "shorten jeans", "take up hem", "hem fell out"],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "garments", "ask": "How many pieces?", "type": "number", "unit": "pieces" },
+        {
+          "id": "what",
+          "ask": "What are they?",
+          "type": "many",
+          "options": ["Jeans", "Dress pants", "Skirt", "Dress", "Other"]
+        },
+        {
+          "id": "finish",
+          "ask": "How should the hem look?",
+          "type": "one",
+          "options": ["Plain", "Keep the original edge", "Cuffed", "Not sure"]
+        },
+        { "id": "pinned", "ask": "Is the new length pinned or marked?", "type": "yes_no" }
+      ],
+      "photos": ["The garment laid flat", "The hem up close"]
+    },
+    {
+      "id": "replace-zipper",
+      "name": "Replace or fix a zipper",
+      "synonyms": ["broken zipper", "zipper stuck", "jacket won't zip", "zipper pull came off"],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "on",
+          "ask": "What is the zipper on?",
+          "type": "one",
+          "options": ["Pants", "Dress", "Jacket", "Boots", "Tent or bag", "Other"]
+        },
+        {
+          "id": "fault",
+          "ask": "What is wrong with it?",
+          "type": "one",
+          "options": ["Slider came off", "Teeth missing", "Splits open", "Pull broke", "Stuck"]
+        },
+        { "id": "inches", "ask": "How long is the zipper?", "type": "number", "unit": "inches" },
+        { "id": "lined", "ask": "Is the item lined?", "type": "yes_no" }
+      ],
+      "photos": ["The zipper up close", "The whole item"]
+    },
+    {
+      "id": "alter-clothes-fit",
+      "name": "Take in or let out clothes",
+      "synonyms": ["clothes too big", "dress too tight", "tailor suit", "slim a shirt"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "wear",
+          "ask": "What are they altering?",
+          "type": "many",
+          "options": ["Shirt", "Pants", "Dress", "Suit jacket", "Coat", "Other"]
+        },
+        {
+          "id": "where",
+          "ask": "Where does it need to change?",
+          "type": "many",
+          "options": ["Waist", "Sides", "Sleeves", "Shoulders", "Seat"]
+        },
+        {
+          "id": "change",
+          "ask": "Which way?",
+          "type": "one",
+          "options": ["Smaller", "Bigger", "Some of each"]
+        }
+      ],
+      "photos": ["Each garment laid flat"]
+    },
+    {
+      "id": "alter-formal-gown",
+      "name": "Alter a wedding dress or formal gown",
+      "synonyms": ["bridal alterations", "prom dress fitting", "add a bustle", "gown too long"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "gown",
+          "ask": "What kind of gown is it?",
+          "type": "one",
+          "options": ["Wedding", "Prom", "Bridesmaid", "Other formal"]
+        },
+        {
+          "id": "work",
+          "ask": "What does it need?",
+          "type": "many",
+          "options": ["Hem", "Take in", "Let out", "Bustle", "Straps or sleeves", "Not sure"]
+        },
+        {
+          "id": "layers",
+          "ask": "How many layers does the skirt have?",
+          "type": "number",
+          "unit": "layers"
+        },
+        { "id": "detail", "ask": "Is there lace or beading at the seams?", "type": "yes_no" }
+      ],
+      "photos": ["The front and back of the gown", "Any lace or beading"]
+    },
+    {
+      "id": "mend-torn-clothes",
+      "name": "Mend rips and holes in clothes",
+      "synonyms": ["hole in jeans", "ripped seam", "moth holes in sweater", "patch elbows"],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "fabric",
+          "ask": "What is the fabric?",
+          "type": "one",
+          "options": ["Denim", "Woven cotton", "Knit or wool", "Stretch", "Other"]
+        },
+        { "id": "holes", "ask": "How many holes or rips?", "type": "number", "unit": "holes" },
+        {
+          "id": "show",
+          "ask": "Should the repair show?",
+          "type": "one",
+          "options": ["As hidden as possible", "A visible patch is fine"]
+        }
+      ],
+      "photos": ["Each hole with a coin beside it"]
+    },
+    {
+      "id": "sew-buttons",
+      "name": "Sew on buttons, snaps, or hooks",
+      "synonyms": ["button fell off", "missing button", "coat snap broken", "replace buttons"],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "fasteners",
+          "ask": "How many need replacing?",
+          "type": "number",
+          "unit": "fasteners"
+        },
+        {
+          "id": "saved",
+          "ask": "Do you have the originals?",
+          "type": "one",
+          "options": ["All", "Some", "None"]
+        },
+        {
+          "id": "cloth",
+          "ask": "What are they on?",
+          "type": "one",
+          "options": ["Shirt", "Coat", "Pants", "Dress", "Other"]
+        }
+      ],
+      "photos": ["The spot with the missing button", "A matching button"]
+    },
+    {
+      "id": "sew-patches",
+      "name": "Sew patches on a uniform or jacket",
+      "synonyms": ["scout badges", "military patches", "patch on vest", "iron on patch peeling"],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "patches", "ask": "How many patches?", "type": "number", "unit": "patches" },
+        {
+          "id": "onto",
+          "ask": "What are they going on?",
+          "type": "one",
+          "options": ["Uniform shirt", "Leather", "Denim", "Hat or bag", "Other"]
+        },
+        { "id": "spots", "ask": "Do you know where each one goes?", "type": "yes_no" },
+        { "id": "strip", "ask": "Do old patches need to come off?", "type": "yes_no" }
+      ],
+      "photos": ["The patches laid out", "The garment"]
+    },
+    {
+      "id": "sew-curtains",
+      "name": "Hem or sew curtains",
+      "synonyms": ["curtains too long", "make drapes", "shorten curtains", "custom curtains"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "panels", "ask": "How many panels?", "type": "number", "unit": "panels" },
+        {
+          "id": "task",
+          "ask": "What do you need?",
+          "type": "one",
+          "options": ["Shorten", "Add lining", "Make new ones"]
+        },
+        {
+          "id": "drop",
+          "ask": "How long should they be when finished?",
+          "type": "number",
+          "unit": "inches"
+        },
+        {
+          "id": "own",
+          "ask": "Do you have the fabric?",
+          "type": "one",
+          "options": ["Yes", "No", "Not needed"]
+        }
+      ],
+      "photos": ["The curtains or fabric", "The window"]
+    },
+    {
+      "id": "sew-cushion-covers",
+      "name": "Sew cushion or pillow covers",
+      "synonyms": [
+        "custom cushion covers",
+        "bench cushion",
+        "outdoor cushions ripped",
+        "throw pillow covers"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "covers", "ask": "How many covers?", "type": "number", "unit": "covers" },
+        {
+          "id": "shape",
+          "ask": "What shape are they?",
+          "type": "one",
+          "options": ["Square", "Rectangle", "Round", "Odd shape"]
+        },
+        {
+          "id": "close",
+          "ask": "How should they close?",
+          "type": "one",
+          "options": ["Zipper", "Envelope back", "Sewn shut", "Not sure"]
+        },
+        { "id": "foam", "ask": "Do you need new foam inside?", "type": "yes_no" }
+      ],
+      "photos": ["The cushions, front and side"]
+    },
+    {
+      "id": "mend-quilt",
+      "name": "Repair a quilt or blanket",
+      "synonyms": [
+        "torn quilt",
+        "old quilt binding",
+        "family heirloom quilt",
+        "blanket edge unraveling"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "wear",
+          "ask": "What is wrong with it?",
+          "type": "many",
+          "options": ["Frayed edge", "Torn patches", "Split seams", "Stuffing coming out"]
+        },
+        {
+          "id": "old",
+          "ask": "How old is it?",
+          "type": "one",
+          "options": ["Under 20 years", "Older", "Not sure"]
+        },
+        { "id": "match", "ask": "Do you have matching fabric?", "type": "yes_no" }
+      ],
+      "photos": ["The whole quilt", "Each damaged area"]
+    },
+    {
+      "id": "repair-shoes",
+      "name": "Resole or reheel shoes",
+      "synonyms": ["cobbler", "shoe repair", "heel fell off", "sole coming loose"],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "shoes",
+          "ask": "What kind of shoes are they?",
+          "type": "one",
+          "options": ["Dress shoes", "Boots", "High heels", "Sneakers", "Sandals"]
+        },
+        {
+          "id": "part",
+          "ask": "What needs fixing?",
+          "type": "many",
+          "options": ["Full sole", "Heel tip", "Loose glue", "Stitching", "Not sure"]
+        },
+        { "id": "pairs", "ask": "How many pairs?", "type": "number", "unit": "pairs" }
+      ],
+      "photos": ["The soles", "The shoes from the side"]
+    },
+    {
+      "id": "clean-restore-shoes",
+      "name": "Clean and restore shoes",
+      "synonyms": [
+        "sneaker cleaning",
+        "scuffed leather shoes",
+        "yellowed soles",
+        "salt stains on boots"
+      ],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "upper",
+          "ask": "What are they made of?",
+          "type": "one",
+          "options": ["Smooth leather", "Suede", "Canvas", "Knit", "Mixed"]
+        },
+        {
+          "id": "stain",
+          "ask": "What is wrong with them?",
+          "type": "many",
+          "options": ["Dirt", "Scuffs", "Salt", "Yellowed soles", "Faded color"]
+        },
+        { "id": "dye", "ask": "Do you want the color redone?", "type": "yes_no" }
+      ],
+      "photos": ["Both shoes from the side", "The worst mark"]
+    },
+    {
+      "id": "repair-bag-luggage",
+      "name": "Repair a purse, backpack, or suitcase",
+      "synonyms": [
+        "broken strap",
+        "suitcase wheel broke",
+        "purse lining torn",
+        "luggage handle stuck"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "bag",
+          "ask": "What kind of bag is it?",
+          "type": "one",
+          "options": ["Purse", "Backpack", "Suitcase", "Briefcase", "Other"]
+        },
+        {
+          "id": "broke",
+          "ask": "What broke?",
+          "type": "many",
+          "options": ["Strap", "Wheel", "Handle", "Lining", "Clasp"]
+        },
+        {
+          "id": "made",
+          "ask": "What is it made of?",
+          "type": "one",
+          "options": ["Leather", "Fabric", "Hard plastic", "Not sure"]
+        }
+      ],
+      "photos": ["The broken part", "The whole bag"]
+    },
+    {
+      "id": "repair-leather",
+      "name": "Repair a leather jacket or belt",
+      "synonyms": ["ripped leather", "leather jacket tear", "belt too long", "cracked leather"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "item",
+          "ask": "What is it?",
+          "type": "one",
+          "options": ["Jacket", "Belt", "Gloves", "Other"]
+        },
+        {
+          "id": "hurt",
+          "ask": "What does it need?",
+          "type": "many",
+          "options": ["Tear closed", "Color restored", "Stitching", "Extra belt hole", "Shortened"]
+        },
+        {
+          "id": "real",
+          "ask": "Is it real leather?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The damage up close", "The whole item"]
+    },
+    {
+      "id": "repair-jewelry",
+      "name": "Repair jewelry",
+      "synonyms": ["broken necklace chain", "ring too small", "loose stone", "clasp broke"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "piece",
+          "ask": "What is it?",
+          "type": "one",
+          "options": ["Ring", "Necklace", "Bracelet", "Earrings", "Brooch"]
+        },
+        {
+          "id": "fix",
+          "ask": "What does it need?",
+          "type": "one",
+          "options": ["Resize", "Solder a break", "New clasp", "Reset a stone", "Not sure"]
+        },
+        {
+          "id": "metal",
+          "ask": "What metal is it?",
+          "type": "one",
+          "options": ["Gold", "Silver", "Platinum", "Costume", "Not sure"]
+        },
+        { "id": "stones", "ask": "Are any stones missing?", "type": "yes_no" }
+      ],
+      "photos": ["The piece", "The break up close"]
+    },
+    {
+      "id": "restring-beads",
+      "name": "Restring pearls or beads",
+      "synonyms": [
+        "pearl necklace broke",
+        "beads fell off",
+        "bracelet string snapped",
+        "knot pearls"
+      ],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "strands", "ask": "How many strands?", "type": "number", "unit": "strands" },
+        {
+          "id": "found",
+          "ask": "Do you have all the beads?",
+          "type": "one",
+          "options": ["Yes", "Some are missing", "Not sure"]
+        },
+        {
+          "id": "knots",
+          "ask": "Do you want a knot between each bead?",
+          "type": "one",
+          "options": ["Yes", "No", "Match the original"]
+        }
+      ],
+      "photos": ["The beads and clasp together"]
+    },
+    {
+      "id": "replace-watch-battery",
+      "name": "Fix a watch or replace its battery",
+      "synonyms": [
+        "watch stopped",
+        "watch band too big",
+        "remove watch links",
+        "watch strap broke"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "runs",
+          "ask": "What kind of watch is it?",
+          "type": "one",
+          "options": ["Battery", "Wind-up", "Automatic", "Not sure"]
+        },
+        {
+          "id": "want",
+          "ask": "What do you need?",
+          "type": "many",
+          "options": ["New battery", "Shorter band", "New strap", "Crystal", "Repair"]
+        },
+        {
+          "id": "dive",
+          "ask": "Is it a waterproof watch?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The front and back of the watch"]
+    },
+    {
+      "id": "repair-clock",
+      "name": "Repair a clock",
+      "synonyms": [
+        "grandfather clock stopped",
+        "clock chimes wrong",
+        "mantel clock repair",
+        "cuckoo clock"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "clock",
+          "ask": "What kind of clock is it?",
+          "type": "one",
+          "options": ["Grandfather", "Mantel", "Wall", "Cuckoo", "Other"]
+        },
+        {
+          "id": "does",
+          "ask": "What is it doing?",
+          "type": "one",
+          "options": ["Won't run", "Runs slow or fast", "Chimes wrong", "Broken part"]
+        },
+        { "id": "moved", "ask": "Was it moved recently?", "type": "yes_no" }
+      ],
+      "photos": ["The face", "The inside with the door open"]
+    },
+    {
+      "id": "reupholster-furniture",
+      "name": "Reupholster a chair or sofa",
+      "synonyms": [
+        "recover dining chairs",
+        "torn couch fabric",
+        "upholstery repair",
+        "cat scratched sofa"
+      ],
+      "tier": 3,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "seat",
+          "ask": "What is being covered?",
+          "type": "one",
+          "options": ["Dining chairs", "Armchair", "Sofa", "Bench or ottoman", "Headboard"]
+        },
+        { "id": "pieces", "ask": "How many pieces?", "type": "number", "unit": "pieces" },
+        {
+          "id": "fabric",
+          "ask": "Do you have the fabric?",
+          "type": "one",
+          "options": ["Yes", "No, help me choose", "No, repair the current one"]
+        },
+        {
+          "id": "springs",
+          "ask": "What feels wrong underneath?",
+          "type": "many",
+          "options": ["Flat padding", "Broken springs", "Loose webbing", "Nothing"]
+        }
+      ],
+      "photos": ["Each piece from the front", "The worn spots"],
+      "trade": "upholstery"
+    },
+    {
+      "id": "replace-cushion-foam",
+      "name": "Replace foam in cushions",
+      "synonyms": [
+        "saggy couch",
+        "flat cushions",
+        "couch cushion stuffing",
+        "sofa sinks in the middle"
+      ],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "cushions", "ask": "How many cushions?", "type": "number", "unit": "cushions" },
+        { "id": "zip", "ask": "Do the covers unzip?", "type": "yes_no" },
+        {
+          "id": "firm",
+          "ask": "How firm should they be?",
+          "type": "one",
+          "options": ["Soft", "Medium", "Firm", "Not sure"]
+        },
+        { "id": "thick", "ask": "How thick are they?", "type": "number", "unit": "inches" }
+      ],
+      "photos": ["The cushions from the top and side"]
+    },
+    {
+      "id": "refinish-wood-furniture",
+      "name": "Refinish wood furniture",
+      "synonyms": [
+        "strip and stain table",
+        "scratched table top",
+        "restore antique dresser",
+        "sand and varnish"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "wood", "ask": "What piece is it?", "type": "text" },
+        {
+          "id": "now",
+          "ask": "What is on it now?",
+          "type": "one",
+          "options": ["Clear finish", "Stain", "Paint", "Not sure"]
+        },
+        {
+          "id": "result",
+          "ask": "What finish do you want?",
+          "type": "one",
+          "options": ["Natural wood", "New stain", "Paint", "Like the original"]
+        },
+        {
+          "id": "damage",
+          "ask": "What damage is there?",
+          "type": "many",
+          "options": ["Scratches", "Water rings", "Peeling veneer", "Burns", "None"]
+        }
+      ],
+      "photos": ["The whole piece", "The worst damage"]
+    },
+    {
+      "id": "repair-broken-chair",
+      "name": "Repair a wobbly or broken chair",
+      "synonyms": ["loose chair legs", "chair leg snapped", "reglue chair", "rocking chair repair"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "chairs", "ask": "How many chairs?", "type": "number", "unit": "chairs" },
+        {
+          "id": "problem",
+          "ask": "What is wrong?",
+          "type": "many",
+          "options": ["Loose joints", "Broken leg", "Broken back", "Split seat"]
+        },
+        {
+          "id": "before",
+          "ask": "Has it been glued before?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The chair", "The broken joint"]
+    },
+    {
+      "id": "fix-furniture-drawer",
+      "name": "Fix a broken drawer or cabinet door",
+      "synonyms": [
+        "drawer won't close",
+        "dresser drawer stuck",
+        "drawer bottom fell out",
+        "drawer slides"
+      ],
+      "tier": 2,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "many", "ask": "How many drawers or doors?", "type": "number", "unit": "pieces" },
+        {
+          "id": "slides",
+          "ask": "What do the drawers run on?",
+          "type": "one",
+          "options": ["Metal slides", "Wood runners", "Plastic guides", "Not sure"]
+        },
+        {
+          "id": "fails",
+          "ask": "What happens?",
+          "type": "one",
+          "options": ["Sticks", "Falls out", "Bottom drops", "Hinge broke", "Front came off"]
+        }
+      ],
+      "photos": ["The drawer pulled out", "The inside of the cabinet"]
+    },
+    {
+      "id": "recane-chair",
+      "name": "Recane or reweave a chair seat",
+      "synonyms": ["cane seat broken", "rush seat repair", "wicker repair", "hole in cane chair"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "weave",
+          "ask": "What is the seat made of?",
+          "type": "one",
+          "options": ["Hand-woven cane", "Pressed cane sheet", "Rush", "Wicker", "Not sure"]
+        },
+        { "id": "across", "ask": "How wide is the seat?", "type": "number", "unit": "inches" },
+        { "id": "count", "ask": "How many seats need it?", "type": "number", "unit": "seats" }
+      ],
+      "photos": ["The seat from above", "The underside of the seat edge"]
+    },
+    {
+      "id": "repair-ceramics",
+      "name": "Repair broken china or pottery",
+      "synonyms": ["broken vase", "glue a plate", "chipped figurine", "fix ceramic"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "object", "ask": "What broke?", "type": "text" },
+        { "id": "shards", "ask": "How many pieces is it in?", "type": "number", "unit": "pieces" },
+        {
+          "id": "use",
+          "ask": "How will you use it?",
+          "type": "one",
+          "options": ["Display only", "Food or drink", "Holding water"]
+        },
+        {
+          "id": "look",
+          "ask": "How should the repair look?",
+          "type": "one",
+          "options": ["Invisible as possible", "Gold seams", "Just solid"]
+        }
+      ],
+      "photos": ["All the pieces laid out"]
+    },
+    {
+      "id": "repair-guitar",
+      "name": "Restring or set up a guitar",
+      "synonyms": ["guitar buzzing", "guitar strings", "guitar tech", "high action"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "guitar",
+          "ask": "What kind is it?",
+          "type": "one",
+          "options": ["Acoustic", "Classical", "Electric", "Bass", "Ukulele or other"]
+        },
+        {
+          "id": "need",
+          "ask": "What does it need?",
+          "type": "many",
+          "options": ["New strings", "Setup", "Fret work", "Electronics", "Crack repair"]
+        },
+        { "id": "strings", "ask": "Do you have the strings?", "type": "yes_no" }
+      ],
+      "photos": ["The front of the guitar", "The neck and bridge"]
+    },
+    {
+      "id": "repair-band-instrument",
+      "name": "Repair a band or orchestra instrument",
+      "synonyms": ["clarinet pads", "trumpet valve stuck", "violin bridge", "saxophone repair"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "family", "ask": "What instrument is it?", "type": "text" },
+        {
+          "id": "wrong",
+          "ask": "What is wrong?",
+          "type": "one",
+          "options": [
+            "Sticking keys or valves",
+            "Dents",
+            "Broken string or bridge",
+            "Leaks air",
+            "Needs a checkup"
+          ]
+        },
+        { "id": "rented", "ask": "Is it rented from a school or shop?", "type": "yes_no" }
+      ],
+      "photos": ["The instrument in its case", "The damaged part"]
+    },
+    {
+      "id": "tune-piano",
+      "name": "Tune a piano",
+      "synonyms": ["piano out of tune", "piano tuner", "sticky piano keys", "pitch raise"],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "piano",
+          "ask": "What kind of piano is it?",
+          "type": "one",
+          "options": ["Upright", "Spinet", "Baby grand", "Grand", "Not sure"]
+        },
+        {
+          "id": "since",
+          "ask": "When was it last tuned?",
+          "type": "one",
+          "options": ["Within a year", "One to five years ago", "Longer", "Not sure"]
+        },
+        {
+          "id": "keys",
+          "ask": "How many keys stick or stay silent?",
+          "type": "number",
+          "unit": "keys"
+        }
+      ],
+      "photos": ["The whole piano", "Any broken keys"]
+    },
+    {
+      "id": "tune-up-bike",
+      "name": "Tune up a bike",
+      "synonyms": ["bike repair", "gears skipping", "bike brakes squeal", "bicycle mechanic"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "cycles", "ask": "How many bikes?", "type": "number", "unit": "bikes" },
+        {
+          "id": "style",
+          "ask": "What kind of bike is it?",
+          "type": "one",
+          "options": ["Road", "Mountain", "Hybrid", "Kids", "Electric"]
+        },
+        {
+          "id": "bother",
+          "ask": "What bothers you about it?",
+          "type": "many",
+          "options": ["Shifting", "Brakes", "Wheel wobble", "Chain noise", "Just a checkup"]
+        }
+      ],
+      "photos": ["The whole bike from the chain side", "The problem part"]
+    },
+    {
+      "id": "fix-bike-flat",
+      "name": "Fix a flat bike tire",
+      "synonyms": [
+        "bike tire flat",
+        "change bike tube",
+        "stroller tire flat",
+        "bike pump not working"
+      ],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "flats", "ask": "How many tires are flat?", "type": "number", "unit": "tires" },
+        {
+          "id": "wheel",
+          "ask": "Which wheel is it?",
+          "type": "one",
+          "options": ["Front", "Rear", "Both"]
+        },
+        {
+          "id": "tube",
+          "ask": "Do you have a new tube?",
+          "type": "one",
+          "options": ["Yes", "No", "It is tubeless", "Not sure"]
+        },
+        { "id": "electric", "ask": "Is it an electric bike?", "type": "yes_no" }
+      ],
+      "photos": ["The flat tire", "The size printed on the tire"]
+    },
+    {
+      "id": "repair-small-electronics",
+      "name": "Repair small electronics",
+      "synonyms": [
+        "headphones broken",
+        "game controller drift",
+        "speaker won't turn on",
+        "charging port loose"
+      ],
+      "tier": 3,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "device", "ask": "What is the device?", "type": "text" },
+        {
+          "id": "symptom",
+          "ask": "What is wrong?",
+          "type": "one",
+          "options": ["No power", "Won't charge", "No sound", "Broken button", "Other"]
+        },
+        {
+          "id": "event",
+          "ask": "Did something happen to it?",
+          "type": "one",
+          "options": ["Dropped", "Got wet", "Just quit", "Not sure"]
+        }
+      ],
+      "photos": ["The device", "The damaged part"],
+      "trade": "electronics_repair"
+    },
+    {
+      "id": "repair-record-player",
+      "name": "Repair a record player or vintage radio",
+      "synonyms": [
+        "turntable not spinning",
+        "stereo receiver repair",
+        "replace needle",
+        "old radio restoration"
+      ],
+      "tier": 3,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "audio",
+          "ask": "What is it?",
+          "type": "one",
+          "options": ["Turntable", "Radio", "Receiver", "Cassette or reel player"]
+        },
+        { "id": "model", "ask": "What make and model is it?", "type": "text" },
+        {
+          "id": "trouble",
+          "ask": "What does it do?",
+          "type": "one",
+          "options": ["Nothing", "Hums", "Wrong speed", "One side silent", "Other"]
+        }
+      ],
+      "photos": ["The front", "The back with the connections"],
+      "trade": "electronics_repair"
+    },
+    {
+      "id": "repair-lamp",
+      "name": "Rewire or repair a lamp",
+      "synonyms": ["lamp flickers", "lamp socket broken", "frayed lamp cord", "fix antique lamp"],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "lamp",
+          "ask": "What kind of lamp is it?",
+          "type": "one",
+          "options": ["Table", "Floor", "Desk", "Antique"]
+        },
+        {
+          "id": "faulty",
+          "ask": "What needs fixing?",
+          "type": "many",
+          "options": ["Cord or plug", "Socket", "Switch", "Broken base", "Not sure"]
+        },
+        { "id": "lamps", "ask": "How many lamps?", "type": "number", "unit": "lamps" }
+      ],
+      "photos": ["The lamp unplugged", "The cord and socket"]
+    },
+    {
+      "id": "sharpen-kitchen-knives",
+      "name": "Sharpen kitchen knives and scissors",
+      "synonyms": ["dull knives", "knife sharpening", "scissors won't cut", "chipped knife edge"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "blades", "ask": "How many knives?", "type": "number", "unit": "knives" },
+        {
+          "id": "scissors",
+          "ask": "How many pairs of scissors?",
+          "type": "number",
+          "unit": "pairs"
+        },
+        {
+          "id": "edge",
+          "ask": "What kinds of blades are there?",
+          "type": "many",
+          "options": ["Straight", "Serrated", "Ceramic", "Fabric scissors"]
+        },
+        { "id": "chips", "ask": "Are any tips or edges chipped?", "type": "yes_no" }
+      ],
+      "photos": ["The blades laid flat"]
+    },
+    {
+      "id": "tune-up-sewing-machine",
+      "name": "Tune up a sewing machine",
+      "synonyms": [
+        "sewing machine jammed",
+        "thread keeps breaking",
+        "skipped stitches",
+        "sewing machine service"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "machine", "ask": "What make and model is it?", "type": "text" },
+        {
+          "id": "stitch",
+          "ask": "What does it do?",
+          "type": "many",
+          "options": [
+            "Jams",
+            "Skips stitches",
+            "Breaks thread",
+            "Won't turn on",
+            "Just needs service"
+          ]
+        },
+        {
+          "id": "era",
+          "ask": "Is it mechanical or computerized?",
+          "type": "one",
+          "options": ["Mechanical", "Computerized", "Not sure"]
+        }
+      ],
+      "photos": ["The front of the machine", "The needle area"]
+    },
+    {
+      "id": "fix-toy",
+      "name": "Fix a broken toy",
+      "synonyms": [
+        "toy stopped working",
+        "remote control car repair",
+        "doll arm came off",
+        "model train repair"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "toy", "ask": "What is the toy?", "type": "text" },
+        {
+          "id": "kind",
+          "ask": "What kind of repair is it?",
+          "type": "one",
+          "options": ["Snapped part", "Electronics", "Loose joint", "Missing part", "Not sure"]
+        },
+        { "id": "pieces", "ask": "Do you have the broken pieces?", "type": "yes_no" }
+      ],
+      "photos": ["The toy", "The broken part"]
+    },
+    {
+      "id": "mend-stuffed-animal",
+      "name": "Mend a stuffed animal",
+      "synonyms": [
+        "teddy bear ripped",
+        "restuff plush",
+        "stuffed animal lost eye",
+        "doll hospital"
+      ],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "toy", "ask": "How tall is it?", "type": "number", "unit": "inches" },
+        {
+          "id": "needs",
+          "ask": "What does it need?",
+          "type": "many",
+          "options": ["Seam closed", "New stuffing", "Eye or nose", "Patch", "Gentle wash"]
+        },
+        {
+          "id": "keep",
+          "ask": "How should it end up?",
+          "type": "one",
+          "options": ["As close to original as possible", "Just strong again"]
+        }
+      ],
+      "photos": ["The whole stuffed animal", "The torn spot"]
+    }
+  ]
+}

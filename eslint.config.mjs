@@ -28,6 +28,11 @@ export default tseslint.config(
     },
   },
   {
+    // Command-line scripts talk to the person running them.
+    files: ['scripts/**', 'packages/*/scripts/**'],
+    rules: { 'no-console': 'off' },
+  },
+  {
     // react-native-svg types flag x and y on <Rect> as the old transform shorthand,
     // although there they are plain position attributes.
     files: ['apps/mobile/src/ui/drawings/**'],

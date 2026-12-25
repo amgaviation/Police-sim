@@ -1,0 +1,853 @@
+{
+  "id": "exterior",
+  "name": "Roofing, gutters, and exterior",
+  "services": [
+    {
+      "id": "fix-roof-leak",
+      "name": "Fix a roof leak",
+      "synonyms": [
+        "roof leaking",
+        "water stain on ceiling after rain",
+        "ceiling dripping",
+        "leak around chimney"
+      ],
+      "tier": 3,
+      "trade": "roofing",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "now", "ask": "Is water coming in right now?", "type": "yes_no" },
+        {
+          "id": "where",
+          "ask": "Where does it show up inside?",
+          "type": "one",
+          "options": ["Ceiling", "Around a chimney", "Around a skylight", "Attic", "Wall"]
+        },
+        {
+          "id": "roof",
+          "ask": "What is the roof made of?",
+          "type": "one",
+          "options": ["Shingle", "Metal", "Tile", "Flat", "Not sure"]
+        },
+        {
+          "id": "stories",
+          "ask": "How many stories is the home?",
+          "type": "one",
+          "options": ["One", "Two", "Three or more"]
+        }
+      ],
+      "photos": ["The stain or drip inside", "The roof above it from the ground"]
+    },
+    {
+      "id": "replace-shingles",
+      "name": "Replace missing shingles",
+      "synonyms": ["shingles blew off", "wind damaged roof", "loose shingles", "shingles in yard"],
+      "tier": 3,
+      "trade": "roofing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "count",
+          "ask": "About how many are missing?",
+          "type": "one",
+          "options": ["Under 10", "10 to 50", "More than 50", "Not sure"]
+        },
+        { "id": "spare", "ask": "Do you have matching shingles?", "type": "yes_no" },
+        {
+          "id": "steep",
+          "ask": "How steep is the roof?",
+          "type": "one",
+          "options": ["Easy to walk on", "Steep", "Very steep", "Not sure"]
+        }
+      ],
+      "photos": ["The damaged area from the ground", "A fallen shingle"]
+    },
+    {
+      "id": "replace-roof",
+      "name": "Replace a roof",
+      "synonyms": ["new roof", "reroof house", "old roof", "roof installation"],
+      "tier": 3,
+      "trade": "roofing",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "material",
+          "ask": "What do you want on the new roof?",
+          "type": "one",
+          "options": ["Shingle", "Metal", "Tile", "Flat membrane", "Need advice"]
+        },
+        { "id": "size", "ask": "How large is the home?", "type": "number", "unit": "square feet" },
+        {
+          "id": "layers",
+          "ask": "How many layers are up there?",
+          "type": "one",
+          "options": ["One", "Two or more", "Not sure"]
+        },
+        { "id": "age", "ask": "How old is the roof?", "type": "number", "unit": "years" }
+      ],
+      "photos": ["All sides of the roof from the ground"]
+    },
+    {
+      "id": "inspect-roof",
+      "name": "Inspect a roof",
+      "synonyms": [
+        "roof inspection",
+        "hail damage check",
+        "is my roof bad",
+        "roof check before buying"
+      ],
+      "tier": 3,
+      "trade": "roofing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "why",
+          "ask": "What is it for?",
+          "type": "one",
+          "options": ["Storm damage", "Buying or selling", "Insurance asked", "Old roof", "Other"]
+        },
+        { "id": "report", "ask": "Do you need a report with photos?", "type": "yes_no" },
+        {
+          "id": "stories",
+          "ask": "How tall is the building?",
+          "type": "one",
+          "options": ["One story", "Two stories", "Three or more"]
+        }
+      ],
+      "photos": ["The roof from the ground"]
+    },
+    {
+      "id": "coat-flat-roof",
+      "name": "Repair or coat a flat roof",
+      "synonyms": [
+        "water pooling on roof",
+        "rubber roof repair",
+        "roof coating",
+        "flat roof bubbling"
+      ],
+      "tier": 3,
+      "trade": "roofing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "surface",
+          "ask": "What is the roof surface?",
+          "type": "one",
+          "options": ["Rubber", "Rolled asphalt", "Tar and gravel", "Metal", "Not sure"]
+        },
+        { "id": "area", "ask": "How large is it?", "type": "number", "unit": "square feet" },
+        {
+          "id": "pool",
+          "ask": "Does water sit on it after rain?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The roof surface if you can see it safely", "Any stains inside"]
+    },
+    {
+      "id": "repair-skylight",
+      "name": "Repair or replace a skylight",
+      "synonyms": [
+        "skylight leaking",
+        "foggy skylight",
+        "cracked skylight",
+        "skylight installation"
+      ],
+      "tier": 3,
+      "trade": "roofing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "job",
+          "ask": "What do you need?",
+          "type": "one",
+          "options": ["Stop a leak", "Replace one", "Add a new one"]
+        },
+        { "id": "count", "ask": "How many skylights?", "type": "number", "unit": "skylights" },
+        {
+          "id": "opens",
+          "ask": "Does it open?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The skylight from inside", "The roof around it from the ground"]
+    },
+    {
+      "id": "wash-roof",
+      "name": "Remove moss or streaks from a roof",
+      "synonyms": ["moss on roof", "black streaks on shingles", "roof cleaning", "algae on roof"],
+      "tier": 3,
+      "trade": "roofing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "growth",
+          "ask": "What is on the roof?",
+          "type": "many",
+          "options": ["Moss", "Black streaks", "Leaves or needles", "Lichen"]
+        },
+        {
+          "id": "roof",
+          "ask": "What kind of roof is it?",
+          "type": "one",
+          "options": ["Shingle", "Wood shake", "Metal", "Tile", "Not sure"]
+        },
+        { "id": "plants", "ask": "Are there plants right below?", "type": "yes_no" }
+      ],
+      "photos": ["Each side of the roof from the ground"]
+    },
+    {
+      "id": "clean-gutters",
+      "name": "Clean gutters",
+      "synonyms": [
+        "gutters overflowing",
+        "leaves in gutters",
+        "clogged gutters",
+        "gutter cleaning"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "stories",
+          "ask": "How many stories is the house?",
+          "type": "one",
+          "options": ["One", "Two", "Three or more"]
+        },
+        {
+          "id": "length",
+          "ask": "About how many feet of gutter?",
+          "type": "one",
+          "options": ["Under 100", "100 to 200", "Over 200", "Not sure"]
+        },
+        { "id": "guards", "ask": "Are there gutter guards on?", "type": "yes_no" },
+        { "id": "flush", "ask": "Should they flush the downspouts?", "type": "yes_no" }
+      ],
+      "photos": ["The gutters from the ground on each side"]
+    },
+    {
+      "id": "repair-gutters",
+      "name": "Repair gutters",
+      "synonyms": [
+        "gutter falling off",
+        "leaking gutter",
+        "sagging gutters",
+        "gutter pulled away from house"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "problem",
+          "ask": "What is wrong?",
+          "type": "many",
+          "options": ["Sagging", "Leaking at a seam", "Pulled off", "Dented", "Leaks behind"]
+        },
+        { "id": "spots", "ask": "How many spots need repair?", "type": "number", "unit": "spots" },
+        {
+          "id": "stories",
+          "ask": "How high are the gutters?",
+          "type": "one",
+          "options": ["One story", "Two stories", "Three or more"]
+        }
+      ],
+      "photos": ["Each damaged spot from the ground"]
+    },
+    {
+      "id": "install-gutters",
+      "name": "Install new gutters",
+      "synonyms": [
+        "seamless gutters",
+        "replace gutters",
+        "no gutters on house",
+        "gutter replacement"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "length",
+          "ask": "About how many feet are needed?",
+          "type": "number",
+          "unit": "feet"
+        },
+        { "id": "old", "ask": "Do old gutters need to come down?", "type": "yes_no" },
+        {
+          "id": "material",
+          "ask": "What material do you want?",
+          "type": "one",
+          "options": ["Aluminum", "Vinyl", "Steel", "Copper", "Need advice"]
+        },
+        { "id": "down", "ask": "How many downspouts?", "type": "number", "unit": "downspouts" }
+      ],
+      "photos": ["The roof edges that need gutters"]
+    },
+    {
+      "id": "install-gutter-guards",
+      "name": "Install gutter guards",
+      "synonyms": ["gutter covers", "keep leaves out of gutters", "gutter screens", "leaf guards"],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "length", "ask": "How many feet of gutter?", "type": "number", "unit": "feet" },
+        { "id": "have", "ask": "Do you have the guards?", "type": "yes_no" },
+        {
+          "id": "trees",
+          "ask": "What falls in them?",
+          "type": "many",
+          "options": ["Large leaves", "Pine needles", "Seeds", "Roof grit"]
+        },
+        { "id": "clean", "ask": "Do the gutters need cleaning first?", "type": "yes_no" }
+      ],
+      "photos": ["The gutters and trees nearby"]
+    },
+    {
+      "id": "extend-downspouts",
+      "name": "Clear or extend downspouts",
+      "synonyms": [
+        "downspout clogged",
+        "water pooling by foundation",
+        "downspout extension",
+        "downspout came off"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "need",
+          "ask": "What needs doing?",
+          "type": "many",
+          "options": ["Clear a clog", "Add an extension", "Reattach", "Replace a piece"]
+        },
+        { "id": "count", "ask": "How many downspouts?", "type": "number", "unit": "downspouts" },
+        {
+          "id": "ends",
+          "ask": "Where does the water go now?",
+          "type": "one",
+          "options": ["Beside the house", "Into the lawn", "Into an underground pipe", "Not sure"]
+        }
+      ],
+      "photos": ["Each downspout from top to bottom"]
+    },
+    {
+      "id": "repair-siding",
+      "name": "Repair siding",
+      "synonyms": [
+        "siding blew off",
+        "cracked vinyl siding",
+        "hole in siding",
+        "rotten siding",
+        "loose siding"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "type",
+          "ask": "What kind of siding is it?",
+          "type": "one",
+          "options": ["Vinyl", "Wood", "Fiber cement", "Metal", "Not sure"]
+        },
+        {
+          "id": "pieces",
+          "ask": "How many pieces are damaged?",
+          "type": "number",
+          "unit": "pieces"
+        },
+        { "id": "spare", "ask": "Do you have matching pieces?", "type": "yes_no" },
+        {
+          "id": "high",
+          "ask": "How high up is the damage?",
+          "type": "one",
+          "options": ["Reachable from the ground", "First story", "Second story or higher"]
+        }
+      ],
+      "photos": ["The damaged siding close up", "That whole side of the house"]
+    },
+    {
+      "id": "replace-siding",
+      "name": "Replace siding",
+      "synonyms": ["new siding", "reside house", "vinyl siding installation", "siding contractor"],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "material",
+          "ask": "What siding do you want?",
+          "type": "one",
+          "options": ["Vinyl", "Fiber cement", "Wood", "Metal", "Need advice"]
+        },
+        { "id": "sides", "ask": "How many sides of the house?", "type": "number", "unit": "sides" },
+        { "id": "stories", "ask": "How many stories?", "type": "number", "unit": "stories" },
+        {
+          "id": "wrap",
+          "ask": "Is there rot or damp behind the old siding?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["Each side of the house"]
+    },
+    {
+      "id": "replace-soffit-fascia",
+      "name": "Repair soffit and fascia",
+      "synonyms": [
+        "rotten fascia board",
+        "soffit falling down",
+        "animals getting in eaves",
+        "wood rot under roof"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "part",
+          "ask": "Which part is damaged?",
+          "type": "many",
+          "options": ["Boards behind the gutter", "Underside of the eave", "Vents", "Not sure"]
+        },
+        { "id": "length", "ask": "How many feet are damaged?", "type": "number", "unit": "feet" },
+        {
+          "id": "material",
+          "ask": "What is it made of?",
+          "type": "one",
+          "options": ["Wood", "Vinyl", "Aluminum", "Not sure"]
+        }
+      ],
+      "photos": ["The damaged eave from the ground"]
+    },
+    {
+      "id": "pressure-wash-house",
+      "name": "Pressure wash a house",
+      "synonyms": ["power wash siding", "green stuff on siding", "soft wash house", "dirty siding"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "siding",
+          "ask": "What is the outside made of?",
+          "type": "one",
+          "options": ["Vinyl", "Brick", "Stucco", "Wood", "Other"]
+        },
+        {
+          "id": "stories",
+          "ask": "How many stories need washing?",
+          "type": "one",
+          "options": ["One", "Two", "Three or more"]
+        },
+        { "id": "spigot", "ask": "Is there a working outdoor faucet?", "type": "yes_no" }
+      ],
+      "photos": ["The dirtiest side of the house"]
+    },
+    {
+      "id": "pressure-wash-driveway",
+      "name": "Pressure wash a driveway or patio",
+      "synonyms": [
+        "power wash concrete",
+        "oil stain on driveway",
+        "slippery patio",
+        "clean pavers"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "areas",
+          "ask": "What needs washing?",
+          "type": "many",
+          "options": ["Driveway", "Patio", "Walkway", "Garage floor", "Pool deck"]
+        },
+        {
+          "id": "area",
+          "ask": "About how large is it all?",
+          "type": "number",
+          "unit": "square feet"
+        },
+        {
+          "id": "stains",
+          "ask": "What stains are there?",
+          "type": "many",
+          "options": ["Oil", "Rust", "Algae", "Leaves", "None"]
+        },
+        { "id": "spigot", "ask": "Is there an outdoor faucet nearby?", "type": "yes_no" }
+      ],
+      "photos": ["The surface and its worst stains"]
+    },
+    {
+      "id": "pressure-wash-fence",
+      "name": "Pressure wash a deck or fence",
+      "synonyms": ["power wash fence", "clean wood deck", "gray fence", "algae on deck"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "what",
+          "ask": "What needs washing?",
+          "type": "many",
+          "options": ["Deck", "Fence", "Railing", "Outdoor furniture"]
+        },
+        {
+          "id": "material",
+          "ask": "What is it made of?",
+          "type": "one",
+          "options": ["Wood", "Vinyl", "Composite", "Metal"]
+        },
+        { "id": "next", "ask": "Will it be stained afterward?", "type": "yes_no" },
+        {
+          "id": "length",
+          "ask": "About how many feet long is it?",
+          "type": "number",
+          "unit": "feet"
+        }
+      ],
+      "photos": ["The deck or fence"]
+    },
+    {
+      "id": "paint-house-exterior",
+      "name": "Paint a house exterior",
+      "synonyms": ["exterior painting", "peeling house paint", "house painter", "repaint outside"],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "surface",
+          "ask": "What will be painted?",
+          "type": "many",
+          "options": ["Siding", "Trim", "Doors", "Shutters", "Garage door"]
+        },
+        {
+          "id": "material",
+          "ask": "What is the siding made of?",
+          "type": "one",
+          "options": ["Wood", "Stucco", "Brick", "Fiber cement", "Other"]
+        },
+        {
+          "id": "stories",
+          "ask": "How tall is the house?",
+          "type": "one",
+          "options": ["One story", "Two stories", "Three or more"]
+        },
+        {
+          "id": "state",
+          "ask": "How is the paint now?",
+          "type": "one",
+          "options": ["Faded", "Peeling", "Bare spots", "Never painted"]
+        }
+      ],
+      "photos": ["Each side of the house", "Any peeling paint"]
+    },
+    {
+      "id": "stain-fence",
+      "name": "Stain or paint a fence",
+      "synonyms": ["fence staining", "fence sealing", "faded fence", "paint picket fence"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "length", "ask": "How long is the fence?", "type": "number", "unit": "feet" },
+        { "id": "height", "ask": "How tall is it?", "type": "number", "unit": "feet" },
+        { "id": "sides", "ask": "Should both sides be done?", "type": "yes_no" },
+        {
+          "id": "finish",
+          "ask": "What finish do you want?",
+          "type": "one",
+          "options": ["Clear sealer", "Stain", "Paint", "Not sure"]
+        }
+      ],
+      "photos": ["The fence from end to end", "The wood close up"]
+    },
+    {
+      "id": "install-fence",
+      "name": "Install a fence",
+      "synonyms": [
+        "new fence",
+        "privacy fence",
+        "chain link fence",
+        "fence for dog",
+        "replace fence"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "type",
+          "ask": "What kind of fence?",
+          "type": "one",
+          "options": ["Wood privacy", "Picket", "Vinyl", "Chain link", "Metal", "Not sure"]
+        },
+        { "id": "length", "ask": "About how many feet?", "type": "number", "unit": "feet" },
+        { "id": "gates", "ask": "How many gates?", "type": "number", "unit": "gates" },
+        { "id": "old", "ask": "Does an old fence need to come out?", "type": "yes_no" }
+      ],
+      "photos": ["The fence line from each corner"]
+    },
+    {
+      "id": "fix-leaning-fence",
+      "name": "Straighten a leaning fence",
+      "synonyms": [
+        "fence falling over",
+        "fence post rotted",
+        "fence blew down",
+        "loose fence post"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "posts",
+          "ask": "How many posts are loose or broken?",
+          "type": "number",
+          "unit": "posts"
+        },
+        {
+          "id": "set",
+          "ask": "What are the posts set in?",
+          "type": "one",
+          "options": ["Concrete", "Dirt", "Not sure"]
+        },
+        {
+          "id": "material",
+          "ask": "What kind of fence is it?",
+          "type": "one",
+          "options": ["Wood", "Vinyl", "Chain link", "Metal"]
+        }
+      ],
+      "photos": ["The leaning section", "The bottom of a loose post"]
+    },
+    {
+      "id": "repoint-brick",
+      "name": "Repair brick or mortar",
+      "synonyms": [
+        "tuckpointing",
+        "mortar falling out",
+        "loose bricks",
+        "cracked brick wall",
+        "brick steps crumbling"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "where",
+          "ask": "Where is the damage?",
+          "type": "one",
+          "options": ["House wall", "Chimney", "Steps", "Garden wall", "Other"]
+        },
+        {
+          "id": "area",
+          "ask": "How large is the damaged area?",
+          "type": "number",
+          "unit": "square feet"
+        },
+        { "id": "loose", "ask": "Are any bricks loose or missing?", "type": "yes_no" },
+        {
+          "id": "height",
+          "ask": "How high up is it?",
+          "type": "one",
+          "options": ["Reachable from the ground", "Needs a ladder", "Roof level"]
+        }
+      ],
+      "photos": ["The damaged mortar close up", "The whole wall"]
+    },
+    {
+      "id": "repair-stucco",
+      "name": "Repair stucco",
+      "synonyms": ["cracks in stucco", "stucco falling off", "hole in stucco", "stucco patch"],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "damage",
+          "ask": "What does the damage look like?",
+          "type": "one",
+          "options": ["Hairline cracks", "Wide cracks", "Chunks missing", "Bulging or soft"]
+        },
+        { "id": "spots", "ask": "How many spots are there?", "type": "number", "unit": "spots" },
+        {
+          "id": "color",
+          "ask": "Does the patch need to match painted stucco?",
+          "type": "one",
+          "options": ["Painted", "Colored stucco", "Not sure"]
+        }
+      ],
+      "photos": ["The damage with something for scale", "The wall around it"]
+    },
+    {
+      "id": "build-retaining-wall",
+      "name": "Build or repair a retaining wall",
+      "synonyms": [
+        "leaning retaining wall",
+        "hillside washing away",
+        "block wall",
+        "yard slope wall"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "job",
+          "ask": "What do you need?",
+          "type": "one",
+          "options": ["A new wall", "Repair one", "Replace one"]
+        },
+        { "id": "height", "ask": "How tall is the wall?", "type": "number", "unit": "feet" },
+        { "id": "length", "ask": "How long is the wall?", "type": "number", "unit": "feet" },
+        {
+          "id": "material",
+          "ask": "What material do you want?",
+          "type": "one",
+          "options": ["Concrete block", "Stone", "Timber", "Not sure"]
+        }
+      ],
+      "photos": ["The slope or wall from the side"]
+    },
+    {
+      "id": "lay-pavers",
+      "name": "Lay a paver patio or walkway",
+      "synonyms": ["brick patio", "stone walkway", "sunken pavers", "patio installation"],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "job",
+          "ask": "What is the work?",
+          "type": "one",
+          "options": ["New patio", "New walkway", "Reset sunken pavers"]
+        },
+        { "id": "area", "ask": "How large is the area?", "type": "number", "unit": "square feet" },
+        { "id": "have", "ask": "Do you have the pavers?", "type": "yes_no" },
+        {
+          "id": "ground",
+          "ask": "What is there now?",
+          "type": "one",
+          "options": ["Grass", "Dirt", "Concrete", "Old pavers"]
+        }
+      ],
+      "photos": ["The area to be paved", "The way in for materials"]
+    },
+    {
+      "id": "seal-driveway",
+      "name": "Seal an asphalt driveway",
+      "synonyms": ["driveway sealcoating", "blacktop sealer", "faded driveway", "driveway sealing"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "area", "ask": "How many cars fit on it?", "type": "number", "unit": "cars" },
+        {
+          "id": "cracks",
+          "ask": "How bad are the cracks?",
+          "type": "one",
+          "options": ["None", "Thin cracks", "Wide cracks", "Potholes"]
+        },
+        {
+          "id": "last",
+          "ask": "When was it last sealed?",
+          "type": "one",
+          "options": ["Under 3 years ago", "Longer ago", "Never", "Not sure"]
+        }
+      ],
+      "photos": ["The whole driveway", "The worst cracks"]
+    },
+    {
+      "id": "repair-driveway",
+      "name": "Repair or pave a driveway",
+      "synonyms": [
+        "potholes in driveway",
+        "asphalt patch",
+        "repave driveway",
+        "driveway crumbling"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "surface",
+          "ask": "What is the driveway made of?",
+          "type": "one",
+          "options": ["Asphalt", "Concrete", "Gravel", "Dirt"]
+        },
+        {
+          "id": "scope",
+          "ask": "How much needs work?",
+          "type": "one",
+          "options": ["A few holes", "One section", "All of it"]
+        },
+        {
+          "id": "area",
+          "ask": "How large is the driveway?",
+          "type": "number",
+          "unit": "square feet"
+        }
+      ],
+      "photos": ["The driveway from the street", "The damaged areas"]
+    },
+    {
+      "id": "install-awning",
+      "name": "Install an awning",
+      "synonyms": [
+        "retractable awning",
+        "shade over patio door",
+        "window awning",
+        "canopy on house"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "type",
+          "ask": "What kind of awning?",
+          "type": "one",
+          "options": ["Retractable", "Fixed fabric", "Metal", "Not sure"]
+        },
+        { "id": "width", "ask": "How wide is it?", "type": "number", "unit": "feet" },
+        {
+          "id": "wall",
+          "ask": "What will it attach to?",
+          "type": "one",
+          "options": ["Siding", "Brick", "Stucco", "Other"]
+        },
+        { "id": "have", "ask": "Do you have the awning?", "type": "yes_no" }
+      ],
+      "photos": ["The wall where it will go"]
+    },
+    {
+      "id": "repair-awning",
+      "name": "Repair an awning",
+      "synonyms": ["awning stuck", "torn awning fabric", "awning won't retract", "awning motor"],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "problem",
+          "ask": "What is wrong with it?",
+          "type": "many",
+          "options": ["Torn fabric", "Stuck open", "Stuck closed", "Bent arm", "Motor is dead"]
+        },
+        {
+          "id": "crank",
+          "ask": "How does it open?",
+          "type": "one",
+          "options": ["Crank", "Motor", "Does not move"]
+        },
+        { "id": "width", "ask": "How wide is the awning?", "type": "number", "unit": "feet" }
+      ],
+      "photos": ["The awning open if possible", "The damaged part"]
+    }
+  ]
+}

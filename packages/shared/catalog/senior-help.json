@@ -1,0 +1,528 @@
+{
+  "id": "senior-help",
+  "name": "Senior help",
+  "services": [
+    {
+      "id": "senior-companion-visit",
+      "name": "Keep a senior company",
+      "synonyms": [
+        "companion for elderly parent",
+        "mom is lonely",
+        "someone to visit grandpa",
+        "elder companionship"
+      ],
+      "tier": 4,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "length",
+          "ask": "How long should each visit be?",
+          "type": "number",
+          "unit": "hours"
+        },
+        {
+          "id": "enjoy",
+          "ask": "What do they enjoy?",
+          "type": "many",
+          "options": ["Talking", "Cards and games", "Music", "TV and movies", "Gardening", "Other"]
+        },
+        {
+          "id": "often",
+          "ask": "How often?",
+          "type": "one",
+          "options": ["Once", "Weekly", "Several times a week", "Not sure"]
+        }
+      ],
+      "photos": ["The room where they would spend time"]
+    },
+    {
+      "id": "senior-meal-prep",
+      "name": "Cook meals for a senior",
+      "synonyms": [
+        "meals for elderly parent",
+        "dad isn't cooking anymore",
+        "home cooked meals for seniors",
+        "fill freezer with meals"
+      ],
+      "tier": 4,
+      "pricing": ["fixed", "hourly", "per_visit"],
+      "questions": [
+        { "id": "meals", "ask": "How many meals per visit?", "type": "number", "unit": "meals" },
+        { "id": "foods", "ask": "What do they like, and what should be left out?", "type": "text" },
+        {
+          "id": "groceries",
+          "ask": "Who buys the groceries?",
+          "type": "one",
+          "options": ["We do", "The helper", "Not decided"]
+        }
+      ],
+      "photos": ["The kitchen and stove"]
+    },
+    {
+      "id": "senior-light-housekeeping",
+      "name": "Tidy up on a senior's regular visit",
+      "synonyms": [
+        "light housekeeping for elderly",
+        "help mom keep house",
+        "dishes and dusting for senior",
+        "elder home helper"
+      ],
+      "tier": 4,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "tasks",
+          "ask": "What should each visit cover?",
+          "type": "many",
+          "options": ["Dishes", "Dusting", "Floors", "Bed making", "Trash", "Bathroom wipe-down"]
+        },
+        { "id": "rooms", "ask": "How many rooms?", "type": "number", "unit": "rooms" },
+        { "id": "supplies", "ask": "Are cleaning supplies there?", "type": "yes_no" }
+      ],
+      "photos": ["The rooms to keep tidy"]
+    },
+    {
+      "id": "senior-laundry-linens",
+      "name": "Do laundry and change beds for a senior",
+      "synonyms": [
+        "laundry help for elderly",
+        "wash sheets for mom",
+        "can't carry laundry downstairs",
+        "change bed linens"
+      ],
+      "tier": 4,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        { "id": "loads", "ask": "About how many loads?", "type": "number", "unit": "loads" },
+        {
+          "id": "machine",
+          "ask": "Where are the machines?",
+          "type": "one",
+          "options": ["Same floor", "Another floor", "Shared laundry room", "Laundromat"]
+        },
+        {
+          "id": "beds",
+          "ask": "How many beds need fresh sheets?",
+          "type": "number",
+          "unit": "beds"
+        }
+      ],
+      "photos": ["The washer and dryer", "The stairs or hall to reach them"]
+    },
+    {
+      "id": "senior-appointment-company",
+      "name": "Go with a senior to an appointment",
+      "synonyms": [
+        "someone to go to appointment with mom",
+        "appointment companion",
+        "wait with elderly parent",
+        "take notes at visit"
+      ],
+      "tier": 4,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "ride",
+          "ask": "How will they get there?",
+          "type": "one",
+          "options": [
+            "Their own car, they drive",
+            "Helper drives",
+            "Taxi or ride app",
+            "Family drops off",
+            "Not sure"
+          ]
+        },
+        { "id": "time", "ask": "About how long will it take?", "type": "number", "unit": "hours" },
+        {
+          "id": "role",
+          "ask": "What should the helper do?",
+          "type": "many",
+          "options": ["Wait with them", "Take notes", "Carry things", "Stop for lunch after"]
+        }
+      ],
+      "photos": ["The front entrance or steps they will use at home"]
+    },
+    {
+      "id": "senior-check-in-visit",
+      "name": "Stop by to check on a senior",
+      "synonyms": [
+        "check on elderly parent",
+        "wellness check for mom",
+        "drop in on dad",
+        "quick daily visit"
+      ],
+      "tier": 4,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "often",
+          "ask": "How often should they stop by?",
+          "type": "one",
+          "options": ["Every day", "Twice a day", "A few times a week", "One time"]
+        },
+        {
+          "id": "tasks",
+          "ask": "What should they do while there?",
+          "type": "many",
+          "options": [
+            "Say hello",
+            "Bring in mail",
+            "Take out trash",
+            "Warm up a meal",
+            "Water plants"
+          ]
+        },
+        {
+          "id": "report",
+          "ask": "How should they tell you it went fine?",
+          "type": "one",
+          "options": ["Message", "Message with a note on the day", "Only if there is a problem"]
+        }
+      ],
+      "photos": ["The door they should knock on"]
+    },
+    {
+      "id": "senior-phone-check-in",
+      "name": "Call a senior for a regular chat",
+      "synonyms": [
+        "daily phone call for elderly",
+        "phone buddy for grandma",
+        "telephone check in",
+        "friendly caller"
+      ],
+      "tier": 4,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "times", "ask": "How many calls a week?", "type": "number", "unit": "calls" },
+        {
+          "id": "minutes",
+          "ask": "How long should each call last?",
+          "type": "one",
+          "options": ["5 minutes", "15 minutes", "30 minutes", "As long as they like"]
+        },
+        { "id": "topics", "ask": "What do they like to talk about?", "type": "text" }
+      ],
+      "photos": ["A hobby or interest item they like to talk about"]
+    },
+    {
+      "id": "senior-tech-help",
+      "name": "Give a senior patient tech help",
+      "synonyms": [
+        "help grandma with her phone",
+        "teach dad video calls",
+        "tablet help for elderly",
+        "patient computer help"
+      ],
+      "tier": 4,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "device",
+          "ask": "What do they need help with?",
+          "type": "many",
+          "options": ["Phone", "Tablet", "Computer", "TV remote", "Hearing aid app", "Other"]
+        },
+        {
+          "id": "goal",
+          "ask": "What do they most want to do?",
+          "type": "one",
+          "options": [
+            "Video call family",
+            "See photos",
+            "Email",
+            "Watch shows",
+            "Stop scam calls",
+            "Other"
+          ]
+        },
+        { "id": "repeat", "ask": "Would they like written steps to keep?", "type": "yes_no" }
+      ],
+      "photos": ["The devices, screens off"]
+    },
+    {
+      "id": "senior-mail-sorting",
+      "name": "Sort mail and paper piles with a senior",
+      "synonyms": [
+        "help mom with mail",
+        "piles of unopened mail",
+        "sort bills for elderly parent",
+        "junk mail everywhere"
+      ],
+      "tier": 4,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "amount",
+          "ask": "How much has piled up?",
+          "type": "one",
+          "options": ["A few days", "A few weeks", "Months", "Boxes of it"]
+        },
+        {
+          "id": "piles",
+          "ask": "How should it be sorted?",
+          "type": "many",
+          "options": ["Bills", "Personal letters", "To shred", "Junk", "Ask family"]
+        },
+        { "id": "shredder", "ask": "Is there a shredder?", "type": "yes_no" }
+      ],
+      "photos": ["The table or desk where sorting will happen"]
+    },
+    {
+      "id": "senior-respite-company",
+      "name": "Stay with a senior while family takes a break",
+      "synonyms": [
+        "respite for caregiver",
+        "need a break from caring for mom",
+        "someone to sit with dad",
+        "elder sitter"
+      ],
+      "tier": 4,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        { "id": "hours", "ask": "How long will you be away?", "type": "number", "unit": "hours" },
+        {
+          "id": "during",
+          "ask": "What will they do in that time?",
+          "type": "many",
+          "options": ["Rest", "Watch TV", "Eat a meal", "Go outside", "Play games"]
+        },
+        { "id": "meet", "ask": "Can the helper meet you both beforehand?", "type": "yes_no" }
+      ],
+      "photos": ["The room where they will spend most of the time"]
+    },
+    {
+      "id": "senior-overnight-company",
+      "name": "Stay overnight so a senior isn't alone",
+      "synonyms": [
+        "overnight companion for elderly",
+        "someone to sleep over with mom",
+        "night sitter for senior",
+        "scared to be alone at night"
+      ],
+      "tier": 4,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "nights", "ask": "How many nights?", "type": "number", "unit": "nights" },
+        {
+          "id": "sleep",
+          "ask": "Can the helper sleep?",
+          "type": "one",
+          "options": ["Yes, all night", "Yes, but listen out", "No, stay awake"]
+        },
+        {
+          "id": "bed",
+          "ask": "Where would the helper sleep?",
+          "type": "one",
+          "options": ["Guest room", "Sofa", "No place to sleep"]
+        }
+      ],
+      "photos": ["The guest room or sofa"]
+    },
+    {
+      "id": "senior-walk-company",
+      "name": "Walk or get outside with a senior",
+      "synonyms": [
+        "walking buddy for elderly",
+        "get dad out of the house",
+        "senior walking partner",
+        "stroll with grandma"
+      ],
+      "tier": 4,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "distance",
+          "ask": "How long a walk do they like?",
+          "type": "one",
+          "options": ["10 minutes", "20 to 30 minutes", "An hour", "Sit outside instead"]
+        },
+        {
+          "id": "where",
+          "ask": "Where do they like to go?",
+          "type": "one",
+          "options": ["Around the block", "Park", "Indoor mall", "Garden or porch"]
+        },
+        { "id": "stairs", "ask": "Are there steps to get outside?", "type": "yes_no" }
+      ],
+      "photos": ["The path or steps from the door"]
+    },
+    {
+      "id": "senior-grocery-trip",
+      "name": "Go grocery shopping with a senior",
+      "synonyms": [
+        "take mom to the store",
+        "shopping companion for elderly",
+        "help dad carry groceries",
+        "senior store trip"
+      ],
+      "tier": 4,
+      "pricing": ["fixed", "hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "travel",
+          "ask": "How will they get to the store?",
+          "type": "one",
+          "options": ["Helper drives", "They drive", "Walk", "Ride app or bus"]
+        },
+        { "id": "stores", "ask": "How many stores?", "type": "number", "unit": "stores" },
+        {
+          "id": "help",
+          "ask": "What help is wanted?",
+          "type": "many",
+          "options": ["Reaching items", "Pushing the cart", "Carrying bags", "Putting food away"]
+        }
+      ],
+      "photos": ["The kitchen shelves or pantry to restock"]
+    },
+    {
+      "id": "senior-social-outing",
+      "name": "Take a senior on an outing",
+      "synonyms": [
+        "get grandma out for the day",
+        "senior day trip companion",
+        "someone to take mom to lunch",
+        "outing buddy for elderly"
+      ],
+      "tier": 4,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "outing",
+          "ask": "What kind of outing?",
+          "type": "one",
+          "options": [
+            "Meal out",
+            "Museum or show",
+            "Visit friends",
+            "Community center",
+            "Scenic drive",
+            "Other"
+          ]
+        },
+        {
+          "id": "ride",
+          "ask": "Who drives?",
+          "type": "one",
+          "options": ["Helper", "Family", "Ride app", "Close enough to walk"]
+        },
+        { "id": "length", "ask": "About how many hours?", "type": "number", "unit": "hours" }
+      ],
+      "photos": ["The front steps or walkway to the car"]
+    },
+    {
+      "id": "senior-pantry-fridge-check",
+      "name": "Clear old food from a senior's kitchen",
+      "synonyms": [
+        "expired food in mom's fridge",
+        "clean out elderly parent's pantry",
+        "throw out old food",
+        "organize senior kitchen"
+      ],
+      "tier": 4,
+      "pricing": ["fixed", "hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "areas",
+          "ask": "Which areas?",
+          "type": "many",
+          "options": ["Fridge", "Freezer", "Pantry", "Cabinets"]
+        },
+        {
+          "id": "rule",
+          "ask": "When unsure, what should they do?",
+          "type": "one",
+          "options": ["Throw it out", "Ask the senior", "Ask family"]
+        },
+        { "id": "list", "ask": "Should they write a shopping list?", "type": "yes_no" }
+      ],
+      "photos": ["The inside of the fridge", "The pantry shelves"]
+    },
+    {
+      "id": "senior-life-stories",
+      "name": "Record a senior's life stories",
+      "synonyms": [
+        "write down grandma's memories",
+        "family history interview",
+        "memory book for dad",
+        "record parent's stories"
+      ],
+      "tier": 4,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "format",
+          "ask": "What would you like at the end?",
+          "type": "one",
+          "options": [
+            "Written stories",
+            "Audio recording",
+            "Video recording",
+            "Memory book",
+            "Not sure"
+          ]
+        },
+        { "id": "sessions", "ask": "How many sessions?", "type": "number", "unit": "sessions" },
+        { "id": "topics", "ask": "Which times or topics matter most?", "type": "text" }
+      ],
+      "photos": ["Keepsakes or objects that could spark stories"]
+    },
+    {
+      "id": "senior-letter-writing",
+      "name": "Write letters and cards for a senior",
+      "synonyms": [
+        "help grandma write letters",
+        "send birthday cards for mom",
+        "can't write by hand anymore",
+        "read letters aloud"
+      ],
+      "tier": 4,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        { "id": "count", "ask": "How many letters or cards?", "type": "number", "unit": "items" },
+        {
+          "id": "style",
+          "ask": "How should they be written?",
+          "type": "one",
+          "options": ["By hand", "Typed", "Email", "A mix"]
+        },
+        { "id": "supplies", "ask": "Are cards and stamps on hand?", "type": "yes_no" }
+      ],
+      "photos": ["The cards, paper, and stamps to use"]
+    },
+    {
+      "id": "senior-settle-new-home",
+      "name": "Settle a senior into a new place",
+      "synonyms": [
+        "help mom unpack at senior apartment",
+        "downsizing parents",
+        "arrange elderly parent's new room",
+        "moved dad to assisted living"
+      ],
+      "tier": 4,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "space",
+          "ask": "How big is the new place?",
+          "type": "one",
+          "options": ["One room", "Studio", "One bedroom", "Larger"]
+        },
+        {
+          "id": "jobs",
+          "ask": "What needs doing?",
+          "type": "many",
+          "options": [
+            "Unpack boxes",
+            "Hang clothes",
+            "Set up kitchen",
+            "Arrange keepsakes",
+            "Show them around"
+          ]
+        },
+        { "id": "boxes", "ask": "About how many boxes?", "type": "number", "unit": "boxes" }
+      ],
+      "photos": ["Each room to set up", "The boxes to unpack"]
+    }
+  ]
+}

@@ -1,0 +1,1211 @@
+{
+  "id": "tutoring",
+  "name": "Tutoring and lessons",
+  "services": [
+    {
+      "id": "tutor-early-reading",
+      "name": "Tutor a child in reading",
+      "synonyms": [
+        "child behind in reading",
+        "phonics tutor",
+        "learn to read",
+        "reading help for first grader"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "grade",
+          "ask": "What grade?",
+          "type": "one",
+          "options": ["Pre-K or kindergarten", "Grades 1 to 2", "Grades 3 to 5", "Middle school"]
+        },
+        {
+          "id": "needs",
+          "ask": "What needs work?",
+          "type": "many",
+          "options": [
+            "Letter sounds",
+            "Reading smoothly",
+            "Understanding",
+            "Confidence",
+            "Not sure"
+          ]
+        },
+        {
+          "id": "place",
+          "ask": "Where should lessons happen?",
+          "type": "one",
+          "options": ["Online", "Your home", "Library or public place", "No preference"]
+        }
+      ],
+      "photos": ["A book at the level they read now"]
+    },
+    {
+      "id": "tutor-elementary-math",
+      "name": "Tutor elementary math",
+      "synonyms": [
+        "help with multiplication",
+        "kid struggling with math",
+        "fractions tutor",
+        "times tables"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "grade",
+          "ask": "What grade?",
+          "type": "one",
+          "options": ["Kindergarten to 1", "2 to 3", "4 to 5"]
+        },
+        {
+          "id": "topics",
+          "ask": "Which topics are hard?",
+          "type": "many",
+          "options": [
+            "Adding and subtracting",
+            "Multiplication",
+            "Division",
+            "Fractions",
+            "Word problems",
+            "Not sure"
+          ]
+        },
+        {
+          "id": "place",
+          "ask": "Where should lessons happen?",
+          "type": "one",
+          "options": ["Online", "Your home", "Library or public place", "No preference"]
+        }
+      ],
+      "photos": ["The textbook cover or a sample practice page"]
+    },
+    {
+      "id": "tutor-algebra-geometry",
+      "name": "Tutor algebra or geometry",
+      "synonyms": [
+        "failing algebra",
+        "pre-algebra tutor",
+        "geometry proofs help",
+        "high school math tutor"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "course",
+          "ask": "Which class?",
+          "type": "one",
+          "options": ["Pre-algebra", "Algebra 1", "Geometry", "Algebra 2", "Other"]
+        },
+        {
+          "id": "goal",
+          "ask": "What is the goal?",
+          "type": "one",
+          "options": ["Catch up", "Keep up", "Prepare for a test", "Get ahead"]
+        },
+        {
+          "id": "place",
+          "ask": "Where should lessons happen?",
+          "type": "one",
+          "options": ["Online", "Your home", "Library or public place", "No preference"]
+        }
+      ],
+      "photos": ["The textbook cover or table of contents"]
+    },
+    {
+      "id": "tutor-calculus-statistics",
+      "name": "Tutor calculus or statistics",
+      "synonyms": [
+        "calc tutor",
+        "derivatives and integrals",
+        "ap calculus help",
+        "stats tutor",
+        "college math tutor"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "course",
+          "ask": "Which class?",
+          "type": "one",
+          "options": ["Precalculus", "Calculus 1", "Calculus 2 or higher", "Statistics", "Not sure"]
+        },
+        {
+          "id": "level",
+          "ask": "What level is it?",
+          "type": "one",
+          "options": ["High school", "College", "Self-study"]
+        },
+        { "id": "topic", "ask": "What are you stuck on?", "type": "text" }
+      ],
+      "photos": ["The syllabus or chapter list"]
+    },
+    {
+      "id": "tutor-chemistry",
+      "name": "Tutor chemistry",
+      "synonyms": [
+        "chem tutor",
+        "organic chemistry help",
+        "balancing equations",
+        "stoichiometry confusing"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "course",
+          "ask": "Which class?",
+          "type": "one",
+          "options": [
+            "Middle school science",
+            "High school chemistry",
+            "AP chemistry",
+            "General college",
+            "Organic"
+          ]
+        },
+        {
+          "id": "stuck",
+          "ask": "What is hardest?",
+          "type": "many",
+          "options": ["Equations", "Mole math", "Reactions", "Lab concepts", "Everything"]
+        },
+        {
+          "id": "place",
+          "ask": "Where should lessons happen?",
+          "type": "one",
+          "options": ["Online", "Your home", "Library or public place", "No preference"]
+        }
+      ],
+      "photos": ["The textbook cover"]
+    },
+    {
+      "id": "tutor-biology",
+      "name": "Tutor biology or anatomy",
+      "synonyms": [
+        "bio tutor",
+        "anatomy study help",
+        "ap biology",
+        "genetics help",
+        "memorize body systems"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "course",
+          "ask": "Which class?",
+          "type": "one",
+          "options": [
+            "Middle school life science",
+            "High school biology",
+            "AP biology",
+            "College biology",
+            "Anatomy and physiology"
+          ]
+        },
+        {
+          "id": "method",
+          "ask": "How do you study best?",
+          "type": "one",
+          "options": ["Talking it through", "Drawings and models", "Practice questions", "Not sure"]
+        },
+        {
+          "id": "place",
+          "ask": "Where should lessons happen?",
+          "type": "one",
+          "options": ["Online", "Your home", "Library or public place", "No preference"]
+        }
+      ],
+      "photos": ["The textbook cover or unit outline"]
+    },
+    {
+      "id": "tutor-physics",
+      "name": "Tutor physics",
+      "synonyms": [
+        "physics help",
+        "ap physics tutor",
+        "forces and motion",
+        "mechanics problem solving"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "course",
+          "ask": "Which class?",
+          "type": "one",
+          "options": [
+            "High school",
+            "AP physics",
+            "College without calculus",
+            "College with calculus"
+          ]
+        },
+        {
+          "id": "math",
+          "ask": "How comfortable are you with the math?",
+          "type": "one",
+          "options": ["Fine", "A bit shaky", "Need help there too"]
+        },
+        { "id": "exam", "ask": "Is there an exam coming up?", "type": "yes_no" }
+      ],
+      "photos": ["The textbook cover or formula sheet"]
+    },
+    {
+      "id": "coach-essay-writing",
+      "name": "Coach essay and writing skills",
+      "synonyms": [
+        "writing tutor",
+        "essay structure help",
+        "english class tutor",
+        "improve my grammar",
+        "can't organize my writing"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "level",
+          "ask": "What level?",
+          "type": "one",
+          "options": ["Elementary", "Middle school", "High school", "College", "Adult"]
+        },
+        {
+          "id": "skills",
+          "ask": "What should improve?",
+          "type": "many",
+          "options": ["Planning", "Structure", "Grammar", "Vocabulary", "Confidence"]
+        },
+        {
+          "id": "place",
+          "ask": "Where should lessons happen?",
+          "type": "one",
+          "options": ["Online", "Your home", "Library or public place", "No preference"]
+        }
+      ],
+      "photos": ["A writing prompt you want to practice with"]
+    },
+    {
+      "id": "coach-college-essay",
+      "name": "Coach a college application essay",
+      "synonyms": ["college essay help", "personal statement coach", "admissions essay feedback"],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "stage",
+          "ask": "Where are you now?",
+          "type": "one",
+          "options": ["No topic yet", "Have ideas", "Have a draft", "Final polish"]
+        },
+        { "id": "essays", "ask": "How many essays?", "type": "number", "unit": "essays" },
+        {
+          "id": "limit",
+          "ask": "What is the longest word limit?",
+          "type": "number",
+          "unit": "words"
+        }
+      ],
+      "photos": ["The essay prompts you are answering"]
+    },
+    {
+      "id": "prep-sat-act",
+      "name": "Prepare for the SAT or ACT",
+      "synonyms": ["sat tutor", "act prep", "raise my sat score", "college entrance test prep"],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "test",
+          "ask": "Which test?",
+          "type": "one",
+          "options": ["SAT", "ACT", "PSAT", "Not decided"]
+        },
+        {
+          "id": "weeks",
+          "ask": "How many weeks until the test?",
+          "type": "number",
+          "unit": "weeks"
+        },
+        {
+          "id": "focus",
+          "ask": "What needs the most work?",
+          "type": "many",
+          "options": ["Math", "Reading", "Writing and grammar", "Timing", "Not sure"]
+        }
+      ],
+      "photos": ["The prep books you already have"]
+    },
+    {
+      "id": "prep-ged",
+      "name": "Prepare for a high school equivalency test",
+      "synonyms": ["ged tutor", "ged math help", "get my high school diploma", "hiset prep"],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "subjects",
+          "ask": "Which subjects are left?",
+          "type": "many",
+          "options": ["Math", "Language arts", "Science", "Social studies", "All of them"]
+        },
+        { "id": "practice", "ask": "Have you tried a practice test?", "type": "yes_no" },
+        {
+          "id": "times",
+          "ask": "When can you study?",
+          "type": "many",
+          "options": ["Mornings", "Afternoons", "Evenings", "Weekends"]
+        }
+      ],
+      "photos": ["The study book you are using"]
+    },
+    {
+      "id": "prep-graduate-exam",
+      "name": "Prepare for a graduate school entrance test",
+      "synonyms": ["gre tutor", "gmat prep", "lsat tutor", "mcat study help"],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "test",
+          "ask": "Which test?",
+          "type": "one",
+          "options": ["GRE", "GMAT", "LSAT", "MCAT", "Other"]
+        },
+        { "id": "weak", "ask": "Which section worries you most?", "type": "text" },
+        {
+          "id": "months",
+          "ask": "How many months until the test?",
+          "type": "number",
+          "unit": "months"
+        }
+      ],
+      "photos": ["The prep books you already have"]
+    },
+    {
+      "id": "practice-citizenship-test",
+      "name": "Study for the US citizenship test",
+      "synonyms": [
+        "naturalization test practice",
+        "civics questions",
+        "citizenship interview practice",
+        "citizenship class"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "parts",
+          "ask": "What do you want to practice?",
+          "type": "many",
+          "options": ["Civics questions", "Reading", "Writing", "Speaking"]
+        },
+        {
+          "id": "english",
+          "ask": "How is your English?",
+          "type": "one",
+          "options": ["Beginner", "Some", "Comfortable"]
+        },
+        {
+          "id": "language",
+          "ask": "What language helps you most for explanations?",
+          "type": "text"
+        }
+      ],
+      "photos": ["The study booklet you are using"]
+    },
+    {
+      "id": "teach-study-skills",
+      "name": "Teach study skills and organization",
+      "synonyms": [
+        "executive function coach",
+        "kid forgets assignments",
+        "time management for students",
+        "procrastinating student"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "level",
+          "ask": "What school level?",
+          "type": "one",
+          "options": ["Elementary", "Middle school", "High school", "College"]
+        },
+        {
+          "id": "trouble",
+          "ask": "What goes wrong most?",
+          "type": "many",
+          "options": [
+            "Starting work",
+            "Losing things",
+            "Late assignments",
+            "Test nerves",
+            "Taking notes"
+          ]
+        },
+        {
+          "id": "often",
+          "ask": "How often would you like to meet?",
+          "type": "one",
+          "options": ["Weekly", "Twice a week", "Once to start"]
+        }
+      ],
+      "photos": ["The backpack, planner, or study space"]
+    },
+    {
+      "id": "support-homeschool-lessons",
+      "name": "Teach part of a homeschool week",
+      "synonyms": [
+        "homeschool tutor",
+        "homeschool teacher for science",
+        "learning pod teacher",
+        "help homeschooling"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        { "id": "students", "ask": "How many students?", "type": "number", "unit": "students" },
+        {
+          "id": "subjects",
+          "ask": "Which subjects?",
+          "type": "many",
+          "options": ["Math", "Language arts", "Science", "History", "Art", "Other"]
+        },
+        {
+          "id": "plan",
+          "ask": "Do you have a curriculum?",
+          "type": "one",
+          "options": ["Yes", "Partly", "No"]
+        }
+      ],
+      "photos": ["The curriculum books", "The learning space"]
+    },
+    {
+      "id": "teach-spanish",
+      "name": "Teach Spanish",
+      "synonyms": [
+        "spanish tutor",
+        "learn spanish",
+        "spanish conversation practice",
+        "spanish class help"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "age",
+          "ask": "Who is learning?",
+          "type": "one",
+          "options": ["Child 5 to 7", "Child 8 to 12", "Teen", "Adult"]
+        },
+        {
+          "id": "level",
+          "ask": "How much Spanish do they know?",
+          "type": "one",
+          "options": ["None", "A few words", "Can hold a conversation", "Nearly fluent"]
+        },
+        {
+          "id": "why",
+          "ask": "What is it for?",
+          "type": "one",
+          "options": ["School", "Travel", "Work", "Family", "Fun"]
+        }
+      ],
+      "photos": ["The course book, if there is one"]
+    },
+    {
+      "id": "teach-english-speakers",
+      "name": "Teach English as a second language",
+      "synonyms": [
+        "esl tutor",
+        "learn english",
+        "english conversation practice",
+        "improve my accent"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        { "id": "first", "ask": "What is the first language?", "type": "text" },
+        {
+          "id": "level",
+          "ask": "How much English do they know?",
+          "type": "one",
+          "options": ["None", "Basic", "Intermediate", "Advanced"]
+        },
+        {
+          "id": "goal",
+          "ask": "What matters most?",
+          "type": "many",
+          "options": ["Speaking", "Reading", "Writing", "Work English", "Test preparation"]
+        }
+      ],
+      "photos": ["The course book, if there is one"]
+    },
+    {
+      "id": "teach-another-language",
+      "name": "Teach French, Mandarin, or another language",
+      "synonyms": [
+        "french tutor",
+        "mandarin lessons",
+        "learn japanese",
+        "italian lessons",
+        "german tutor"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "language",
+          "ask": "Which language?",
+          "type": "one",
+          "options": [
+            "French",
+            "Mandarin",
+            "Japanese",
+            "German",
+            "Italian",
+            "Korean",
+            "Arabic",
+            "Other"
+          ]
+        },
+        {
+          "id": "age",
+          "ask": "Who is learning?",
+          "type": "one",
+          "options": ["Child 5 to 7", "Child 8 to 12", "Teen", "Adult"]
+        },
+        {
+          "id": "level",
+          "ask": "What level?",
+          "type": "one",
+          "options": ["Beginner", "Intermediate", "Advanced"]
+        }
+      ],
+      "photos": ["The course book, if there is one"]
+    },
+    {
+      "id": "teach-sign-language",
+      "name": "Teach sign language",
+      "synonyms": ["asl lessons", "learn asl", "sign language tutor", "baby signs class"],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "learners",
+          "ask": "How many people are learning?",
+          "type": "number",
+          "unit": "people"
+        },
+        {
+          "id": "reason",
+          "ask": "What is it for?",
+          "type": "one",
+          "options": ["Family member", "School credit", "Work", "Interest", "Baby signs"]
+        },
+        { "id": "knows", "ask": "Do you know the alphabet already?", "type": "yes_no" }
+      ],
+      "photos": ["The space where you would practice"]
+    },
+    {
+      "id": "teach-piano",
+      "name": "Teach piano or keyboard",
+      "synonyms": [
+        "piano lessons",
+        "piano teacher for beginner",
+        "learn keyboard",
+        "piano teacher who comes to you"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "age",
+          "ask": "Who is learning?",
+          "type": "one",
+          "options": ["Child 5 to 7", "Child 8 to 12", "Teen", "Adult"]
+        },
+        {
+          "id": "instrument",
+          "ask": "What will they practice on?",
+          "type": "one",
+          "options": ["Acoustic piano", "Digital piano", "Small keyboard", "None yet"]
+        },
+        {
+          "id": "style",
+          "ask": "What do they want to play?",
+          "type": "many",
+          "options": ["Classical", "Pop", "Jazz", "Worship", "Not sure"]
+        }
+      ],
+      "photos": ["The piano or keyboard"]
+    },
+    {
+      "id": "teach-guitar",
+      "name": "Teach guitar, bass, or ukulele",
+      "synonyms": ["guitar lessons", "learn guitar chords", "bass teacher", "ukulele lessons"],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "instrument",
+          "ask": "Which instrument?",
+          "type": "one",
+          "options": ["Acoustic guitar", "Electric guitar", "Bass", "Ukulele"]
+        },
+        {
+          "id": "age",
+          "ask": "Who is learning?",
+          "type": "one",
+          "options": ["Child 5 to 7", "Child 8 to 12", "Teen", "Adult"]
+        },
+        { "id": "own", "ask": "Do they have an instrument?", "type": "yes_no" },
+        {
+          "id": "read",
+          "ask": "What do they want to learn first?",
+          "type": "one",
+          "options": ["Songs", "Chords", "Reading music", "Solos", "Not sure"]
+        }
+      ],
+      "photos": ["The instrument"]
+    },
+    {
+      "id": "teach-strings-orchestra",
+      "name": "Teach violin, viola, or cello",
+      "synonyms": ["violin lessons", "cello teacher", "orchestra help", "viola tutor"],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "instrument",
+          "ask": "Which instrument?",
+          "type": "one",
+          "options": ["Violin", "Viola", "Cello", "Double bass"]
+        },
+        {
+          "id": "years",
+          "ask": "How many years have they played?",
+          "type": "number",
+          "unit": "years"
+        },
+        {
+          "id": "aim",
+          "ask": "What are lessons for?",
+          "type": "one",
+          "options": ["Starting out", "School orchestra", "Audition", "Fun"]
+        }
+      ],
+      "photos": ["The instrument in its case"]
+    },
+    {
+      "id": "teach-band-instrument",
+      "name": "Teach a brass or woodwind instrument",
+      "synonyms": [
+        "trumpet lessons",
+        "clarinet teacher",
+        "saxophone lessons",
+        "flute lessons",
+        "school band help"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "instrument",
+          "ask": "Which instrument?",
+          "type": "one",
+          "options": ["Trumpet", "Trombone", "Flute", "Clarinet", "Saxophone", "Other"]
+        },
+        {
+          "id": "playing",
+          "ask": "How long have they played?",
+          "type": "one",
+          "options": ["Just starting", "Under a year", "1 to 3 years", "Longer"]
+        },
+        { "id": "audition", "ask": "Is there an audition or concert coming up?", "type": "yes_no" }
+      ],
+      "photos": ["The instrument in its case"]
+    },
+    {
+      "id": "teach-drums",
+      "name": "Teach drums",
+      "synonyms": ["drum lessons", "learn drum set", "snare drum teacher", "percussion lessons"],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "kit",
+          "ask": "What do they have to play on?",
+          "type": "one",
+          "options": ["Full kit", "Electronic kit", "Practice pad", "Nothing yet"]
+        },
+        {
+          "id": "age",
+          "ask": "Who is learning?",
+          "type": "one",
+          "options": ["Child 5 to 7", "Child 8 to 12", "Teen", "Adult"]
+        },
+        { "id": "noise", "ask": "Are there quiet hours to work around?", "type": "text" }
+      ],
+      "photos": ["The drums or practice space"]
+    },
+    {
+      "id": "teach-singing",
+      "name": "Teach singing",
+      "synonyms": ["voice lessons", "vocal coach", "learn to sing", "audition song coach"],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "age",
+          "ask": "Who is learning?",
+          "type": "one",
+          "options": ["Child 5 to 7", "Child 8 to 12", "Teen", "Adult"]
+        },
+        {
+          "id": "style",
+          "ask": "What do they sing?",
+          "type": "many",
+          "options": ["Pop", "Musical theater", "Classical", "Gospel", "Country", "Not sure"]
+        },
+        {
+          "id": "aim",
+          "ask": "What is the goal?",
+          "type": "one",
+          "options": ["Start out", "Audition", "Performance", "Stronger range", "Fun"]
+        }
+      ],
+      "photos": ["The practice space, with any piano or speaker"]
+    },
+    {
+      "id": "teach-drawing-painting",
+      "name": "Teach drawing or painting",
+      "synonyms": ["art lessons", "learn to draw", "watercolor teacher", "art teacher for kids"],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "medium",
+          "ask": "What do they want to try?",
+          "type": "many",
+          "options": ["Pencil drawing", "Watercolor", "Acrylic", "Oil", "Digital", "Not sure"]
+        },
+        {
+          "id": "age",
+          "ask": "Who is learning?",
+          "type": "one",
+          "options": ["Child 5 to 7", "Child 8 to 12", "Teen", "Adult"]
+        },
+        {
+          "id": "supplies",
+          "ask": "Who supplies materials?",
+          "type": "one",
+          "options": ["We have them", "Teacher brings them", "Need a list"]
+        }
+      ],
+      "photos": ["An example of the style they like"]
+    },
+    {
+      "id": "coach-soccer",
+      "name": "Coach soccer skills",
+      "synonyms": [
+        "private soccer training",
+        "soccer lessons for kids",
+        "goalkeeper training",
+        "improve ball control"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "age",
+          "ask": "Who is learning?",
+          "type": "one",
+          "options": ["Child 5 to 7", "Child 8 to 12", "Teen", "Adult"]
+        },
+        { "id": "players", "ask": "How many players?", "type": "number", "unit": "players" },
+        {
+          "id": "work",
+          "ask": "What should they work on?",
+          "type": "many",
+          "options": ["Dribbling", "Passing", "Shooting", "Goalkeeping", "Tryouts"]
+        },
+        { "id": "field", "ask": "Is there a field or yard to use?", "type": "yes_no" }
+      ],
+      "photos": ["The field or yard"]
+    },
+    {
+      "id": "coach-basketball",
+      "name": "Coach basketball skills",
+      "synonyms": [
+        "basketball trainer",
+        "shooting coach",
+        "private basketball lessons",
+        "make the team"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "age",
+          "ask": "Who is learning?",
+          "type": "one",
+          "options": ["Child 5 to 7", "Child 8 to 12", "Teen", "Adult"]
+        },
+        {
+          "id": "skills",
+          "ask": "What should they work on?",
+          "type": "many",
+          "options": ["Shooting", "Ball handling", "Defense", "Footwork", "Tryouts"]
+        },
+        {
+          "id": "court",
+          "ask": "Where is there a hoop?",
+          "type": "one",
+          "options": ["Driveway", "Park", "Indoor gym", "Need help finding one"]
+        }
+      ],
+      "photos": ["The hoop or court"]
+    },
+    {
+      "id": "coach-baseball-softball",
+      "name": "Coach hitting, pitching, or catching",
+      "synonyms": [
+        "baseball lessons",
+        "softball pitching coach",
+        "batting practice",
+        "hitting coach"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "sport",
+          "ask": "Which sport?",
+          "type": "one",
+          "options": ["Baseball", "Softball", "Tee-ball"]
+        },
+        {
+          "id": "position",
+          "ask": "What should they work on?",
+          "type": "many",
+          "options": ["Hitting", "Pitching", "Catching", "Fielding"]
+        },
+        {
+          "id": "age",
+          "ask": "Who is learning?",
+          "type": "one",
+          "options": ["Child 5 to 7", "Child 8 to 12", "Teen", "Adult"]
+        },
+        { "id": "cage", "ask": "Do you have a cage or field?", "type": "yes_no" }
+      ],
+      "photos": ["The field, cage, or yard"]
+    },
+    {
+      "id": "coach-tennis-pickleball",
+      "name": "Teach tennis or pickleball",
+      "synonyms": [
+        "tennis lessons",
+        "pickleball coach",
+        "learn to serve",
+        "tennis hitting partner"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "sport",
+          "ask": "Which sport?",
+          "type": "one",
+          "options": ["Tennis", "Pickleball", "Both"]
+        },
+        { "id": "players", "ask": "How many people?", "type": "number", "unit": "players" },
+        {
+          "id": "level",
+          "ask": "What level are you?",
+          "type": "one",
+          "options": ["Never played", "Beginner", "Intermediate", "Competitive"]
+        },
+        { "id": "court", "ask": "Do you have a court?", "type": "yes_no" }
+      ],
+      "photos": ["The court"]
+    },
+    {
+      "id": "teach-swimming",
+      "name": "Teach swimming",
+      "synonyms": [
+        "swim lessons",
+        "learn to swim",
+        "afraid of water",
+        "private swim instructor",
+        "stroke coach"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "age",
+          "ask": "Who is learning?",
+          "type": "one",
+          "options": ["Child 5 to 7", "Child 8 to 12", "Teen", "Adult"]
+        },
+        {
+          "id": "level",
+          "ask": "What can they do now?",
+          "type": "one",
+          "options": ["Nervous in water", "Can float", "Can swim a little", "Wants better strokes"]
+        },
+        {
+          "id": "pool",
+          "ask": "Where would lessons be?",
+          "type": "one",
+          "options": [
+            "Home pool",
+            "Community pool",
+            "Apartment pool",
+            "Lake or beach",
+            "Need a place"
+          ]
+        }
+      ],
+      "photos": ["The pool, including steps and shallow end"]
+    },
+    {
+      "id": "teach-bike-riding",
+      "name": "Teach someone to ride a bike",
+      "synonyms": [
+        "learn to ride a bike",
+        "training wheels off",
+        "bike lessons for adults",
+        "kid can't ride bike"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "age",
+          "ask": "Who is learning?",
+          "type": "one",
+          "options": ["Child 5 to 7", "Child 8 to 12", "Teen", "Adult"]
+        },
+        {
+          "id": "now",
+          "ask": "Where are they now?",
+          "type": "one",
+          "options": ["Never tried", "Uses training wheels", "Can glide", "Rides but wobbly"]
+        },
+        {
+          "id": "bike",
+          "ask": "Do they have a bike and helmet?",
+          "type": "one",
+          "options": ["Both", "Bike only", "Helmet only", "Neither"]
+        }
+      ],
+      "photos": ["The bike", "The driveway or path to practice on"]
+    },
+    {
+      "id": "teach-chess",
+      "name": "Teach chess",
+      "synonyms": ["chess lessons", "chess coach for kids", "learn chess", "chess tournament prep"],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "age",
+          "ask": "Who is learning?",
+          "type": "one",
+          "options": ["Child 5 to 7", "Child 8 to 12", "Teen", "Adult"]
+        },
+        {
+          "id": "level",
+          "ask": "How well do they play?",
+          "type": "one",
+          "options": ["Learning the rules", "Casual", "Club player", "Tournament player"]
+        },
+        {
+          "id": "rating",
+          "ask": "What do they want?",
+          "type": "one",
+          "options": ["Learn to play", "Win more games", "Tournaments", "Fun"]
+        },
+        {
+          "id": "place",
+          "ask": "Where should lessons happen?",
+          "type": "one",
+          "options": ["Online", "Your home", "Library or public place", "No preference"]
+        }
+      ],
+      "photos": ["The chess set, if you have one"]
+    },
+    {
+      "id": "teach-coding",
+      "name": "Teach coding",
+      "synonyms": [
+        "programming tutor",
+        "learn python",
+        "coding for kids",
+        "computer science tutor",
+        "learn to make games"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "age",
+          "ask": "Who is learning?",
+          "type": "one",
+          "options": ["Child 5 to 7", "Child 8 to 12", "Teen", "Adult"]
+        },
+        {
+          "id": "want",
+          "ask": "What do they want to make or learn?",
+          "type": "one",
+          "options": ["Games", "Websites", "Python", "Class support", "Not sure"]
+        },
+        {
+          "id": "done",
+          "ask": "Have they coded before?",
+          "type": "one",
+          "options": ["Never", "A little", "Yes"]
+        },
+        {
+          "id": "place",
+          "ask": "Where should lessons happen?",
+          "type": "one",
+          "options": ["Online", "Your home", "Library or public place", "No preference"]
+        }
+      ],
+      "photos": ["The computer they will use, screen off"]
+    },
+    {
+      "id": "teach-cooking",
+      "name": "Teach cooking at home",
+      "synonyms": [
+        "cooking lessons",
+        "learn to cook",
+        "private cooking class",
+        "baking lessons",
+        "can't cook"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "learners",
+          "ask": "How many people are learning?",
+          "type": "number",
+          "unit": "people"
+        },
+        {
+          "id": "food",
+          "ask": "What do you want to make?",
+          "type": "one",
+          "options": [
+            "Basic weeknight meals",
+            "A certain cuisine",
+            "Baking",
+            "Knife skills",
+            "Other"
+          ]
+        },
+        {
+          "id": "stove",
+          "ask": "What equipment do you have?",
+          "type": "many",
+          "options": ["Stove", "Oven", "Grill", "Mixer", "Basic pans"]
+        },
+        { "id": "buy", "ask": "Should the teacher bring ingredients?", "type": "yes_no" }
+      ],
+      "photos": ["The kitchen counter and stove"]
+    },
+    {
+      "id": "teach-sewing",
+      "name": "Teach sewing, knitting, or crochet",
+      "synonyms": [
+        "sewing lessons",
+        "learn to knit",
+        "how to use a sewing machine",
+        "crochet teacher"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "craft",
+          "ask": "What do you want to learn?",
+          "type": "one",
+          "options": ["Machine sewing", "Hand sewing", "Knitting", "Crochet", "Quilting"]
+        },
+        { "id": "project", "ask": "Is there a project you want to finish?", "type": "text" },
+        { "id": "tools", "ask": "Do you have the tools or machine?", "type": "yes_no" }
+      ],
+      "photos": ["The machine or supplies you have"]
+    },
+    {
+      "id": "teach-adult-reading",
+      "name": "Teach an adult to read and write better",
+      "synonyms": [
+        "adult literacy",
+        "adult reading tutor",
+        "learn to read as an adult",
+        "help with spelling"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "start",
+          "ask": "What would you like to start with?",
+          "type": "one",
+          "options": [
+            "Letters and sounds",
+            "Everyday reading",
+            "Writing and spelling",
+            "Reading for work"
+          ]
+        },
+        {
+          "id": "meet",
+          "ask": "Where would you like to meet?",
+          "type": "one",
+          "options": ["Library", "Home", "Online", "Another quiet place"]
+        },
+        { "id": "pace", "ask": "How many times a week?", "type": "number", "unit": "sessions" }
+      ],
+      "photos": ["Something you would like to be able to read"]
+    },
+    {
+      "id": "coach-public-speaking",
+      "name": "Coach a speech or presentation",
+      "synonyms": [
+        "public speaking coach",
+        "nervous about speech",
+        "best man speech help",
+        "debate coach"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "occasion",
+          "ask": "What is it for?",
+          "type": "one",
+          "options": ["Work", "School", "Wedding toast", "Debate", "General confidence"]
+        },
+        { "id": "minutes", "ask": "How long will you speak?", "type": "number", "unit": "minutes" },
+        {
+          "id": "ready",
+          "ask": "Is the speech written?",
+          "type": "one",
+          "options": ["Yes", "Partly", "No"]
+        }
+      ],
+      "photos": ["The room or stage where you will speak"]
+    }
+  ]
+}

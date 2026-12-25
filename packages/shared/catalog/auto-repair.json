@@ -1,0 +1,920 @@
+{
+  "id": "auto-repair",
+  "name": "Auto repair and detailing",
+  "services": [
+    {
+      "id": "jump-start-car",
+      "name": "Jump-start a car",
+      "synonyms": ["dead battery", "car won't start", "need a jump", "boost my car"],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "where",
+          "ask": "Where is the car?",
+          "type": "one",
+          "options": ["Street", "Driveway", "Parking lot", "Parking garage"]
+        },
+        { "id": "reach", "ask": "Can another car park next to it?", "type": "yes_no" },
+        {
+          "id": "clicks",
+          "ask": "What happens when you try to start it?",
+          "type": "one",
+          "options": ["Nothing", "Clicking", "Lights work but no start", "Not sure"]
+        }
+      ],
+      "photos": ["The front of the car and the space around it"]
+    },
+    {
+      "id": "replace-car-battery",
+      "name": "Replace a car battery",
+      "synonyms": [
+        "new car battery",
+        "battery keeps dying",
+        "install car battery",
+        "battery light on"
+      ],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "vehicle", "ask": "What year, make, and model is it?", "type": "text" },
+        { "id": "have", "ask": "Do you already have the new battery?", "type": "yes_no" },
+        {
+          "id": "place",
+          "ask": "Where is the battery?",
+          "type": "one",
+          "options": ["Under the hood", "In the trunk", "Under a seat", "Not sure"]
+        }
+      ],
+      "photos": ["The battery and its cables"]
+    },
+    {
+      "id": "put-on-spare-tire",
+      "name": "Put on a spare tire",
+      "synonyms": ["flat tire", "change my tire", "tire blew out", "roadside tire change"],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "spare",
+          "ask": "Do you have a spare with air in it?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        { "id": "tools", "ask": "Do you have a jack and lug wrench?", "type": "yes_no" },
+        {
+          "id": "ground",
+          "ask": "Where is the car sitting?",
+          "type": "one",
+          "options": ["Flat pavement", "Slope", "Grass or dirt", "Road shoulder"]
+        }
+      ],
+      "photos": ["The flat tire", "The spare"]
+    },
+    {
+      "id": "patch-car-tire",
+      "name": "Patch a leaking car tire",
+      "synonyms": ["nail in tire", "tire losing air", "slow leak", "plug a tire"],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "spot",
+          "ask": "Where is the damage?",
+          "type": "one",
+          "options": ["Tread", "Sidewall", "Not sure"]
+        },
+        { "id": "tires", "ask": "How many tires leak?", "type": "number", "unit": "tires" },
+        { "id": "holds", "ask": "Does it hold air long enough to drive?", "type": "yes_no" }
+      ],
+      "photos": ["The nail or hole up close", "The whole tire"]
+    },
+    {
+      "id": "swap-seasonal-tires",
+      "name": "Swap or rotate car tires",
+      "synonyms": ["snow tires on", "winter tire changeover", "tire rotation", "uneven tire wear"],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "job",
+          "ask": "What needs doing?",
+          "type": "one",
+          "options": ["Put on winter tires", "Put on summer tires", "Rotate the current set"]
+        },
+        {
+          "id": "rims",
+          "ask": "Are the other tires already on rims?",
+          "type": "one",
+          "options": ["Yes", "No", "Rotation only", "Not sure"]
+        },
+        { "id": "vehicle", "ask": "What year, make, and model is it?", "type": "text" }
+      ],
+      "photos": ["One wheel showing the lug nuts", "The tires going on"]
+    },
+    {
+      "id": "change-car-oil",
+      "name": "Change the oil in a car",
+      "synonyms": ["oil change", "oil light on", "mobile oil change", "change oil and filter"],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        { "id": "vehicle", "ask": "What year, make, and model is it?", "type": "text" },
+        {
+          "id": "oil",
+          "ask": "What oil does it take?",
+          "type": "one",
+          "options": ["Conventional", "Synthetic blend", "Full synthetic", "Not sure"]
+        },
+        { "id": "supplies", "ask": "Do you have the oil and filter?", "type": "yes_no" }
+      ],
+      "photos": ["The engine bay with the hood open"]
+    },
+    {
+      "id": "replace-brake-pads",
+      "name": "Replace brake pads or rotors",
+      "synonyms": ["squeaky brakes", "brakes grinding", "brake job", "car shakes when braking"],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "vehicle", "ask": "What year, make, and model is it?", "type": "text" },
+        {
+          "id": "axle",
+          "ask": "Which brakes need work?",
+          "type": "one",
+          "options": ["Front", "Rear", "Both", "Not sure"]
+        },
+        {
+          "id": "signs",
+          "ask": "What do you notice?",
+          "type": "many",
+          "options": ["Squeal", "Grinding", "Shaking", "Soft pedal", "Warning light"]
+        },
+        { "id": "parts", "ask": "Do you have the parts?", "type": "yes_no" }
+      ],
+      "photos": ["A front wheel and the brake behind it"]
+    },
+    {
+      "id": "diagnose-warning-light",
+      "name": "Diagnose a dashboard warning light",
+      "synonyms": ["check engine light", "engine light on", "read car codes", "scan my car"],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        { "id": "vehicle", "ask": "What year, make, and model is it?", "type": "text" },
+        {
+          "id": "light",
+          "ask": "Which light is on?",
+          "type": "one",
+          "options": ["Check engine", "ABS", "Airbag", "Tire pressure", "Other", "Not sure"]
+        },
+        { "id": "flash", "ask": "Is it flashing?", "type": "yes_no" }
+      ],
+      "photos": ["The dashboard with the light on"]
+    },
+    {
+      "id": "diagnose-no-start",
+      "name": "Find out why a car won't start",
+      "synonyms": ["car won't start", "engine cranks but no start", "car clicks", "car died"],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        { "id": "vehicle", "ask": "What year, make, and model is it?", "type": "text" },
+        {
+          "id": "crank",
+          "ask": "Does the engine turn over?",
+          "type": "one",
+          "options": ["Yes", "No", "Just clicks", "Not sure"]
+        },
+        {
+          "id": "tried",
+          "ask": "What have you tried so far?",
+          "type": "many",
+          "options": ["Jump start", "New battery", "Added gas", "Nothing yet"]
+        },
+        { "id": "before", "ask": "What happened just before it quit?", "type": "text" }
+      ],
+      "photos": ["The dashboard when you try to start it"]
+    },
+    {
+      "id": "diagnose-car-noise",
+      "name": "Track down a strange car noise",
+      "synonyms": ["car making noise", "clunking sound", "rattling", "car squeals"],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        { "id": "vehicle", "ask": "What year, make, and model is it?", "type": "text" },
+        {
+          "id": "sound",
+          "ask": "What does it sound like?",
+          "type": "one",
+          "options": ["Clunk", "Squeal", "Rattle", "Grinding", "Hum", "Other"]
+        },
+        {
+          "id": "when",
+          "ask": "When do you hear it?",
+          "type": "many",
+          "options": ["Starting up", "Turning", "Braking", "Over bumps", "At speed"]
+        }
+      ],
+      "photos": ["The area the noise seems to come from"]
+    },
+    {
+      "id": "inspect-used-car",
+      "name": "Inspect a used car before purchase",
+      "synonyms": [
+        "pre-purchase inspection",
+        "check a used car",
+        "mechanic look at car",
+        "buying used car help"
+      ],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "vehicle", "ask": "What year, make, and model is it?", "type": "text" },
+        { "id": "miles", "ask": "How many miles are on it?", "type": "number", "unit": "miles" },
+        {
+          "id": "drive",
+          "ask": "Will the seller allow a test drive?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "seller",
+          "ask": "Who is selling it?",
+          "type": "one",
+          "options": ["Private seller", "Dealer", "Auction"]
+        }
+      ],
+      "photos": ["The car from the listing"]
+    },
+    {
+      "id": "recharge-car-ac",
+      "name": "Fix a car's air conditioning",
+      "synonyms": ["car ac blowing hot", "ac recharge", "ac not cold", "car ac repair"],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "vehicle", "ask": "What year, make, and model is it?", "type": "text" },
+        {
+          "id": "air",
+          "ask": "What comes out of the vents?",
+          "type": "one",
+          "options": ["Warm air", "Slightly cool air", "No air", "Cold, then warm"]
+        },
+        {
+          "id": "past",
+          "ask": "Has it been recharged before?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The dashboard climate controls"]
+    },
+    {
+      "id": "replace-starter-alternator",
+      "name": "Replace a starter or alternator",
+      "synonyms": [
+        "bad alternator",
+        "starter clicking",
+        "car dies while driving",
+        "battery won't charge"
+      ],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "vehicle", "ask": "What year, make, and model is it?", "type": "text" },
+        {
+          "id": "part",
+          "ask": "Which part needs replacing?",
+          "type": "one",
+          "options": ["Starter", "Alternator", "Both", "Not sure"]
+        },
+        { "id": "tested", "ask": "Has a mechanic confirmed the problem?", "type": "yes_no" },
+        { "id": "drives", "ask": "Does the car run now?", "type": "yes_no" }
+      ],
+      "photos": ["The engine bay from above"]
+    },
+    {
+      "id": "replace-spark-plugs",
+      "name": "Replace spark plugs or ignition coils",
+      "synonyms": ["tune up", "engine misfire", "car running rough", "rough idle"],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "vehicle", "ask": "What year, make, and model is it?", "type": "text" },
+        {
+          "id": "cylinders",
+          "ask": "How many cylinders does the engine have?",
+          "type": "one",
+          "options": ["Three or four", "Five or six", "Eight or more", "Not sure"]
+        },
+        {
+          "id": "scope",
+          "ask": "What should be replaced?",
+          "type": "one",
+          "options": ["Plugs", "Coils", "Both", "Not sure"]
+        }
+      ],
+      "photos": ["The top of the engine"]
+    },
+    {
+      "id": "fix-coolant-leak",
+      "name": "Fix an overheating car or coolant leak",
+      "synonyms": [
+        "car overheating",
+        "green fluid under car",
+        "radiator leak",
+        "temperature gauge high"
+      ],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        { "id": "vehicle", "ask": "What year, make, and model is it?", "type": "text" },
+        {
+          "id": "leak",
+          "ask": "Do you see fluid under the car?",
+          "type": "one",
+          "options": ["Yes, a puddle", "A few drips", "No"]
+        },
+        {
+          "id": "heats",
+          "ask": "How soon does it overheat?",
+          "type": "one",
+          "options": ["Within minutes", "On long drives", "In traffic", "It has not yet"]
+        }
+      ],
+      "photos": ["Any puddle under the car", "The coolant tank under the hood"]
+    },
+    {
+      "id": "replace-engine-belt",
+      "name": "Replace a drive or timing belt",
+      "synonyms": ["serpentine belt", "belt squealing", "timing belt due", "broken fan belt"],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "vehicle", "ask": "What year, make, and model is it?", "type": "text" },
+        {
+          "id": "belt",
+          "ask": "Which belt is it?",
+          "type": "one",
+          "options": ["Drive or serpentine", "Timing", "Not sure"]
+        },
+        {
+          "id": "state",
+          "ask": "What shape is it in?",
+          "type": "one",
+          "options": ["Squealing", "Cracked", "Snapped", "Due by mileage"]
+        }
+      ],
+      "photos": ["The belts at the side of the engine"]
+    },
+    {
+      "id": "repair-steering-suspension",
+      "name": "Repair shocks, struts, or steering",
+      "synonyms": [
+        "car pulls to one side",
+        "bouncy ride",
+        "bad ball joint",
+        "steering wheel shakes"
+      ],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        { "id": "vehicle", "ask": "What year, make, and model is it?", "type": "text" },
+        {
+          "id": "feel",
+          "ask": "What does the car do?",
+          "type": "many",
+          "options": ["Pulls to one side", "Bounces", "Clunks over bumps", "Steering feels loose"]
+        },
+        { "id": "parts", "ask": "Which part was named by a mechanic, if any?", "type": "text" }
+      ],
+      "photos": ["The car from the side on level ground", "Inside a front wheel well"]
+    },
+    {
+      "id": "repair-exhaust",
+      "name": "Repair a muffler or exhaust",
+      "synonyms": [
+        "loud exhaust",
+        "muffler fell off",
+        "exhaust dragging",
+        "car sounds like a race car"
+      ],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "vehicle", "ask": "What year, make, and model is it?", "type": "text" },
+        {
+          "id": "trouble",
+          "ask": "What is wrong with it?",
+          "type": "one",
+          "options": ["Loud", "Hanging or dragging", "Rusted through", "Missing part", "Not sure"]
+        },
+        { "id": "smell", "ask": "Do you smell exhaust inside the car?", "type": "yes_no" }
+      ],
+      "photos": ["The exhaust pipe from behind the car"]
+    },
+    {
+      "id": "fix-car-window",
+      "name": "Fix a stuck power window",
+      "synonyms": [
+        "car window won't go up",
+        "window off track",
+        "window motor",
+        "window fell into door"
+      ],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "vehicle", "ask": "What year, make, and model is it?", "type": "text" },
+        {
+          "id": "door",
+          "ask": "Which window is it?",
+          "type": "one",
+          "options": ["Driver front", "Passenger front", "Rear left", "Rear right"]
+        },
+        {
+          "id": "stuck",
+          "ask": "How is it stuck?",
+          "type": "one",
+          "options": ["Open", "Partly open", "Closed"]
+        },
+        {
+          "id": "motor",
+          "ask": "Do you hear the motor when you press the switch?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The window and door panel"]
+    },
+    {
+      "id": "replace-headlight-bulb",
+      "name": "Replace a headlight or taillight bulb",
+      "synonyms": [
+        "headlight out",
+        "brake light out",
+        "burned out bulb",
+        "turn signal not working"
+      ],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "vehicle", "ask": "What year, make, and model is it?", "type": "text" },
+        {
+          "id": "lights",
+          "ask": "Which lights are out?",
+          "type": "many",
+          "options": ["Headlight", "Brake light", "Turn signal", "Reverse light", "Fog light"]
+        },
+        { "id": "bulbs", "ask": "Do you have the new bulbs?", "type": "yes_no" }
+      ],
+      "photos": ["The light that is out"]
+    },
+    {
+      "id": "repair-windshield-chip",
+      "name": "Repair a chipped or cracked windshield",
+      "synonyms": ["rock chip", "cracked windshield", "windshield replacement", "auto glass"],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "vehicle", "ask": "What year, make, and model is it?", "type": "text" },
+        {
+          "id": "size",
+          "ask": "How big is the damage?",
+          "type": "one",
+          "options": ["Smaller than a quarter", "Up to six inches", "Longer than six inches"]
+        },
+        { "id": "sight", "ask": "Is it in front of the driver?", "type": "yes_no" }
+      ],
+      "photos": ["The chip or crack with a coin beside it"]
+    },
+    {
+      "id": "repair-car-dent",
+      "name": "Pull a dent out of a car",
+      "synonyms": ["paintless dent repair", "door ding", "fix bumper dent", "hail damage"],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "vehicle", "ask": "What year, make, and model is it?", "type": "text" },
+        { "id": "dents", "ask": "How many dents are there?", "type": "number", "unit": "dents" },
+        { "id": "paint", "ask": "Is the paint cracked or missing?", "type": "yes_no" },
+        {
+          "id": "panel",
+          "ask": "Where is the worst one?",
+          "type": "one",
+          "options": ["Door", "Fender", "Bumper", "Hood or roof", "Other"]
+        }
+      ],
+      "photos": ["The dent up close", "The whole panel from the side"]
+    },
+    {
+      "id": "fix-car-scratch",
+      "name": "Fix scratches or chipped car paint",
+      "synonyms": ["keyed car", "paint touch up", "bumper scuff", "scratched door"],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "depth", "ask": "Can you feel the scratch with a fingernail?", "type": "yes_no" },
+        { "id": "length", "ask": "How long is the scratch?", "type": "number", "unit": "inches" },
+        { "id": "color", "ask": "What color is the car?", "type": "text" },
+        { "id": "panels", "ask": "How many panels are marked?", "type": "number", "unit": "panels" }
+      ],
+      "photos": ["The scratch up close", "The panel from a few steps back"]
+    },
+    {
+      "id": "tint-car-windows",
+      "name": "Tint car windows",
+      "synonyms": ["window tint", "car too hot inside", "remove old tint", "bubbling tint"],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "vehicle", "ask": "What year, make, and model is it?", "type": "text" },
+        {
+          "id": "windows",
+          "ask": "Which windows?",
+          "type": "many",
+          "options": ["Front sides", "Rear sides", "Back glass", "Windshield strip"]
+        },
+        { "id": "old", "ask": "Is there old tint to remove?", "type": "yes_no" }
+      ],
+      "photos": ["The car from the side with the windows up"]
+    },
+    {
+      "id": "install-car-stereo",
+      "name": "Install a car stereo or speakers",
+      "synonyms": [
+        "car radio not working",
+        "new head unit",
+        "backup camera install",
+        "blown car speakers"
+      ],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "vehicle", "ask": "What year, make, and model is it?", "type": "text" },
+        {
+          "id": "gear",
+          "ask": "What is going in?",
+          "type": "many",
+          "options": ["Stereo", "Speakers", "Amplifier", "Backup camera"]
+        },
+        {
+          "id": "own",
+          "ask": "Do you have the equipment and wiring kit?",
+          "type": "one",
+          "options": ["All of it", "Some of it", "None yet"]
+        }
+      ],
+      "photos": ["The dashboard and current stereo", "The new equipment"]
+    },
+    {
+      "id": "install-trailer-hitch",
+      "name": "Install a trailer hitch",
+      "synonyms": ["tow hitch", "hitch receiver", "bike rack hitch", "trailer wiring harness"],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "vehicle", "ask": "What year, make, and model is it?", "type": "text" },
+        { "id": "hitch", "ask": "Do you have the hitch?", "type": "yes_no" },
+        { "id": "wiring", "ask": "Do you need trailer light wiring too?", "type": "yes_no" },
+        { "id": "use", "ask": "What will you pull or carry?", "type": "text" }
+      ],
+      "photos": ["Under the rear bumper"]
+    },
+    {
+      "id": "tow-car",
+      "name": "Tow a car",
+      "synonyms": ["tow truck", "car broke down", "flatbed tow", "move a dead car"],
+      "tier": 3,
+      "trade": "towing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "roll",
+          "ask": "Does the car roll and steer?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "miles",
+          "ask": "About how far does it need to go?",
+          "type": "number",
+          "unit": "miles"
+        },
+        {
+          "id": "drive",
+          "ask": "Which wheels drive it?",
+          "type": "one",
+          "options": ["Front", "Rear", "All four", "Not sure"]
+        },
+        {
+          "id": "spot",
+          "ask": "Where is it now?",
+          "type": "one",
+          "options": ["Street", "Driveway", "Garage", "Highway shoulder"]
+        }
+      ],
+      "photos": ["The car and the space around it"]
+    },
+    {
+      "id": "pull-out-stuck-car",
+      "name": "Pull a car out of mud or a ditch",
+      "synonyms": ["car stuck in mud", "stuck in ditch", "winch out", "off the road"],
+      "tier": 3,
+      "trade": "towing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "in",
+          "ask": "What is it stuck in?",
+          "type": "one",
+          "options": ["Mud", "Ditch", "Sand", "Snow", "Other"]
+        },
+        {
+          "id": "road",
+          "ask": "How far is it from solid ground?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "hurt",
+          "ask": "Is anything on the car broken?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The stuck wheels", "The car and the nearest road"]
+    },
+    {
+      "id": "wash-car",
+      "name": "Wash a car by hand",
+      "synonyms": ["mobile car wash", "dirty car", "car wash at home", "hand wash truck"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "size",
+          "ask": "What kind of vehicle is it?",
+          "type": "one",
+          "options": ["Car", "SUV", "Pickup", "Van"]
+        },
+        { "id": "water", "ask": "Is there an outdoor faucet they can use?", "type": "yes_no" },
+        {
+          "id": "extras",
+          "ask": "What else should be cleaned?",
+          "type": "many",
+          "options": ["Wheels", "Windows", "Door jambs", "Nothing else"]
+        }
+      ],
+      "photos": ["The vehicle from the front corner"]
+    },
+    {
+      "id": "detail-car-interior",
+      "name": "Detail a car's interior",
+      "synonyms": [
+        "car interior cleaning",
+        "stained car seats",
+        "vacuum my car",
+        "dirty car inside"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "seats",
+          "ask": "What are the seats made of?",
+          "type": "one",
+          "options": ["Cloth", "Leather", "Vinyl", "Mixed", "Not sure"]
+        },
+        { "id": "rows", "ask": "How many rows of seats?", "type": "number", "unit": "rows" },
+        {
+          "id": "mess",
+          "ask": "What needs attention?",
+          "type": "many",
+          "options": ["Stains", "Crumbs and dirt", "Sticky spills", "Dusty dash"]
+        }
+      ],
+      "photos": ["The front seats and floor", "The back seats and floor"]
+    },
+    {
+      "id": "wax-polish-car",
+      "name": "Wax and polish a car",
+      "synonyms": ["buff my car", "swirl marks", "dull paint", "car waxing"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "body",
+          "ask": "What size is the vehicle?",
+          "type": "one",
+          "options": ["Small car", "Sedan", "SUV or pickup", "Large van"]
+        },
+        {
+          "id": "finish",
+          "ask": "How does the paint look?",
+          "type": "one",
+          "options": ["Good", "Dull", "Swirls and light marks", "Peeling clear coat"]
+        },
+        { "id": "clean", "ask": "Will it be washed beforehand?", "type": "yes_no" }
+      ],
+      "photos": ["The hood in daylight"]
+    },
+    {
+      "id": "apply-ceramic-coating",
+      "name": "Apply a ceramic coating to a car",
+      "synonyms": [
+        "paint protection",
+        "ceramic coat",
+        "protect new car paint",
+        "hydrophobic coating"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "age",
+          "ask": "How old is the paint?",
+          "type": "one",
+          "options": ["Brand new", "One to three years", "Older"]
+        },
+        {
+          "id": "correct",
+          "ask": "Do you want the paint polished first?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        { "id": "cover", "ask": "Is there a garage to work in?", "type": "yes_no" },
+        {
+          "id": "parts",
+          "ask": "What should be coated?",
+          "type": "many",
+          "options": ["Paint", "Wheels", "Glass", "Trim"]
+        }
+      ],
+      "photos": ["The whole vehicle from the side"]
+    },
+    {
+      "id": "restore-headlights",
+      "name": "Restore cloudy headlights",
+      "synonyms": [
+        "foggy headlights",
+        "yellow headlights",
+        "dim headlights",
+        "headlight polishing"
+      ],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "lamps", "ask": "How many lenses are cloudy?", "type": "number", "unit": "lenses" },
+        {
+          "id": "look",
+          "ask": "What do they look like?",
+          "type": "one",
+          "options": ["Yellow", "Hazy", "Peeling", "Water inside"]
+        }
+      ],
+      "photos": ["Both headlights up close"]
+    },
+    {
+      "id": "remove-car-odor",
+      "name": "Remove smells from a car",
+      "synonyms": ["car smells bad", "smoke smell in car", "milk spilled in car", "mildew smell"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "source",
+          "ask": "What caused the smell?",
+          "type": "one",
+          "options": ["Smoke", "Pets", "Spilled food or drink", "Damp or mildew", "Not sure"]
+        },
+        {
+          "id": "long",
+          "ask": "How long has it been there?",
+          "type": "one",
+          "options": ["Days", "Weeks", "Months or longer"]
+        },
+        { "id": "tried", "ask": "What have you already used on it?", "type": "text" }
+      ],
+      "photos": ["The seat or carpet where the smell is strongest"]
+    },
+    {
+      "id": "remove-car-pet-hair",
+      "name": "Remove pet hair from a car",
+      "synonyms": ["dog hair in car", "fur stuck in seats", "car full of dog hair"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "areas",
+          "ask": "Where is the hair?",
+          "type": "many",
+          "options": ["Front seats", "Back seats", "Carpet", "Cargo area"]
+        },
+        {
+          "id": "amount",
+          "ask": "How bad is it?",
+          "type": "one",
+          "options": ["Light", "Heavy", "Woven into the carpet"]
+        },
+        { "id": "claws", "ask": "Is there also drool or mud to clean?", "type": "yes_no" }
+      ],
+      "photos": ["The hairiest seat or carpet"]
+    },
+    {
+      "id": "remove-car-decals-sap",
+      "name": "Take decals, tar, or tree sap off a car",
+      "synonyms": ["sticker removal", "sap on car", "bumper sticker stuck", "road tar"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "stuck",
+          "ask": "What needs to come off?",
+          "type": "many",
+          "options": ["Decal or lettering", "Bumper sticker", "Tree sap", "Road tar", "Other"]
+        },
+        {
+          "id": "surface",
+          "ask": "What is it stuck to?",
+          "type": "many",
+          "options": ["Paint", "Glass", "Plastic", "Chrome"]
+        },
+        { "id": "spots", "ask": "How many spots are there?", "type": "number", "unit": "spots" }
+      ],
+      "photos": ["Each spot up close"]
+    },
+    {
+      "id": "clean-engine-bay",
+      "name": "Clean an engine bay",
+      "synonyms": ["engine detailing", "greasy engine", "engine degrease", "leaves under hood"],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "grime",
+          "ask": "What is under the hood?",
+          "type": "many",
+          "options": ["Dust", "Oil or grease", "Leaves", "Road salt"]
+        },
+        {
+          "id": "leak",
+          "ask": "Is anything leaking?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "ran",
+          "ask": "When was the engine last cleaned?",
+          "type": "one",
+          "options": ["Within a year", "Longer ago", "Never", "Not sure"]
+        }
+      ],
+      "photos": ["The engine bay with the hood open"]
+    },
+    {
+      "id": "replace-wiper-blades",
+      "name": "Replace windshield wiper blades",
+      "synonyms": ["wipers streaking", "wipers squeak", "new wipers", "torn wiper blade"],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "vehicle", "ask": "What year, make, and model is it?", "type": "text" },
+        {
+          "id": "blades",
+          "ask": "Which blades?",
+          "type": "many",
+          "options": ["Driver side", "Passenger side", "Rear"]
+        },
+        { "id": "bought", "ask": "Do you already have the blades?", "type": "yes_no" }
+      ],
+      "photos": ["The wiper arms and blades"]
+    }
+  ]
+}

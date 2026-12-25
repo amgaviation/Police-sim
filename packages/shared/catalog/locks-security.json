@@ -1,0 +1,756 @@
+{
+  "id": "locks-security",
+  "name": "Locks and security",
+  "services": [
+    {
+      "id": "unlock-house",
+      "name": "Unlock a house or apartment",
+      "synonyms": [
+        "locked out",
+        "lost house keys",
+        "locked myself out",
+        "emergency locksmith",
+        "key left inside"
+      ],
+      "tier": 3,
+      "trade": "locksmith",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "door",
+          "ask": "What kind of lock is on the door?",
+          "type": "one",
+          "options": ["Knob lock", "Deadbolt", "Keypad", "Not sure"]
+        },
+        { "id": "proof", "ask": "Can you show that you live there?", "type": "yes_no" },
+        {
+          "id": "kind",
+          "ask": "What kind of place is it?",
+          "type": "one",
+          "options": ["House", "Apartment", "Condo", "Business"]
+        }
+      ],
+      "photos": ["The outside of the lock"]
+    },
+    {
+      "id": "unlock-car",
+      "name": "Unlock a car",
+      "synonyms": [
+        "keys locked in car",
+        "locked out of car",
+        "car lockout",
+        "keys in trunk",
+        "auto locksmith"
+      ],
+      "tier": 3,
+      "trade": "locksmith",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "car", "ask": "What are the make, model, and year?", "type": "text" },
+        {
+          "id": "where",
+          "ask": "Where are the keys?",
+          "type": "one",
+          "options": ["On a seat", "In the trunk", "Lost", "Not sure"]
+        },
+        { "id": "owner", "ask": "Can you show the car is yours?", "type": "yes_no" }
+      ],
+      "photos": ["The car door and its lock"]
+    },
+    {
+      "id": "replace-car-key",
+      "name": "Make a replacement car key",
+      "synonyms": [
+        "lost car key",
+        "key fob programming",
+        "spare car key",
+        "fob not working",
+        "transponder key"
+      ],
+      "tier": 3,
+      "trade": "locksmith",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "vehicle", "ask": "Which make, model, and year?", "type": "text" },
+        {
+          "id": "start",
+          "ask": "How does the car start?",
+          "type": "one",
+          "options": ["Turn key", "Push button", "Not sure"]
+        },
+        {
+          "id": "working",
+          "ask": "How many working ones do you have left?",
+          "type": "number",
+          "unit": "keys"
+        }
+      ],
+      "photos": ["The ignition or start button"]
+    },
+    {
+      "id": "rekey-locks",
+      "name": "Rekey locks",
+      "synonyms": [
+        "change locks",
+        "just moved in",
+        "lost keys want new ones",
+        "ex has a key",
+        "one key for all doors"
+      ],
+      "tier": 3,
+      "trade": "locksmith",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "locks", "ask": "How many locks?", "type": "number", "unit": "locks" },
+        { "id": "same", "ask": "Should one key open them all?", "type": "yes_no" },
+        {
+          "id": "brand",
+          "ask": "Do the locks match each other?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["Each lock from the outside"]
+    },
+    {
+      "id": "install-deadbolt",
+      "name": "Install a deadbolt",
+      "synonyms": ["add deadbolt", "new deadbolt", "front door extra lock", "stronger lock"],
+      "tier": 3,
+      "trade": "locksmith",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "hole",
+          "ask": "Is there already a hole for one?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "material",
+          "ask": "What is the door made of?",
+          "type": "one",
+          "options": ["Wood", "Metal", "Fiberglass", "Not sure"]
+        },
+        { "id": "have", "ask": "Do you have the deadbolt?", "type": "yes_no" }
+      ],
+      "photos": ["The door edge and face", "The door frame"]
+    },
+    {
+      "id": "replace-door-lock",
+      "name": "Replace a door knob or lever lock",
+      "synonyms": [
+        "broken door knob",
+        "new door handle lock",
+        "lock wont turn",
+        "loose door handle",
+        "door handle fell off"
+      ],
+      "tier": 3,
+      "trade": "locksmith",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "doors", "ask": "How many doors?", "type": "number", "unit": "doors" },
+        {
+          "id": "use",
+          "ask": "Where are they?",
+          "type": "one",
+          "options": ["Outside doors", "Inside doors", "Both"]
+        },
+        {
+          "id": "hardware",
+          "ask": "Do you have the new hardware?",
+          "type": "one",
+          "options": ["Yes", "No", "Need advice"]
+        }
+      ],
+      "photos": ["The current knob from both sides"]
+    },
+    {
+      "id": "install-keypad-lock",
+      "name": "Install a keypad or smart lock",
+      "synonyms": [
+        "keyless entry",
+        "smart lock install",
+        "code lock for front door",
+        "electronic lock not working"
+      ],
+      "tier": 3,
+      "trade": "locksmith",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "unit",
+          "ask": "Do you have the lock?",
+          "type": "one",
+          "options": ["Yes", "No", "Need help choosing"]
+        },
+        {
+          "id": "fits",
+          "ask": "What is on the door now?",
+          "type": "one",
+          "options": ["Deadbolt", "Knob only", "Both", "Not sure"]
+        },
+        {
+          "id": "app",
+          "ask": "Do you want it connected to a phone?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The door and its current lock", "The new lock box"]
+    },
+    {
+      "id": "extract-broken-key",
+      "name": "Remove a broken key from a lock",
+      "synonyms": ["key broke in lock", "key stuck", "snapped key", "key wont come out"],
+      "tier": 3,
+      "trade": "locksmith",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "lock",
+          "ask": "Where is it stuck?",
+          "type": "one",
+          "options": ["House door", "Car door", "Car ignition", "Padlock", "Other"]
+        },
+        { "id": "visible", "ask": "Can you see any of the broken piece?", "type": "yes_no" },
+        { "id": "replacement", "ask": "Do you need a new key made?", "type": "yes_no" }
+      ],
+      "photos": ["The door or item from a few feet back"]
+    },
+    {
+      "id": "repair-sticking-lock",
+      "name": "Repair a sticking or jammed lock",
+      "synonyms": [
+        "lock jammed",
+        "deadbolt wont close",
+        "key hard to turn",
+        "door wont latch",
+        "lock stuck"
+      ],
+      "tier": 3,
+      "trade": "locksmith",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What is it doing?",
+          "type": "one",
+          "options": [
+            "Key will not turn",
+            "Bolt sticks",
+            "Door does not line up",
+            "Spins freely",
+            "Other"
+          ]
+        },
+        {
+          "id": "side",
+          "ask": "Does it work from the inside?",
+          "type": "one",
+          "options": ["Yes", "No", "Sometimes"]
+        },
+        {
+          "id": "material",
+          "ask": "Is it an outside or inside door?",
+          "type": "one",
+          "options": ["Outside", "Inside"]
+        }
+      ],
+      "photos": ["The lock and latch", "The strike plate on the frame"]
+    },
+    {
+      "id": "open-locked-safe",
+      "name": "Open a locked safe",
+      "synonyms": [
+        "forgot safe combination",
+        "safe wont open",
+        "safe battery dead",
+        "locked safe",
+        "safe cracker"
+      ],
+      "tier": 3,
+      "trade": "locksmith",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "dial",
+          "ask": "What kind of lock does it have?",
+          "type": "one",
+          "options": ["Dial", "Keypad", "Key", "Not sure"]
+        },
+        { "id": "height", "ask": "How tall is the safe?", "type": "number", "unit": "inches" },
+        {
+          "id": "reuse",
+          "ask": "Do you want to keep using the safe?",
+          "type": "one",
+          "options": ["Yes", "No", "If possible"]
+        }
+      ],
+      "photos": ["The front of the safe, closed"]
+    },
+    {
+      "id": "install-safe",
+      "name": "Bolt down a home safe",
+      "synonyms": [
+        "safe installation",
+        "anchor safe to floor",
+        "mount safe in closet",
+        "wall safe install"
+      ],
+      "tier": 3,
+      "trade": "locksmith",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "pounds",
+          "ask": "About how heavy is the safe?",
+          "type": "number",
+          "unit": "pounds"
+        },
+        {
+          "id": "surface",
+          "ask": "What will it attach to?",
+          "type": "one",
+          "options": ["Concrete", "Wood floor", "Wall", "Not sure"]
+        },
+        { "id": "place", "ask": "Is the safe already in the room?", "type": "yes_no" }
+      ],
+      "photos": ["The safe, closed", "The spot where it will go"]
+    },
+    {
+      "id": "replace-mailbox-lock",
+      "name": "Replace a mailbox or cabinet lock",
+      "synonyms": [
+        "lost mailbox key",
+        "mailbox lock broken",
+        "desk drawer locked",
+        "file cabinet lock",
+        "locker lock"
+      ],
+      "tier": 3,
+      "trade": "locksmith",
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "item",
+          "ask": "What does the lock open?",
+          "type": "one",
+          "options": ["Mailbox", "Desk", "File cabinet", "Locker", "Other"]
+        },
+        { "id": "shut", "ask": "Is it locked shut now?", "type": "yes_no" },
+        {
+          "id": "number",
+          "ask": "How many locks need replacing?",
+          "type": "number",
+          "unit": "locks"
+        }
+      ],
+      "photos": ["The front of the mailbox or cabinet, closed"]
+    },
+    {
+      "id": "install-window-door-locks",
+      "name": "Add locks to windows and sliding doors",
+      "synonyms": [
+        "window locks",
+        "sliding door lock",
+        "patio door wont lock",
+        "burglar proof windows",
+        "security bar"
+      ],
+      "tier": 3,
+      "trade": "locksmith",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "windows", "ask": "How many windows?", "type": "number", "unit": "windows" },
+        { "id": "sliders", "ask": "How many sliding doors?", "type": "number", "unit": "doors" },
+        {
+          "id": "opens",
+          "ask": "How do the windows open?",
+          "type": "one",
+          "options": ["Slide up", "Slide sideways", "Crank out", "A mix"]
+        }
+      ],
+      "photos": ["One window and its latch", "The sliding door track"]
+    },
+    {
+      "id": "reinforce-door",
+      "name": "Reinforce a door against break-ins",
+      "synonyms": [
+        "door kicked in",
+        "strike plate",
+        "door jamb repair kit",
+        "burglar proof door",
+        "door security"
+      ],
+      "tier": 3,
+      "trade": "locksmith",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "damage",
+          "ask": "Is the frame damaged now?",
+          "type": "one",
+          "options": ["No", "Cracked", "Broken", "Not sure"]
+        },
+        {
+          "id": "parts",
+          "ask": "What do you want added?",
+          "type": "many",
+          "options": [
+            "Longer screws and strike plate",
+            "Frame reinforcement",
+            "Hinge guards",
+            "Not sure"
+          ]
+        },
+        {
+          "id": "swing",
+          "ask": "Which way does the door open?",
+          "type": "one",
+          "options": ["Into the home", "Outward"]
+        }
+      ],
+      "photos": ["The door frame at the lock", "The hinges"]
+    },
+    {
+      "id": "service-business-door",
+      "name": "Fix a commercial door lock or exit bar",
+      "synonyms": ["panic bar", "push bar broken", "storefront door lock", "office lock repair"],
+      "tier": 3,
+      "trade": "locksmith",
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        {
+          "id": "part",
+          "ask": "Which part needs work?",
+          "type": "one",
+          "options": ["Exit bar", "Storefront lock", "Office lock", "Access keypad", "Not sure"]
+        },
+        {
+          "id": "glass",
+          "ask": "What is the door made of?",
+          "type": "one",
+          "options": ["Glass and metal", "Steel", "Wood"]
+        },
+        { "id": "secure", "ask": "Can the door be locked right now?", "type": "yes_no" }
+      ],
+      "photos": ["The exit bar or lock", "The full door"]
+    },
+    {
+      "id": "install-garage-opener",
+      "name": "Install a garage door opener",
+      "synonyms": [
+        "new garage opener",
+        "replace garage door motor",
+        "garage door opener installer",
+        "automatic garage door"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "old",
+          "ask": "Is there an opener there now?",
+          "type": "one",
+          "options": ["Yes, working", "Yes, broken", "No"]
+        },
+        {
+          "id": "wide",
+          "ask": "How wide is the door?",
+          "type": "one",
+          "options": ["One car", "Two car", "Not sure"]
+        },
+        {
+          "id": "power",
+          "ask": "Is there an outlet on the ceiling?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        { "id": "unit", "ask": "Do you have the new opener?", "type": "yes_no" }
+      ],
+      "photos": ["The ceiling above the door", "The closed door from inside"]
+    },
+    {
+      "id": "repair-garage-opener",
+      "name": "Repair a garage door opener",
+      "synonyms": [
+        "garage door wont open",
+        "garage door stuck",
+        "opener not working",
+        "garage door reverses",
+        "opener hums"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "problem",
+          "ask": "What happens when you press the button?",
+          "type": "one",
+          "options": ["Nothing", "It hums", "Door reverses", "Door stops partway", "Other"]
+        },
+        { "id": "age", "ask": "About how old is it?", "type": "number", "unit": "years" },
+        {
+          "id": "hand",
+          "ask": "Does the door lift by hand?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The motor unit", "The sensors near the floor"]
+    },
+    {
+      "id": "program-garage-remote",
+      "name": "Program a garage remote or keypad",
+      "synonyms": [
+        "garage remote not working",
+        "pair garage opener to car",
+        "new garage clicker",
+        "reset garage keypad"
+      ],
+      "tier": 2,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "devices",
+          "ask": "What needs pairing?",
+          "type": "many",
+          "options": ["Handheld remote", "Outside keypad", "Car button", "Phone app"]
+        },
+        { "id": "remotes", "ask": "How many in all?", "type": "number", "unit": "devices" },
+        {
+          "id": "learn",
+          "ask": "Can you reach the motor with a ladder?",
+          "type": "one",
+          "options": ["Yes", "No", "No ladder"]
+        }
+      ],
+      "photos": ["The label on the motor unit", "The remote, front and back"]
+    },
+    {
+      "id": "install-security-cameras",
+      "name": "Install security cameras",
+      "synonyms": [
+        "outdoor camera install",
+        "cctv",
+        "home camera system",
+        "camera for driveway",
+        "someone stealing packages"
+      ],
+      "tier": 3,
+      "trade": "security",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "cameras", "ask": "How many cameras?", "type": "number", "unit": "cameras" },
+        {
+          "id": "wiring",
+          "ask": "How will they be powered?",
+          "type": "one",
+          "options": ["Battery", "Plug-in", "Wired", "Not sure"]
+        },
+        {
+          "id": "places",
+          "ask": "Where do they go?",
+          "type": "many",
+          "options": ["Front door", "Driveway", "Backyard", "Garage", "Inside"]
+        },
+        { "id": "owned", "ask": "Do you have the cameras?", "type": "yes_no" }
+      ],
+      "photos": ["Each spot for a camera from outside"]
+    },
+    {
+      "id": "install-video-doorbell",
+      "name": "Install a video doorbell",
+      "synonyms": [
+        "doorbell camera",
+        "wire doorbell",
+        "doorbell cam not charging",
+        "see who is at the door"
+      ],
+      "tier": 3,
+      "trade": "security",
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "existing",
+          "ask": "Is there a wired doorbell now?",
+          "type": "one",
+          "options": ["Yes, it works", "Yes, it is dead", "No", "Not sure"]
+        },
+        {
+          "id": "wall",
+          "ask": "What is the wall made of?",
+          "type": "one",
+          "options": ["Wood", "Brick", "Stucco", "Siding"]
+        },
+        { "id": "chime", "ask": "Do you want an indoor chime?", "type": "yes_no" }
+      ],
+      "photos": ["The spot by the door", "The indoor chime box"]
+    },
+    {
+      "id": "install-alarm-system",
+      "name": "Install a burglar alarm",
+      "synonyms": [
+        "home security system",
+        "alarm installer",
+        "motion sensors",
+        "door sensors",
+        "house alarm"
+      ],
+      "tier": 3,
+      "trade": "security",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "openings",
+          "ask": "How many outside doors and windows?",
+          "type": "number",
+          "unit": "openings"
+        },
+        {
+          "id": "pieces",
+          "ask": "What do you want included?",
+          "type": "many",
+          "options": ["Door sensors", "Motion sensors", "Glass-break sensors", "Siren", "Not sure"]
+        },
+        {
+          "id": "equipment",
+          "ask": "Do you have the equipment?",
+          "type": "one",
+          "options": ["Yes", "No", "Reuse an old system"]
+        }
+      ],
+      "photos": ["The wall where the panel would go"]
+    },
+    {
+      "id": "fix-alarm-system",
+      "name": "Fix a beeping or faulty alarm",
+      "synonyms": [
+        "alarm keeps beeping",
+        "false alarms",
+        "security panel error",
+        "alarm sensor offline",
+        "alarm low battery"
+      ],
+      "tier": 3,
+      "trade": "security",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "doing",
+          "ask": "What is the alarm doing?",
+          "type": "one",
+          "options": ["Beeping", "False alarms", "Will not turn on", "Sensor offline", "Other"]
+        },
+        {
+          "id": "hardwired",
+          "ask": "Are the sensors wired or wireless?",
+          "type": "one",
+          "options": ["Wired", "Wireless", "Not sure"]
+        },
+        { "id": "message", "ask": "What does the panel say?", "type": "text" }
+      ],
+      "photos": ["The panel with no codes showing", "The faulty sensor"]
+    },
+    {
+      "id": "guard-event",
+      "name": "Guard an event, unarmed",
+      "synonyms": [
+        "event security",
+        "bouncer",
+        "security guard for party",
+        "door staff",
+        "crowd control"
+      ],
+      "tier": 3,
+      "trade": "security",
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        {
+          "id": "guests",
+          "ask": "How many guests do you expect?",
+          "type": "number",
+          "unit": "guests"
+        },
+        { "id": "hours", "ask": "How long is the event?", "type": "number", "unit": "hours" },
+        {
+          "id": "posts",
+          "ask": "What should guards cover?",
+          "type": "many",
+          "options": ["Entrance", "Parking", "Stage", "Bar area", "Walk the grounds"]
+        },
+        { "id": "alcohol", "ask": "Will alcohol be served?", "type": "yes_no" }
+      ],
+      "photos": ["The entrance", "The event layout"]
+    },
+    {
+      "id": "patrol-property",
+      "name": "Patrol a business or work site, unarmed",
+      "synonyms": [
+        "night watchman",
+        "construction site security",
+        "parking lot patrol",
+        "overnight guard"
+      ],
+      "tier": 3,
+      "trade": "security",
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        {
+          "id": "site",
+          "ask": "What kind of site is it?",
+          "type": "one",
+          "options": ["Store", "Office", "Construction site", "Parking lot", "Other"]
+        },
+        {
+          "id": "shift",
+          "ask": "How many hours is each shift?",
+          "type": "number",
+          "unit": "hours"
+        },
+        {
+          "id": "rounds",
+          "ask": "What should the guard do?",
+          "type": "many",
+          "options": ["Walk rounds", "Watch a gate", "Sign visitors in", "Write a log"]
+        }
+      ],
+      "photos": ["The gate or main entrance"]
+    },
+    {
+      "id": "assess-home-security",
+      "name": "Walk through a home for weak spots",
+      "synonyms": [
+        "home security assessment",
+        "safety check house",
+        "was broken into",
+        "feel unsafe at home",
+        "burglary prevention"
+      ],
+      "tier": 3,
+      "trade": "security",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "home",
+          "ask": "What kind of home is it?",
+          "type": "one",
+          "options": ["House", "Apartment", "Condo", "Mobile home"]
+        },
+        { "id": "entries", "ask": "How many outside doors?", "type": "number", "unit": "doors" },
+        {
+          "id": "reason",
+          "ask": "What prompted this?",
+          "type": "one",
+          "options": ["Just moved in", "A break-in", "Peace of mind", "Other"]
+        },
+        { "id": "written", "ask": "Do you want a written list of fixes?", "type": "yes_no" }
+      ],
+      "photos": ["The front of the home", "The back entrance"]
+    }
+  ]
+}

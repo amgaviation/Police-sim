@@ -1,0 +1,245 @@
+{
+  "id": "snow-ice",
+  "name": "Snow and ice",
+  "services": [
+    {
+      "id": "plow-driveway",
+      "name": "Plow a driveway",
+      "synonyms": ["snow plowing", "plow my drive", "snowed in", "snow removal truck"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "cars",
+          "ask": "How many cars fit in the driveway?",
+          "type": "number",
+          "unit": "cars"
+        },
+        {
+          "id": "surface",
+          "ask": "What is it made of?",
+          "type": "one",
+          "options": ["Asphalt", "Concrete", "Gravel", "Pavers"]
+        },
+        { "id": "pile", "ask": "Where should the snow go?", "type": "text" }
+      ],
+      "photos": ["The driveway from the street"]
+    },
+    {
+      "id": "shovel-walkway",
+      "name": "Shovel walks and steps",
+      "synonyms": ["shovel snow", "clear sidewalk", "dig out front steps", "snow shoveling"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "areas",
+          "ask": "What needs shoveling?",
+          "type": "many",
+          "options": ["Front walk", "Steps", "Public sidewalk", "Back patio", "Side path"]
+        },
+        { "id": "depth", "ask": "About how deep is the snow?", "type": "number", "unit": "inches" }
+      ],
+      "photos": ["The walk and steps"]
+    },
+    {
+      "id": "snow-blow-driveway",
+      "name": "Clear a driveway with a snow blower",
+      "synonyms": ["snow blowing", "snowblower", "snow thrower"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        { "id": "length", "ask": "How long is the driveway?", "type": "number", "unit": "feet" },
+        { "id": "blower", "ask": "Is there a snow blower they can use?", "type": "yes_no" },
+        { "id": "packed", "ask": "Has anyone driven on the snow yet?", "type": "yes_no" }
+      ],
+      "photos": ["The driveway as it looks now"]
+    },
+    {
+      "id": "salt-ice",
+      "name": "Salt or sand icy spots",
+      "synonyms": ["de-ice", "ice melt", "slippery steps", "black ice", "salting"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "spots",
+          "ask": "Where is it icy?",
+          "type": "many",
+          "options": ["Driveway", "Walk", "Steps", "Ramp", "Parking lot"]
+        },
+        {
+          "id": "material",
+          "ask": "What should they put down?",
+          "type": "one",
+          "options": ["Rock salt", "Pet-safe melt", "Sand", "Whatever works"]
+        }
+      ],
+      "photos": ["The icy spots"]
+    },
+    {
+      "id": "dig-out-car",
+      "name": "Dig out a parked car",
+      "synonyms": ["car buried in snow", "plowed in", "snowed in car", "free my car"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "where",
+          "ask": "Where is the car?",
+          "type": "one",
+          "options": ["Street", "Driveway", "Parking lot"]
+        },
+        { "id": "move", "ask": "Do you need to leave right away?", "type": "yes_no" }
+      ],
+      "photos": ["The car and the snow around it"]
+    },
+    {
+      "id": "clear-car-snow",
+      "name": "Brush off and scrape a car",
+      "synonyms": ["scrape windshield", "ice on windshield", "defrost car", "snow on car"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "vehicles", "ask": "How many vehicles?", "type": "number", "unit": "vehicles" },
+        { "id": "ready", "ask": "What time do you need to drive?", "type": "text" }
+      ],
+      "photos": ["The vehicles where they are parked"]
+    },
+    {
+      "id": "rake-roof-snow",
+      "name": "Rake snow off a roof edge",
+      "synonyms": ["roof rake", "roof snow removal", "heavy snow on roof", "snow load"],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "stories",
+          "ask": "How many stories is the building?",
+          "type": "one",
+          "options": ["One", "Two", "Three or more"]
+        },
+        { "id": "leak", "ask": "Is water coming in anywhere?", "type": "yes_no" },
+        { "id": "rake", "ask": "Do you have a roof rake?", "type": "yes_no" }
+      ],
+      "photos": ["Each side of the roof from the ground"]
+    },
+    {
+      "id": "remove-ice-dam",
+      "name": "Remove an ice dam",
+      "synonyms": ["ice dam", "icicles leaking", "ice in gutters", "steam ice off roof"],
+      "tier": 3,
+      "trade": "roofing",
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        { "id": "inside", "ask": "Is water getting inside?", "type": "yes_no" },
+        {
+          "id": "run",
+          "ask": "How much of the roof edge is iced?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "roof",
+          "ask": "What kind of roof is it?",
+          "type": "one",
+          "options": ["Shingle", "Metal", "Tile", "Flat", "Not sure"]
+        }
+      ],
+      "photos": ["The ice along the roof edge", "Any leak inside"]
+    },
+    {
+      "id": "clear-hydrant-mailbox",
+      "name": "Clear around a mailbox or hydrant",
+      "synonyms": ["buried mailbox", "mail not delivered snow", "dig out hydrant"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "which",
+          "ask": "What needs clearing?",
+          "type": "many",
+          "options": ["Mailbox", "Fire hydrant", "Trash bins", "Gas or electric meter"]
+        },
+        { "id": "banks", "ask": "How high is the snowbank?", "type": "number", "unit": "feet" }
+      ],
+      "photos": ["The spot to clear"]
+    },
+    {
+      "id": "plow-parking-lot",
+      "name": "Plow a parking lot",
+      "synonyms": ["commercial snow removal", "business plowing", "lot plowing"],
+      "tier": 1,
+      "pricing": ["per_visit", "hourly", "offers"],
+      "questions": [
+        { "id": "spaces", "ask": "How many parking spaces?", "type": "number", "unit": "spaces" },
+        { "id": "open", "ask": "When does the lot need to be clear?", "type": "text" },
+        { "id": "salt", "ask": "Should they salt it too?", "type": "yes_no" }
+      ],
+      "photos": ["The lot from the entrance"]
+    },
+    {
+      "id": "clear-snow-trail",
+      "name": "Clear a path for a pet or shed",
+      "synonyms": ["dog potty area snow", "path to shed", "backyard snow path"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "to", "ask": "Where should the path lead?", "type": "text" },
+        { "id": "distance", "ask": "How long is the path?", "type": "number", "unit": "feet" }
+      ],
+      "photos": ["The yard where the path should go"]
+    },
+    {
+      "id": "set-driveway-markers",
+      "name": "Set driveway snow markers",
+      "synonyms": ["snow stakes", "plow stakes", "driveway reflectors"],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "have", "ask": "Do you have the markers?", "type": "yes_no" },
+        {
+          "id": "ground",
+          "ask": "Is the ground frozen yet?",
+          "type": "one",
+          "options": ["No", "Yes", "Not sure"]
+        }
+      ],
+      "photos": ["Both edges of the driveway"]
+    },
+    {
+      "id": "thaw-frozen-lock",
+      "name": "Thaw a frozen gate or car lock",
+      "synonyms": ["frozen lock", "frozen door", "gate iced shut"],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "what",
+          "ask": "What is frozen shut?",
+          "type": "one",
+          "options": ["Car door", "Gate", "Shed", "Garage door"]
+        },
+        { "id": "key", "ask": "Do you have the key with you?", "type": "yes_no" }
+      ],
+      "photos": ["The frozen lock or door"]
+    },
+    {
+      "id": "haul-snow-away",
+      "name": "Haul away snow piles",
+      "synonyms": ["snow hauling", "remove snow bank", "nowhere to put snow"],
+      "tier": 1,
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        {
+          "id": "size",
+          "ask": "How big are the piles?",
+          "type": "one",
+          "options": ["A pickup load", "A dump truck load", "Several loads"]
+        },
+        { "id": "access", "ask": "Can a truck or loader reach them?", "type": "yes_no" }
+      ],
+      "photos": ["The piles with something for scale"]
+    }
+  ]
+}

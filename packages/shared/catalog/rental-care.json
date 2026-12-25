@@ -1,0 +1,802 @@
+{
+  "id": "rental-care",
+  "name": "Rental property care",
+  "services": [
+    {
+      "id": "clean-rental-turnover",
+      "name": "Clean a rental between guests",
+      "synonyms": [
+        "vacation home cleaning",
+        "vacation rental cleaner",
+        "turnover cleaner",
+        "same day turnover",
+        "short term rental cleaning"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "beds",
+          "ask": "How many beds need fresh sheets?",
+          "type": "number",
+          "unit": "beds"
+        },
+        { "id": "baths", "ask": "How many bathrooms?", "type": "number", "unit": "bathrooms" },
+        {
+          "id": "window",
+          "ask": "How many hours between checkout and check-in?",
+          "type": "number",
+          "unit": "hours"
+        },
+        {
+          "id": "wash",
+          "ask": "Where does laundry get done?",
+          "type": "one",
+          "options": ["In the unit", "Shared laundry", "Off-site", "Clean sets ready"]
+        }
+      ],
+      "photos": ["The kitchen", "Each bathroom"]
+    },
+    {
+      "id": "wash-rental-linens",
+      "name": "Wash and swap rental linens",
+      "synonyms": [
+        "laundry for rental",
+        "sheets and towels turnover",
+        "linen change",
+        "vacation rental laundry"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "sets", "ask": "How many bed sets?", "type": "number", "unit": "sets" },
+        { "id": "towels", "ask": "About how many towels?", "type": "number", "unit": "towels" },
+        {
+          "id": "washer",
+          "ask": "Is there a washer and dryer on site?",
+          "type": "one",
+          "options": ["Yes", "Washer only", "No"]
+        }
+      ],
+      "photos": ["The linen closet", "The washer and dryer"]
+    },
+    {
+      "id": "check-in-guests",
+      "name": "Check in rental guests",
+      "synonyms": [
+        "meet guests at rental",
+        "greet guests",
+        "welcome guests",
+        "late arrival check in",
+        "hand over keys to guest"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "party",
+          "ask": "How many guests are arriving?",
+          "type": "number",
+          "unit": "guests"
+        },
+        {
+          "id": "show",
+          "ask": "What should they be shown?",
+          "type": "many",
+          "options": ["Wi-Fi", "Heating and cooling", "Appliances", "Parking", "House rules"]
+        },
+        {
+          "id": "late",
+          "ask": "Could the arrival be after 9 pm?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The entrance guests will use"]
+    },
+    {
+      "id": "check-out-guests",
+      "name": "Check a rental after guests leave",
+      "synonyms": [
+        "check out guests",
+        "guest damage check",
+        "after guest inspection",
+        "did guests break anything"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "look",
+          "ask": "What should they check?",
+          "type": "many",
+          "options": ["Damage", "Missing items", "Trash", "Left-behind items", "Thermostat"]
+        },
+        { "id": "bedrooms", "ask": "How many bedrooms?", "type": "number", "unit": "bedrooms" },
+        { "id": "proof", "ask": "Do you need photos of every room?", "type": "yes_no" }
+      ],
+      "photos": ["How each room should look when ready"]
+    },
+    {
+      "id": "restock-rental-supplies",
+      "name": "Restock rental supplies",
+      "synonyms": [
+        "refill toilet paper and soap",
+        "rental stocking",
+        "coffee and toiletries for guests",
+        "out of supplies"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "supplies",
+          "ask": "What needs restocking?",
+          "type": "many",
+          "options": [
+            "Paper goods",
+            "Toiletries",
+            "Coffee and tea",
+            "Cleaning supplies",
+            "Trash bags"
+          ]
+        },
+        {
+          "id": "buy",
+          "ask": "Who buys the supplies?",
+          "type": "one",
+          "options": ["I ship them", "They shop for them", "Stored on site"]
+        },
+        { "id": "units", "ask": "How many units?", "type": "number", "unit": "units" }
+      ],
+      "photos": ["The supply shelf, stocked as you like it"]
+    },
+    {
+      "id": "deliver-guest-items",
+      "name": "Bring missing items to a guest",
+      "synonyms": [
+        "guest needs towels",
+        "deliver extra blankets",
+        "guest missing item",
+        "crib for rental guest"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "item",
+          "ask": "What does the guest need?",
+          "type": "many",
+          "options": ["Towels or bedding", "Kitchen item", "Heater or fan", "Baby gear", "Other"]
+        },
+        {
+          "id": "pickup",
+          "ask": "Where will the item come from?",
+          "type": "one",
+          "options": ["A store", "Storage", "Another unit"]
+        },
+        { "id": "carry", "ask": "Will it take two people to carry?", "type": "yes_no" }
+      ],
+      "photos": ["The item or one like it"]
+    },
+    {
+      "id": "respond-guest-problem",
+      "name": "Handle a guest problem on site",
+      "synonyms": [
+        "guest complaint",
+        "guest cant get in",
+        "rental emergency contact",
+        "something broke at rental",
+        "local contact"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "trouble",
+          "ask": "What is going on?",
+          "type": "one",
+          "options": ["Cannot get in", "Something broke", "Noise", "Not clean", "Other"]
+        },
+        { "id": "tried", "ask": "What has the guest tried?", "type": "text" },
+        { "id": "talk", "ask": "Should they speak with the guest directly?", "type": "yes_no" }
+      ],
+      "photos": ["The item or area with the problem"]
+    },
+    {
+      "id": "message-rental-guests",
+      "name": "Answer rental guest messages",
+      "synonyms": [
+        "virtual co-host",
+        "guest messaging",
+        "respond to guests",
+        "too many guest messages"
+      ],
+      "tier": 1,
+      "pricing": ["hourly", "per_visit", "offers"],
+      "questions": [
+        { "id": "listings", "ask": "How many listings?", "type": "number", "unit": "listings" },
+        {
+          "id": "coverage",
+          "ask": "What times need cover?",
+          "type": "one",
+          "options": ["Daytime", "Evenings", "Overnight", "All day"]
+        },
+        { "id": "replies", "ask": "Do you have saved replies?", "type": "yes_no" }
+      ],
+      "photos": ["The main living area guests ask about"]
+    },
+    {
+      "id": "write-house-guide",
+      "name": "Write a house guide for guests",
+      "synonyms": [
+        "welcome book",
+        "guest manual",
+        "guest guidebook",
+        "house rules sheet",
+        "check in instructions"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "sections",
+          "ask": "What should it cover?",
+          "type": "many",
+          "options": [
+            "Check-in steps",
+            "Appliances",
+            "House rules",
+            "Local places",
+            "Checkout steps"
+          ]
+        },
+        {
+          "id": "finish",
+          "ask": "How do you want it?",
+          "type": "one",
+          "options": ["Printed", "Digital", "Both"]
+        },
+        { "id": "notes", "ask": "Do you have notes to start from?", "type": "yes_no" }
+      ],
+      "photos": ["Appliances or controls that need explaining"]
+    },
+    {
+      "id": "inspect-rental-photos",
+      "name": "Inspect a rental and take photos",
+      "synonyms": [
+        "rental inspection",
+        "property condition report",
+        "landlord inspection",
+        "check on my rental",
+        "drive by inspection"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "scope",
+          "ask": "What should be covered?",
+          "type": "one",
+          "options": ["Outside only", "Inside only", "Both"]
+        },
+        { "id": "rooms", "ask": "How many rooms?", "type": "number", "unit": "rooms" },
+        { "id": "occupied", "ask": "Is someone living there?", "type": "yes_no" },
+        { "id": "report", "ask": "Do you need a written report?", "type": "yes_no" }
+      ],
+      "photos": ["The front of the building"]
+    },
+    {
+      "id": "document-move-in",
+      "name": "Record a rental's condition at move-in",
+      "synonyms": [
+        "move in inspection",
+        "move in checklist",
+        "rental condition report",
+        "protect my deposit",
+        "scratches before moving in"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "asker",
+          "ask": "Who is asking?",
+          "type": "one",
+          "options": ["Owner", "Renter", "Both together"]
+        },
+        { "id": "rooms", "ask": "How many rooms are there?", "type": "number", "unit": "rooms" },
+        {
+          "id": "record",
+          "ask": "What do you want recorded?",
+          "type": "many",
+          "options": ["Photos", "Video", "Written checklist", "Meter readings"]
+        }
+      ],
+      "photos": ["The rental from the front"]
+    },
+    {
+      "id": "walk-through-move-out",
+      "name": "Do a tenant move-out walk-through",
+      "synonyms": [
+        "move out inspection",
+        "tenant leaving",
+        "end of lease check",
+        "final walkthrough",
+        "tenant damage list"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "compare", "ask": "Is there a move-in record to compare?", "type": "yes_no" },
+        { "id": "size", "ask": "How many rooms to walk?", "type": "number", "unit": "rooms" },
+        {
+          "id": "attend",
+          "ask": "Who will be there?",
+          "type": "one",
+          "options": ["Tenant", "Owner", "Both", "Neither"]
+        },
+        { "id": "collect", "ask": "Should they collect the keys?", "type": "yes_no" }
+      ],
+      "photos": ["The entrance to the unit"]
+    },
+    {
+      "id": "hand-over-rental-keys",
+      "name": "Hand rental keys to a new tenant",
+      "synonyms": [
+        "key pickup",
+        "meet tenant with keys",
+        "tenant move in keys",
+        "give keys to renter"
+      ],
+      "tier": 2,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "holder",
+          "ask": "How will they get the keys?",
+          "type": "one",
+          "options": ["From me", "From a lockbox", "From the last tenant", "Other"]
+        },
+        {
+          "id": "extras",
+          "ask": "What else gets handed over?",
+          "type": "many",
+          "options": [
+            "Parking pass",
+            "Gate remote",
+            "Mailbox key",
+            "Welcome packet",
+            "Nothing else"
+          ]
+        },
+        { "id": "receipt", "ask": "Do you need a signed receipt?", "type": "yes_no" }
+      ],
+      "photos": ["The building entrance"]
+    },
+    {
+      "id": "change-rental-lockbox",
+      "name": "Change or set up a rental lockbox",
+      "synonyms": [
+        "lockbox stuck",
+        "reset lockbox",
+        "new key box",
+        "key safe",
+        "lockbox for guests"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "job",
+          "ask": "What do you need?",
+          "type": "one",
+          "options": ["New code set", "New box put up", "Stuck box checked", "Not sure"]
+        },
+        {
+          "id": "mount",
+          "ask": "Where does the box go?",
+          "type": "one",
+          "options": ["Door handle", "Wall", "Railing", "Fence"]
+        },
+        {
+          "id": "type",
+          "ask": "How does it open?",
+          "type": "one",
+          "options": ["Dials", "Push buttons", "Electronic", "Not sure"]
+        }
+      ],
+      "photos": ["The lockbox, closed", "The place it hangs"]
+    },
+    {
+      "id": "check-vacant-rental",
+      "name": "Check on a vacant rental",
+      "synonyms": [
+        "vacant property check",
+        "empty rental",
+        "vacancy inspection",
+        "squatters worry",
+        "landlord out of state"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "checks",
+          "ask": "What should they check?",
+          "type": "many",
+          "options": ["Doors and windows", "Leaks", "Heating or cooling", "Mail pile", "Yard"]
+        },
+        { "id": "levels", "ask": "How many floors?", "type": "number", "unit": "floors" },
+        { "id": "run", "ask": "Should they run taps and flush toilets?", "type": "yes_no" }
+      ],
+      "photos": ["The front of the property"]
+    },
+    {
+      "id": "set-up-furnished-rental",
+      "name": "Set up a furnished rental",
+      "synonyms": [
+        "furnish vacation rental",
+        "new vacation rental setup",
+        "stage short term rental",
+        "stock new rental"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        { "id": "bedrooms", "ask": "How many bedrooms?", "type": "number", "unit": "bedrooms" },
+        {
+          "id": "arrived",
+          "ask": "What is already there?",
+          "type": "many",
+          "options": ["Furniture", "Bedding", "Kitchenware", "Decor", "Nothing yet"]
+        },
+        { "id": "shop", "ask": "Do you need help choosing items?", "type": "yes_no" }
+      ],
+      "photos": ["Each room as it is now", "The boxes waiting to be opened"]
+    },
+    {
+      "id": "inventory-furnished-rental",
+      "name": "Inventory a furnished rental",
+      "synonyms": [
+        "furnished rental checklist",
+        "count dishes and linens",
+        "missing items list",
+        "rental contents list"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "spaces",
+          "ask": "How many rooms are furnished?",
+          "type": "number",
+          "unit": "rooms"
+        },
+        {
+          "id": "count",
+          "ask": "What should be counted?",
+          "type": "many",
+          "options": ["Furniture", "Kitchenware", "Linens", "Electronics", "Decor"]
+        },
+        { "id": "prior", "ask": "Do you have an earlier list?", "type": "yes_no" }
+      ],
+      "photos": ["One furnished room", "The kitchen cabinets, open"]
+    },
+    {
+      "id": "make-turnover-repairs",
+      "name": "Make small repairs between tenants",
+      "synonyms": [
+        "make ready",
+        "rental punch list",
+        "unit turn repairs",
+        "patch and touch up rental",
+        "fix up apartment"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "fixes",
+          "ask": "What needs fixing?",
+          "type": "many",
+          "options": [
+            "Nail holes",
+            "Paint scuffs",
+            "Loose handles",
+            "Blinds",
+            "Door stops",
+            "Other"
+          ]
+        },
+        {
+          "id": "number",
+          "ask": "About how many items are on the list?",
+          "type": "number",
+          "unit": "items"
+        },
+        {
+          "id": "paint",
+          "ask": "Do you have matching paint?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["Each item to fix"]
+    },
+    {
+      "id": "replace-rental-filters",
+      "name": "Change rental filters, bulbs, batteries",
+      "synonyms": [
+        "air filter change rental",
+        "smoke alarm chirping rental",
+        "light bulb out apartment",
+        "routine rental upkeep"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "parts",
+          "ask": "What needs changing?",
+          "type": "many",
+          "options": ["Air filters", "Light bulbs", "Smoke alarm batteries", "Water filter"]
+        },
+        { "id": "units", "ask": "How many units?", "type": "number", "unit": "units" },
+        {
+          "id": "ceiling",
+          "ask": "How high are the ceilings?",
+          "type": "one",
+          "options": ["8 feet", "9 to 10 feet", "Higher", "Not sure"]
+        }
+      ],
+      "photos": ["The filter label showing its size", "The bulbs or alarms to reach"]
+    },
+    {
+      "id": "clear-out-rental",
+      "name": "Clear out trash after a tenant",
+      "synonyms": [
+        "trash out",
+        "tenant left stuff behind",
+        "abandoned furniture",
+        "rental cleanout",
+        "junk in rental"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "load",
+          "ask": "How much is there?",
+          "type": "one",
+          "options": ["A few bags", "A pickup load", "Several loads", "Not sure"]
+        },
+        {
+          "id": "kinds",
+          "ask": "What was left behind?",
+          "type": "many",
+          "options": ["Bagged trash", "Furniture", "Mattresses", "Appliances", "Food"]
+        },
+        {
+          "id": "stairs",
+          "ask": "How many flights of stairs?",
+          "type": "number",
+          "unit": "flights"
+        },
+        { "id": "permission", "ask": "Is everything left there OK to remove?", "type": "yes_no" }
+      ],
+      "photos": ["Each room with items to remove"]
+    },
+    {
+      "id": "meet-rental-contractor",
+      "name": "Let a contractor into a rental",
+      "synonyms": [
+        "meet repairman",
+        "wait for plumber at rental",
+        "open unit for contractor",
+        "delivery at rental"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "who",
+          "ask": "Who are they meeting?",
+          "type": "one",
+          "options": [
+            "Repair person",
+            "Delivery crew",
+            "Appraiser or inspector",
+            "Utility worker",
+            "Other"
+          ]
+        },
+        { "id": "wait", "ask": "How long will it take?", "type": "number", "unit": "hours" },
+        {
+          "id": "after",
+          "ask": "What should they do when it is finished?",
+          "type": "many",
+          "options": ["Take photos", "Test the repair", "Collect paperwork", "Lock up"]
+        }
+      ],
+      "photos": ["The item being repaired or delivered"]
+    },
+    {
+      "id": "return-guest-belongings",
+      "name": "Mail back items a guest left behind",
+      "synonyms": [
+        "guest left something",
+        "lost and found rental",
+        "ship item to guest",
+        "forgotten charger"
+      ],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "object", "ask": "What was left behind?", "type": "text" },
+        {
+          "id": "box",
+          "ask": "Does it need a box?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        { "id": "fragile", "ask": "Is it fragile?", "type": "yes_no" }
+      ],
+      "photos": ["The item to mail"]
+    },
+    {
+      "id": "walk-building-common-areas",
+      "name": "Keep shared areas of a building tidy",
+      "synonyms": [
+        "building porter",
+        "apartment hallway upkeep",
+        "building caretaker",
+        "messy lobby",
+        "superintendent"
+      ],
+      "tier": 1,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "areas",
+          "ask": "Which areas?",
+          "type": "many",
+          "options": ["Lobby", "Hallways", "Laundry room", "Trash area", "Parking"]
+        },
+        {
+          "id": "units",
+          "ask": "How many units are in the building?",
+          "type": "number",
+          "unit": "units"
+        },
+        { "id": "weekly", "ask": "How many visits a week?", "type": "number", "unit": "visits" }
+      ],
+      "photos": ["The lobby or hallway", "The trash area"]
+    },
+    {
+      "id": "show-rental-unit",
+      "name": "Show a rental to possible tenants",
+      "synonyms": [
+        "apartment showing",
+        "leasing agent",
+        "open house for rental",
+        "show my apartment",
+        "tenant tours"
+      ],
+      "tier": 3,
+      "trade": "real_estate",
+      "pricing": ["fixed", "hourly", "per_visit"],
+      "questions": [
+        { "id": "showings", "ask": "How many showings?", "type": "number", "unit": "showings" },
+        {
+          "id": "format",
+          "ask": "How should they be run?",
+          "type": "one",
+          "options": ["One at a time", "Open house", "Video tour", "Not sure"]
+        },
+        { "id": "furnished", "ask": "Is the unit furnished?", "type": "yes_no" }
+      ],
+      "photos": ["The front of the unit", "The main room"]
+    },
+    {
+      "id": "find-tenant",
+      "name": "Find a tenant for a rental",
+      "synonyms": [
+        "lease my house",
+        "rental agent",
+        "cant find renters",
+        "fill vacancy",
+        "rent out my home"
+      ],
+      "tier": 3,
+      "trade": "real_estate",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "property",
+          "ask": "What are you renting out?",
+          "type": "one",
+          "options": ["House", "Apartment", "Room", "Condo", "Other"]
+        },
+        { "id": "bedrooms", "ask": "How many bedrooms?", "type": "number", "unit": "bedrooms" },
+        {
+          "id": "tasks",
+          "ask": "What do you want handled?",
+          "type": "many",
+          "options": [
+            "Setting the rent",
+            "Advertising",
+            "Showings",
+            "Applications",
+            "Lease signing"
+          ]
+        }
+      ],
+      "photos": ["The outside", "The main living space"]
+    },
+    {
+      "id": "manage-rental-property",
+      "name": "Manage a long-term rental",
+      "synonyms": [
+        "property manager",
+        "landlord help",
+        "collect rent",
+        "tired of being a landlord",
+        "property management company"
+      ],
+      "tier": 3,
+      "trade": "real_estate",
+      "pricing": ["per_visit", "offers"],
+      "questions": [
+        { "id": "doors", "ask": "How many units?", "type": "number", "unit": "units" },
+        {
+          "id": "include",
+          "ask": "What should they handle?",
+          "type": "many",
+          "options": ["Rent collection", "Repairs", "Tenant questions", "Monthly reports"]
+        },
+        {
+          "id": "status",
+          "ask": "Are there tenants now?",
+          "type": "one",
+          "options": ["Yes, all units", "Some units", "No"]
+        }
+      ],
+      "photos": ["The front of each property"]
+    },
+    {
+      "id": "co-host-vacation-rental",
+      "name": "Run a vacation rental for you",
+      "synonyms": [
+        "co-host",
+        "short term rental manager",
+        "vacation rental management",
+        "host my listing"
+      ],
+      "tier": 3,
+      "trade": "real_estate",
+      "pricing": ["per_visit", "offers"],
+      "questions": [
+        {
+          "id": "sleeps",
+          "ask": "How many guests does it sleep?",
+          "type": "number",
+          "unit": "guests"
+        },
+        {
+          "id": "live",
+          "ask": "Is it already listed?",
+          "type": "one",
+          "options": ["Yes", "No", "It was before"]
+        },
+        {
+          "id": "handle",
+          "ask": "What do you want off your plate?",
+          "type": "many",
+          "options": ["Pricing", "Bookings", "Guest messages", "Cleaner schedule", "Restocking"]
+        }
+      ],
+      "photos": ["The main living area", "The entrance"]
+    }
+  ]
+}
