@@ -1,3 +1,4 @@
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { motion, radius, space, iconSize } from '@illdoit/shared';
 import CloudOff from 'lucide-react-native/icons/cloud-off';
 import type { LucideIcon } from 'lucide-react-native';
@@ -94,6 +95,13 @@ export function ListRow({
   ) : (
     <View style={layout}>{content}</View>
   );
+}
+
+/** Shows that a row opens something. Left out at large text sizes, where it would drop onto its own line. */
+export function More() {
+  const theme = useTheme();
+  if (useTextScale() >= 1.4) return null;
+  return <ChevronRight size={iconSize.inline} color={theme.muted} />;
 }
 
 /** A timely offer to act on. At most one per screen. */

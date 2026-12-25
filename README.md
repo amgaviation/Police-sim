@@ -9,6 +9,7 @@ No accounts or keys needed. You need Node 22.13+, pnpm (`corepack enable`), and 
 ```sh
 pnpm install
 pnpm db:start      # local Supabase; applies migrations
+pnpm demo          # made-up neighbors near ZIP code 48220, with two accounts to sign in as
 pnpm dev:web       # http://localhost:3000
 pnpm dev:mobile    # then press w for web, i for iOS simulator, a for Android emulator
 ```
@@ -28,9 +29,10 @@ Without Docker, see the [native runtime](https://supabase.com/docs/guides/local-
 
 ```sh
 pnpm check         # types, lint, format, unit tests
-pnpm db:test       # these three need pnpm db:start
+pnpm db:test       # these four need pnpm db:start
 pnpm test:sign-in
 pnpm test:sender
+pnpm test:jobs
 APP_ENV=development pnpm build:web && APP_ENV=development pnpm export:mobile
 bash scripts/check-fake-guard.sh
 bash scripts/secret-scan.sh

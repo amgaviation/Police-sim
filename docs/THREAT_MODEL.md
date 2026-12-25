@@ -79,6 +79,8 @@ Written before the schema (S3). Method: STRIDE over the data flows below. Every 
 | TM42 | Referral rewards farmed with fake accounts                     | Reward only after a paid, completed, undisputed job; one per verified person and card                                                                      | 7               |
 | TM43 | Faked arrival or fake job timer                                | Arrival is shown as a claim, checked against coarse location; photos and customer approval decide pay                                                      | 4               |
 | TM44 | Worker takes jobs only to collect addresses, then drops them   | Address shown shortly before the start on taken jobs; drops after viewing are limited and flagged                                                          | 4               |
+| TM45 | Job details left on a shared phone                             | Drafts are cleared on sign-out and never hold access notes or photos; loaded data lives in memory only and is dropped on sign-out                          | 4               |
+| TM46 | Signed-out lookups used to map where workers live              | Whole miles from a ZIP code's center only; no ZIP code, address, or coordinates; first name on the block; results capped                                   | 4               |
 
 ## Accepted risks
 

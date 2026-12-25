@@ -793,7 +793,7 @@ function HoursRow({ name, children }: { name: string; children: ReactNode }) {
   const scale = useTextScale();
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.m }}>
-      <Text color="muted" style={{ width: 52 * scale }}>
+      <Text color="muted" style={{ width: scale >= 1.4 ? '100%' : 52 }}>
         {name}
       </Text>
       {children}

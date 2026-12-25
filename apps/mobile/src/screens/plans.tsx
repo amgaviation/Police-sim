@@ -77,7 +77,12 @@ function Lists({ mine, me }: { mine: Mine; me: string }) {
         ? clock(j.starts_at)
         : monthDay(j.starts_at)
       : monthDay(j.earliest);
-    const detail = [state, who].filter(Boolean).join(' ');
+    const detail =
+      j.state === 'submitted' && other
+        ? customer
+          ? `${other.name} is done. Please check it`
+          : `Waiting for ${other.name} to approve it`
+        : [state, who].filter(Boolean).join(' ');
     return (
       <ListRow
         key={j.id}

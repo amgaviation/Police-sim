@@ -1,19 +1,15 @@
-import { iconSize } from '@illdoit/shared';
 import { Stack, useRouter } from 'expo-router';
-import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { View } from 'react-native';
 import { rows } from '@/lib/ask';
 import { backend } from '@/lib/backend';
 import { useLoad } from '@/lib/load';
-import { ListRow, Message, SkeletonRows } from '@/ui/surfaces';
-import { useTheme } from '@/ui/theme';
+import { ListRow, More, Message, SkeletonRows } from '@/ui/surfaces';
 import { Page, PageTitle } from './form';
 
 /** Every category on offer, then the services inside one. */
 export function BrowseScreen({ category }: { category?: string }) {
-  const theme = useTheme();
   const router = useRouter();
-  const more = <ChevronRight size={iconSize.inline} color={theme.muted} />;
+  const more = <More />;
   const list = useLoad(category ? `category:${category}` : 'categories', () =>
     category
       ? rows(backend.from('services').select('id, name').eq('category_id', category).order('name'))

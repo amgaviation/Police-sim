@@ -223,6 +223,7 @@ export function Stepper({
   step: number;
   onChange: (next: number) => void;
 }) {
+  const scale = useTextScale();
   const [changed, setChanged] = useState(false);
   const move = (by: number) => {
     const next = Math.min(max, Math.max(min, value + by));
@@ -253,7 +254,11 @@ export function Stepper({
         disabled={value <= min}
         onPress={() => move(-step)}
       />
-      <Text kind={spread ? 'title' : 'hero'} announce={changed ? text : undefined}>
+      <Text
+        kind={spread || scale >= 1.4 ? 'title' : 'hero'}
+        announce={changed ? text : undefined}
+        style={{ flexShrink: 1, textAlign: 'center' }}
+      >
         {text}
       </Text>
       <IconButton

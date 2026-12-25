@@ -18,10 +18,10 @@ Resume here. Each phase ends with a fresh-eyes review against `SPEC.md`, fixes, 
 - [x] Tokens with contrast tests, core components, tab shell, home, post, and profile screens
 - [x] Loading, empty, error, and offline components (`/dev/components`, development only)
 - [x] Fresh-eyes review: 10 findings, all fixed except the sheet below
-- [ ] Native sheet and the `confirm` haptic, built with their first use in Phase 4
+- [x] Native sheet and the `confirm` haptic, built with their first use in Phase 4
 - [ ] Check on a real iPhone and Android phone: native tabs, headers, haptics, VoiceOver, TalkBack, 200% text
 
-Screens read invented data from `apps/mobile/src/samples.ts`. Delete that file when Phase 4 wires the last of them. Preview in a browser with `?scale=2` for 200% text.
+Preview in a browser with `?scale=2` for 200% text.
 
 ## Phase 3: schema, security, auth, catalog
 
@@ -41,12 +41,12 @@ Screens read invented data from `apps/mobile/src/samples.ts`. Delete that file w
 
 ## Phase 4: core loop
 
-- [ ] "Something else" jobs held for a tier (C4, J8), a "not offered yet" answer when a search matches a switched-off category, and a screen for browsing by category
+- [x] "Something else" jobs held for a tier (C4, J8), a "not offered yet" answer when a search matches a switched-off category, and a screen for browsing by category
 - [x] Database: jobs, offers, invites, instant booking, chat, reviews, blocking, history, time limits, with RLS and two-user tests (J1, J7 to J12, S2)
 - [x] Address privacy, photo metadata removal, live updates (TM3 to TM7, TM35), tested over HTTP by `pnpm test:jobs`
-- [ ] App screens for all of the above
-- [ ] Video on a job (CU2). Needs its own metadata removal
-- [ ] Arrival tracking on a map (CU6, TM43). Needs the maps provider
+- [x] App screens for all of the above, clicked through end to end by two people in browsers
+- [ ] Video on a job (CU2). Moved to Phase 6, with the moderation it needs; metadata has to be removed on the server
+- [ ] Arrival tracking on a map (CU6, TM43). Moved to Phase 7, with notifications. Needs the maps provider
 - [ ] Phase review and fixes
 
 ## Phase 5: payments

@@ -1,6 +1,5 @@
 import { elevation, iconSize, motion, radius, space } from '@illdoit/shared';
 import { useRouter } from 'expo-router';
-import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import LayoutList from 'lucide-react-native/icons/layout-list';
 import MapPin from 'lucide-react-native/icons/map-pin';
 import PencilLine from 'lucide-react-native/icons/pencil-line';
@@ -29,7 +28,7 @@ import { Choice, Choices, SearchField } from '@/ui/controls';
 import { Hand } from '@/ui/drawings/hand';
 import { Street } from '@/ui/drawings/street';
 import { Avatar, Rating, ratingWords } from '@/ui/person';
-import { Banner, column, ListRow, Message, SkeletonRows, StaleNote } from '@/ui/surfaces';
+import { Banner, column, ListRow, More, Message, SkeletonRows, StaleNote } from '@/ui/surfaces';
 import { Tap } from '@/ui/tap';
 import { Text } from '@/ui/text';
 import { useTheme } from '@/ui/theme';
@@ -335,7 +334,7 @@ export function HomeScreen() {
                   title="Browse every kind of job"
                   detail="From taking the bins out to fixing a car"
                   label="Browse every kind of job"
-                  trailing={<ChevronRight size={iconSize.inline} color={theme.muted} />}
+                  trailing={<More />}
                   onPress={() => router.push('/browse')}
                 />
               ) : null}
@@ -376,7 +375,7 @@ export function HomeScreen() {
                   title={search.services.length > 0 ? 'None of these fit?' : 'Nothing by that name'}
                   detail="Describe it in your own words and post it"
                   label="Describe the job in your own words"
-                  trailing={<ChevronRight size={iconSize.inline} color={theme.muted} />}
+                  trailing={<More />}
                   onPress={() =>
                     router.push({
                       pathname: '/post/[service]',

@@ -37,25 +37,33 @@ export const useInbox = (me: string | null) =>
       rows(
         backend
           .from('jobs')
-          .select('id, title')
+          .select('id, title, state')
           .in('id', [...new Set(threads.map((t) => t.job_id))]),
       ),
     ]);
     const titles = new Map(jobs.map((j) => [j.id, j.title]));
+    const live = new Set(
+      jobs.filter((j) => !['completed', 'cancelled', 'expired'].includes(j.state)).map((j) => j.id),
+    );
     // A worker who is only offering cannot read the job itself, just its brief.
     await Promise.all(
       threads
         .filter((t) => !titles.has(t.job_id))
         .map(async (t) => {
           const [brief] = (await ask('job_brief', { job: t.job_id })) as Brief[];
-          if (brief) titles.set(t.job_id, brief.title);
+          if (!brief) return;
+          titles.set(t.job_id, brief.title);
+          live.add(t.job_id);
         }),
     );
-    return threads.map((t) => ({
-      ...t,
-      them: who[other(t)] ?? null,
-      title: titles.get(t.job_id) ?? null,
-    }));
+    // Every booking opens a conversation. Once it's over, an unused one is only clutter.
+    return threads
+      .filter((t) => t.last_body !== null || live.has(t.job_id))
+      .map((t) => ({
+        ...t,
+        them: who[other(t)] ?? null,
+        title: titles.get(t.job_id) ?? null,
+      }));
   });
 
 /** How many conversations have something new, for the tab. */
