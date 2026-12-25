@@ -1,8 +1,8 @@
-import { resolveProviders } from '@illdoit/shared';
+import { loadReleaseConfig } from '@illdoit/shared/release';
 import type { NextConfig } from 'next';
 
-// Fails the build when production is configured with a fake provider.
-resolveProviders(process.env);
+// Stops an unsafe release build: see resolveReleaseConfig.
+loadReleaseConfig(process.cwd());
 
 const config: NextConfig = {
   transpilePackages: ['@illdoit/shared'],

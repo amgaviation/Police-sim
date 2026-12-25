@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "next typegen && tsc -p ."
+    "typecheck": "APP_ENV=development next typegen && tsc -p ."
   },
   "dependencies": {
     "@illdoit/shared": "workspace:*",

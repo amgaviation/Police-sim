@@ -1,8 +1,9 @@
-import { identity, resolveProviders } from '@illdoit/shared';
+import { identity } from '@illdoit/shared';
+import { loadReleaseConfig } from '@illdoit/shared/release';
 import type { ExpoConfig } from 'expo/config';
 
-// Fails the build when production is configured with a fake provider.
-const { appEnv } = resolveProviders(process.env);
+// Stops an unsafe release build: see resolveReleaseConfig.
+const { appEnv } = loadReleaseConfig(process.cwd());
 
 const config: ExpoConfig = {
   name: identity.name,

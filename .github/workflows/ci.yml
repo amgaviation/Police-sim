@@ -24,8 +24,10 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build:web
+        env: { APP_ENV: development }
       - run: pnpm export:mobile
-      - name: Production must refuse fake providers
+        env: { APP_ENV: development }
+      - name: Unsafe release builds must be refused
         run: bash scripts/check-fake-guard.sh
 
   database:
@@ -66,3 +68,11 @@ jobs:
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with: { languages: 'javascript-typescript,actions', queries: security-extended }
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with: { output: sarif }
+      - name: Fail on any finding
+        run: |
+          shopt -s nullglob
+          files=(sarif/*.sarif)
+          [ ${#files[@]} -gt 0 ] || { echo 'No analysis results were written'; exit 1; }
+          jq -r '.runs[].results[] | select((.suppressions // []) == []) | "\(.ruleId): \(.locations[0].physicalLocation.artifactLocation.uri)"' "${files[@]}" | tee findings.txt
+          [ ! -s findings.txt ]

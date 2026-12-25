@@ -11,7 +11,6 @@ export default tseslint.config(
       '**/dist/**',
       '**/next-env.d.ts',
       '**/expo-env.d.ts',
-      'supabase/functions/**',
     ],
   },
   js.configs.recommended,

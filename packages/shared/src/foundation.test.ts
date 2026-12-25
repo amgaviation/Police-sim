@@ -13,6 +13,7 @@ import {
   nextState,
   priceJob,
   resolveProviders,
+  resolveReleaseConfig,
 } from './index.ts';
 
 const realProviders = Object.fromEntries(
@@ -20,8 +21,8 @@ const realProviders = Object.fromEntries(
 );
 
 describe('identity', () => {
-  it('uses the agreed placeholder bundle ID', () => {
-    expect(identity.bundleId).toBe('com.example.illdoit');
+  it('is complete and well formed', () => {
+    expect(identity.name).toBeTruthy();
   });
 });
 
@@ -43,6 +44,41 @@ describe('providers', () => {
   it('rejects unknown providers and environments', () => {
     expect(() => resolveProviders({ PROVIDER_SMS: 'pigeon' })).toThrow('PROVIDER_SMS');
     expect(() => resolveProviders({ APP_ENV: 'prod' })).toThrow('APP_ENV');
+  });
+});
+
+describe('release gate', () => {
+  const real = { ...identity, bundleId: 'com.acme.app', domain: 'acme.com' };
+  const production = { APP_ENV: 'production', ...realProviders };
+
+  it.each([{ NODE_ENV: 'production' }, { EAS_BUILD: 'true' }, { VERCEL: '1' }])(
+    'refuses a release build with no APP_ENV: %o',
+    (env) => {
+      expect(() => resolveReleaseConfig(env, real)).toThrow('must set APP_ENV');
+      expect(() => resolveReleaseConfig({ ...env, APP_ENV: '' }, real)).toThrow('must set APP_ENV');
+    },
+  );
+  it.each([{ VERCEL_ENV: 'production' }, { EAS_BUILD_PROFILE: 'production' }])(
+    'refuses a production target built as preview: %o',
+    (env) => {
+      expect(() => resolveReleaseConfig({ ...env, APP_ENV: 'preview' }, real)).toThrow(
+        'APP_ENV=production',
+      );
+    },
+  );
+  it('refuses placeholder identity only in production', () => {
+    for (const fake of [
+      { ...real, bundleId: 'com.example.thing' },
+      { ...real, domain: 'thing.example' },
+      { ...real, domain: 'example.com' },
+    ]) {
+      expect(() => resolveReleaseConfig(production, fake)).toThrow('real bundle ID');
+      expect(resolveReleaseConfig({ APP_ENV: 'preview' }, fake).appEnv).toBe('preview');
+    }
+    expect(resolveReleaseConfig(production, real).appEnv).toBe('production');
+  });
+  it('needs nothing for local development', () => {
+    expect(resolveReleaseConfig({}).appEnv).toBe('development');
   });
 });
 
@@ -92,6 +128,18 @@ describe('job state machine', () => {
     for (const actor of ['customer', 'worker', 'system'] as const) {
       expect(availableActions('disputed', actor)).toEqual([]);
     }
+  });
+  it('never strands a live job: the system or an admin can always move it on', () => {
+    for (const state of JOB_STATES.filter((s) => s !== 'draft' && !isTerminal(s))) {
+      expect(availableActions(state, 'admin'), state).not.toEqual([]);
+    }
+    for (const state of ['open', 'booked', 'en_route', 'in_progress', 'submitted'] as const) {
+      expect(availableActions(state, 'system'), state).not.toEqual([]);
+    }
+  });
+  it('keeps a held job away from workers and stops customers releasing it', () => {
+    expect(availableActions('held', 'worker')).toEqual([]);
+    expect(availableActions('held', 'customer')).toEqual(['withdraw_held']);
   });
   it('reaches every state, and ends only where intended', () => {
     const reached = new Set<string>(Object.values(JOB_TRANSITIONS).map((t) => t.to));

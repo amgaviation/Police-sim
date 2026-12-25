@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { identity } from './identity.ts';
 
 /** Every external service, and the implementations that may stand behind its interface. */
 export const PROVIDERS = {
@@ -29,8 +30,8 @@ export class ProviderConfigError extends Error {
 
 /**
  * Resolves provider choices from environment variables such as PROVIDER_PAYMENTS.
- * An unset provider means "fake", and production rejects fakes, so a forgotten
- * variable stops a production build instead of shipping a fake.
+ * An unset provider means "fake", and production rejects fakes.
+ * This checks which implementation is chosen, not whether its keys work.
  */
 export function resolveProviders(env: Readonly<Record<string, string | undefined>>): {
   appEnv: AppEnv;
@@ -59,4 +60,38 @@ export function resolveProviders(env: Readonly<Record<string, string | undefined
     throw new ProviderConfigError(`Production cannot use fake providers: ${fakes.join(', ')}.`);
   }
   return { appEnv, providers: chosen as ProviderConfig };
+}
+
+const isPlaceholder = (id: typeof identity) =>
+  id.bundleId.startsWith('com.example.') || /(^|\.)example(\.(com|org|net))?$/.test(id.domain);
+
+/**
+ * The gate every build passes through. Stricter than resolveProviders:
+ * - a release build must name its environment, so forgetting APP_ENV cannot ship fakes;
+ * - a host's production target must be built as production;
+ * - production needs a real bundle ID and domain.
+ */
+export function resolveReleaseConfig(
+  env: Readonly<Record<string, string | undefined>>,
+  appIdentity: typeof identity = identity,
+) {
+  const releaseBuild =
+    env['NODE_ENV'] === 'production' || Boolean(env['EAS_BUILD']) || Boolean(env['VERCEL']);
+  if (releaseBuild && !env['APP_ENV']) {
+    throw new ProviderConfigError(
+      'A release build must set APP_ENV to development, preview, or production.',
+    );
+  }
+  const resolved = resolveProviders(env);
+  const productionTarget =
+    env['VERCEL_ENV'] === 'production' || env['EAS_BUILD_PROFILE'] === 'production';
+  if (productionTarget && resolved.appEnv !== 'production') {
+    throw new ProviderConfigError('A production deployment must set APP_ENV=production.');
+  }
+  if (resolved.appEnv === 'production' && isPlaceholder(appIdentity)) {
+    throw new ProviderConfigError(
+      'Production needs the real bundle ID and domain in packages/shared/identity.json.',
+    );
+  }
+  return resolved;
 }
