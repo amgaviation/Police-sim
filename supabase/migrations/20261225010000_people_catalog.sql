@@ -1,0 +1,538 @@
+-- People, workers, catalog, and the settings that drive the marketplace.
+-- Reads: each policy says who. Writes: only the columns granted here, or a function.
+create extension if not exists postgis with schema extensions;
+create extension if not exists pg_trgm with schema extensions;
+
+create domain public.us_state as text check (value ~ '^[A-Z]{2}$');
+create domain public.us_zip as text check (value ~ '^[0-9]{5}$');
+
+-- Settings and flags ---------------------------------------------------------------------------
+
+create table public.settings (
+  key text primary key check (key ~ '^[a-z0-9_]+$'),
+  value jsonb not null,
+  about text not null,
+  -- Secret from clients when false, for example a fraud threshold.
+  shown boolean not null default true
+);
+alter table public.settings enable row level security;
+create policy "anyone reads shown settings" on public.settings for select using (shown);
+grant select on public.settings to anon, authenticated, service_role;
+
+insert into public.settings (key, value, about) values
+  ('commission_bps', '1500', 'Standard commission in basis points. 1500 is 15%.'),
+  ('commission_pro_bps', '800', 'Commission for Pro members in basis points.'),
+  ('customer_fee_cents', '0', 'Fee added to the customer''s price.'),
+  ('auto_release_hours', '48', 'Hours after the work is submitted before it is approved automatically.'),
+  ('dispute_window_hours', '72', 'Hours after completion in which a customer can still dispute.'),
+  ('address_reveal_hours', '24', 'Hours before the start when a worker who took a job without an offer sees the address.'),
+  ('authorize_ahead_hours', '48', 'The earliest a card is authorized before the start.'),
+  ('review_reveal_days', '14', 'Days until reviews appear if only one side has written one.'),
+  ('referral_reward_cents', '0', 'Reward for a referral. Zero turns rewards off.');
+
+create table public.feature_flags (
+  id bigint generated always as identity primary key,
+  key text not null check (key ~ '^[a-z0-9-]+$'),
+  -- Null state means everywhere. A ZIP row beats a state row, and a state row beats everywhere.
+  state public.us_state,
+  zip public.us_zip,
+  enabled boolean not null,
+  check (zip is null or state is not null),
+  unique nulls not distinct (key, state, zip)
+);
+alter table public.feature_flags enable row level security;
+create policy "anyone reads flags" on public.feature_flags for select using (true);
+grant select on public.feature_flags to anon, authenticated, service_role;
+
+-- Off until the owner enables them.
+insert into public.feature_flags (key, enabled) values
+  ('childcare', false), ('senior-help', false), ('passenger-transport', false);
+
+create function private.flag_on(flag text, in_state text, in_zip text) returns boolean
+language sql stable set search_path = '' as $$
+  select coalesce((
+    select f.enabled from public.feature_flags f
+    where f.key = flag and (f.state is null or f.state = in_state) and (f.zip is null or f.zip = in_zip)
+    order by f.zip nulls last, f.state nulls last limit 1), false)
+$$;
+
+-- Catalog --------------------------------------------------------------------------------------
+
+create table public.categories (
+  id text primary key check (id ~ '^[a-z0-9-]+$'),
+  name text not null unique,
+  position int not null,
+  enabled boolean not null default true
+);
+alter table public.categories enable row level security;
+create policy "anyone reads enabled categories" on public.categories for select using (
+  enabled and coalesce((select bool_or(f.enabled) from public.feature_flags f where f.key = categories.id), true));
+grant select on public.categories to anon, authenticated, service_role;
+
+create function private.service_words(name text, synonyms text[]) returns tsvector
+language sql immutable set search_path = '' as $$
+  select setweight(to_tsvector('pg_catalog.english', name), 'A')
+      || setweight(to_tsvector('pg_catalog.english', array_to_string(synonyms, ' . ')), 'B')
+$$;
+
+create table public.services (
+  id text primary key check (id ~ '^[a-z0-9-]+$'),
+  category_id text not null references public.categories,
+  name text not null unique check (length(name) between 4 and 48),
+  synonyms text[] not null default '{}',
+  -- 1 open, 2 in-home and pets, 3 licensed, 4 off until enabled. Prohibited work is never a row.
+  tier smallint not null check (tier between 1 and 4),
+  trade text,
+  pricing text[] not null check (cardinality(pricing) > 0 and pricing <@ array['fixed', 'hourly', 'per_visit', 'offers']),
+  questions jsonb not null check (jsonb_typeof(questions) = 'array'),
+  photos text[] not null default '{}',
+  enabled boolean not null default true,
+  words tsvector generated always as (private.service_words(name, synonyms)) stored,
+  check (tier <> 3 or trade is not null)
+);
+create index on public.services (category_id);
+create index on public.services using gin (words);
+alter table public.services enable row level security;
+-- Tier 4 shows only once its category is switched on somewhere. Booking checks the exact place.
+create policy "anyone reads services on offer" on public.services for select using (
+  enabled and (tier < 4 or exists (
+    select 1 from public.feature_flags f where f.key = services.category_id and f.enabled)));
+grant select on public.services to anon, authenticated, service_role;
+
+-- Finds services from everyday words. Runs as the caller, so the policy above applies.
+create function public.search_services(query text, max_results int default 20)
+returns table (id text, name text, category_id text, tier smallint, score real)
+language sql stable set search_path = '' as $$
+  with asked as (
+    select left(trim(query), 100) as said
+  ), parsed as (
+    -- Any matching word counts, and more matches rank higher.
+    select said, replace(plainto_tsquery('pg_catalog.english', said)::text, '&', '|')::tsquery as q from asked
+  ), scored as (
+    select s.id, s.name, s.category_id, s.tier,
+      (ts_rank('{0.1, 0.2, 0.7, 1.0}', s.words, p.q)
+        + case when s.words @@ plainto_tsquery('pg_catalog.english', p.said) then 1 else 0 end
+        -- Forgives typing mistakes.
+        + 0.6 * greatest(
+            extensions.word_similarity(lower(p.said), lower(s.name)),
+            (select max(extensions.similarity(lower(p.said), lower(w))) from unnest(s.synonyms) w)))::real as score,
+      s.words @@ p.q as matched
+    from public.services s, parsed p
+    where length(p.said) >= 2
+  )
+  select id, name, category_id, tier, score from scored
+  where matched or score >= 0.27
+  order by score desc, name
+  limit least(greatest(max_results, 1), 50)
+$$;
+grant execute on function public.search_services to anon, authenticated;
+
+-- License rules. A row does nothing until a person approves it, and it needs an official source.
+create table public.license_rules (
+  id bigint generated always as identity primary key,
+  state public.us_state not null,
+  trade text not null,
+  -- Set when the rule is narrower than the whole trade.
+  service_id text references public.services,
+  license_required boolean not null,
+  license_name text,
+  source_url text not null check (source_url ~ '^https://[^/[:space:]]+'),
+  status text not null default 'unconfirmed' check (status in ('unconfirmed', 'approved', 'rejected')),
+  reviewed_by uuid references auth.users on delete restrict,
+  reviewed_at timestamptz,
+  check (status = 'unconfirmed' or (reviewed_by is not null and reviewed_at is not null)),
+  check (not license_required or license_name is not null)
+);
+create index on public.license_rules (service_id);
+create index on public.license_rules (reviewed_by);
+create unique index one_approved_rule on public.license_rules (state, trade, service_id) nulls not distinct
+  where status = 'approved';
+alter table public.license_rules enable row level security;
+create policy "members read approved rules" on public.license_rules for select to authenticated using (status = 'approved');
+grant select (id, state, trade, service_id, license_required, license_name, source_url, status)
+  on public.license_rules to authenticated;
+grant select on public.license_rules to service_role;
+
+-- People ---------------------------------------------------------------------------------------
+
+-- What only the member and the server see.
+create table public.accounts (
+  user_id uuid primary key references auth.users on delete cascade,
+  status text not null default 'active' check (status in ('active', 'suspended', 'closing')),
+  adult_attested_at timestamptz,
+  terms_version text,
+  terms_accepted_at timestamptz,
+  created_at timestamptz not null default now()
+);
+alter table public.accounts enable row level security;
+create policy "members read their account" on public.accounts for select to authenticated
+  using (user_id = (select auth.uid()));
+grant select on public.accounts to authenticated, service_role;
+
+-- What other people see.
+create table public.profiles (
+  user_id uuid primary key references auth.users on delete cascade,
+  display_name text check (length(trim(display_name)) between 2 and 40),
+  joined_on date not null default current_date
+);
+alter table public.profiles enable row level security;
+grant select, update (display_name) on public.profiles to authenticated;
+grant select on public.profiles to anon, service_role;
+
+create function private.on_new_member() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.accounts (user_id) values (new.id);
+  insert into public.profiles (user_id) values (new.id);
+  return new;
+end $$;
+create trigger new_member after insert on auth.users
+  for each row execute function private.on_new_member();
+
+create function public.accept_terms(version text, is_adult boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then raise exception 'sign_in_required' using errcode = '42501'; end if;
+  if is_adult is not true then raise exception 'adults_only' using errcode = 'P0001'; end if;
+  if version is null or version !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' then
+    raise exception 'bad_terms_version' using errcode = '22023';
+  end if;
+  update public.accounts set terms_version = version, terms_accepted_at = now(),
+    adult_attested_at = coalesce(adult_attested_at, now())
+  where user_id = auth.uid();
+end $$;
+grant execute on function public.accept_terms to authenticated;
+
+create table public.addresses (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  label text not null check (length(trim(label)) between 1 and 40),
+  line1 text not null check (length(trim(line1)) between 3 and 100),
+  line2 text check (length(line2) <= 60),
+  city text not null check (length(trim(city)) between 2 and 60),
+  state public.us_state not null,
+  zip public.us_zip not null,
+  -- Set by the server after looking the address up.
+  location extensions.geography(point, 4326)
+);
+create index on public.addresses (user_id);
+alter table public.addresses enable row level security;
+create policy "members read their addresses" on public.addresses for select to authenticated
+  using (user_id = (select auth.uid()));
+create policy "members add their addresses" on public.addresses for insert to authenticated
+  with check (user_id = (select auth.uid()));
+create policy "members change their addresses" on public.addresses for update to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+create policy "members delete their addresses" on public.addresses for delete to authenticated
+  using (user_id = (select auth.uid()));
+grant select, delete, insert (label, line1, line2, city, state, zip), update (label, line1, line2, city, state, zip)
+  on public.addresses to authenticated;
+grant select, update (location) on public.addresses to service_role;
+
+create function private.forget_location() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if (new.line1, new.city, new.state, new.zip) is distinct from (old.line1, old.city, old.state, old.zip) then
+    new.location := null;
+  end if;
+  return new;
+end $$;
+create trigger address_moved before update on public.addresses
+  for each row execute function private.forget_location();
+
+-- Verification. Status only: no report contents and no copies of documents.
+create table public.verifications (
+  user_id uuid not null references auth.users on delete cascade,
+  kind text not null check (kind in ('identity', 'background')),
+  status text not null check (status in ('pending', 'passed', 'review', 'failed')),
+  expires_at timestamptz,
+  provider_ref text,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, kind)
+);
+alter table public.verifications enable row level security;
+create policy "members read their checks" on public.verifications for select to authenticated
+  using (user_id = (select auth.uid()));
+grant select (user_id, kind, status, expires_at, updated_at) on public.verifications to authenticated;
+grant select, insert, update on public.verifications to service_role;
+
+create table public.worker_licenses (
+  id uuid primary key default gen_random_uuid(),
+  worker_id uuid not null default auth.uid() references auth.users on delete cascade,
+  trade text not null,
+  state public.us_state not null,
+  number text not null check (length(trim(number)) between 2 and 40),
+  expires_on date not null,
+  status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  unique (worker_id, trade, state, number)
+);
+alter table public.worker_licenses enable row level security;
+create policy "workers read their licenses" on public.worker_licenses for select to authenticated
+  using (worker_id = (select auth.uid()));
+create policy "workers add licenses for review" on public.worker_licenses for insert to authenticated
+  with check (worker_id = (select auth.uid()) and status = 'pending');
+create policy "workers remove their licenses" on public.worker_licenses for delete to authenticated
+  using (worker_id = (select auth.uid()));
+grant select, delete, insert (trade, state, number, expires_on) on public.worker_licenses to authenticated;
+grant select on public.worker_licenses to service_role;
+
+-- Workers --------------------------------------------------------------------------------------
+
+create table public.worker_profiles (
+  user_id uuid primary key default auth.uid() references auth.users on delete cascade,
+  about text check (length(about) <= 600),
+  state public.us_state not null,
+  zip public.us_zip not null,
+  radius_miles int not null default 10 check (radius_miles between 1 and 100),
+  accepting boolean not null default true,
+  status text not null default 'draft' check (status in ('draft', 'active', 'suspended')),
+  -- The middle of the ZIP code, set by the server. Never sent to clients.
+  location extensions.geography(point, 4326)
+);
+create index on public.worker_profiles using gist (location) where status = 'active';
+alter table public.worker_profiles enable row level security;
+create policy "anyone reads active workers" on public.worker_profiles for select
+  using (status = 'active' or user_id = (select auth.uid()));
+create policy "members start a worker profile" on public.worker_profiles for insert to authenticated
+  with check (user_id = (select auth.uid()) and status = 'draft');
+create policy "workers change their profile" on public.worker_profiles for update to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+-- The ZIP is left out: other people see a distance, never a place.
+grant select (user_id, about, state, radius_miles, accepting, status) on public.worker_profiles to anon, authenticated;
+grant insert (about, state, zip, radius_miles, accepting), update (about, state, zip, radius_miles, accepting)
+  on public.worker_profiles to authenticated;
+grant select, update (location) on public.worker_profiles to service_role;
+
+create policy "anyone reads active workers' names" on public.profiles for select
+  using (user_id = (select auth.uid()) or exists (
+    select 1 from public.worker_profiles w where w.user_id = profiles.user_id and w.status = 'active'));
+create policy "members change their name" on public.profiles for update to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+create function public.my_worker_area() returns table (state text, zip text, radius_miles int)
+language sql stable security definer set search_path = '' as $$
+  select w.state, w.zip, w.radius_miles from public.worker_profiles w where w.user_id = auth.uid()
+$$;
+grant execute on function public.my_worker_area to authenticated;
+
+-- When this worker stops being allowed to do this service in this state. Null means not allowed now.
+create function private.qualified_until(worker uuid, service text, in_state text, in_zip text) returns timestamptz
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  svc public.services;
+  rule public.license_rules;
+  until timestamptz;
+  limit_at timestamptz;
+begin
+  select * into svc from public.services s where s.id = service and s.enabled;
+  if not found then return null; end if;
+  if not exists (select 1 from public.accounts a where a.user_id = worker and a.status = 'active') then
+    return null;
+  end if;
+  if svc.tier = 4 and not private.flag_on(svc.category_id, in_state, in_zip) then return null; end if;
+
+  select coalesce(v.expires_at, 'infinity') into until from public.verifications v
+  where v.user_id = worker and v.kind = 'identity' and v.status = 'passed';
+  if until is null then return null; end if;
+
+  if svc.tier >= 2 then
+    select coalesce(v.expires_at, 'infinity') into limit_at from public.verifications v
+    where v.user_id = worker and v.kind = 'background' and v.status = 'passed';
+    if limit_at is null then return null; end if;
+    until := least(until, limit_at);
+  end if;
+
+  -- Any service that names a trade needs an approved rule. No rule means blocked.
+  if svc.trade is not null then
+    select * into rule from public.license_rules r
+    where r.status = 'approved' and r.state = in_state and r.trade = svc.trade
+      and (r.service_id is null or r.service_id = svc.id)
+    order by r.service_id nulls last limit 1;
+    if not found then return null; end if;
+    if rule.license_required then
+      -- Good through the end of the printed date, at the earliest US midnight.
+      select max((l.expires_on + 1)::timestamp at time zone 'America/New_York') into limit_at
+      from public.worker_licenses l
+      where l.worker_id = worker and l.status = 'approved' and l.trade = svc.trade and l.state = in_state;
+      if limit_at is null then return null; end if;
+      until := least(until, limit_at);
+    end if;
+  end if;
+  return case when until > now() then until end;
+end $$;
+
+create table public.worker_services (
+  worker_id uuid not null default auth.uid() references public.worker_profiles on delete cascade,
+  service_id text not null references public.services,
+  pricing text not null check (pricing in ('fixed', 'hourly', 'per_visit', 'offers')),
+  rate_cents int check (rate_cents between 100 and 5000000),
+  instant_book boolean not null default false,
+  -- Set by the server. Other people see the service only while this is in the future.
+  qualified_until timestamptz,
+  primary key (worker_id, service_id),
+  check ((pricing = 'offers') = (rate_cents is null)),
+  check (not instant_book or rate_cents is not null)
+);
+create index on public.worker_services (service_id, worker_id);
+alter table public.worker_services enable row level security;
+create policy "anyone reads services a worker may do" on public.worker_services for select
+  using (worker_id = (select auth.uid()) or (qualified_until > now() and exists (
+    select 1 from public.worker_profiles w where w.user_id = worker_id and w.status = 'active')));
+create policy "workers add services" on public.worker_services for insert to authenticated
+  with check (worker_id = (select auth.uid()));
+create policy "workers change services" on public.worker_services for update to authenticated
+  using (worker_id = (select auth.uid())) with check (worker_id = (select auth.uid()));
+create policy "workers remove services" on public.worker_services for delete to authenticated
+  using (worker_id = (select auth.uid()));
+grant select on public.worker_services to anon, authenticated, service_role;
+grant delete, insert (service_id, pricing, rate_cents, instant_book), update (pricing, rate_cents, instant_book)
+  on public.worker_services to authenticated;
+
+create function private.check_worker_service() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not exists (select 1 from public.services s where s.id = new.service_id and new.pricing = any (s.pricing)) then
+    raise exception 'pricing_not_allowed' using errcode = '23514';
+  end if;
+  select private.qualified_until(new.worker_id, new.service_id, w.state, w.zip) into new.qualified_until
+  from public.worker_profiles w where w.user_id = new.worker_id;
+  return new;
+end $$;
+create trigger check_worker_service before insert or update on public.worker_services
+  for each row execute function private.check_worker_service();
+
+-- Recheck when anything the answer depends on changes. An update that sets a row to itself runs the trigger above.
+create function private.recheck_worker() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  changed jsonb := to_jsonb(coalesce(new, old));
+begin
+  update public.worker_services s set pricing = s.pricing
+  where s.worker_id = coalesce(changed ->> 'worker_id', changed ->> 'user_id')::uuid;
+  return null;
+end $$;
+create trigger recheck after insert or update or delete on public.verifications
+  for each row execute function private.recheck_worker();
+create trigger recheck after insert or update or delete on public.worker_licenses
+  for each row execute function private.recheck_worker();
+create trigger recheck after update of status on public.accounts
+  for each row execute function private.recheck_worker();
+create trigger recheck after update of state, zip on public.worker_profiles
+  for each row execute function private.recheck_worker();
+
+create function private.recheck_all() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.worker_services s set pricing = s.pricing;
+  return null;
+end $$;
+create trigger recheck after insert or update or delete on public.license_rules
+  for each statement execute function private.recheck_all();
+create trigger recheck after insert or update or delete on public.feature_flags
+  for each statement execute function private.recheck_all();
+create trigger recheck after update of tier, trade, enabled on public.services
+  for each statement execute function private.recheck_all();
+
+create function public.go_live() returns void
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid();
+begin
+  if me is null then raise exception 'sign_in_required' using errcode = '42501'; end if;
+  if not exists (select 1 from public.accounts where user_id = me and status = 'active' and adult_attested_at is not null) then
+    raise exception 'terms_required' using errcode = 'P0001';
+  end if;
+  if not exists (select 1 from auth.users where id = me and phone_confirmed_at is not null) then
+    raise exception 'phone_required' using errcode = 'P0001';
+  end if;
+  if not exists (select 1 from public.profiles where user_id = me and display_name is not null) then
+    raise exception 'name_required' using errcode = 'P0001';
+  end if;
+  if not exists (select 1 from public.worker_services where worker_id = me and qualified_until > now()) then
+    raise exception 'no_qualified_service' using errcode = 'P0001';
+  end if;
+  update public.worker_profiles set status = 'active' where user_id = me and status = 'draft';
+end $$;
+grant execute on function public.go_live to authenticated;
+
+create table public.worker_hours (
+  id uuid primary key default gen_random_uuid(),
+  worker_id uuid not null default auth.uid() references public.worker_profiles on delete cascade,
+  -- 0 is Sunday. Times are local to the worker.
+  weekday smallint not null check (weekday between 0 and 6),
+  starts time not null,
+  ends time not null,
+  check (starts < ends)
+);
+create index on public.worker_hours (worker_id);
+alter table public.worker_hours enable row level security;
+create policy "anyone reads active workers' hours" on public.worker_hours for select
+  using (worker_id = (select auth.uid()) or exists (
+    select 1 from public.worker_profiles w where w.user_id = worker_id and w.status = 'active'));
+create policy "workers add hours" on public.worker_hours for insert to authenticated
+  with check (worker_id = (select auth.uid()));
+create policy "workers change hours" on public.worker_hours for update to authenticated
+  using (worker_id = (select auth.uid())) with check (worker_id = (select auth.uid()));
+create policy "workers remove hours" on public.worker_hours for delete to authenticated
+  using (worker_id = (select auth.uid()));
+grant select on public.worker_hours to anon, authenticated, service_role;
+grant delete, insert (weekday, starts, ends), update (weekday, starts, ends) on public.worker_hours to authenticated;
+
+-- Staff ----------------------------------------------------------------------------------------
+
+create table private.staff (
+  user_id uuid not null references auth.users on delete cascade,
+  role text not null check (role in ('support', 'trust', 'finance', 'owner')),
+  primary key (user_id, role)
+);
+alter table private.staff enable row level security;
+
+-- Every staff function starts here. A password or code alone is not enough: it needs a second factor.
+create function private.require_staff(needed text) returns uuid
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if auth.jwt() ->> 'aal' is distinct from 'aal2' or not exists (
+    select 1 from private.staff s where s.user_id = auth.uid() and s.role in (needed, 'owner')) then
+    raise exception 'not_allowed' using errcode = '42501';
+  end if;
+  return auth.uid();
+end $$;
+
+create table private.audit_log (
+  id bigint generated always as identity primary key,
+  at timestamptz not null default now(),
+  actor uuid,
+  action text not null,
+  target text not null,
+  before jsonb,
+  after jsonb
+);
+alter table private.audit_log enable row level security;
+
+create function private.refuse_change() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  raise exception 'append_only' using errcode = '42501';
+end $$;
+create trigger append_only before update or delete on private.audit_log
+  for each row execute function private.refuse_change();
+create trigger append_only_truncate before truncate on private.audit_log
+  for each statement execute function private.refuse_change();
+
+create function private.audit() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  was jsonb := case when tg_op <> 'INSERT' then to_jsonb(old) - 'words' end;
+  now_is jsonb := case when tg_op <> 'DELETE' then to_jsonb(new) - 'words' end;
+begin
+  insert into private.audit_log (actor, action, target, before, after)
+  values (auth.uid(), lower(tg_op), tg_table_name || ':' || (coalesce(now_is, was) ->> tg_argv[0]), was, now_is);
+  return null;
+end $$;
+create trigger audit after insert or update or delete on public.settings
+  for each row execute function private.audit('key');
+create trigger audit after insert or update or delete on public.feature_flags
+  for each row execute function private.audit('key');
+create trigger audit after insert or update or delete on public.license_rules
+  for each row execute function private.audit('id');
+create trigger audit after insert or update or delete on private.staff
+  for each row execute function private.audit('user_id');

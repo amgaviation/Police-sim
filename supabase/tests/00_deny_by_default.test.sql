@@ -25,7 +25,7 @@ select is_empty(
   'public has no materialized views or foreign tables, which ignore row-level security');
 select is_empty(
   $$ select oid::regclass from app_class where relkind in ('r', 'p', 'v')
-     and (has_any_column_privilege('anon', oid, 'insert') or has_table_privilege('anon', oid, 'update')
+     and (has_any_column_privilege('anon', oid, 'insert') or has_any_column_privilege('anon', oid, 'update')
        or has_table_privilege('anon', oid, 'delete') or has_table_privilege('anon', oid, 'truncate')
        or has_table_privilege('authenticated', oid, 'truncate')) $$,
   'signed-out users can write nothing, and no client can truncate');

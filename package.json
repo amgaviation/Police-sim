@@ -1,6 +1,7 @@
 {
   "name": "illdoit",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@10.28.0",
   "engines": {
     "node": ">=22.13"
@@ -12,6 +13,7 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
+    "test:sign-in": "node scripts/test-sign-in.ts",
     "typecheck": "pnpm -r --parallel run typecheck",
     "lint": "eslint . --max-warnings=0 && prettier --check .",
     "format": "prettier --write .",
