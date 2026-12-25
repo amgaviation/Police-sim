@@ -28,4 +28,10 @@ export default tseslint.config(
       '@typescript-eslint/no-confusing-void-expression': ['error', { ignoreArrowShorthand: true }],
     },
   },
+  {
+    // Temporary, removed with the design lab. react-native-svg types flag x and y on <Rect>
+    // as the old transform shorthand, although there they are plain position attributes.
+    files: ['apps/mobile/src/design-lab/**'],
+    rules: { '@typescript-eslint/no-deprecated': 'off' },
+  },
 );

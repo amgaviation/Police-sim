@@ -65,11 +65,11 @@ function Tabs({ t }: { t: Theme }) {
 }
 
 export function YardSignHome({ t, compact }: ScreenProps) {
-  const big = compact ? 50 : 60;
+  const big = compact ? 52 : 72;
   const jobs = [
     ['Take the bins out', '$12'],
     ['Mow front and back', '$45'],
-    ['Fix a dripping tap', '$85'],
+    ['Fix a dripping faucet', '$85'],
     ['Walk the dog', '$20'],
     ['Haul away a couch', '$70'],
     ['Hang three shelves', '$60'],
@@ -96,7 +96,7 @@ export function YardSignHome({ t, compact }: ScreenProps) {
         color={t.ink}
         style={{ marginTop: compact ? 20 : 34, letterSpacing: -0.6 }}
       >
-        I need somebody to
+        {'I need\nsomebody to'}
       </T>
       <Tap
         label="Say what you need done"
@@ -109,7 +109,13 @@ export function YardSignHome({ t, compact }: ScreenProps) {
           paddingBottom: 4,
         }}
       >
-        <T size={big} line={big} font={t.display} color={t.muted} style={{ letterSpacing: -0.6 }}>
+        <T
+          size={big * 0.82}
+          line={big}
+          font={t.display}
+          color={t.muted}
+          style={{ letterSpacing: -0.6 }}
+        >
           plow the drive
         </T>
         <Search size={30} color={t.accentText} strokeWidth={2.6} />
@@ -193,7 +199,7 @@ function Blank({ t, children, size }: { t: Theme; children: string; size: number
 }
 
 export function YardSignPost({ t, compact }: ScreenProps) {
-  const size = compact ? 46 : 56;
+  const size = compact ? 46 : 62;
   const word = (s: string) => (
     <T size={size} line={size} font={t.display} color={t.ink} style={{ letterSpacing: -0.5 }}>
       {s}
@@ -271,7 +277,7 @@ export function YardSignPost({ t, compact }: ScreenProps) {
         </Row>
       </View>
       <T size={16} font={t.body} color={t.muted} style={{ marginTop: 16 }}>
-        Tap anything red to change it. Most yards this size go for $40 to $55.
+        Tap any underlined part to change it. Most yards this size go for $40 to $55.
       </T>
       <Row style={{ gap: 10, marginTop: 18 }}>
         <Tap
@@ -307,7 +313,7 @@ export function YardSignPost({ t, compact }: ScreenProps) {
         >
           <Check size={22} color={t.ink} />
           <T size={16} line={20} font={t.bodyStrong} color={t.ink}>
-            They bring a mower
+            Mower included
           </T>
         </Tap>
       </Row>
@@ -316,7 +322,7 @@ export function YardSignPost({ t, compact }: ScreenProps) {
 }
 
 export function YardSignWorker({ t, compact }: ScreenProps) {
-  const name = compact ? 66 : 80;
+  const name = compact ? 66 : 88;
   const work = [
     ['Mowing', '$45 a visit'],
     ['Leaf cleanup', '$38 an hour'],
@@ -388,18 +394,19 @@ export function YardSignWorker({ t, compact }: ScreenProps) {
         >
           {'Dana\nWhitlock'}
         </T>
-        <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
+        <Row
+          style={{
+            justifyContent: 'space-between',
+            alignItems: 'flex-end',
+            marginTop: compact ? -44 : -52,
+          }}
+        >
           <View style={{ paddingBottom: 18, flex: 1 }}>
             <T size={18} line={24} font={t.bodyStrong} color={t.onAccent}>
-              Yards and snow. Ferndale, 1.2 miles away.
+              Yards and snow, 1.2 miles away
             </T>
           </View>
-          <Portrait
-            who="dana"
-            size={compact ? 118 : 146}
-            bg="transparent"
-            radius={0}
-          />
+          <Portrait who="dana" size={compact ? 140 : 172} bg="transparent" radius={0} />
         </Row>
       </View>
       <View style={{ paddingHorizontal: 20 }}>

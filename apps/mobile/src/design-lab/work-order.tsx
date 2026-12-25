@@ -43,14 +43,16 @@ function Tear({ t }: { t: Theme }) {
 
 function TicketCard({ t, children }: { t: Theme; children: ReactNode }) {
   return (
-    <View style={{ backgroundColor: t.raised, borderRadius: 14, overflow: 'hidden' }}>{children}</View>
+    <View style={{ backgroundColor: t.raised, borderRadius: 14, overflow: 'hidden' }}>
+      {children}
+    </View>
   );
 }
 
 function Tabs({ t }: { t: Theme }) {
   const items = [
     ['Home', House],
-    ['Tickets', Ticket],
+    ['Jobs', Ticket],
     ['Chat', MessageCircle],
     ['Money', CircleDollarSign],
     ['You', UserRound],
@@ -58,8 +60,20 @@ function Tabs({ t }: { t: Theme }) {
   return (
     <Row style={{ backgroundColor: t.raised, paddingTop: 6, paddingBottom: 14 }}>
       {items.map(([label, Icon], i) => (
-        <Tap key={label} label={label} selected={i === 0} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <View style={{ paddingHorizontal: 14, paddingVertical: 3, borderRadius: 14, backgroundColor: i === 0 ? t.accent : 'transparent' }}>
+        <Tap
+          key={label}
+          label={label}
+          selected={i === 0}
+          style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <View
+            style={{
+              paddingHorizontal: 14,
+              paddingVertical: 3,
+              borderRadius: 14,
+              backgroundColor: i === 0 ? t.accent : 'transparent',
+            }}
+          >
             <Icon size={21} color={i === 0 ? t.onAccent : t.muted} strokeWidth={2.1} />
           </View>
           <T size={12} font={t.bodyStrong} color={i === 0 ? t.ink : t.muted}>
@@ -84,7 +98,16 @@ export function OrderHome({ t, compact }: ScreenProps) {
         <T heading size={30} line={36} font={t.display} color={t.ink}>
           One job today
         </T>
-        <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
+        <View
+          style={{
+            width: 42,
+            height: 42,
+            borderRadius: 21,
+            backgroundColor: t.accent,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
           <Hand size={26} color={t.onAccent} />
         </View>
       </Row>
@@ -112,8 +135,19 @@ export function OrderHome({ t, compact }: ScreenProps) {
           <Row style={{ gap: 5, marginTop: 16 }}>
             {steps.map((s, i) => (
               <View key={s} style={{ flex: 1 }}>
-                <View style={{ height: 8, borderRadius: 4, backgroundColor: i <= 1 ? t.accent : t.surface }} />
-                <T size={13} line={20} font={i === 1 ? t.bodyStrong : t.body} color={i === 1 ? t.ink : t.muted}>
+                <View
+                  style={{
+                    height: 8,
+                    borderRadius: 4,
+                    backgroundColor: i <= 1 ? t.accentText : t.surface,
+                  }}
+                />
+                <T
+                  size={13}
+                  line={20}
+                  font={i === 1 ? t.bodyStrong : t.body}
+                  color={i === 1 ? t.ink : t.muted}
+                >
                   {s}
                 </T>
               </View>
@@ -131,7 +165,17 @@ export function OrderHome({ t, compact }: ScreenProps) {
         </Row>
       </TicketCard>
 
-      <Tap label="Start a new ticket" style={{ marginTop: 14, borderRadius: 14, backgroundColor: t.accent, padding: 16, flexDirection: 'row', alignItems: 'center' }}>
+      <Tap
+        label="Start a new job"
+        style={{
+          marginTop: 14,
+          borderRadius: 14,
+          backgroundColor: t.accent,
+          padding: 16,
+          flexDirection: 'row',
+          alignItems: 'center',
+        }}
+      >
         <View style={{ flex: 1 }}>
           <T size={compact ? 24 : 27} line={compact ? 28 : 32} font={t.display} color={t.onAccent}>
             What’s the job?
@@ -143,12 +187,29 @@ export function OrderHome({ t, compact }: ScreenProps) {
         <ChevronRight size={28} color={t.onAccent} />
       </Tap>
 
-      <T heading size={20} font={t.display} color={t.ink} style={{ marginTop: 22, marginBottom: 8, marginLeft: 6 }}>
+      <T
+        heading
+        size={20}
+        font={t.display}
+        color={t.ink}
+        style={{ marginTop: 22, marginBottom: 8, marginLeft: 6 }}
+      >
         Have it done again
       </T>
       <TicketCard t={t}>
         {again.map(([a, b, c], i) => (
-          <Tap key={a} label={`${a}, ${b}, ${c}. Book again.`} style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 11, borderTopWidth: i ? 1 : 0, borderColor: t.line }}>
+          <Tap
+            key={a}
+            label={`${a}, ${b}, ${c}. Book again.`}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              paddingHorizontal: 16,
+              paddingVertical: 11,
+              borderTopWidth: i ? 1 : 0,
+              borderColor: t.line,
+            }}
+          >
             <View style={{ flex: 1 }}>
               <T size={17} line={22} font={t.bodyStrong} color={t.ink}>
                 {a}
@@ -171,7 +232,7 @@ export function OrderHome({ t, compact }: ScreenProps) {
 export function OrderPost({ t, compact }: ScreenProps) {
   const rows = [
     ['Where', 'Home, front and back'],
-    ['When', 'Sat Jan 17, before noon'],
+    ['When', 'Sat May 15, before noon'],
     ['Tools', 'Worker brings a mower'],
     ['Look out for', 'Side gate sticks'],
   ] as const;
@@ -182,7 +243,16 @@ export function OrderPost({ t, compact }: ScreenProps) {
       pad={14}
       footer={
         <View style={{ paddingHorizontal: 14, paddingBottom: 26, paddingTop: 10 }}>
-          <Tap label="Send it out" style={{ minHeight: 58, borderRadius: 14, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <Tap
+            label="Send it out"
+            style={{
+              minHeight: 58,
+              borderRadius: 14,
+              backgroundColor: t.accent,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <T size={21} font={t.display} color={t.onAccent}>
               Send it out
             </T>
@@ -192,15 +262,35 @@ export function OrderPost({ t, compact }: ScreenProps) {
     >
       <Row style={{ justifyContent: 'space-between', paddingHorizontal: 6 }}>
         <T heading size={30} line={36} font={t.display} color={t.ink}>
-          New ticket
+          New job
         </T>
         <Tap label="Close" style={{ width: 48, alignItems: 'flex-end', justifyContent: 'center' }}>
           <X size={26} color={t.ink} />
         </Tap>
       </Row>
-      <Row style={{ backgroundColor: t.raised, borderRadius: 14, padding: 4, marginTop: 8, marginBottom: 12 }}>
+      <Row
+        style={{
+          backgroundColor: t.raised,
+          borderRadius: 14,
+          padding: 4,
+          marginTop: 8,
+          marginBottom: 12,
+        }}
+      >
         {modes.map((m, i) => (
-          <Tap key={m} label={m} selected={i === 1} style={{ flex: i === 3 ? 1.35 : 1, minHeight: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: i === 1 ? t.ink : 'transparent' }}>
+          <Tap
+            key={m}
+            label={m}
+            selected={i === 1}
+            style={{
+              flex: i === 3 ? 1.35 : 1,
+              minHeight: 44,
+              borderRadius: 10,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: i === 1 ? t.ink : 'transparent',
+            }}
+          >
             <T size={15} font={t.bodyStrong} color={i === 1 ? t.raised : t.ink} lines={1}>
               {m}
             </T>
@@ -213,7 +303,17 @@ export function OrderPost({ t, compact }: ScreenProps) {
             Mow the lawn
           </T>
           {rows.map(([a, b]) => (
-            <Tap key={a} label={`${a}: ${b}. Change.`} style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderColor: t.line, minHeight: compact ? 48 : 54 }}>
+            <Tap
+              key={a}
+              label={`${a}: ${b}. Change.`}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                borderBottomWidth: 1,
+                borderColor: t.line,
+                minHeight: compact ? 48 : 54,
+              }}
+            >
               <T size={15} font={t.body} color={t.muted} style={{ width: 98 }}>
                 {a}
               </T>
@@ -223,7 +323,15 @@ export function OrderPost({ t, compact }: ScreenProps) {
               <ChevronRight size={18} color={t.muted} />
             </Tap>
           ))}
-          <Tap label="Add photos" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: compact ? 48 : 58 }}>
+          <Tap
+            label="Add photos"
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 10,
+              minHeight: compact ? 48 : 58,
+            }}
+          >
             <Camera size={22} color={t.ink} />
             <T size={17} font={t.bodyStrong} color={t.ink}>
               Add a photo of the yard
@@ -280,19 +388,46 @@ export function OrderWorker({ t, compact }: ScreenProps) {
       pad={14}
       footer={
         <Row style={{ paddingHorizontal: 14, paddingBottom: 26, paddingTop: 10, gap: 10 }}>
-          <Tap label="Message Dana" style={{ width: 58, height: 58, borderRadius: 14, backgroundColor: t.raised, alignItems: 'center', justifyContent: 'center' }}>
+          <Tap
+            label="Message Dana"
+            style={{
+              width: 58,
+              height: 58,
+              borderRadius: 14,
+              backgroundColor: t.raised,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <MessageCircle size={24} color={t.ink} />
           </Tap>
-          <Tap label="Write Dana a ticket" style={{ flex: 1, height: 58, borderRadius: 14, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <Tap
+            label="Book Dana"
+            style={{
+              flex: 1,
+              height: 58,
+              borderRadius: 14,
+              backgroundColor: t.accent,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <T size={21} font={t.display} color={t.onAccent}>
-              Write Dana a ticket
+              Book Dana
             </T>
           </Tap>
         </Row>
       }
     >
       <TicketCard t={t}>
-        <View style={{ backgroundColor: t.accent, height: compact ? 74 : 92, alignItems: 'center', paddingTop: 12 }}>
+        <View
+          style={{
+            backgroundColor: t.accent,
+            height: compact ? 74 : 92,
+            alignItems: 'center',
+            paddingTop: 12,
+          }}
+        >
           <View style={{ width: 64, height: 12, borderRadius: 6, backgroundColor: t.bg }} />
         </View>
         <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
@@ -316,7 +451,15 @@ export function OrderWorker({ t, compact }: ScreenProps) {
             Yards and snow, 1.2 miles away
           </T>
           {facts.map(([a, b]) => (
-            <Row key={a} style={{ justifyContent: 'space-between', minHeight: compact ? 36 : 42, borderTopWidth: 1, borderColor: t.line }}>
+            <Row
+              key={a}
+              style={{
+                justifyContent: 'space-between',
+                minHeight: compact ? 36 : 42,
+                borderTopWidth: 1,
+                borderColor: t.line,
+              }}
+            >
               <T size={16} font={t.body} color={t.muted}>
                 {a}
               </T>

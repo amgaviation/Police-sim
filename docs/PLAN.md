@@ -9,11 +9,30 @@ Resume here. Each phase ends with a fresh-eyes review against `SPEC.md`, fixes, 
 - [x] Provider guard, money math, job state machine, with tests
 - [x] Database denies by default, with tests
 - [x] CI: typecheck, lint, tests, builds, database tests, secret scan, audit, static analysis
-- [ ] Phase review done and confirmed findings fixed
+- [x] Phase review done: 15 findings
+- [ ] Findings fixed (all 15 open; the job lifecycle and payment timing ones must be settled before the Phase 3 schema)
+
+### Open Phase 1 review findings
+
+1. Unset `APP_ENV` lets a release build ship fakes.
+2. Root `.env` is ignored by both apps.
+3. `in_progress` has no system or admin exit; `submitted` has no admin exit; `en_route` has no system exit.
+4. No capture is defined for a job disputed before submit; resubmitting after a fix must not capture twice.
+5. No dispute after completion. Owner decision: how long the window is.
+6. Worker instant book has no transition, and would allow book, read address, cancel. Owner decision: who may instant-book.
+7. No held state for "Something else", no milestones, no no-show, and a worker cancelling ends the job.
+8. `service_role` still gets every privilege on new tables, including the future ledger and audit log.
+9. Database tests miss write grants, sequences, materialized views, and definer functions.
+10. CodeQL findings do not block a merge without a GitHub rule.
+11. Secret scan misses secrets added in merge commits.
+12. The provider guard checks names, not keys, and does not cover Edge Functions.
+13. Edge Functions are outside lint and typecheck.
+14. Threat model gaps: realtime channels, definer functions, account sharing, URL-scheme interception, key rotation, store and update accounts, identity linking, referral abuse, faked arrival.
+15. Production accepts the placeholder bundle ID, and a test hardcodes it.
 
 ## Phase 2: design
 
-- [ ] Three directions, each as home, job post, and worker profile
+- [x] Three directions, each as home, job post, and worker profile (`/design-lab/<yard-sign|the-block|work-order>/<home|post|worker>?theme=dark`)
 - [ ] **Owner picks one (planned pause)**
 - [ ] Token system and core components from the pick; design lab removed
 
