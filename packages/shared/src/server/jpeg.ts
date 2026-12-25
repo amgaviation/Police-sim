@@ -44,7 +44,7 @@ export function cleanJpeg(file: Uint8Array): Uint8Array<ArrayBuffer> | null {
 /** Tables, frames, and scans, plus two color notes without which colors come out wrong. */
 function needed(marker: number, segment: Uint8Array): boolean {
   const names = (text: string) =>
-    [...text].every((letter, i) => segment[4 + i] === letter.charCodeAt(0));
+    new TextEncoder().encode(text).every((letter, i) => segment[4 + i] === letter);
   if (marker === 0xe2) return names('ICC_PROFILE\0');
   if (marker === 0xee) return names('Adobe') && segment.length === 16;
   return (

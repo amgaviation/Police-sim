@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, REALTIME_SUBSCRIBE_STATES } from '@supabase/supabase-js';
 import { api, call, join, key, message, pass, sql, type Json } from './local.ts';
 
 const run = Date.now().toString(36);
@@ -53,7 +53,7 @@ const listen = (topic: string) =>
         heard.push(String((payload as Json)['about'])),
       )
       .subscribe((status) => {
-        if (status !== 'CLOSED') done(status);
+        if (status !== REALTIME_SUBSCRIBE_STATES.CLOSED) done(status);
       });
   });
 assert.equal(await listen(`member:${ana.id}`), 'SUBSCRIBED');

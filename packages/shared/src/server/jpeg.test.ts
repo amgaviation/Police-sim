@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cleanJpeg } from './jpeg.ts';
 
-const text = (value: string) => [...value].map((c) => c.charCodeAt(0));
+const text = (value: string) => Array.from(new TextEncoder().encode(value));
 const segment = (marker: number, data: number[]) => [
   0xff,
   marker,
