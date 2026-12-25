@@ -1,6 +1,6 @@
 'use server';
 
-import { serviceSchema } from '@illdoit/shared';
+import { serviceSchema } from '@illdoit/shared/catalog-schema';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { staff } from '@/lib/backend';

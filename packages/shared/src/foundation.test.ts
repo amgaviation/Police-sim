@@ -24,6 +24,10 @@ const realProviders = Object.fromEntries(
 describe('identity', () => {
   it('is complete and well formed', () => {
     expect(identity.name).toBeTruthy();
+    expect(identity.slug).toMatch(/^[a-z0-9-]+$/);
+    expect(identity.scheme).toMatch(/^[a-z][a-z0-9+.-]*$/);
+    expect(identity.bundleId).toMatch(/^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)+$/);
+    expect(identity.domain).toMatch(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/);
   });
 });
 

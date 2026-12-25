@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { questionSchema } from './catalog.ts';
+import { questionSchema } from './catalog-schema.ts';
 import { answersFrom, FACTS } from './facts.ts';
 import { readCatalog } from './node/catalog.ts';
 

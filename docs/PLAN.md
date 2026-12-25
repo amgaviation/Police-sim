@@ -32,7 +32,7 @@ Preview in a browser with `?scale=2` for 200% text.
 - [x] Search from everyday words, live on the home screen (CU1)
 - [x] Text and email sender with a provider guard that tests the keys
 - [x] Phase review: 17 findings. Fixed, except the four lines below
-- [ ] Captcha on sign-in, and closing the account-exists hint (TM18, D-022). Phase 8
+- [x] Captcha on sign-in (TM18, D-059), built in Phase 8
 - [ ] Universal links before the Google button is switched on (TM38). Needs the real domain
 - [x] A screen for changing the account email
 - [ ] Hosted text code lifetime set to 600 seconds. Goes in `LAUNCH.md`; the database already refuses older ones
@@ -48,7 +48,7 @@ Preview in a browser with `?scale=2` for 200% text.
 - [x] Video on a job (CU2), built in Phase 6 with the moderation it needs
 - [x] Arrival tracking on a map (CU6, TM43), built in Phase 7
 - [x] Phase review: 20 findings, all fixed
-- [ ] Rate limits on the lookups people can make without signing in (TM46). Phase 8
+- [x] Rate limits on the lookups people can make without signing in (TM46), built in Phase 8
 
 ## Phase 5: payments
 
@@ -90,10 +90,17 @@ Preview in a browser with `?scale=2` for 200% text.
 
 ## Phase 8: hardening
 
-- [ ] Security, performance, accessibility, offline, load test with 100,000 jobs
-- [ ] Revoke the Sign in with Apple token when an account is erased. Apple requires it, so that button stays off until it works
-- [ ] Memory use while a phone sends a long video
-- [ ] Plans under real concurrency, over a daylight-saving change, and with many plans in one ZIP code
+- [x] Load test with 100,000 jobs (X8), `pnpm test:load`. It found two console pages that timed out, alerts that blocked posting, and slow lookups, all fixed
+- [x] 20 workers taking one job at once, five runs over one storm, and a plan across a clock change
+- [x] A check that a person is asking before a code is sent (TM18). Works with Cloudflare's test keys on the website
+- [x] Rate limits on lookups without signing in (TM46)
+- [x] Sign in with Apple is revoked when an account is erased. The button stays off until the owner's key is set
+- [x] Videos are sent from disk, so a long one never fills a phone's memory
+- [x] Jobs, plans, messages, and places open with no signal, encrypted on the phone (TM51)
+- [x] Automated accessibility checks on 34 screens, light and dark, and labels fixed where they said less than the screen
+- [x] The app's code is 28% smaller, and long lists draw a few rows at a time
+- [ ] On real phones: Turnstile in the app, the encrypted store, sending a video from disk, VoiceOver and TalkBack, startup time
+- [ ] Phase review
 
 ## Phase 9: release
 

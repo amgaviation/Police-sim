@@ -3,17 +3,16 @@ import { useRouter } from 'expo-router';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import CloudSnow from 'lucide-react-native/icons/cloud-snow';
 import Repeat from 'lucide-react-native/icons/repeat';
-import { useState } from 'react';
 import { View } from 'react-native';
 import { useMyJobs, type Job, type Mine } from '@/lib/jobs';
 import { usePlans, whenWords, type Plan, type WorkPlan } from '@/lib/plans';
 import { useSession } from '@/lib/session';
 import { clock, dayOf, dayWords, monthDay, windowWords } from '@/lib/time';
 import { count, stateWords, usd } from '@/lib/words';
-import { Button } from '@/ui/controls';
 import { Hand } from '@/ui/drawings/hand';
 import { Avatar } from '@/ui/person';
 import { Banner, ListRow, Message, Section, SkeletonRows, StaleNote } from '@/ui/surfaces';
+import { useSome } from '@/ui/some';
 import { Text } from '@/ui/text';
 import { useTheme } from '@/ui/theme';
 import { EmptyTab } from './empty-tab';
@@ -98,7 +97,6 @@ export function PlansScreen() {
 function Lists({ mine, me, plans }: { mine: Mine; me: string; plans: (Plan | WorkPlan)[] }) {
   const theme = useTheme();
   const router = useRouter();
-  const [all, setAll] = useState(false);
   const open = (id: string) => router.push({ pathname: '/job/[id]', params: { id } });
   const needsYou = (j: Job) =>
     j.customer_id === me && (j.state === 'submitted' || (mine.offers[j.id] ?? 0) > 0);
@@ -165,6 +163,7 @@ function Lists({ mine, me, plans }: { mine: Mine; me: string; plans: (Plan | Wor
   const past = mine.jobs
     .filter((j) => over.includes(j.state))
     .sort((a, b) => (b.starts_at ?? b.earliest).localeCompare(a.starts_at ?? a.earliest));
+  const [some, more] = useSome(past, 5);
   return (
     <>
       {now.length > 0 ? <Section title="Needs you">{now.map(row)}</Section> : null}
@@ -234,15 +233,8 @@ function Lists({ mine, me, plans }: { mine: Mine; me: string; plans: (Plan | Wor
       ) : null}
       {past.length > 0 ? (
         <Section title="Past">
-          {(all ? past : past.slice(0, 5)).map(row)}
-          {!all && past.length > 5 ? (
-            <Button
-              small
-              kind="secondary"
-              label={`Show all ${past.length}`}
-              onPress={() => setAll(true)}
-            />
-          ) : null}
+          {some.map(row)}
+          {more}
         </Section>
       ) : null}
     </>

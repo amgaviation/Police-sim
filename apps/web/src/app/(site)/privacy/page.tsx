@@ -90,6 +90,10 @@ export default async function PrivacyPage() {
         <li>RevenueCat: Pro membership status.</li>
       </ul>
       <p>
+        When you ask for a sign-in code, Cloudflare checks that a person is asking, from how your
+        browser or phone behaves and its internet address. It isn’t used for ads.
+      </p>
+      <p>
         We also ask two public services. The US Census Bureau turns a job’s street address into a
         point on the map once a worker is on the way. The National Weather Service gives us the
         forecast for the middle of a ZIP code that has a weather plan. Neither learns who asked.

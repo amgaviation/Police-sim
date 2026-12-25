@@ -256,7 +256,7 @@ export function WorkScreen() {
               ? workDays(hours.map((h) => h.weekday))
               : 'Needed for people to book you on the spot'
           }
-          label="When you work. Change it"
+          label={`When you work: ${hours.length > 0 ? workDays(hours.map((h) => h.weekday)) : 'not set'}. Change it`}
           onPress={() => router.push('/work/hours')}
         />
         {checkRow('identity', 'ID check', 'About two minutes. Needed before anyone can book you')}
@@ -299,7 +299,7 @@ export function WorkScreen() {
                   key={s.service_id}
                   title={s.services.name}
                   detail={`${state}${s.instant_book ? '. Instant booking on' : ''}`}
-                  label={`${s.services.name}, ${rate}, ${state}. Change it`}
+                  label={`${s.services.name}, ${rate}, ${state}${s.instant_book ? ', instant booking on' : ''}. Change it`}
                   trailing={<Text kind="strong">{rate}</Text>}
                   onPress={() =>
                     router.push({ pathname: '/work/[service]', params: { service: s.service_id } })

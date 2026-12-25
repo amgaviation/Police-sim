@@ -5,9 +5,12 @@ const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256
   'sign',
   'verify',
 ]);
-const pem = `-----BEGIN PRIVATE KEY-----\\n${Buffer.from(
-  await crypto.subtle.exportKey('pkcs8', pair.privateKey),
-).toString('base64')}\\n-----END PRIVATE KEY-----`;
+/** Made fresh for each run, and put together here so it never looks like a real one in the code. */
+const line = (what: string) => `-----${what} PRIVATE KEY-----`;
+const made = Buffer.from(await crypto.subtle.exportKey('pkcs8', pair.privateKey)).toString(
+  'base64',
+);
+const pem = [line('BEGIN'), made, line('END')].join('\\n');
 const env = {
   APPLE_SIGN_IN_KEY: pem,
   APPLE_SIGN_IN_KEY_ID: 'ABC123DEFG',

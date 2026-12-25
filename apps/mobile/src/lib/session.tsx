@@ -11,6 +11,7 @@ import {
 import { AppState } from 'react-native';
 import { backend, hasSavedSession } from './backend';
 import { accountChanged, signedOut } from './changes';
+import { keep, openPocket, recall } from './kept';
 
 interface Member {
   id: string;
@@ -42,9 +43,25 @@ const SessionContext = createContext<{ session: Session; refresh: () => Promise<
 });
 export const useSession = () => use(SessionContext);
 
+/** Who was here last time, for a phone with no signal. The server still decides everything that person asks for. */
+function last(user?: User): Session {
+  const seen = recall('member') as Session | undefined;
+  return seen?.state === 'member' && (!user || seen.member.id === user.id)
+    ? seen
+    : { state: 'unreachable' };
+}
+
 async function load(user: User | undefined): Promise<Session> {
+  await openPocket();
   // Offline with an expired token, Auth reports nobody but keeps the saved session.
-  if (!user) return { state: (await hasSavedSession()) ? 'unreachable' : 'guest' };
+  if (!user) return (await hasSavedSession()) ? last() : { state: 'guest' };
+  const found = await ask(user);
+  if (found.state === 'unreachable') return last(user);
+  keep('member', found);
+  return found;
+}
+
+async function ask(user: User): Promise<Session> {
   const [profile, account, settings] = await Promise.all([
     backend.from('profiles').select('display_name').eq('user_id', user.id).single(),
     backend
@@ -111,15 +128,27 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       // Auth holds a lock while this runs, so read the database after it returns.
       setTimeout(() => void show(() => load(current?.user)), 0);
     });
+    // Someone who was here before gets in at once, on what the phone remembers, while the server is asked.
+    void openPocket()
+      .then(hasSavedSession)
+      .then((saved) => {
+        const known = saved ? last() : null;
+        if (state.current !== 'loading' || known?.state !== 'member') return;
+        state.current = 'member';
+        setSession(known);
+      });
     // Auth can spend half a minute retrying with no signal. Say so sooner; its answer still wins later.
     const patience = setTimeout(() => {
       if (state.current !== 'loading') return;
-      void hasSavedSession().then((saved) => {
-        if (state.current !== 'loading') return;
-        state.current = saved ? 'unreachable' : 'guest';
-        setSession({ state: saved ? 'unreachable' : 'guest' });
-      });
-    }, 5000);
+      void openPocket()
+        .then(hasSavedSession)
+        .then((saved) => {
+          if (state.current !== 'loading') return;
+          const now: Session = saved ? last() : { state: 'guest' };
+          state.current = now.state;
+          setSession(now);
+        });
+    }, 3000);
     const front = AppState.addEventListener('change', (next) => {
       if (next === 'active' && state.current !== 'loading' && state.current !== 'guest')
         void refresh(true);

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { catalogProblems, categorySchema, nameKey, type Category } from './catalog.ts';
+import { catalogProblems, nameKey, type Category } from './catalog.ts';
+import { categorySchema } from './catalog-schema.ts';
 import { catalogSql } from './node/catalog-sql.ts';
 import { readCatalog } from './node/catalog.ts';
 

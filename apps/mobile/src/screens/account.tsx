@@ -83,14 +83,18 @@ export function AccountScreen() {
             leading={<Phone {...icon} />}
             title="Phone number"
             detail={member.phone ? `Ends in ${member.phone.slice(-4)}` : 'Not added yet'}
-            label={member.phone ? 'Change your phone number' : 'Add your phone number'}
+            label={
+              member.phone
+                ? `Phone number, ends in ${member.phone.slice(-4)}. Change it`
+                : 'Add your phone number'
+            }
             onPress={() => router.push('/phone')}
           />
           <ListRow
             leading={<LogOut {...icon} />}
             title="Sign out everywhere"
             detail="Every phone and browser, including this one"
-            label="Sign out on every device"
+            label="Sign out everywhere, on every phone and browser"
             onPress={() =>
               void act('out', async () => {
                 await stopSharing().catch(() => undefined);

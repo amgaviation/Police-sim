@@ -17,6 +17,12 @@ export default tseslint.config(
   },
   js.configs.recommended,
   {
+    files: ['apps/mobile/metro.config.js'],
+    languageOptions: {
+      globals: { require: 'readonly', module: 'writable', __dirname: 'readonly' },
+    },
+  },
+  {
     files: ['**/*.{ts,tsx}'],
     extends: [...tseslint.configs.strictTypeChecked],
     languageOptions: { parserOptions: { projectService: true } },

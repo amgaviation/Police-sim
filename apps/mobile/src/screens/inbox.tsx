@@ -13,6 +13,7 @@ import { Choice, Choices } from '@/ui/controls';
 import { Avatar } from '@/ui/person';
 import { ListRow, Message, SkeletonRows, StaleNote } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
+import { useSome } from '@/ui/some';
 import { useTheme } from '@/ui/theme';
 import { EmptyTab } from './empty-tab';
 import { TabPage } from './tab-page';
@@ -68,6 +69,7 @@ function Updates({
   const router = useRouter();
   // What was new when this opened keeps its mark while it is being read.
   const [fresh, setFresh] = useState<number[]>([]);
+  const [some, more] = useSome(data ?? []);
   const unread = (data ?? []).filter((n) => !n.read_at).map((n) => n.id);
   const waiting = unread.join();
   const read = useEffectEvent(() => {
@@ -98,7 +100,7 @@ function Updates({
   return (
     <View>
       {problem ? <StaleNote /> : null}
-      {data.map((n) => {
+      {some.map((n) => {
         const isNew = !n.read_at || fresh.includes(n.id);
         const when = whenWords(n.at);
         const screen = screenFor(n.link);
@@ -120,6 +122,7 @@ function Updates({
           />
         );
       })}
+      {more}
     </View>
   );
 }
@@ -139,6 +142,7 @@ function Chats({
 }) {
   const theme = useTheme();
   const router = useRouter();
+  const [some, more] = useSome(data ?? []);
   if (!data) {
     return problem ? (
       <Message
@@ -160,7 +164,7 @@ function Chats({
   return (
     <View>
       {problem ? <StaleNote /> : null}
-      {data.map((t) => {
+      {some.map((t) => {
         const unread = isUnread(t, me);
         const name = t.them?.name ?? 'Someone who left';
         const said = t.last_body
@@ -197,6 +201,7 @@ function Chats({
           />
         );
       })}
+      {more}
     </View>
   );
 }

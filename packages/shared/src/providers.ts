@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import { identity } from './identity.ts';
 
 /** Every external service, and the implementations that may stand behind its interface. */
@@ -26,7 +25,7 @@ export type ProviderConfig = {
 };
 export type AppEnv = 'development' | 'preview' | 'production';
 
-const appEnvSchema = z.enum(['development', 'preview', 'production']);
+const APP_ENVS: readonly string[] = ['development', 'preview', 'production'] satisfies AppEnv[];
 export const PROVIDER_NAMES = Object.keys(PROVIDERS) as ProviderName[];
 
 export class ProviderConfigError extends Error {
@@ -42,11 +41,11 @@ export function resolveProviders(env: Readonly<Record<string, string | undefined
   appEnv: AppEnv;
   providers: ProviderConfig;
 } {
-  const parsedEnv = appEnvSchema.safeParse(env['APP_ENV'] ?? 'development');
-  if (!parsedEnv.success) {
+  const named = env['APP_ENV'] ?? 'development';
+  if (!APP_ENVS.includes(named)) {
     throw new ProviderConfigError('APP_ENV must be development, preview, or production.');
   }
-  const appEnv = parsedEnv.data;
+  const appEnv = named as AppEnv;
   const chosen: Partial<Record<ProviderName, string>> = {};
   const fakes: string[] = [];
 

@@ -6,12 +6,14 @@ import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
+import { openPocket } from '@/lib/kept';
 import { Live } from '@/lib/live';
 import { Notifier } from '@/lib/notifier';
 import { SavedProvider } from '@/lib/saved';
-import { SessionProvider } from '@/lib/session';
+import { SessionProvider, useSession } from '@/lib/session';
+import { Unreachable } from '@/screens/unreachable';
 import { HumanCheck } from '@/ui/human';
 import { PreviewTextScale, useTheme } from '@/ui/theme';
 
@@ -26,11 +28,20 @@ const previewScale =
     ? Number(new URLSearchParams(window.location.search).get('scale') ?? 1)
     : 1;
 
+/** Signed in, no signal, and nothing kept from last time: one honest screen, and not a dozen that ask them to sign in. */
+function Reached({ children }: { children: ReactNode }) {
+  return useSession().session.state === 'unreachable' ? <Unreachable /> : children;
+}
+
 export default function RootLayout() {
   const theme = useTheme();
   const [ready, failed] = useFonts({ Figtree_500Medium, Figtree_700Bold, Gabarito_700Bold });
   // A font that fails to load falls back to the system face. The app still opens.
-  const show = ready || failed !== null;
+  const [opened, setOpened] = useState(false);
+  useEffect(() => {
+    void openPocket().finally(() => setOpened(true));
+  }, []);
+  const show = opened && (ready || failed !== null);
   useEffect(() => {
     if (show) SplashScreen.hide();
   }, [show]);
@@ -59,40 +70,45 @@ export default function RootLayout() {
           <PreviewTextScale value={previewScale}>
             <StatusBar style="auto" />
             <HumanCheck />
-            <Stack
-              screenOptions={{
-                headerTintColor: theme.ink,
-                headerStyle: { backgroundColor: theme.bg },
-                headerShadowVisible: false,
-                headerBackButtonDisplayMode: 'minimal',
-                contentStyle: { backgroundColor: theme.bg },
-                title: '',
-              }}
-            >
-              <Stack.Screen name="(tabs)" options={{ title: 'Block', headerShown: false }} />
-              <Stack.Screen
-                name="accept/[offer]"
-                options={{
+            <Reached>
+              <Stack
+                screenOptions={{
+                  headerTintColor: theme.ink,
+                  headerStyle: { backgroundColor: theme.bg },
+                  headerShadowVisible: false,
+                  headerBackButtonDisplayMode: 'minimal',
+                  contentStyle: { backgroundColor: theme.bg },
                   title: '',
-                  presentation: 'formSheet',
-                  headerShown: false,
-                  sheetAllowedDetents: [0.7, 1],
-                  sheetGrabberVisible: true,
-                  sheetCornerRadius: radius.sheet,
-                  contentStyle: { backgroundColor: theme.raised },
                 }}
-              />
-              <Stack.Screen name="card" options={{ title: '', presentation: 'modal' }} />
-              <Stack.Screen name="cards" options={{ title: '', presentation: 'modal' }} />
-              <Stack.Screen name="sign-in" options={{ title: '', presentation: 'modal' }} />
-              <Stack.Screen name="phone" options={{ title: '', presentation: 'modal' }} />
-              <Stack.Screen name="email" options={{ title: '', presentation: 'modal' }} />
-              <Stack.Screen name="look/[job]" options={{ title: '', presentation: 'modal' }} />
-              <Stack.Screen name="report" options={{ title: '', presentation: 'modal' }} />
-              <Stack.Screen name="delete" options={{ title: '', presentation: 'modal' }} />
-              <Stack.Screen name="work/agreement" options={{ title: '', presentation: 'modal' }} />
-              <Stack.Screen name="dev/components" options={{ title: 'Components' }} />
-            </Stack>
+              >
+                <Stack.Screen name="(tabs)" options={{ title: 'Block', headerShown: false }} />
+                <Stack.Screen
+                  name="accept/[offer]"
+                  options={{
+                    title: '',
+                    presentation: 'formSheet',
+                    headerShown: false,
+                    sheetAllowedDetents: [0.7, 1],
+                    sheetGrabberVisible: true,
+                    sheetCornerRadius: radius.sheet,
+                    contentStyle: { backgroundColor: theme.raised },
+                  }}
+                />
+                <Stack.Screen name="card" options={{ title: '', presentation: 'modal' }} />
+                <Stack.Screen name="cards" options={{ title: '', presentation: 'modal' }} />
+                <Stack.Screen name="sign-in" options={{ title: '', presentation: 'modal' }} />
+                <Stack.Screen name="phone" options={{ title: '', presentation: 'modal' }} />
+                <Stack.Screen name="email" options={{ title: '', presentation: 'modal' }} />
+                <Stack.Screen name="look/[job]" options={{ title: '', presentation: 'modal' }} />
+                <Stack.Screen name="report" options={{ title: '', presentation: 'modal' }} />
+                <Stack.Screen name="delete" options={{ title: '', presentation: 'modal' }} />
+                <Stack.Screen
+                  name="work/agreement"
+                  options={{ title: '', presentation: 'modal' }}
+                />
+                <Stack.Screen name="dev/components" options={{ title: 'Components' }} />
+              </Stack>
+            </Reached>
           </PreviewTextScale>
         </SavedProvider>
       </SessionProvider>

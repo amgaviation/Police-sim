@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { categorySchema, type Category } from '../catalog.ts';
+import { categorySchema, type Category } from '../catalog-schema.ts';
 
 const folder = new URL('../../catalog/', import.meta.url);
 

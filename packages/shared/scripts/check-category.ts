@@ -1,6 +1,7 @@
 /** Checks the named category files alone: node scripts/check-category.ts snow-ice.json */
 import { readFileSync } from 'node:fs';
-import { catalogProblems, categorySchema } from '../src/catalog.ts';
+import { catalogProblems } from '../src/catalog.ts';
+import { categorySchema } from '../src/catalog-schema.ts';
 
 for (const file of process.argv.slice(2)) {
   const parsed = categorySchema.safeParse(

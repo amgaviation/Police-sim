@@ -1,11 +1,8 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
-import { changed, signedOut } from './changes';
+import { changed } from './changes';
+import { keep, recall } from './kept';
 import { explain } from './problems';
-
-/** The last answer to each question, so going back to a screen shows it at once. Holds personal data: memory only. */
-const kept = new Map<string, unknown>();
-signedOut.on(() => kept.clear());
 
 /**
  * Loads something and keeps it fresh: when the screen comes back, and when the server says something changed.
@@ -27,7 +24,7 @@ export function useLoad<T>(
     let current = true;
     run().then(
       (data) => {
-        kept.set(key, data);
+        keep(key, data);
         if (current) setAnswer({ key, data });
       },
       (error: unknown) => {
@@ -54,7 +51,7 @@ export function useLoad<T>(
   );
   const mine = answer.key === key ? answer : undefined;
   return {
-    data: mine?.data ?? (key === null ? undefined : (kept.get(key) as T | undefined)),
+    data: mine?.data ?? (key === null ? undefined : (recall(key) as T | undefined)),
     problem: mine?.problem,
     /** False while `data` is only what we remember from last time. */
     fresh: mine?.data !== undefined,

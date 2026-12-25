@@ -41,6 +41,7 @@ export default function TabLayout() {
     <Tabs style={{ flex: 1 }}>
       <TabSlot style={{ flex: 1, minHeight: 0 }} />
       <TabList
+        accessibilityRole="tablist"
         style={{ backgroundColor: theme.raised, borderTopWidth: 1, borderColor: theme.line }}
       >
         <TabTrigger name="index" href="/" asChild>
