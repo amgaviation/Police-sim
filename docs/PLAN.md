@@ -84,6 +84,7 @@ Preview in a browser with `?scale=2` for 200% text.
 - [x] People saved for next time, and people who worked for you before, on the first screen (CU5)
 - [x] Invite codes and links, with rewards off until the owner sets an amount (CU7, TM42)
 - [x] Watching a worker arrive (CU6, TM43)
+- [x] Phase review: 22 findings on the server and 22 in the app, some of them the same, all fixed
 - [ ] On real phones: notifications, location while the app is in the background, Apple's and Google's maps
 - [ ] Real weather, address lookup, and Expo push. Needs the owner's contact line for the weather service and an Expo project
 
@@ -92,6 +93,7 @@ Preview in a browser with `?scale=2` for 200% text.
 - [ ] Security, performance, accessibility, offline, load test with 100,000 jobs
 - [ ] Revoke the Sign in with Apple token when an account is erased. Apple requires it, so that button stays off until it works
 - [ ] Memory use while a phone sends a long video
+- [ ] Plans under real concurrency, over a daylight-saving change, and with many plans in one ZIP code
 
 ## Phase 9: release
 
