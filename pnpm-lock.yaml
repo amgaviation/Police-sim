@@ -168,9 +168,21 @@ importers:
 
   apps/web:
     dependencies:
+      '@expo-google-fonts/figtree':
+        specifier: ^0.4.1
+        version: 0.4.1
+      '@expo-google-fonts/gabarito':
+        specifier: ^0.4.2
+        version: 0.4.2
       '@illdoit/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@supabase/ssr':
+        specifier: ~0.12.7
+        version: 0.12.7(@supabase/supabase-js@2.121.0)
+      '@supabase/supabase-js':
+        specifier: 2.121.0
+        version: 2.121.0
       next:
         specifier: ~16.5.3
         version: 16.5.3(@babel/core@7.29.21)(@types/node@22.20.8)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -180,6 +192,9 @@ importers:
       react-dom:
         specifier: 19.3.0
         version: 19.3.0(react@19.3.0)
+      server-only:
+        specifier: ^0.0.1
+        version: 0.0.1
     devDependencies:
       '@types/node':
         specifier: ^22.0.0
@@ -1764,6 +1779,11 @@ packages:
     resolution: {integrity: sha512-gk1Aiil16xCysb78Ek7/jhHQgpHmjEFu0Hcjvox5r4AxP2OmceYIn4BxwiOre0MBjlpiu+A8ywFPSl4teFg58A==}
     engines: {node: '>=22.0.0'}
 
+  '@supabase/ssr@0.12.7':
+    resolution: {integrity: sha512-wiBtEie1KkRJi9RrZWY3R2imRhX1JY7qMyUCH2z9AUk15gQebNEplM+urbCKamdxaTJLXUU6LlpkJsaxhojCEg==}
+    peerDependencies:
+      '@supabase/supabase-js': ^2.114.0
+
   '@supabase/storage-js@2.121.0':
     resolution: {integrity: sha512-tMkwdlhazVsPlvvtFUmI9Xqa0nxAgaICGd0EvufpygNPZdU9JIVN4TL9VA5ZmABmrpOS7G7LZ2Xe9b0egT0mnw==}
     engines: {node: '>=22.0.0'}
@@ -2190,6 +2210,10 @@ packages:
 
   convert-source-map@2.0.0:
     resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
+
+  cookie@1.1.1:
+    resolution: {integrity: sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==}
+    engines: {node: '>=18'}
 
   core-js-compat@3.52.0:
     resolution: {integrity: sha512-Lms1atqlfKPJyc4eB3hMYNoRUWBa8lyg2TyZwff2NdnGTLciuOLpJfnvaurfb/5L3pZDiqiXvJ6VHj2SQhVUuw==}
@@ -5706,6 +5730,11 @@ snapshots:
       '@supabase/phoenix': 0.4.5
       tslib: 2.8.1
 
+  '@supabase/ssr@0.12.7(@supabase/supabase-js@2.121.0)':
+    dependencies:
+      '@supabase/supabase-js': 2.121.0
+      cookie: 1.1.1
+
   '@supabase/storage-js@2.121.0':
     dependencies:
       iceberg-js: 0.8.1
@@ -6198,6 +6227,8 @@ snapshots:
   content-type@2.1.0: {}
 
   convert-source-map@2.0.0: {}
+
+  cookie@1.1.1: {}
 
   core-js-compat@3.52.0:
     dependencies:

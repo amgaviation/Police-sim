@@ -7,7 +7,8 @@ create function pg_temp.id(who text) returns uuid language sql immutable as $$ s
 create function pg_temp.job(n int) returns uuid language sql immutable as $$ select ('00000000-0000-4000-9000-' || lpad(n::text, 12, '0'))::uuid $$;
 create function pg_temp.as_user(who text, level text default 'aal1') returns void language plpgsql as $$
 begin
-  perform set_config('request.jwt.claims', json_build_object('sub', pg_temp.id(who), 'role', 'authenticated', 'aal', level)::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', pg_temp.id(who), 'role', 'authenticated', 'aal', level, 'amr',
+    case level when 'aal2' then json_build_array(json_build_object('method', 'totp', 'timestamp', extract(epoch from now())::bigint)) end)::text, true);
   perform set_config('role', 'authenticated', true);
 end $$;
 create function pg_temp.as_guest() returns void language plpgsql as $$

@@ -112,6 +112,17 @@ for (const [n, who] of neighbors.entries()) {
       select id, '${customer.id}', '${id}', true, ${stars}, ${q(body)}, ${start}, ${start} from job`);
   }
 }
+// Someone to run the admin console, and a few things waiting for them.
+const owner = await join('demo.owner@example.com');
+sql(`update profiles set display_name = 'Robin Lake' where user_id = '${owner.id}';
+  insert into private.staff (user_id, role) values ('${owner.id}', 'owner') on conflict do nothing;
+  insert into worker_licenses (worker_id, trade, state, number, expires_on)
+  select w.user_id, 'electrical', 'MI', 'DEMO-0001', current_date + 300 from worker_profiles w join profiles p using (user_id)
+  where p.display_name = 'Dana Ortiz' and not exists (select 1 from worker_licenses);
+  insert into private.concerns (kind, member_id, detail)
+  select 'address_drops', p.user_id, '3 jobs dropped in 30 days after seeing the address' from profiles p
+  where p.display_name = 'Walt Jensen' and not exists (select 1 from private.concerns)`);
 console.log(`Ready. In the app, set the ZIP code to 48220.
 Sign in as demo.customer@example.com to hire, or as demo.marcus.bell@example.com to work.
+For the admin console, use demo.owner@example.com.
 Codes are not emailed on a local backend. The README says where to read them.`);

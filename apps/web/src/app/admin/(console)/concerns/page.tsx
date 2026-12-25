@@ -1,0 +1,123 @@
+import Link from 'next/link';
+import { may, read, type Person } from '@/lib/staff';
+import { moment, plain } from '@/lib/words';
+import { Items, JobLink, Who } from '@/ui/bits';
+import { Change, Why } from '@/ui/form';
+
+interface Concern {
+  id: number;
+  at: string;
+  kind: string;
+  urgent: boolean;
+  detail: string | null;
+  member: Person | null;
+  job: string | null;
+  job_title: string | null;
+  item: string | null;
+  closed_at: string | null;
+  closed_by: string | null;
+  note: string | null;
+  report: {
+    kind: string;
+    about: string;
+    note: string | null;
+    from: Person | null;
+    said: string | null;
+    photo: string | null;
+  } | null;
+}
+const kinds: Record<string, string> = {
+  report: 'Report',
+  photo_check: 'Photo to judge',
+  abusive_message: 'Abusive message, not sent',
+  no_show_claims: 'Often reported as not there',
+  address_drops: 'Drops jobs after seeing the address',
+  unpaid: 'Finished work not paid for',
+  same_person: 'May have another account',
+};
+
+export default async function ConcernsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ closed?: string }>;
+}) {
+  const closed = (await searchParams).closed === 'yes';
+  const [concerns, trust] = [
+    await read<Concern[]>('staff_concerns', { closed }),
+    await may('trust'),
+  ];
+  return (
+    <section>
+      <div className="head">
+        <h1>Concerns</h1>
+        <Link href={closed ? '/admin/concerns' : '/admin/concerns?closed=yes'}>
+          {closed ? 'See open ones' : 'See closed ones'}
+        </Link>
+      </div>
+      <Items of={concerns} none={closed ? 'None closed yet.' : 'Nothing to look at.'}>
+        {(c) => (
+          <>
+            <div className="head">
+              <h3>
+                {c.urgent ? <span className="problem">Urgent: </span> : null}
+                {c.report
+                  ? `${plain(c.report.kind)}, about a ${c.report.about}`
+                  : (kinds[c.kind] ?? plain(c.kind))}
+              </h3>
+              <span className="muted">{moment(c.at)}</span>
+            </div>
+            <p>
+              About <Who person={c.member} />
+              {c.job ? (
+                <>
+                  {' '}
+                  on <JobLink id={c.job}>{c.job_title ?? 'a job'}</JobLink>
+                </>
+              ) : null}
+              {c.report ? (
+                <>
+                  , sent by <Who person={c.report.from} />
+                </>
+              ) : null}
+            </p>
+            {c.detail && !c.report ? <p className="said">{c.detail}</p> : null}
+            {c.report?.said ? <p className="said">{c.report.said}</p> : null}
+            {c.report?.note ? <p className="said">They wrote: {c.report.note}</p> : null}
+            {trust && !closed && c.item && (c.kind === 'photo_check' || c.report?.photo) ? (
+              <details>
+                <summary>See the photo</summary>
+                <div className="photos">
+                  <img
+                    src={`/admin/photo/${c.report?.photo ?? c.item}`}
+                    alt="From the job"
+                    loading="lazy"
+                  />
+                </div>
+                <Change
+                  name="photo"
+                  hidden={{ id: c.report?.photo ?? c.item }}
+                  buttons={[
+                    { label: 'Show it', name: 'show', value: 'yes' },
+                    { label: 'Erase it', name: 'show', value: 'no', kind: 'danger' },
+                  ]}
+                >
+                  <Why />
+                </Change>
+              </details>
+            ) : null}
+            {closed ? (
+              <p className="muted">
+                Closed by {c.closed_by ?? 'the system'}
+                {c.closed_at ? `, ${moment(c.closed_at)}` : ''}. {c.note}
+              </p>
+            ) : c.kind === 'photo_check' ? null : (
+              <Change row name="close_concern" hidden={{ id: c.id }} buttons={[{ label: 'Close' }]}>
+                <Why label="What did you do about it?" />
+              </Change>
+            )}
+          </>
+        )}
+      </Items>
+    </section>
+  );
+}

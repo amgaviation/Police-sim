@@ -16,14 +16,14 @@ end $$;
 create function private.any_staff() returns uuid
 language plpgsql stable security definer set search_path = '' as $$
 begin
-  if auth.jwt() ->> 'aal' is distinct from 'aal2' or not exists (select 1 from private.staff s where s.user_id = auth.uid()) then
+  if not private.second_factor() or not exists (select 1 from private.staff s where s.user_id = auth.uid()) then
     raise exception 'not_allowed' using errcode = '42501';
   end if;
   return auth.uid();
 end $$;
 create function private.is_staff(needed text) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select coalesce(auth.jwt() ->> 'aal' = 'aal2', false)
+  select private.second_factor()
     and exists (select 1 from private.staff s where s.user_id = auth.uid() and s.role in (needed, 'owner'))
 $$;
 
@@ -510,4 +510,4 @@ grant execute on function public.my_staff_roles, public.staff_home, public.staff
   public.save_rule, public.decide_rule, public.staff_jobs, public.staff_job, public.decide_photo, public.remove_review, public.staff_money, public.decide_approval,
   public.staff_settings, public.save_setting, public.save_flag, public.staff_catalog, public.save_service, public.save_category, public.staff_words, public.save_words,
   public.staff_team, public.save_staff, public.staff_audit to authenticated;
-grant execute on function private.is_staff, private.photo_disputed to authenticated;
+grant execute on function private.is_staff, private.second_factor, private.photo_disputed to authenticated;

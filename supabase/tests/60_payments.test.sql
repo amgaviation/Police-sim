@@ -16,7 +16,8 @@ create function pg_temp.job(n int) returns uuid language sql immutable as $$ sel
 create function pg_temp.as_user(who text, level text default 'aal1', fresh boolean default false) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claims', jsonb_build_object('sub', pg_temp.id(who), 'role', 'authenticated', 'aal', level, 'amr',
-    jsonb_build_array(jsonb_build_object('method', 'otp', 'timestamp', extract(epoch from now())::bigint - case when fresh then 5 else 9999 end)))::text, true);
+    jsonb_build_array(jsonb_build_object('method', 'otp', 'timestamp', extract(epoch from now())::bigint - case when fresh then 5 else 9999 end))
+    || case level when 'aal2' then jsonb_build_array(jsonb_build_object('method', 'totp', 'timestamp', extract(epoch from now())::bigint - 9999)) else '[]' end)::text, true);
   perform set_config('role', 'authenticated', true);
 end $$;
 create function pg_temp.as_server() returns void language plpgsql as $$

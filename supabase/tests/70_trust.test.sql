@@ -8,7 +8,8 @@ create function pg_temp.job(n int) returns uuid language sql immutable as $$ sel
 create function pg_temp.as_user(who text, level text default 'aal1', fresh boolean default false) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claims', jsonb_build_object('sub', pg_temp.id(who), 'role', 'authenticated', 'aal', level, 'amr',
-    jsonb_build_array(jsonb_build_object('method', 'otp', 'timestamp', extract(epoch from now())::bigint - case when fresh then 5 else 9999 end)))::text, true);
+    jsonb_build_array(jsonb_build_object('method', 'otp', 'timestamp', extract(epoch from now())::bigint - case when fresh then 5 else 9999 end))
+    || case level when 'aal2' then jsonb_build_array(jsonb_build_object('method', 'totp', 'timestamp', extract(epoch from now())::bigint - 9999)) else '[]' end)::text, true);
   perform set_config('role', 'authenticated', true);
 end $$;
 create function pg_temp.as_guest() returns void language plpgsql as $$
@@ -78,6 +79,9 @@ select is(pg_temp.check_is('c', 'identity'), 'review:unsure', 'one person cannot
 select pg_temp.as_user('c');
 select throws_ok($$ select may_start_check('identity') $$, 'P0001', 'in_review', 'and waits for staff');
 select is((select count(*)::int from verifications), 1, 'a member reads only their own checks');
+select pg_temp.as_user('t', 'aal2');
+select set_config('request.jwt.claims', jsonb_set(current_setting('request.jwt.claims')::jsonb, '{amr,1,timestamp}', to_jsonb(extract(epoch from now())::bigint - 13 * 3600))::text, true);
+select throws_ok('select staff_home()', '42501', 'not_allowed', 'yesterday''s authenticator code does not open the console');
 select pg_temp.as_user('t', 'aal2');
 select is(jsonb_array_length(staff_checks() -> 0 -> 'same_person'), 1, 'staff see the other account');
 select throws_ok($$ select decide_identity(pg_temp.id('c'), true, 'ok') $$, 'P0001', 'reason_required', 'a decision needs a reason');

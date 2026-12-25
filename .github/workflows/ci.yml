@@ -47,6 +47,7 @@ jobs:
       - run: pnpm test:sender
       - run: pnpm test:jobs
       - run: pnpm test:trust
+      - run: pnpm test:staff
       - run: pnpm test:payments
 
   security:

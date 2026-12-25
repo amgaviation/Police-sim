@@ -159,7 +159,7 @@ select throws_ok($$ update private.audit_log set action = 'x' $$, '42501', 'appe
 select throws_ok($$ delete from private.audit_log $$, '42501', 'append_only', 'the audit log cannot be deleted');
 select set_config('request.jwt.claims', json_build_object('sub', pg_temp.id('c'), 'aal', 'aal1')::text, true);
 select throws_ok($$ select private.require_staff('trust') $$, '42501', 'not_allowed', 'staff without a second factor are refused');
-select set_config('request.jwt.claims', json_build_object('sub', pg_temp.id('c'), 'aal', 'aal2')::text, true);
+select set_config('request.jwt.claims', json_build_object('sub', pg_temp.id('c'), 'aal', 'aal2', 'amr', json_build_array(json_build_object('method', 'totp', 'timestamp', extract(epoch from now())::bigint)))::text, true);
 select is(private.require_staff('trust'), pg_temp.id('c'), 'staff with a second factor are let in');
 
 select * from finish();

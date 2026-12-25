@@ -19,6 +19,7 @@
     "test:sender": "node scripts/test-sender.ts",
     "test:jobs": "node scripts/test-jobs.ts",
     "test:trust": "node scripts/test-trust.ts",
+    "test:staff": "node scripts/test-staff.ts",
     "test:payments": "node scripts/test-payments.ts",
     "typecheck": "pnpm -r --parallel run typecheck && tsc -p scripts && deno check --config supabase/functions/send/deno.json supabase/functions/send/index.ts && deno check --config supabase/functions/photo/deno.json supabase/functions/photo/index.ts && deno check --config supabase/functions/pay/deno.json supabase/functions/pay/index.ts supabase/functions/hook/index.ts supabase/functions/wallet/index.ts && deno check --config supabase/functions/check/deno.json supabase/functions/check/index.ts supabase/functions/erase/index.ts",
     "lint": "eslint . --max-warnings=0 && prettier --check .",

@@ -478,7 +478,8 @@ create trigger recheck after update of state, zip on public.worker_profiles
 create function private.recheck_all() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  update public.worker_services s set pricing = s.pricing;
+  -- The API refuses any update that names no rows, even one inside a trigger.
+  update public.worker_services s set pricing = s.pricing where s.worker_id is not null;
   return null;
 end $$;
 create trigger recheck after insert or update or delete on public.license_rules
@@ -582,10 +583,16 @@ create table private.staff (
 alter table private.staff enable row level security;
 
 -- Every staff function starts here. A password or code alone is not enough: it needs a second factor.
+-- The code from the authenticator app counts for a working day, however long the session itself would last.
+create function private.second_factor() returns boolean
+language sql stable set search_path = '' as $$
+  select coalesce(auth.jwt() ->> 'aal' = 'aal2' and (select max((m ->> 'timestamp')::bigint) from jsonb_array_elements(auth.jwt() -> 'amr') m
+    where m ->> 'method' = 'totp') > extract(epoch from now()) - 12 * 3600, false)
+$$;
 create function private.require_staff(needed text) returns uuid
 language plpgsql stable security definer set search_path = '' as $$
 begin
-  if auth.jwt() ->> 'aal' is distinct from 'aal2' or not exists (
+  if not private.second_factor() or not exists (
     select 1 from private.staff s where s.user_id = auth.uid() and s.role in (needed, 'owner')) then
     raise exception 'not_allowed' using errcode = '42501';
   end if;

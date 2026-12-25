@@ -1422,7 +1422,9 @@ create function private.ask_approval(me uuid, of_kind text, of_target uuid, amou
 language plpgsql security definer set search_path = '' as $$
 begin
   if amount > most then perform private.fail('bad_amount'); end if;
-  if amount is null or amount < private.setting_int('second_approver_cents') then return false; end if;
+  -- What already went back counts too, so a large refund cannot be sent in small pieces.
+  if amount is null or amount + coalesce((select q.refunded_cents from public.payments q where q.id = of_target), 0)
+    < private.setting_int('second_approver_cents') then return false; end if;
   if length(trim(coalesce(why, ''))) < 10 then perform private.fail('note_required'); end if;
   if exists (select 1 from private.approvals a where a.target = of_target and a.state = 'waiting') then perform private.fail('already_waiting'); end if;
   insert into private.approvals (kind, target, cents, note, asked_by) values (of_kind, of_target, amount, why, me);

@@ -9,7 +9,7 @@ No accounts or keys needed. You need Node 22.13+, pnpm (`corepack enable`), and 
 ```sh
 pnpm install
 pnpm db:start      # local Supabase; applies migrations
-pnpm demo          # made-up neighbors near ZIP code 48220, with two accounts to sign in as
+pnpm demo          # made-up neighbors near ZIP code 48220, with accounts to sign in as
 pnpm dev:web       # http://localhost:3000
 pnpm dev:mobile    # then press w for web, i for iOS simulator, a for Android emulator
 ```
@@ -19,6 +19,9 @@ Codes stay on your computer. To read the newest emailed or texted code, run:
 ```sh
 docker exec supabase_db_illdoit psql -U postgres -Atc "select body from private.outbox order by id desc limit 1"
 ```
+
+For the admin console, run `pnpm dev:web` and open <http://localhost:3000/admin>. Sign in as `demo.owner@example.com` with the
+code from the command above. The first time, it asks you to set up any authenticator app.
 
 No key is needed for payments. A test build asks how a made-up card should behave: works, is declined, or needs
 the bank's approval. Payouts and Pro are pretend too. The real card sheet and store purchase need a development
@@ -33,11 +36,12 @@ Without Docker, see the [native runtime](https://supabase.com/docs/guides/local-
 
 ```sh
 pnpm check         # types, lint, format, unit tests
-pnpm db:test       # these five need pnpm db:start
+pnpm db:test       # these need pnpm db:start
 pnpm test:sign-in
 pnpm test:sender
 pnpm test:jobs
 pnpm test:trust # ID checks, picture checks, licenses, sharing a job, deleting an account
+pnpm test:staff # the admin console's functions, with a real second factor
 pnpm test:payments # post to payout, extras, stages, refunds, disputes; the ledger must balance
 APP_ENV=development pnpm build:web && APP_ENV=development pnpm export:mobile
 bash scripts/check-fake-guard.sh
