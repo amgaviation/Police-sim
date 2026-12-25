@@ -430,7 +430,21 @@ export type Database = {
     };
     Functions: {
       allow_contact_change: { Args: Record<PropertyKey, never>; Returns: undefined };
+      claim_messages: {
+        Args: { sender_key: string };
+        Returns: {
+          body: string;
+          channel: string;
+          id: number;
+          recipient: string;
+          subject: string;
+        }[];
+      };
       confirm_adult: { Args: Record<PropertyKey, never>; Returns: undefined };
+      finish_message: {
+        Args: { keep_body?: boolean; message_id: number; problem?: string };
+        Returns: undefined;
+      };
       go_live: { Args: Record<PropertyKey, never>; Returns: undefined };
       my_worker_area: {
         Args: Record<PropertyKey, never>;

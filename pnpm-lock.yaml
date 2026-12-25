@@ -17,6 +17,9 @@ importers:
       '@types/node':
         specifier: ^22.0.0
         version: 22.20.8
+      deno:
+        specifier: ^2.9.10
+        version: 2.9.10
       eslint:
         specifier: ^10.17.0
         version: 10.17.0
@@ -578,6 +581,38 @@ packages:
 
   '@cacheable/utils@2.5.2':
     resolution: {integrity: sha512-tg+/fHidqcD3cDa1n3CzrGjCVL9UzxP4UORvMgNtR1qSa3k95v8qkD3JfigHJwkoyec3ewI4pDlSIvWbs709pQ==}
+
+  '@deno/darwin-arm64@2.9.10':
+    resolution: {integrity: sha512-5yrWbeU6xIyhSiQuq2X5+BobKlv2cey35fZ2qxf/rCCXZRz0nnriQ23OE+2odN96egMhxZmtxW9VhNq0AIEybg==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@deno/darwin-x64@2.9.10':
+    resolution: {integrity: sha512-bhMwyXqArSKtWkpSD7eCa2gUFF5n+4Ih1+v03PzVDNxFd+thoppZ6QwGoxHJkbYlAt1jpCI2S5VEiP1pd4/TmQ==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@deno/linux-arm64-glibc@2.9.10':
+    resolution: {integrity: sha512-FVksZNspfenOxc2eOI8vq/ncg3mdcrh7/0MHU/rS5dCDmesVCgQJdiRoV6dVfvLAka1Qv0RYxG8ss3bLCEX1bQ==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@deno/linux-x64-glibc@2.9.10':
+    resolution: {integrity: sha512-Tb1+MxuGrPT3T7E+tiG0C9W/hbgakzvbkJHI9xPEWlmafODo8S+3FSHxpAQcrXG67/MCpTpB2TR6Lye1xT9S/w==}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@deno/win32-arm64@2.9.10':
+    resolution: {integrity: sha512-iJxWFoaezZWK6GuLse2vPPYHXX1TovyChdb33LQRMX8QXqdNcihUhF4jE5wOo5johndV8nshNezzl80H/CpOgw==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@deno/win32-x64@2.9.10':
+    resolution: {integrity: sha512-MNLQPWNm4DgeMOUIswIfBT5oyIhQJsMvlvYR6ARQ7t6Bv9EQXLc8X9iFTJ14fP13zbeTrMntCAHm0CebMZRF9w==}
+    cpu: [x64]
+    os: [win32]
 
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
@@ -2136,6 +2171,10 @@ packages:
   define-lazy-prop@2.0.0:
     resolution: {integrity: sha512-Ds09qNh8yw3khSjiJjiUInaGX9xlqZDY7JVryGxdxV7NPeuqQfplOpQ66yJFZut3jLa5zOwkXw1g9EI2uKh4Og==}
     engines: {node: '>=8'}
+
+  deno@2.9.10:
+    resolution: {integrity: sha512-veZiwFnf3Segk/wq2CossWA/u1sB836Wklh4bljjAiV4is4/7hOLs9TWw/AFmLCctGMHa6Daep8AuWb5qwJVfQ==}
+    hasBin: true
 
   depd@2.0.0:
     resolution: {integrity: sha512-g7nH6P6dyDioJogAAGprGpCtVImJhpPk/roCzdb3fIh61/s/nPsfR6onyMwkCAR/OlC3yBC0lESvUoQEAssIrw==}
@@ -4396,6 +4435,24 @@ snapshots:
       hashery: 3.0.6
       keyv: 5.6.0
 
+  '@deno/darwin-arm64@2.9.10':
+    optional: true
+
+  '@deno/darwin-x64@2.9.10':
+    optional: true
+
+  '@deno/linux-arm64-glibc@2.9.10':
+    optional: true
+
+  '@deno/linux-x64-glibc@2.9.10':
+    optional: true
+
+  '@deno/win32-arm64@2.9.10':
+    optional: true
+
+  '@deno/win32-x64@2.9.10':
+    optional: true
+
   '@emnapi/runtime@1.11.3':
     dependencies:
       tslib: 2.9.1
@@ -6017,6 +6074,15 @@ snapshots:
       clone: 1.0.4
 
   define-lazy-prop@2.0.0: {}
+
+  deno@2.9.10:
+    optionalDependencies:
+      '@deno/darwin-arm64': 2.9.10
+      '@deno/darwin-x64': 2.9.10
+      '@deno/linux-arm64-glibc': 2.9.10
+      '@deno/linux-x64-glibc': 2.9.10
+      '@deno/win32-arm64': 2.9.10
+      '@deno/win32-x64': 2.9.10
 
   depd@2.0.0: {}
 

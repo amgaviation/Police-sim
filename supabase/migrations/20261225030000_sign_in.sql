@@ -22,14 +22,22 @@ begin
   return total <= allowed;
 end $$;
 
--- Messages waiting for the sender. With the fake provider they stay here, which is where a developer reads codes.
+-- Messages waiting for the sender. The fake provider keeps their text, which is where a developer reads codes.
 create table private.outbox (
   id bigint generated always as identity primary key,
   channel text not null check (channel in ('sms', 'push', 'email')),
   recipient text not null,
+  subject text,
   body text not null,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  -- A code is useless once it expires, so it is not sent late.
+  expires_at timestamptz not null default now() + interval '1 day',
+  attempts int not null default 0,
+  next_try_at timestamptz not null default now(),
+  sent_at timestamptz,
+  problem text
 );
+create index on private.outbox (next_try_at) where sent_at is null;
 alter table private.outbox enable row level security;
 
 insert into public.settings (key, value, about, shown) values
@@ -71,8 +79,9 @@ begin
     or not private.within_limit('sms:all', private.setting_int('sms_total_day'), '1 day') then
     return private.auth_error(429, 'Too many codes. Try again later.');
   end if;
-  insert into private.outbox (channel, recipient, body)
-  values ('sms', '+' || phone, 'Your I''ll Do It code is ' || (event -> 'sms' ->> 'otp') || '. We never ask you for it.');
+  insert into private.outbox (channel, recipient, body, expires_at)
+  values ('sms', '+' || phone, 'Your I''ll Do It code is ' || (event -> 'sms' ->> 'otp') || '. We never ask you for it.',
+    now() + interval '10 minutes');
   return '{}';
 end $$;
 

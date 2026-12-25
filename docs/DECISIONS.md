@@ -31,3 +31,13 @@ Newest last. Locked decisions are in `SPEC.md` section 1 and need the owner's ap
 **D-014 Patched `domutils`.** `react-native-svg` pulls in a version with two high advisories and no patched release on its line. `pnpm-workspace.yaml` forces 4.1.2. That library supplies its own replacement for every function `domutils` provides, so the override does not change how drawings render. Remove it once `react-native-svg` updates.
 
 **D-015 Dispute and instant-take defaults.** Set by the build, not the owner: a 72-hour dispute window after completion, instant take off unless the customer turns it on, and addresses shown from 24 hours before the start. All are database settings.
+
+**D-016 Catalog source.** `packages/shared/catalog` writes the first catalog migration, and a test keeps them equal. After launch the database is the source of truth and admins edit it there.
+
+**D-017 Tier choices are ours, not law.** Any service that some state might license is tier 3, which blocks it until a person approves an official rule. That is deliberately strict. Lowering a tier or approving a rule needs a person who has checked the source.
+
+**D-018 Codes are sent by our own sender.** Auth's text codes go to `private.outbox`, and the database wakes the `send` Edge Function as each one is committed. This allows our own limits, US numbers only, and a fake that needs no keys. The database makes the key the function is called with, so nobody handles it. Sent text is erased at once, and rows are deleted after a day. Email codes go through Auth's own mail settings.
+
+**D-019 Email first, phone second.** An account starts with Apple, Google, or an email code. A phone number is added afterwards and is needed before posting or taking a job. A phone number alone cannot open an account, because numbers get reassigned.
+
+**D-020 Session storage.** The session lives in the Keychain or Keystore, split into parts, because some iOS releases refuse values over about 2 KB. It stays on the device and is not restored from a backup.

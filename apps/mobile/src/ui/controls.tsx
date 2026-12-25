@@ -277,7 +277,7 @@ export function TextField({
             fontSize: process.env.EXPO_OS === 'web' ? 17 * scale : 17,
             color: theme.ink,
           },
-          process.env.EXPO_OS === 'web' && { outlineWidth: 0 },
+          process.env.EXPO_OS === 'web' && { outlineStyle: 'none' as never },
         ]}
       />
       {problem ? (
@@ -337,7 +337,7 @@ export function SearchField({
             fontSize: process.env.EXPO_OS === 'web' ? 17 * scale : 17,
             color: theme.ink,
           },
-          process.env.EXPO_OS === 'web' && { outlineWidth: 0 },
+          process.env.EXPO_OS === 'web' && { outlineStyle: 'none' as never },
         ]}
       />
       {value ? <IconButton icon={X} label="Clear search" onPress={() => onChange('')} /> : null}

@@ -7,6 +7,7 @@ minimumReleaseAge: 1440
 
 # Only these packages may run install scripts.
 onlyBuiltDependencies:
+  - deno
   - esbuild
   - sharp
   - supabase

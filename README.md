@@ -13,6 +13,14 @@ pnpm dev:web       # http://localhost:3000
 pnpm dev:mobile    # then press w for web, i for iOS simulator, a for Android emulator
 ```
 
+Codes stay on your computer. Emailed codes arrive at <http://localhost:54324>. For texted codes, run:
+
+```sh
+docker exec supabase_db_illdoit psql -U postgres -Atc "select body from private.outbox order by id desc limit 1"
+```
+
+To use the app from a real phone, connect it to the same network as your computer.
+
 If image downloads are rate-limited, run `export SUPABASE_INTERNAL_IMAGE_REGISTRY=ghcr.io` first.
 Without Docker, see the [native runtime](https://supabase.com/docs/guides/local-development/docker-and-native-runtimes).
 
@@ -20,7 +28,9 @@ Without Docker, see the [native runtime](https://supabase.com/docs/guides/local-
 
 ```sh
 pnpm check         # types, lint, format, unit tests
-pnpm db:test       # database tests, needs pnpm db:start
+pnpm db:test       # these three need pnpm db:start
+pnpm test:sign-in
+pnpm test:sender
 APP_ENV=development pnpm build:web && APP_ENV=development pnpm export:mobile
 bash scripts/check-fake-guard.sh
 bash scripts/secret-scan.sh
@@ -32,6 +42,6 @@ bash scripts/secret-scan.sh
 | ----------------- | --------------------------------------------------------- |
 | `apps/mobile`     | iPhone and Android app (Expo)                             |
 | `apps/web`        | Public site, legal pages, account deletion, admin console |
-| `packages/shared` | Identity, provider rules, money, job state machine        |
+| `packages/shared` | Identity, providers, money, job states, the catalog       |
 | `supabase`        | Migrations, database tests, server functions              |
 | `docs`            | Spec, plan, decisions, threat model                       |

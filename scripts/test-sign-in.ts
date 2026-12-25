@@ -36,7 +36,7 @@ const sql = (query: string) =>
   }).trim();
 
 async function emailedCode(to: string): Promise<string> {
-  for (let tries = 0; tries < 20; tries++) {
+  for (let tries = 0; tries < 12; tries++) {
     const found = (await (
       await fetch(`${mail}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`)
     ).json()) as { messages: { ID: string }[] };
@@ -52,6 +52,22 @@ async function emailedCode(to: string): Promise<string> {
   }
   throw new Error(`No code arrived for ${to}`);
 }
+
+// Auth loads our email templates a few seconds after the backend starts. Until then its emails carry no code.
+async function emailReady() {
+  for (let tries = 0; tries < 15; tries++) {
+    const address = `ready-${Date.now().toString(36)}@example.com`;
+    await call('/auth/v1/otp', { body: { email: address } });
+    try {
+      await emailedCode(address);
+      return;
+    } catch {
+      console.log('Waiting for the email templates to load');
+    }
+  }
+  throw new Error('The email templates never loaded.');
+}
+await emailReady();
 
 const run = Date.now().toString(36);
 const email = `member-${run}@example.com`;
