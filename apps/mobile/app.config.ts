@@ -6,6 +6,8 @@ import { withAppBuildGradle, withInfoPlist, type ConfigPlugin } from 'expo/confi
 // Stops an unsafe release build: see resolveReleaseConfig.
 const release = loadReleaseConfig(process.cwd());
 const { appEnv } = release;
+const env: Readonly<Record<string, string | undefined>> = process.env;
+const easProject = env['EAS_PROJECT_ID'];
 
 const backend = resolveBackend(process.env, appEnv);
 const { stripe, revenuecat, attestation, push, maps } = resolveStoreKeys(process.env, release);
@@ -170,7 +172,7 @@ const config: ExpoConfig = {
     ...(revenuecat ? { revenuecat } : {}),
     ...(attestation ? { attestation } : {}),
     ...(push ? { push: { project: push.project } } : {}),
-    ...(process.env['EAS_PROJECT_ID'] ? { eas: { projectId: process.env['EAS_PROJECT_ID'] } } : {}),
+    ...(easProject ? { eas: { projectId: easProject } } : {}),
     ...(maps ? { androidMap: true } : {}),
     ...(release.providers.captcha === 'turnstile' ? { captcha: true } : {}),
     apple: process.env['APPLE_SIGN_IN'] === 'on',
