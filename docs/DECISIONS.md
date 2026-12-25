@@ -137,3 +137,5 @@ Newest last. Locked decisions are in `SPEC.md` section 1 and need the owner's ap
 **D-067 Where we work is its own switch.** `Service area` covers every kind of work and posts in people's own words, by state and ZIP code. A switch stops new posts and offers. It never touches a job that is already booked, because two people are counting on it.
 
 **D-068 Two hosted projects.** One for testing and one for members. The database remembers the payment provider's test records, and the ledger only grows, so a test project can never become the real one.
+
+**D-069 Run the release build before every release.** Shrinking changes what is in an Android app, so a development build proves little about it. `npx expo prebuild --platform android`, `./gradlew :app:assembleRelease`, and open it on a phone or an emulator. The first one we ran closed at once.

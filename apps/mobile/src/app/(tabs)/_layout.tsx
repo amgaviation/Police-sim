@@ -6,7 +6,12 @@ export default function TabLayout() {
   const theme = useTheme();
   const unread = useUnread();
   return (
-    <NativeTabs tintColor={theme.accent} backgroundColor={theme.raised} indicatorColor={theme.fill}>
+    <NativeTabs
+      labelVisibilityMode="labeled"
+      tintColor={theme.accent}
+      backgroundColor={theme.raised}
+      indicatorColor={theme.fill}
+    >
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Block</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'map', selected: 'map.fill' }} md="map" />
