@@ -3,6 +3,7 @@
  * Needs a running backend: pnpm db:start
  */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import {
   addCard,
@@ -174,6 +175,40 @@ const seen = await call(`/rest/v1/job_photos?job_id=eq.${mow}&select=id`, {
 assert.deepEqual(seen.body, [{ id: fine }]);
 assert.equal(sql(`select count(*) from storage.objects where name = '${bad}'`), '0');
 pass('pictures are checked before anyone sees them');
+
+const clip = readFileSync(new URL('fixtures/clip.mov', import.meta.url));
+const film = async (stills = 4, video: Uint8Array = clip) => {
+  const id = randomUUID();
+  const sizes = Array.from({ length: stills }, () => plainJpeg.length).join(',');
+  const asked = new URLSearchParams({ id, job: mow, kind: 'job', stills: sizes }).toString();
+  const answer = await fetch(`${api}/functions/v1/photo?${asked}`, {
+    method: 'POST',
+    headers: { apikey: key, authorization: `Bearer ${ana.token}` },
+    body: new Uint8Array(
+      Buffer.concat([...Array.from({ length: stills }, () => plainJpeg), video]),
+    ),
+  });
+  return { id, status: answer.status, body: (await answer.json()) as Json };
+};
+const watch = (who: { token: string }, name: string) =>
+  fetch(`${api}/storage/v1/object/authenticated/job-photos/${name}`, {
+    headers: { apikey: key, authorization: `Bearer ${who.token}` },
+  });
+assert.equal((await film(1)).status, 400);
+assert.equal((await film(4, clip.subarray(0, 4000))).status, 415);
+const first = await film();
+assert.deepEqual(first.body, { id: first.id, held: true }, 'Someone new shows a video unseen.');
+assert.notEqual((await watch(ben, first.id)).status, 200);
+const mine = await watch(ana, first.id);
+assert.equal(mine.headers.get('content-type'), 'video/mp4');
+const kept = Buffer.from(await mine.arrayBuffer());
+assert.equal(kept.length, clip.length);
+assert(clip.includes('+42.4607') && !kept.includes('+42.4607'), 'The place is still there.');
+sql(`update job_photos set ready = true, held = false where id = '${first.id}'`);
+assert.equal((await watch(ben, first.id)).status, 200);
+assert.equal((await watch(ben, `${first.id}-still`)).status, 200);
+sql(`delete from job_photos where id = '${first.id}'`);
+pass('a video loses its location, and a person watches the first one from someone new');
 
 const challenge = await works(ben, 'new_challenge', {});
 const phone = randomUUID();

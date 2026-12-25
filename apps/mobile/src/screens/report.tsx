@@ -3,7 +3,7 @@ import { randomUUID } from 'expo-crypto';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
 import { radius } from '@illdoit/shared';
 import { ask } from '@/lib/ask';
 import { useAct } from '@/lib/act';
@@ -12,6 +12,7 @@ import { useJob } from '@/lib/jobs';
 import { Button, Choice, Choices, TextField } from '@/ui/controls';
 import { Message, SkeletonRows } from '@/ui/surfaces';
 import { Tap } from '@/ui/tap';
+import { Thumb } from '@/ui/pickers';
 import { Text } from '@/ui/text';
 import { useTheme } from '@/ui/theme';
 import { FormScreen, Page } from './form';
@@ -34,7 +35,7 @@ const titles: Record<ReportAbout, string> = {
   person: 'What’s wrong?',
   job: 'What’s wrong with this job?',
   message: 'What’s wrong with this message?',
-  photo: 'Which photo, and what’s wrong?',
+  photo: 'Which one, and what’s wrong?',
   review: 'What’s wrong with this review?',
 };
 
@@ -104,7 +105,7 @@ export function ReportScreen({
   }
   const send = async () => {
     if (about === 'photo' && !photo) {
-      setProblem('Tap the photo first.');
+      setProblem('Tap the one you mean first.');
       return;
     }
     if (!kind) {
@@ -153,7 +154,7 @@ export function ReportScreen({
             <Tap
               key={p.id}
               role="radio"
-              label={`Photo ${i + 1} of ${photos.length}`}
+              label={`${p.video ? 'Video' : 'Photo'} ${i + 1} of ${photos.length}`}
               state={{ checked: p.id === photo }}
               onPress={() => setPhoto(p.id)}
               style={{
@@ -162,7 +163,7 @@ export function ReportScreen({
                 borderColor: p.id === photo ? theme.accent : theme.bg,
               }}
             >
-              <Image source={{ uri: p.uri }} style={{ width: 96, height: 96 }} />
+              <Thumb photo={p} size={96} />
             </Tap>
           ))}
         </View>

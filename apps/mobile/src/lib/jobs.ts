@@ -110,7 +110,10 @@ export interface Address {
 export interface JobPhoto {
   id: string;
   kind: 'job' | 'before' | 'after';
+  /** A video's is a picture from it. */
   uri: string;
+  /** Where to play it from, when it is a video. */
+  video: string | null;
   mine: boolean;
   /** A person is checking it first. Only the member who added it can see it. */
   held: boolean;
@@ -165,7 +168,7 @@ async function loadJob(id: string, me: string): Promise<JobView> {
       rows(
         backend
           .from('job_photos')
-          .select('id, kind, added_by, held')
+          .select('id, kind, added_by, held, video')
           .eq('job_id', id)
           .order('added_at'),
       ),
@@ -184,7 +187,9 @@ async function loadJob(id: string, me: string): Promise<JobView> {
       job?.worker_id ? loadMoney(id) : Promise.resolve([]),
       job?.worker_id ? loadExtras(id) : Promise.resolve([]),
     ]);
-  const links = await photoLinks(photos.map((p) => p.id));
+  const links = await photoLinks(
+    photos.flatMap((p) => (p.video ? [p.id, `${p.id}-still`] : [p.id])),
+  );
   const others = [
     job?.customer_id ?? null,
     job?.worker_id ?? null,
@@ -199,13 +204,14 @@ async function loadJob(id: string, me: string): Promise<JobView> {
     extras,
     events: events as JobEvent[],
     photos: photos.flatMap((p) => {
-      const uri = links[p.id];
+      const uri = links[p.video ? `${p.id}-still` : p.id];
       return uri
         ? [
             {
               id: p.id,
               kind: p.kind as JobPhoto['kind'],
               uri,
+              video: p.video ? (links[p.id] ?? null) : null,
               mine: p.added_by === me,
               held: p.held,
             },

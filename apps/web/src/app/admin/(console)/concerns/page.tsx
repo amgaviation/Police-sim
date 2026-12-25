@@ -14,6 +14,7 @@ interface Concern {
   job: string | null;
   job_title: string | null;
   item: string | null;
+  video: boolean;
   closed_at: string | null;
   closed_by: string | null;
   note: string | null;
@@ -28,7 +29,7 @@ interface Concern {
 }
 const kinds: Record<string, string> = {
   report: 'Report',
-  photo_check: 'Photo to judge',
+  photo_check: 'Photo or video to judge',
   abusive_message: 'Abusive message, not sent',
   no_show_claims: 'Often reported as not there',
   address_drops: 'Drops jobs after seeing the address',
@@ -85,13 +86,21 @@ export default async function ConcernsPage({
             {c.report?.note ? <p className="said">They wrote: {c.report.note}</p> : null}
             {trust && !closed && c.item && (c.kind === 'photo_check' || c.report?.photo) ? (
               <details>
-                <summary>See the photo</summary>
+                <summary>{c.video ? 'Watch the video' : 'See the photo'}</summary>
                 <div className="photos">
-                  <img
-                    src={`/admin/photo/${c.report?.photo ?? c.item}`}
-                    alt="From the job"
-                    loading="lazy"
-                  />
+                  {c.video ? (
+                    <video
+                      src={`/admin/photo/${c.report?.photo ?? c.item}`}
+                      controls
+                      preload="none"
+                    />
+                  ) : (
+                    <img
+                      src={`/admin/photo/${c.report?.photo ?? c.item}`}
+                      alt="From the job"
+                      loading="lazy"
+                    />
+                  )}
                 </div>
                 <Change
                   name="photo"

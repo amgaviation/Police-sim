@@ -1463,7 +1463,10 @@ export type Database = {
     };
     Functions: {
       accept_offer: { Args: { offer: string; seen_total: number }; Returns: undefined };
-      add_photo: { Args: { job: string; kind: string; new_id: string }; Returns: undefined };
+      add_photo: {
+        Args: { is_video?: boolean; job: string; kind: string; new_id: string };
+        Returns: undefined;
+      };
       agree: { Args: { seen: string; to_work?: boolean }; Returns: undefined };
       allow_contact_change: { Args: Record<PropertyKey, never>; Returns: undefined };
       am_pro: { Args: Record<PropertyKey, never>; Returns: boolean };
@@ -1592,7 +1595,7 @@ export type Database = {
         Returns: undefined;
       };
       finish_money: { Args: { op: string; outcome: Json }; Returns: undefined };
-      finish_photo: { Args: { photo: string; why?: string }; Returns: undefined };
+      finish_photo: { Args: { photo: string; why?: string }; Returns: boolean };
       go_live: { Args: Record<PropertyKey, never>; Returns: undefined };
       head_out: { Args: { job: string }; Returns: undefined };
       invite_worker: { Args: { job: string; worker: string }; Returns: undefined };

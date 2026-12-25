@@ -4,6 +4,8 @@ select no_plan();
 
 -- Ana hires. Ben and Cy work. Dee is unrelated. Tia, Finn, and Owen are staff.
 create function pg_temp.id(who text) returns uuid language sql immutable as $$ select ('00000000-0000-4000-8000-0000000000' || encode(who::bytea, 'hex'))::uuid $$;
+-- The license this test sent, whatever else waits on a developer's computer.
+create function pg_temp.waiting() returns uuid language sql as $$ select (l ->> 'id')::uuid from jsonb_array_elements(staff_licenses()) l where l ->> 'number' = 'E-1' $$;
 create function pg_temp.job(n int) returns uuid language sql immutable as $$ select ('00000000-0000-4000-9000-' || lpad(n::text, 12, '0'))::uuid $$;
 create function pg_temp.as_user(who text, level text default 'aal1', fresh boolean default false) returns void language plpgsql as $$
 begin
@@ -20,7 +22,7 @@ create function pg_temp.as_server() returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claims', '', true); perform set_config('role', 'postgres', true);
 end $$;
-grant execute on function pg_temp.id, pg_temp.job, pg_temp.as_user, pg_temp.as_guest, pg_temp.as_server to public;
+grant execute on function pg_temp.id, pg_temp.waiting, pg_temp.job, pg_temp.as_user, pg_temp.as_guest, pg_temp.as_server to public;
 
 insert into auth.users (id, email, email_confirmed_at, phone, phone_confirmed_at)
 select pg_temp.id(who), who || '-trust@example.com', now(), '1555555030' || n, now() from unnest(array['a','b','c','d','t','f','o']) with ordinality t(who, n);
@@ -154,8 +156,8 @@ select pg_temp.as_user('b');
 insert into worker_licenses (trade, state, number, expires_on) values ('electrical', 'MI', 'E-1', current_date + 5);
 select throws_ok($$ select decide_license((select id from worker_licenses), true, null, 'I approve my own') $$, '42501', 'not_allowed', 'a worker cannot approve their license');
 select pg_temp.as_user('t', 'aal2');
-select throws_ok($$ select decide_license((staff_licenses() -> 0 ->> 'id')::uuid, false, null, 'Not in the register') $$, 'P0001', 'reason_required', 'turning one down needs a reason the worker sees');
-select decide_license((staff_licenses() -> 0 ->> 'id')::uuid, true, null, 'Found in the state register');
+select throws_ok($$ select decide_license(pg_temp.waiting(), false, null, 'Not in the register') $$, 'P0001', 'reason_required', 'turning one down needs a reason the worker sees');
+select decide_license(pg_temp.waiting(), true, null, 'Found in the state register');
 select throws_ok($$ select decide_rule(save_rule('MI', 'electrical', null, true, 'Test license', 'https://example.gov/x'), true) $$, 'P0001', 'read_source_first', 'a rule is approved only after reading its source');
 select decide_rule(save_rule('MI', 'electrical', null, true, 'Test license', 'https://example.gov/x'), true, true);
 select pg_temp.as_server();
@@ -228,7 +230,8 @@ select is_empty($$ select 1 from shared_trip(current_setting('test.link')) $$, '
 select pg_temp.as_user('a');
 select add_photo(pg_temp.job(731), pg_temp.job(1), 'job'), add_photo(pg_temp.job(732), pg_temp.job(1), 'job');
 select pg_temp.as_server();
-select finish_photo(pg_temp.job(731), 'Weapons'), refuse_photo(pg_temp.job(732), 'Explicit');
+select is(finish_photo(pg_temp.job(731), 'Weapons'), true, 'a doubtful picture is held');
+select refuse_photo(pg_temp.job(732), 'Explicit');
 select pg_temp.as_user('c');
 select is((select count(*)::int from job_photos where job_id = pg_temp.job(1)), 0, 'a held photo is not shown to workers');
 select throws_ok($$ select decide_photo(pg_temp.job(731), true, 'I want to see it') $$, '42501', 'not_allowed', 'and only staff decide');

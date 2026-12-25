@@ -404,7 +404,7 @@ function PostForm({
   };
 
   const label = () => {
-    if (busy) return photos.length > 0 ? 'Sending with photos' : 'Sending';
+    if (busy) return photos.length > 0 ? 'Sending it all' : 'Sending';
     if (!gate.joined) return book ? 'Sign in to book' : 'Sign in to post';
     if (!gate.ready) return 'Add your phone number';
     if (paying && cards.data && !carded && price) return `Add a card to ${book ? 'book' : 'post'}`;
@@ -467,11 +467,11 @@ function PostForm({
         autoCapitalize="sentences"
       />
       <Section
-        title="Photos"
+        title="Photos and video"
         detail={
           service.photos.length > 0
             ? `Helpful to show: ${service.photos.join(', ').toLowerCase()}`
-            : 'A photo gets you better offers'
+            : 'A photo or short video gets you better offers'
         }
       >
         <Photos

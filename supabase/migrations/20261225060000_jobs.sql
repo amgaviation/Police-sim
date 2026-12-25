@@ -12,7 +12,8 @@ insert into public.settings (key, value, about, shown) values
   ('posts_per_day', '20', 'Jobs one member can post or book in a day.', false),
   ('offers_per_day', '60', 'Offers one worker can send in a day.', false),
   ('messages_per_hour', '200', 'Messages one member can send in an hour.', false),
-  ('photos_per_day', '100', 'Photos one member can add in a day.', false);
+  ('photos_per_day', '100', 'Photos one member can add in a day.', false),
+  ('video_seconds', '30', 'The longest video, in seconds.', true);
 
 alter table public.worker_profiles add column time_zone text not null default 'America/New_York'
   check ((timestamptz '2020-01-01 00:00Z' at time zone time_zone) is not null);
@@ -1253,7 +1254,7 @@ create policy "people on the job see its photos" on public.job_photos for select
 grant select on public.job_photos to authenticated, service_role;
 
 -- Reserves a photo. The "photo" function calls it as the member, then stores the cleaned copy.
-create function public.add_photo(new_id uuid, job uuid, kind text) returns void
+create function public.add_photo(new_id uuid, job uuid, kind text, is_video boolean default false) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
   me uuid := private.require_member();
@@ -1272,27 +1273,39 @@ begin
     or not private.within_limit('photo:' || me, private.setting_int('photos_per_day'), '1 day') then
     perform private.fail('too_many');
   end if;
-  insert into public.job_photos (id, job_id, added_by, kind) values (new_id, job, me, kind);
+  if is_video and (select count(*) from public.job_photos p where p.job_id = job and p.kind = add_photo.kind and p.video) >= 2 then
+    perform private.fail('too_many_videos');
+  end if;
+  insert into public.job_photos (id, job_id, added_by, kind, video) values (new_id, job, me, kind, is_video);
 end $$;
 
--- why is what the picture check noticed. The picture then waits for a person.
-create function public.finish_photo(photo uuid, why text default null) returns void
+-- why is what the picture check noticed. The picture then waits for a person, and the answer is true.
+-- The check sees a video only through a few stills that the phone sends, and a changed app could send others.
+-- So a person looks at videos from anyone who has not finished a job here yet.
+create function public.finish_photo(photo uuid, why text default null) returns boolean
 language plpgsql security definer set search_path = '' as $$
 declare p public.job_photos;
 begin
+  select * into p from public.job_photos x where x.id = photo;
+  if p.video and why is null and not exists (
+    select 1 from public.jobs j where j.state = 'completed' and p.added_by in (j.customer_id, j.worker_id)) then
+    why := 'A video from someone who has not finished a job yet';
+  end if;
   update public.job_photos x set ready = why is null, held = why is not null where x.id = photo returning * into p;
   if why is not null then
     insert into private.concerns (kind, member_id, job_id, item, detail) values ('photo_check', p.added_by, p.job_id, p.id, left(why, 200));
   end if;
   perform private.ping(j.customer_id, 'photo', j.id), private.ping(j.worker_id, 'photo', j.id) from public.jobs j where j.id = p.job_id;
+  return why is not null;
 end $$;
 grant execute on function public.finish_photo to service_role;
 
 -- Private. Only the server writes here, and a link needs the same permission as the row.
+-- A file is named by the row's ID. A video's picture has "-still" after it.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('job-photos', 'job-photos', false, 10485760, '{image/jpeg}');
+values ('job-photos', 'job-photos', false, 52428800, '{image/jpeg,video/mp4}');
 create policy "people on the job open its photos" on storage.objects for select to authenticated
-  using (bucket_id = 'job-photos' and exists (select 1 from public.job_photos p where p.id::text = name and p.ready));
+  using (bucket_id = 'job-photos' and exists (select 1 from public.job_photos p where p.id::text = left(name, 36) and (p.ready or p.held)));
 
 -- Time passing --------------------------------------------------------------------------------
 

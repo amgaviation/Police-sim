@@ -43,7 +43,7 @@ export default async function PrivacyPage() {
       </ul>
       <p>
         We use your ZIP code or saved address to match nearby jobs. Location details are removed
-        from photos before anyone sees them.
+        from photos and videos before anyone sees them.
       </p>
       <h2>Who sees what</h2>
       <ul>

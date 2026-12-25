@@ -160,8 +160,8 @@ function PhotoNotes({ view, name }: { view: JobView; name: string }) {
     <>
       {held > 0 ? (
         <Text kind="detail" color="muted">
-          A person is checking {count(held, 'of your photos', 'of your photos')}. Only you can see{' '}
-          {held === 1 ? 'it' : 'them'} until then.
+          A person is checking {count(held, 'thing you added', 'things you added')}. Only you can
+          see {held === 1 ? 'it' : 'them'} until then.
         </Text>
       ) : null}
       {id && view.photos.some((p) => !p.mine) ? (
@@ -169,7 +169,7 @@ function PhotoNotes({ view, name }: { view: JobView; name: string }) {
           small
           kind="secondary"
           icon={Flag}
-          label="Report a photo"
+          label="Report a photo or video"
           onPress={() =>
             router.push({ pathname: '/report', params: { about: 'photo', name, job: id } })
           }
@@ -242,7 +242,7 @@ function Facts({
           </View>
         ))}
         {job.details ? <Text>{job.details}</Text> : null}
-        <Photos photos={shown} />
+        <Photos photos={shown} job={(view.job ?? view.brief)?.id ?? ''} />
       </View>
     </Section>
   );
@@ -312,12 +312,12 @@ function Proof({ view }: { view: JobView }) {
     <>
       {before.length > 0 ? (
         <Section title="Before">
-          <Photos photos={before} />
+          <Photos photos={before} job={view.job?.id ?? ''} />
         </Section>
       ) : null}
       {after.length > 0 ? (
         <Section title="After">
-          <Photos photos={after} />
+          <Photos photos={after} job={view.job?.id ?? ''} />
         </Section>
       ) : null}
     </>
@@ -814,7 +814,7 @@ function AddJobPhotos({
       {waiting.length > 0 && !busy ? (
         <>
           <Text kind="detail" color="muted">
-            {count(waiting.length, 'photo')} not sent yet
+            {waiting.length} not sent yet
           </Text>
           <Photos photos={waiting} onRemove={forget} />
           <Button
@@ -987,13 +987,13 @@ function WorkerJob({ view, job, again, stale }: Shared & { job: Job }) {
       ) : null}
       {state === 'en_route' || state === 'in_progress' ? (
         <Section title="Before photos" detail="Show how it looked when you got there.">
-          <Photos photos={view.photos.filter((p) => p.kind === 'before')} />
+          <Photos photos={view.photos.filter((p) => p.kind === 'before')} job={job.id} />
           <AddJobPhotos job={job.id} kind="before" have={view} again={again} />
         </Section>
       ) : null}
       {state === 'in_progress' || state === 'submitted' ? (
         <Section title="After photos" detail="Proof of good work. The customer sees these.">
-          <Photos photos={view.photos.filter((p) => p.kind === 'after')} />
+          <Photos photos={view.photos.filter((p) => p.kind === 'after')} job={job.id} />
           <AddJobPhotos job={job.id} kind="after" have={view} again={again} />
         </Section>
       ) : null}

@@ -25,7 +25,11 @@ const config: ExpoConfig = {
         appEnv === 'production' ? 'production' : 'development',
     },
   },
-  android: { package: identity.bundleId },
+  android: {
+    package: identity.bundleId,
+    // The camera app records, so ours never needs the microphone.
+    blockedPermissions: ['android.permission.RECORD_AUDIO'],
+  },
   web: { output: 'single' },
   plugins: [
     ['expo-router', { asyncRoutes: false }],
@@ -47,8 +51,8 @@ const config: ExpoConfig = {
       {
         photosPermission: false,
         cameraPermission:
-          'Take photos of a job, so people know what needs doing and what got done.',
-        microphonePermission: false,
+          'Take photos and videos of a job, so people know what needs doing and what got done.',
+        microphonePermission: 'Record sound with your videos of a job.',
       },
     ],
   ],

@@ -11,7 +11,7 @@ const checks = checkers(providers, env, store);
 async function erase(kind: string, ref: string): Promise<void> {
   switch (kind) {
     case 'photo': {
-      const { error } = await server.storage.from('job-photos').remove([ref]);
+      const { error } = await server.storage.from('job-photos').remove([ref, `${ref}-still`]);
       if (error) throw error;
       return;
     }

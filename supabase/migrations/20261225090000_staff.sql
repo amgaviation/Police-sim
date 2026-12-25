@@ -85,6 +85,7 @@ begin
   return (select coalesce(jsonb_agg(x.r), '[]') from (
     select jsonb_build_object('id', c.id, 'at', c.at, 'kind', c.kind, 'urgent', c.urgent, 'detail', c.detail, 'member', private.person(c.member_id),
       'job', c.job_id, 'job_title', (select j.title from public.jobs j where j.id = c.job_id), 'item', c.item, 'closed_at', c.closed_at,
+      'video', exists (select 1 from public.job_photos p where p.video and p.id in (c.item, (select r.item from public.reports r where r.id = c.item and r.about = 'photo'))),
       'closed_by', (select p.display_name from public.profiles p where p.user_id = c.closed_by), 'note', c.note,
       'report', case when c.kind = 'report' then (select jsonb_build_object('kind', r.kind, 'about', r.about, 'note', r.note, 'from', private.person(r.reporter_id),
         'said', case r.about when 'message' then (select m.body from public.messages m where m.id = r.item)
@@ -321,7 +322,7 @@ begin
 end $$;
 create function private.photo_disputed(photo text) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select exists (select 1 from public.job_photos p join public.job_events e on e.job_id = p.job_id and e.action like 'dispute%' where p.id::text = photo and p.ready)
+  select exists (select 1 from public.job_photos p join public.job_events e on e.job_id = p.job_id and e.action like 'dispute%' where p.id::text = left(photo, 36) and p.ready)
 $$;
 create policy "trust staff open photos they have to judge" on storage.objects for select to authenticated
   using (bucket_id = 'job-photos' and (select private.is_staff('trust')));
