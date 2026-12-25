@@ -2,3 +2,4 @@ export * from './identity.ts';
 export * from './job-state.ts';
 export * from './money.ts';
 export * from './providers.ts';
+export * from './design.ts';

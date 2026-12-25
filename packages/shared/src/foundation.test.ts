@@ -144,6 +144,6 @@ describe('job state machine', () => {
   it('reaches every state, and ends only where intended', () => {
     const reached = new Set<string>(Object.values(JOB_TRANSITIONS).map((t) => t.to));
     expect(JOB_STATES.filter((s) => s !== 'draft' && !reached.has(s))).toEqual([]);
-    expect(JOB_STATES.filter(isTerminal)).toEqual(['completed', 'cancelled', 'expired']);
+    expect(JOB_STATES.filter(isTerminal)).toEqual(['cancelled', 'expired']);
   });
 });

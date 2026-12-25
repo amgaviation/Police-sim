@@ -23,3 +23,11 @@ Newest last. Locked decisions are in `SPEC.md` section 1 and need the owner's ap
 **D-010 Local backend.** Verified in this environment with Docker on Supabase CLI 3.8.0. Set `SUPABASE_INTERNAL_IMAGE_REGISTRY=ghcr.io` if the default image registry rate-limits. The native runtime is the fallback without Docker; it is experimental and will not run as root (https://supabase.com/docs/guides/local-development/docker-and-native-runtimes).
 
 **D-011 Holding customer money.** Capturing at completion and paying the worker later may raise state money-transmission questions. An attorney must confirm the structure before live payments. Goes in `LAUNCH.md`.
+
+**D-012 Design.** The owner picked direction 2, The Block. Place does the work: a drawn street, and a plan of your own lot. One green accent, Gabarito for headings and prices, Figtree for everything read or tapped. Tokens live in `packages/shared/src/design.ts`, components in `apps/mobile/src/ui`.
+
+**D-013 Platform conventions.** The tab bar, headers, back gestures, and haptics are the system's own on each platform, so iOS follows Apple's guidance and Android follows Material. Brand lives in color, type, drawings, and wording. Labels use sentence case on both platforms, which differs from Apple's title-style buttons, so the voice stays the same everywhere. Appearance follows the phone's setting; there is no switch in the app.
+
+**D-014 Patched `domutils`.** `react-native-svg` pulls in a version with two high advisories and no patched release on its line. `pnpm-workspace.yaml` forces 4.1.2. That library supplies its own replacement for every function `domutils` provides, so the override does not change how drawings render. Remove it once `react-native-svg` updates.
+
+**D-015 Dispute and instant-take defaults.** Set by the build, not the owner: a 72-hour dispute window after completion, instant take off unless the customer turns it on, and addresses shown from 24 hours before the start. All are database settings.

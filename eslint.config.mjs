@@ -28,9 +28,9 @@ export default tseslint.config(
     },
   },
   {
-    // Temporary, removed with the design lab. react-native-svg types flag x and y on <Rect>
-    // as the old transform shorthand, although there they are plain position attributes.
-    files: ['apps/mobile/src/design-lab/**'],
+    // react-native-svg types flag x and y on <Rect> as the old transform shorthand,
+    // although there they are plain position attributes.
+    files: ['apps/mobile/src/ui/drawings/**'],
     rules: { '@typescript-eslint/no-deprecated': 'off' },
   },
 );

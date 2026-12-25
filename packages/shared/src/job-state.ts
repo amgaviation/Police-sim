@@ -34,6 +34,8 @@ export const JOB_TRANSITIONS = {
   withdraw_held: { from: 'held', to: 'cancelled', actors: ['customer'] },
   book_direct: { from: 'draft', to: 'booked', actors: ['customer', 'system'] },
   accept_offer: { from: 'open', to: 'booked', actors: ['customer'] },
+  // Only on jobs where the customer turned on "first qualified person can take it".
+  take_open: { from: 'open', to: 'booked', actors: ['worker'] },
   withdraw: { from: 'open', to: 'cancelled', actors: ['customer', 'admin'] },
   expire: { from: 'open', to: 'expired', actors: ['system'] },
   head_out: { from: 'booked', to: 'en_route', actors: ['worker'] },
@@ -67,6 +69,8 @@ export const JOB_TRANSITIONS = {
     to: 'disputed',
     actors: ['customer', 'worker', 'admin'],
   },
+  // Allowed until the dispute window (a database setting) closes.
+  dispute_completed: { from: 'completed', to: 'disputed', actors: ['customer', 'admin'] },
   resolve_complete: { from: 'disputed', to: 'completed', actors: ['admin'] },
   resolve_cancel: { from: 'disputed', to: 'cancelled', actors: ['admin'] },
 } as const satisfies Record<string, Transition>;

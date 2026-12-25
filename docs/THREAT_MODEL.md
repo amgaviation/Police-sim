@@ -69,6 +69,16 @@ Written before the schema (S3). Method: STRIDE over the data flows below. Every 
 | TM32 | Deletion used to escape a dispute, or data kept after deletion | Deletion waits for open jobs and money; then personal data is erased and only required financial records stay, unlinked from the profile                   | 6               |
 | TM33 | Weather data wrong or replayed, so visits trigger falsely      | One trigger per plan and storm, monthly visit limit, stale data ignored, customer notified with a skip window                                              | 7               |
 | TM34 | Review extortion or retaliation                                | Both reviews hidden until both are in or 14 days pass                                                                                                      | 4               |
+| TM35 | Realtime channel leaks another job's chat or location          | Private channels only; join checks membership of the job; two-user tests per channel                                                                       | 4               |
+| TM36 | Definer function used to skip row-level security               | Empty search path, no signed-out access, actor checked inside; database tests enforce the first two                                                        | 1, 3            |
+| TM37 | Verified account shared, rented, or sold                       | Selfie check against the ID at random and on new devices; one payout account per person                                                                    | 6               |
+| TM38 | Another app claims our URL scheme and catches a sign-in link   | Universal links and app links for sign-in, PKCE, single-use codes                                                                                          | 3               |
+| TM39 | Key leaked and never replaced                                  | Rotation steps for every key in the runbook; two valid keys during a change                                                                                | 9               |
+| TM40 | Store, build, or update account taken over                     | Hardware-key MFA on store, build, and hosting accounts; signed updates; least access                                                                       | 9               |
+| TM41 | Someone links their sign-in to a victim's account              | Link only while signed in, after re-authentication; verified emails only; notice to the owner                                                              | 3               |
+| TM42 | Referral rewards farmed with fake accounts                     | Reward only after a paid, completed, undisputed job; one per verified person and card                                                                      | 7               |
+| TM43 | Faked arrival or fake job timer                                | Arrival is shown as a claim, checked against coarse location; photos and customer approval decide pay                                                      | 4               |
+| TM44 | Worker takes jobs only to collect addresses, then drops them   | Address shown shortly before the start on taken jobs; drops after viewing are limited and flagged                                                          | 4               |
 
 ## Accepted risks
 

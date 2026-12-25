@@ -55,12 +55,19 @@ Requirement IDs are stable. Tests, reviews, and `PLAN.md` refer to them. Items m
 ## 6. Job lifecycle
 
 - **J1** Status changes only through server functions that follow one transition table. `packages/shared/src/job-state.ts` is the reference; a test proves the database copy matches.
-- **J2** States: draft, open, booked, en_route, in_progress, submitted, disputed, completed, cancelled, expired.
+- **J2** States: draft, held, open, booked, en_route, in_progress, submitted, disputed, completed, cancelled, expired.
 - **J3** Payment status is tracked separately from job status. A job cannot start while its authorization has failed **[derived]**.
 - **J4** Recurring and conditional plans create one ordinary job per visit. Each visit is priced, authorized, approved, and reviewed on its own **[derived]**.
 - **J5** A conditional plan states its trigger, location, price, and monthly visit limit before the customer commits. The same storm cannot trigger two visits **[derived]**.
 - **J6** A change order freezes the new amount until the customer approves it. Approval needs a new or increased authorization before the extra work is payable **[derived]**.
 - **J7** Accepting an offer or booking is atomic: two people cannot book the same slot, and one job cannot have two workers **[derived]**.
+
+- **J8** "Something else" jobs start as `held`, unseen by workers, until they have a risk tier **[derived]**.
+- **J9** When a worker drops out of a posted job it goes back to `open` with the same details. A direct booking is cancelled instead, and the customer is offered other workers **[derived]**.
+- **J10** A no-show is a cancellation with the reason `no_show`, recorded against whoever missed. It decides the fee and the refund **[derived]**.
+- **J11** If started work stalls, the system opens a dispute, so no job is ever stranded **[derived]**.
+- **J12** A worker can take a posted job without an offer only if the customer turned that on for the job; it is off by default. For these jobs the exact address appears only from a set time before the start (setting, 24 hours). Workers who take jobs and drop them after seeing the address are limited and flagged **[derived]**.
+- **J13** A customer can dispute a completed job until a window closes (setting, 72 hours after completion) **[derived]**.
 
 ## 7. Payments
 
@@ -75,6 +82,10 @@ Requirement IDs are stable. Tests, reviews, and `PLAN.md` refer to them. Items m
 - **P9** Job payments: cards, Apple Pay, Google Pay. Pro: Apple and Google in-app purchase through RevenueCat, entitlement enforced on the server.
 - **P10** Stripe Connect tax reporting for 1099s. No thresholds in code.
 - **P11** Tips go 100% to the worker **[derived]**.
+- **P12** Each authorization is captured at most once. Submitting again after a fix reuses the first capture **[derived]**.
+- **P13** A job disputed before submission is captured before `capture_before` passes, so the money is there to divide. The decision is then paid out as a transfer, a refund, or both **[derived]**.
+- **P14** A multi-day job has one job status and several milestones. Each milestone has its own amount, authorization, submission, approval, and transfer **[derived]**.
+- **P15** A dispute won after payout reverses the transfer first. If the worker's balance cannot cover it, the platform pays the customer and records what the worker owes **[derived]**.
 
 ## 8. Trust, safety, legal
 
