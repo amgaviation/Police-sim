@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import * as Apple from 'expo-apple-authentication';
-import { radius } from '@illdoit/shared';
+import { identity, radius } from '@illdoit/shared';
 import { useState } from 'react';
 import { ask } from '@/lib/ask';
 import { useAct } from '@/lib/act';
@@ -20,6 +20,15 @@ import { FormScreen } from './form';
 import { Unreachable } from './unreachable';
 
 export const looksLikeEmail = (text: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(text);
+
+/** The stores' reviewers cannot read our demo accounts' email. While an app is in review, those accounts have a fixed code. */
+async function codeForReview(email: string, code: string): Promise<string> {
+  if (!/^review[\w.-]*@/.test(email) || !email.endsWith(`@${identity.domain}`)) return code;
+  const { data } = await backend.functions.invoke<{ token?: string }>('review', {
+    body: { email, code },
+  });
+  return data?.token ?? code;
+}
 
 export function SignInScreen() {
   const { session } = useSession();
@@ -48,7 +57,13 @@ export function SignInScreen() {
       <CodeStep
         sentTo={sentTo}
         check={async (token) =>
-          (await backend.auth.verifyOtp({ type: 'email', email: sentTo, token })).error
+          (
+            await backend.auth.verifyOtp({
+              type: 'email',
+              email: sentTo,
+              token: await codeForReview(sentTo, token),
+            })
+          ).error
         }
         resend={async () => {
           try {

@@ -1,6 +1,7 @@
-import { identity, resolveBackend, resolveStoreKeys } from '@illdoit/shared';
+import { identity, palettes, resolveBackend, resolveStoreKeys } from '@illdoit/shared';
 import { loadReleaseConfig } from '@illdoit/shared/release';
 import type { ExpoConfig } from 'expo/config';
+import { withAppBuildGradle, withInfoPlist, type ConfigPlugin } from 'expo/config-plugins';
 
 // Stops an unsafe release build: see resolveReleaseConfig.
 const release = loadReleaseConfig(process.cwd());
@@ -9,16 +10,65 @@ const { appEnv } = release;
 const backend = resolveBackend(process.env, appEnv);
 const { stripe, revenuecat, attestation, push, maps } = resolveStoreKeys(process.env, release);
 
+/** A library asks for background refresh too. We never use it, and Apple turns away apps that ask for more than they need. */
+const onlyLocationInBackground: ConfigPlugin = (c) =>
+  withInfoPlist(c, (found) => {
+    found.modResults.UIBackgroundModes = ['location'];
+    return found;
+  });
+
+/**
+ * Android's release check wants every optional part of every library, and one of Stripe's (adding issued cards to Google Pay)
+ * is only given to card issuers. Our own checks run in CI.
+ */
+const noLintInReleases: ConfigPlugin = (c) =>
+  withAppBuildGradle(c, (found) => {
+    found.modResults.contents += '\nandroid { lint { checkReleaseBuilds false } }\n';
+    return found;
+  });
+
 const config: ExpoConfig = {
   name: identity.name,
   slug: identity.slug,
   scheme: identity.scheme,
-  version: '0.1.0',
+  version: '1.0.0',
+  icon: './assets/icon.png',
   orientation: 'default',
   userInterfaceStyle: 'automatic',
   ios: {
     bundleIdentifier: identity.bundleId,
     supportsTablet: false,
+    icon: {
+      light: './assets/icon.png',
+      dark: './assets/icon-dark.png',
+      tinted: './assets/icon-tinted.png',
+    },
+    // Invite links open the app. The website vouches for it: apps/web/src/app/.well-known.
+    associatedDomains: [`applinks:${identity.domain}`],
+    // Only what Apple's own systems provide: https, the Keychain, and CryptoKit.
+    config: { usesNonExemptEncryption: false },
+    privacyManifests: {
+      NSPrivacyTracking: false,
+      NSPrivacyTrackingDomains: [],
+      NSPrivacyAccessedAPITypes: [
+        {
+          NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryUserDefaults',
+          NSPrivacyAccessedAPITypeReasons: ['CA92.1'],
+        },
+        {
+          NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryFileTimestamp',
+          NSPrivacyAccessedAPITypeReasons: ['C617.1', '0A2A.1', '3B52.1'],
+        },
+        {
+          NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategorySystemBootTime',
+          NSPrivacyAccessedAPITypeReasons: ['35F9.1'],
+        },
+        {
+          NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryDiskSpace',
+          NSPrivacyAccessedAPITypeReasons: ['E174.1', '85F4.1'],
+        },
+      ],
+    },
     usesAppleSignIn: true,
     entitlements: {
       'com.apple.developer.devicecheck.appattest-environment':
@@ -27,6 +77,21 @@ const config: ExpoConfig = {
   },
   android: {
     package: identity.bundleId,
+    // What the app keeps for places with no signal stays on this phone.
+    allowBackup: false,
+    adaptiveIcon: {
+      foregroundImage: './assets/android-front.png',
+      backgroundImage: './assets/android-back.png',
+      monochromeImage: './assets/android-front.png',
+    },
+    intentFilters: [
+      {
+        action: 'VIEW',
+        autoVerify: true,
+        data: [{ scheme: 'https', host: identity.domain, pathPrefix: '/join/' }],
+        category: ['BROWSABLE', 'DEFAULT'],
+      },
+    ],
     // The camera app records, so ours never needs the microphone.
     blockedPermissions: [
       'android.permission.RECORD_AUDIO',
@@ -42,7 +107,7 @@ const config: ExpoConfig = {
     'expo-font',
     [
       'expo-notifications',
-      { icon: './assets/notice.png', color: '#08734A', defaultChannel: 'jobs' },
+      { icon: './assets/notice.png', color: palettes.light.accent, defaultChannel: 'jobs' },
     ],
     [
       'expo-location',
@@ -60,8 +125,16 @@ const config: ExpoConfig = {
       },
     ],
     ['react-native-maps', maps ? { androidGoogleMapsApiKey: maps.androidKey } : {}],
-    'expo-splash-screen',
-    'expo-secure-store',
+    [
+      'expo-splash-screen',
+      {
+        backgroundColor: palettes.light.bg,
+        image: './assets/splash.png',
+        imageWidth: 160,
+        dark: { backgroundColor: palettes.dark.bg, image: './assets/splash-dark.png' },
+      },
+    ],
+    ['expo-secure-store', { faceIDPermission: false }],
     'expo-apple-authentication',
     'expo-web-browser',
     'expo-sharing',
@@ -98,4 +171,4 @@ const config: ExpoConfig = {
   },
 };
 
-export default config;
+export default noLintInReleases(onlyLocationInBackground(config));

@@ -35,7 +35,7 @@ Preview in a browser with `?scale=2` for 200% text.
 - [x] Captcha on sign-in (TM18, D-059), built in Phase 8
 - [ ] Universal links before the Google button is switched on (TM38). Needs the real domain
 - [x] A screen for changing the account email
-- [ ] Hosted text code lifetime set to 600 seconds. Goes in `LAUNCH.md`; the database already refuses older ones
+- [x] Hosted text code lifetime set to 600 seconds: step 3 of `LAUNCH.md`. The database already refuses older ones
 - [ ] Apple, Google, Twilio, and Resend checked with real accounts
 - [ ] License rules: none exist yet, so every tier 3 service is blocked everywhere until a person approves rows (T2). Entering them needs the admin console, Phase 6
 
@@ -104,4 +104,10 @@ Preview in a browser with `?scale=2` for 200% text.
 
 ## Phase 9: release
 
-- [ ] Icons, screenshots, listings, privacy labels, data safety, review notes, build config, runbook, `LAUNCH.md` (includes the GitHub rule that makes every CI job required)
+- [x] Icons (light, dark, tinted, Android's layers), splash, favicon
+- [x] Store listings, privacy answers, foreground-service answers, reviewer notes, and pictures from the browser version, in `store/`
+- [x] Reviewer sign-in with fixed codes, off unless the owner sets it, tested against the local backend
+- [x] `eas.json`, invite links that open the app, privacy manifest, no backups on Android, no permission the app does not use
+- [x] `docs/LAUNCH.md` and `docs/RUNBOOK.md`
+- [ ] Pictures and both videos on real phones, and everything in step 7 of `LAUNCH.md`
+- [ ] Phase review

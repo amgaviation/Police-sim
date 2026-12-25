@@ -272,3 +272,8 @@ create trigger refuse_old_text_code before update of phone on auth.users
   for each row when (new.phone is distinct from old.phone and new.phone = old.phone_change
     and old.phone_change_sent_at < now() - interval '10 minutes')
   execute function private.refuse_old_text_code();
+
+-- Guesses at a store reviewer's fixed code, for all of them together. The code only works while the owner has it switched on.
+create function public.review_try() returns boolean
+language sql security definer set search_path = '' as $$ select private.within_limit('review', 20, '1 hour') $$;
+grant execute on function public.review_try to service_role;

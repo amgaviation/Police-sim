@@ -2330,6 +2330,7 @@ export type Database = {
       retry_money: { Args: { op: string }; Returns: undefined };
       retry_payment: { Args: { payment: string }; Returns: undefined };
       retry_refund: { Args: { refund: string }; Returns: undefined };
+      review_try: { Args: Record<PropertyKey, never>; Returns: boolean };
       save_card: { Args: { card: Json; member: string }; Returns: string };
       save_category: {
         Args: { category: string; enabled: boolean; name: string; place: number };

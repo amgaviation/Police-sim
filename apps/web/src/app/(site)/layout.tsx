@@ -2,6 +2,7 @@ import { identity } from '@illdoit/shared';
 import type { ReactNode } from 'react';
 
 const pages = [
+  ['/support', 'Help'],
   ['/terms', 'Terms of use'],
   ['/privacy', 'Privacy policy'],
   ['/cancellation', 'Cancellation policy'],

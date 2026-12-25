@@ -46,6 +46,7 @@ pnpm test:trust # ID checks, picture checks, licenses, sharing a job, deleting a
 pnpm test:staff # the admin console's functions, with a real second factor
 pnpm test:payments # post to payout, extras, stages, refunds, disputes; the ledger must balance
 pnpm test:plans    # repeating and weather jobs, watching someone arrive, notifications
+pnpm check:store   # store texts against the stores' limits
 pnpm test:load     # 100,000 made-up jobs. Fills the local database: run pnpm db:reset afterwards
 APP_ENV=development pnpm build:web && APP_ENV=development pnpm export:mobile
 bash scripts/check-fake-guard.sh
@@ -60,4 +61,5 @@ bash scripts/secret-scan.sh
 | `apps/web`        | Public site, legal pages, account deletion, admin console |
 | `packages/shared` | Identity, providers, money, job states, the catalog       |
 | `supabase`        | Migrations, database tests, server functions              |
-| `docs`            | Spec, plan, decisions, threat model                       |
+| `store`           | Store listings, privacy answers, reviewer notes, pictures |
+| `docs`            | Spec, plan, decisions, threat model, launch, runbook      |

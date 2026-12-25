@@ -129,3 +129,7 @@ Newest last. Locked decisions are in `SPEC.md` section 1 and need the owner's ap
 **D-063 The website asks Auth from the visitor's browser.** Auth counts tries by internet address. If our server asked for everyone, one person's wrong codes would lock everyone out. Entering the console's code still goes through our server, so its cookie is never readable by a script, with ten tries in ten minutes for each address. Someone with many addresses could still slow down console sign-in for a few minutes. Staff already signed in would not notice.
 
 **D-064 One try stores a picture.** The picture check runs first, then one upload at a time may store the file, so a second one cannot swap it afterwards.
+
+**D-065 How a store reviewer gets in.** There are no passwords, and reviewers cannot read a mailbox. While `REVIEW_SIGN_IN` is set, addresses that start with "review" on our own domain take a fixed code, 20 tries an hour for all of them together. The answer is an ordinary code, so nothing else about signing in changes. Both accounts are in a ZIP code far from members. The setting comes off after the review.
+
+**D-066 Android's release check is off.** It wants every optional part of every library, and one of Stripe's is only given to card issuers, so the build cannot finish with it on. Our own checks run in CI.

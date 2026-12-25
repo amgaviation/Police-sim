@@ -465,7 +465,8 @@
     "erase": { "verify_jwt": false },
     "weather": { "verify_jwt": false },
     "place": { "verify_jwt": false },
-    "apple": { "verify_jwt": false }
+    "apple": { "verify_jwt": false },
+    "review": { "verify_jwt": false }
   },
 
   "edge_runtime": {
