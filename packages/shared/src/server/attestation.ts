@@ -1,8 +1,14 @@
 import { Buffer } from 'node:buffer';
-import { verifyAssertion, verifyAttestation } from 'node-app-attest';
+import * as appAttest from 'node-app-attest';
 import { identity } from '../identity.ts';
 import type { ProviderConfig } from '../providers.ts';
 import { needed } from './config.ts';
+
+// The library is written in JavaScript, and its own types differ between tools. This is what it documents.
+const { verifyAttestation, verifyAssertion } = appAttest as unknown as {
+  verifyAttestation: (given: object) => { publicKey: string };
+  verifyAssertion: (given: object) => { signCount: number };
+};
 
 /** What the phone sends to show that it runs our real app. */
 export interface Proof {
@@ -108,7 +114,7 @@ export function platform(
           challenge,
           keyId: proof.key,
           allowDevelopmentEnvironment: env['APP_ENV'] !== 'production',
-        }) as { publicKey: string };
+        });
         return { key: proof.key, publicKey, used: 0 };
       }
       if (!proof.assertion || known?.key_id !== proof.key) return null;
