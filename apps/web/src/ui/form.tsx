@@ -1,6 +1,14 @@
 'use client';
 
-import { useActionState, useId, type ReactNode } from 'react';
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useId,
+  useRef,
+  type ReactNode,
+  type SubmitEvent,
+} from 'react';
 import { change, openRecord, type Answer } from '@/app/admin/actions';
 
 export function Said({ problem, done }: Answer) {
@@ -9,6 +17,26 @@ export function Said({ problem, done }: Answer) {
       {problem ?? done}
     </p>
   );
+}
+
+/**
+ * Sends a form without React clearing it, so a refused change keeps what was typed.
+ * A form is cleared once its change went through.
+ */
+function useForm(action: (was: Answer, form: FormData) => Promise<Answer>) {
+  const [answer, act, busy] = useActionState(action, {});
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (answer.done) form.current?.reset();
+  }, [answer]);
+  const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget, event.nativeEvent.submitter);
+    startTransition(() => {
+      act(data);
+    });
+  };
+  return { answer, busy, props: { ref: form, onSubmit } };
 }
 
 /** One change, with its answer beside it. The buttons say what each choice does. */
@@ -25,9 +53,9 @@ export function Change({
   children?: ReactNode;
   row?: boolean;
 }) {
-  const [answer, act, busy] = useActionState(change, {});
+  const { answer, busy, props } = useForm(change);
   return (
-    <form action={act} className={row ? 'row' : 'stack'}>
+    <form {...props} className={row ? 'row' : 'stack'}>
       <input type="hidden" name="do" value={name} />
       {Object.entries(hidden).map(([key, value]) => (
         <input key={key} type="hidden" name={key} value={value} />
@@ -95,9 +123,9 @@ export const Why = ({ label = 'Why' }: { label?: string }) => (
 
 /** Opening someone's record is written down, with the reason. */
 export function AskWhy({ id, what }: { id: string; what: string }) {
-  const [answer, act, busy] = useActionState(openRecord, {});
+  const { answer, busy, props } = useForm(openRecord);
   return (
-    <form action={act} className="stack narrow">
+    <form {...props} className="stack narrow">
       <h1>Open {what}</h1>
       <p className="muted">
         This shows personal details. We write down that you opened it, and why.

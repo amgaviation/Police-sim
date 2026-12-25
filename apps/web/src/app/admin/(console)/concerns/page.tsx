@@ -21,6 +21,7 @@ interface Concern {
   report: {
     kind: string;
     about: string;
+    item: string | null;
     note: string | null;
     from: Person | null;
     said: string | null;
@@ -35,6 +36,10 @@ const kinds: Record<string, string> = {
   address_drops: 'Drops jobs after seeing the address',
   unpaid: 'Finished work not paid for',
   same_person: 'May have another account',
+  different_person: 'A check matched someone else',
+  came_back: 'May have come back',
+  same_bank: 'Shares a bank account',
+  review_words: 'Review to read',
 };
 
 export default async function ConcernsPage({
@@ -114,12 +119,44 @@ export default async function ConcernsPage({
                 </Change>
               </details>
             ) : null}
+            {trust && !closed && c.report?.about === 'message' && c.report.item ? (
+              <details>
+                <summary>Take the message down</summary>
+                <Change
+                  row
+                  name="take_down_words"
+                  hidden={{ id: c.report.item, what: 'message' }}
+                  buttons={[{ label: 'Take it down', kind: 'danger' }]}
+                >
+                  <Why />
+                </Change>
+              </details>
+            ) : null}
+            {trust && !closed && c.kind === 'review_words' ? (
+              <>
+                <p>
+                  The stars already count. Show the words unless they threaten someone: a true
+                  account of a threat stays.
+                </p>
+                <Change
+                  row
+                  name="held_review"
+                  hidden={{ id: c.job ?? '', author: c.item ?? '' }}
+                  buttons={[
+                    { label: 'Show the words', name: 'show', value: 'yes', kind: 'main' },
+                    { label: 'Leave them out', name: 'show', value: 'no', kind: 'danger' },
+                  ]}
+                >
+                  <Why />
+                </Change>
+              </>
+            ) : null}
             {closed ? (
               <p className="muted">
                 Closed by {c.closed_by ?? 'the system'}
                 {c.closed_at ? `, ${moment(c.closed_at)}` : ''}. {c.note}
               </p>
-            ) : c.kind === 'photo_check' ? null : (
+            ) : c.kind === 'review_words' || (c.kind === 'photo_check' && c.item) ? null : (
               <Change row name="close_concern" hidden={{ id: c.id }} buttons={[{ label: 'Close' }]}>
                 <Why label="What did you do about it?" />
               </Change>

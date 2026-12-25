@@ -18,6 +18,7 @@ import { useAct } from '@/lib/act';
 import { backend } from '@/lib/backend';
 import { explain } from '@/lib/problems';
 import { useSession } from '@/lib/session';
+import { useSettings } from '@/lib/catalog';
 import { supportEmail, writeToSupport } from '@/lib/site';
 import { fullDay } from '@/lib/time';
 import { Button } from '@/ui/controls';
@@ -27,7 +28,12 @@ import { useTheme } from '@/ui/theme';
 import { EmptyTab } from './empty-tab';
 import { Unreachable } from './unreachable';
 
+/** The day some days after a moment. */
+const after = (at: string, days: number) =>
+  new Date(new Date(at).getTime() + days * 86_400_000).toISOString();
+
 export function YouScreen() {
+  const days = useSettings().data?.deletion_wait_days ?? 7;
   const theme = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -70,12 +76,12 @@ export function YouScreen() {
               </Text>
               <Text color="muted">{session.member.email}</Text>
             </View>
-            {session.member.standing === 'closing' ? (
+            {session.member.closingAt ? (
               <View style={{ gap: space.s }}>
                 <Text>
-                  Your account will be deleted
-                  {session.member.closingAt ? ` ${fullDay(session.member.closingAt)}` : ' soon'}.
-                  Until then you can change your mind.
+                  Your account will be deleted {fullDay(after(session.member.closingAt, days))}, or
+                  once your last payment settles if that’s later. Until then you can change your
+                  mind.
                 </Text>
                 {refused ? (
                   <Text color="danger" announce={refused}>
@@ -88,12 +94,13 @@ export function YouScreen() {
                   onPress={() => void act('keep', () => ask('keep_account')).then(refresh)}
                 />
               </View>
-            ) : session.member.standing === 'suspended' ? (
+            ) : null}
+            {session.member.standing === 'suspended' ? (
               <Text color="danger">
                 Your account is on hold, so you can’t post or take jobs. Email {supportEmail} if you
                 think that’s wrong.
               </Text>
-            ) : session.ready ? null : (
+            ) : session.ready || session.member.closingAt ? null : (
               <Button
                 label={
                   session.member.name && session.member.adult

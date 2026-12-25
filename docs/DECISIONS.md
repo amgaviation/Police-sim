@@ -85,3 +85,15 @@ Newest last. Locked decisions are in `SPEC.md` section 1 and need the owner's ap
 **D-041 A video is copied, not edited.** The stored file starts empty, and the server copies in only what describes and holds the picture and sound. Phones record where they were as an extra track among the picture data, so removing labels is not enough. A file the server does not fully understand is refused. Sound stays, because a noise is often the problem being shown.
 
 **D-042 Legal pages read the settings.** Fees, hours, and days on the public pages come from the database, so they cannot disagree with what the app charges. The texts are drafts by the build and say so on the page.
+
+**D-043 Who comes back.** Erasing an account that was suspended, or that owes us money, leaves scrambled keys: name with birthday, and for suspended people also email, phone, and card. They are made with a secret in the vault and deleted after `ban_memory_days` (3 years). The same email is suspended at once. A name, number, or card goes to a person, because those can belong to someone else.
+
+**D-044 A report outlives its subject for a while.** A report keeps a copy of the words it is about, so taking a message down does not remove the evidence. An open report or urgent concern delays erasing by at most `report_wait_days` (30).
+
+**D-045 A clean background report has to be about the person we checked.** Its name and birthday must match the ID. Otherwise a person decides, and the worker waits. Only the first given name counts, without accents. Neither name nor birthday is stored, only the key.
+
+**D-046 Threats inside a review.** The stars count at once. Words that match the threat list wait for a person, who shows them if they are an account of what happened. Nothing is held for being negative.
+
+**D-047 What staff may open.** A photo opens for trust staff only while it is held or reported, or within an hour of opening its job with a written reason. Exact searches by email or ID are logged. Nobody decides about themselves or a job they were on. Only an owner makes a service easier to get into or changes the amount that needs a second approver. Refunds to one customer within 30 days are added up for that amount.
+
+**D-048 Leaving with money open.** Suspended and closing members can still set up payouts and pay what they owe, so nobody's earnings are stuck. Someone who owes us can still leave. Our payment provider keeps the payout account and its own tax records.

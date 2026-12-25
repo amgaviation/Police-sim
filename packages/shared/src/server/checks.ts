@@ -14,6 +14,7 @@ export type Problem =
   | 'declined'
   | 'stopped'
   | 'unsure'
+  | 'not_confirmed'
   | 'needs_you'
   | 'under_18'
   | 'review'
@@ -138,16 +139,15 @@ export function stripeIdentity(env: Env, send: typeof fetch = fetch): Checker {
           const found = part(visit['verified_outputs']);
           const born = part(found['dob']);
           const adult = isAdult(born);
-          const name =
-            `${text(found['first_name']) ?? ''} ${text(found['last_name']) ?? ''}`.trim();
+          const person = personOf(found['first_name'], found['last_name'], [
+            born['year'],
+            born['month'],
+            born['day'],
+          ]);
           return {
             state: 'passed',
             ...(adult === undefined ? {} : { adult }),
-            ...(name && adult !== undefined
-              ? {
-                  person: `${name}|${[born['year'], born['month'], born['day']].map(String).join('-')}`,
-                }
-              : {}),
+            ...(person ? { person } : {}),
           };
         }
         case 'processing':
@@ -254,7 +254,14 @@ export function checkr(env: Env, send: typeof fetch = fetch): Checker {
       }
       const { status, body } = await ask('GET', `/reports/${encodeURIComponent(report)}`);
       if (status === 404) throw new Error('Checkr has no such report');
-      return { ...judge(body), report };
+      const outcome = { ...judge(body), report };
+      const subject = text(body['candidate_id']);
+      if (outcome.state !== 'passed' || !subject) return outcome;
+      // Whose report it is. The database compares it with the ID they showed us.
+      const candidate = await ask('GET', `/candidates/${encodeURIComponent(subject)}`);
+      const { first_name, last_name, dob } = candidate.body;
+      const person = personOf(first_name, last_name, (text(dob) ?? '').split('-'));
+      return person ? { ...outcome, person } : outcome;
     },
     async verify(body, headers) {
       const good = same(await hmac(key, body), headers.get('x-checkr-signature') ?? '');
@@ -273,6 +280,19 @@ export function checkr(env: Env, send: typeof fetch = fetch): Checker {
       });
     },
   };
+}
+
+/**
+ * "Ben Example|1990-2-3". Only the first given name counts, without accents: a license prints "BEN ALLEN" where people type "Ben".
+ * Undefined when a part is missing.
+ */
+function personOf(first: unknown, last: unknown, born: unknown[]): string | undefined {
+  const plain = (value: unknown) =>
+    (text(value) ?? '').normalize('NFD').replace(/\p{M}/gu, '').trim();
+  const [given = ''] = plain(first).split(/\s+/);
+  const birthday = born.map(Number);
+  if (!given || !plain(last) || birthday.length !== 3 || !birthday.every(Boolean)) return undefined;
+  return `${given} ${plain(last)}|${birthday.join('-')}`;
 }
 
 /** Only the state of a report is read. What it says stays with the company that made it. */
@@ -327,7 +347,7 @@ export function fakeChecker(kind: CheckKind, store: FakeStore): Checker {
       if (!found || !outcome) return { state: 'pending', problem: 'needs_you' };
       return {
         ...outcome,
-        ...(outcome.state === 'passed' && kind === 'identity'
+        ...(outcome.state === 'passed'
           ? { person: typeof found['person'] === 'string' ? found['person'] : ref }
           : {}),
         ...(kind === 'background' ? { report: `${ref}_report` } : {}),

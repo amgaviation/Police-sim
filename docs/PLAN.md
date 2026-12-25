@@ -73,6 +73,7 @@ Preview in a browser with `?scale=2` for 200% text.
 - [x] Terms, privacy policy, worker agreement, and cancellation policy, each marked "requires attorney review" (T7). Fees and times in them come from the settings
 - [ ] A person enters and approves the first license rules in the console. Until then licensed work is blocked everywhere
 - [ ] ID checks, background checks, picture checks, and device checks with real accounts. Recording a video, its stills, and playing it on real phones
+- [x] Phase review by two fresh reviewers: what they confirmed is fixed, with a database test for each rule that changed
 
 ## Phase 7: modes and retention
 
@@ -81,6 +82,8 @@ Preview in a browser with `?scale=2` for 200% text.
 ## Phase 8: hardening
 
 - [ ] Security, performance, accessibility, offline, load test with 100,000 jobs
+- [ ] Revoke the Sign in with Apple token when an account is erased. Apple requires it, so that button stays off until it works
+- [ ] Memory use while a phone sends a long video
 
 ## Phase 9: release
 

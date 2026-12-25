@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { AppState } from 'react-native';
 import { backend, hasSavedSession } from './backend';
-import { signedOut } from './changes';
+import { accountChanged, signedOut } from './changes';
 
 interface Member {
   id: string;
@@ -87,19 +87,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const state = useRef<Session['state']>('loading');
   // Slow answers must not replace newer ones.
   const turn = useRef(0);
-  const show = useCallback(async (find: () => Promise<Session>) => {
+  const show = useCallback(async (find: () => Promise<Session>, quiet = false) => {
     const mine = ++turn.current;
     const next = await find().catch((): Session => ({ state: 'unreachable' }));
     if (mine !== turn.current) return;
+    // A look in the background that got no answer changes nothing.
+    if (quiet && next.state === 'unreachable' && state.current === 'member') return;
     state.current = next.state;
     setSession(next);
   }, []);
   const refresh = useCallback(
-    () =>
+    (quiet = false) =>
       show(async () => {
         const { data } = await backend.auth.getSession();
         return load(data.session?.user);
-      }),
+      }, quiet),
     [show],
   );
   useEffect(() => {
@@ -119,13 +121,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       });
     }, 5000);
     const front = AppState.addEventListener('change', (next) => {
-      if (next === 'active' && state.current === 'unreachable') void refresh();
+      if (next === 'active' && state.current !== 'loading' && state.current !== 'guest')
+        void refresh(true);
     });
+    const stop = accountChanged.on(() => void refresh(true));
     return () => {
       data.subscription.unsubscribe();
       clearTimeout(patience);
       front.remove();
+      stop();
     };
   }, [show, refresh]);
-  return <SessionContext value={{ session, refresh }}>{children}</SessionContext>;
+  const again = useCallback(() => refresh(), [refresh]);
+  return <SessionContext value={{ session, refresh: again }}>{children}</SessionContext>;
 }

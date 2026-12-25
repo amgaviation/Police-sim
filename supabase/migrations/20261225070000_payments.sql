@@ -820,6 +820,8 @@ begin
   end if;
   if j.state not in ('en_route', 'in_progress') then perform private.fail('not_possible_now'); end if;
   if private.blocked(j.customer_id, j.worker_id) then perform private.fail('blocked'); end if;
+  title := private.between_them(title);
+  reason := private.between_them(reason);
   if private.words_tier(ask_for_more.title || ' . ' || coalesce(ask_for_more.reason, '')) > greatest(3, j.tier) then perform private.fail('not_allowed'); end if;
   if (select count(*) from public.change_orders c where c.job_id = job) >= 20 then perform private.fail('too_many'); end if;
   update public.change_orders c set state = 'withdrawn', answered_at = now() where c.job_id = job and c.state = 'asked';
@@ -1018,7 +1020,7 @@ end $$;
 -- The "wallet" function calls these as the member before it talks to the provider.
 create function public.may_add_card() returns void
 language plpgsql security definer set search_path = '' as $$
-declare me uuid := private.require_member();
+declare me uuid := private.require_member(settling => true);
 begin
   if not private.within_limit('card:' || me, private.setting_int('cards_per_day') * 3, '1 day')
     or (select count(*) from public.cards c where c.user_id = me and c.added_at > now() - interval '1 day') >= private.setting_int('cards_per_day') then
@@ -1036,7 +1038,7 @@ end $$;
 
 create function public.may_set_up_payouts() returns void
 language plpgsql security definer set search_path = '' as $$
-declare me uuid := private.require_member();
+declare me uuid := private.require_member(settling => true);
 begin
   if not private.signed_in_recently() then raise exception 'sign_in_again' using errcode = '42501'; end if;
   if not exists (select 1 from public.worker_profiles w where w.user_id = me) then perform private.fail('not_a_worker'); end if;
@@ -1225,6 +1227,7 @@ begin
   perform pg_advisory_xact_lock(hashtextextended('cards:' || member, 0));
   select c.id into saved from public.cards c where c.method_ref = card ->> 'method' and c.user_id = member;
   if saved is null then
+    perform private.seen_before(member, 'card', card ->> 'fingerprint');
     -- The same card added again replaces the old copy.
     insert into private.money_ops (kind, card_id, ref)
     select 'forget_card', c.id, c.method_ref from public.cards c where c.user_id = member and c.fingerprint = card ->> 'fingerprint' and c.removed_at is null;
@@ -1248,7 +1251,8 @@ declare
   moved boolean;
 begin
   select * into was from private.payout_accounts a where a.account_ref = account ->> 'ref' for update;
-  if was.user_id is null then return; end if;
+  -- A late message must not write anything back for someone who left.
+  if was.user_id is null or exists (select 1 from public.accounts a where a.user_id = was.user_id and a.status = 'erased') then return; end if;
   moved := was.bank_key is not null and account ->> 'bank_key' is distinct from was.bank_key;
   update private.payout_accounts a set ready = (account ->> 'ready')::boolean, needs_more = (account ->> 'needs_more')::boolean,
     bank_last4 = account ->> 'bank_last4', bank_key = coalesce(account ->> 'bank_key', a.bank_key), checked_at = now(),
@@ -1257,6 +1261,13 @@ begin
       * case when private.proved_lately(was.user_id) then 1 else 2 end) else a.hold_until end,
     paused = a.paused or moved
   where a.user_id = was.user_id;
+  if account ->> 'bank_key' is distinct from was.bank_key and exists (select 1 from private.payout_accounts o
+    where o.bank_key = account ->> 'bank_key' and o.user_id <> was.user_id) then
+    -- A couple may share a bank account. So may one person with two accounts.
+    insert into private.concerns (kind, member_id, detail)
+    select 'same_bank', was.user_id, 'Same bank account as member ' || o.user_id from private.payout_accounts o
+    where o.bank_key = account ->> 'bank_key' and o.user_id <> was.user_id limit 1;
+  end if;
   if moved then
     insert into private.money_ops (kind, ref) values ('pause_payouts', was.account_ref);
     perform private.mail(was.user_id, 'Your payout account changed',
@@ -1420,11 +1431,17 @@ alter table private.approvals enable row level security;
 
 create function private.ask_approval(me uuid, of_kind text, of_target uuid, amount int, why text, most bigint) returns boolean
 language plpgsql security definer set search_path = '' as $$
+declare
+  j public.jobs;
+  before bigint;
 begin
+  select * into j from public.jobs x where x.id = coalesce((select q.job_id from public.payments q where q.id = of_target), of_target);
+  perform private.not_about_me(me, j.customer_id, j.worker_id);
   if amount > most then perform private.fail('bad_amount'); end if;
-  -- What already went back counts too, so a large refund cannot be sent in small pieces.
-  if amount is null or amount + coalesce((select q.refunded_cents from public.payments q where q.id = of_target), 0)
-    < private.setting_int('second_approver_cents') then return false; end if;
+  -- What this customer already got back counts too, so a large refund cannot be sent in small pieces.
+  select coalesce(sum(r.cents), 0) into before from public.refunds r join public.payments q on q.id = r.payment_id
+  where r.state <> 'failed' and (q.job_id = j.id or (r.customer_id = j.customer_id and r.at > now() - interval '30 days'));
+  if amount is null or amount + before < private.setting_int('second_approver_cents') then return false; end if;
   if length(trim(coalesce(why, ''))) < 10 then perform private.fail('note_required'); end if;
   if exists (select 1 from private.approvals a where a.target = of_target and a.state = 'waiting') then perform private.fail('already_waiting'); end if;
   insert into private.approvals (kind, target, cents, note, asked_by) values (of_kind, of_target, amount, why, me);
@@ -1459,6 +1476,8 @@ declare
 begin
   select * into a from private.approvals x where x.id = approval for update;
   if a.id is null or a.state <> 'waiting' then perform private.fail('not_possible_now'); end if;
+  perform private.not_about_me(me, j.customer_id, j.worker_id) from public.jobs j
+  where j.id = coalesce((select q.job_id from public.payments q where q.id = a.target), a.target);
   -- Turning down your own is fine.
   if a.asked_by = me then
     if approve then perform private.fail('second_person_needed'); end if;
@@ -1483,6 +1502,7 @@ begin
   select * into r from public.refunds where id = refund;
   select * into p from public.payments where id = r.payment_id for update;
   select * into r from public.refunds where id = refund for update;
+  perform private.not_about_me(me, p.customer_id, p.worker_id);
   if r.id is null or r.state <> 'failed' or p.bank_dispute = 'open' then perform private.fail('not_possible_now'); end if;
   if p.bank_dispute = 'lost' and private.bank_returned(p.id) >= r.cents then
     perform private.settled_by_bank(refund);
@@ -1626,7 +1646,7 @@ select cron.schedule('advance-money', '*/5 * * * *', 'select private.advance_mon
 create function public.save_membership(member uuid, ends timestamptz default null, from_store text default null, will_renew boolean default null) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
-  if not exists (select 1 from auth.users where id = member) then return; end if;
+  if not exists (select 1 from public.accounts a where a.user_id = member and a.status <> 'erased') then return; end if;
   if ends is null then
     update public.memberships m set until = least(m.until, now()), renews = false, checked_at = now() where m.user_id = member;
   else

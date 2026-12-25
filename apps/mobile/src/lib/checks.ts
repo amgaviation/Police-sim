@@ -35,6 +35,7 @@ export const checkProblems: Record<string, string> = {
   declined: 'You stopped before the end. You can start again when you’re ready.',
   stopped: 'It wasn’t finished. You can start again when you’re ready.',
   needs_you: 'It isn’t finished yet. Pick up where you left off.',
+  not_confirmed: 'We couldn’t confirm this check was about you. Try again, using your own ID.',
   unsure: 'A person on our team is taking a look. We’ll email you.',
   review: 'A person on our team is reading your report. We’ll email you, usually within two days.',
   pre_adverse:

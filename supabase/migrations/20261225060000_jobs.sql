@@ -326,6 +326,8 @@ create table public.reviews (
   written_at timestamptz not null default now(),
   -- Null until both sides have written or the wait is over.
   shown_at timestamptz,
+  -- Names a review on a public page without naming the job.
+  id uuid not null unique default gen_random_uuid(),
   primary key (job_id, author_id)
 );
 create index on public.reviews (subject_id, shown_at desc);
@@ -337,7 +339,7 @@ create policy "anyone reads shown reviews of active workers" on public.reviews f
     or (of_worker and exists (select 1 from public.worker_profiles w where w.user_id = subject_id and w.status = 'active')))));
 -- Who wrote it stays off the public page: a name and a job together say where someone lives.
 -- The two people on a job read theirs through job_reviews().
-grant select (subject_id, of_worker, stars, body, shown_at) on public.reviews to anon, authenticated;
+grant select (id, subject_id, of_worker, stars, body, shown_at) on public.reviews to anon, authenticated;
 grant select on public.reviews to service_role;
 
 -- Photos ---------------------------------------------------------------------------------------
@@ -367,11 +369,13 @@ begin
 end $$;
 
 -- Who is asking, once they may post or work.
-create function private.require_member() returns uuid
+-- settling lets someone who is suspended or leaving finish money matters, and nothing else.
+create function private.require_member(settling boolean default false) returns uuid
 language plpgsql stable security definer set search_path = '' as $$
 declare me uuid := auth.uid();
 begin
   if me is null then raise exception 'sign_in_required' using errcode = '42501'; end if;
+  if settling and exists (select 1 from public.accounts where user_id = me and status in ('suspended', 'closing')) and private.unsettled(me) then return me; end if;
   if not exists (select 1 from public.accounts where user_id = me and status = 'active') then
     raise exception 'account_closed' using errcode = '42501';
   end if;
@@ -388,6 +392,15 @@ begin
     perform private.fail('phone_required');
   end if;
   return me;
+end $$;
+
+-- Nobody works under an agreement they have not read, even if they agreed to an earlier one.
+create function private.require_worker(worker uuid) returns void
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not exists (select 1 from public.accounts a where a.user_id = worker and a.work_terms_version = private.setting_text('work_terms_version')) then
+    perform private.fail('work_terms_required');
+  end if;
 end $$;
 
 -- True when this worker's checks cover this job through its last possible start.
@@ -473,6 +486,12 @@ begin
   j.starts_at := start;
   perform private.lock_pair(worker, j.customer_id);
   if not private.may_do(worker, j) then perform private.fail('worker_not_cleared'); end if;
+  -- The customer learns only that this person cannot take it. The worker learns what to do.
+  begin
+    perform private.require_worker(worker);
+  exception when raise_exception then
+    perform private.fail(case actor when 'worker' then 'work_terms_required' else 'worker_not_cleared' end);
+  end;
   perform private.check_payer(j.customer_id, worker);
   perform private.check_stages(stages, price, start, minutes);
   begin
@@ -590,7 +609,7 @@ begin
   elsif private.words_tier(title || ' . ' || details) = 5 then
     perform private.fail('not_allowed');
   end if;
-  perform private.keep_it_here(concat_ws(' . ', title, details, private.typed_answers(service, answers)));
+  perform private.keep_it_here(concat_ws(' . ', title, details, private.typed_answers(service, answers)), false);
   -- Someone may take it at any moment, so it has to be ready to pay for, and short enough for one payment.
   if first_come then
     perform private.check_payer(me);
@@ -692,6 +711,7 @@ declare
   j public.jobs;
 begin
   select * into was from public.jobs where id = job for update;
+  perform private.not_about_me(me, was.customer_id);
   if release then
     update public.jobs set tier = coalesce(was.tier, job_tier), trade = coalesce(was.trade, job_trade), held_for = null
     where id = job returning * into j;
@@ -726,12 +746,13 @@ begin
   -- The same answer for a job that is gone and one this worker may not see.
   if j.id is null or not private.may_do(me, j) then perform private.fail('job_gone'); end if;
   if j.state <> 'open' then perform private.fail('job_gone'); end if;
+  perform private.require_worker(me);
   if not private.within_limit('offer:' || me, private.setting_int('offers_per_day'), '1 day') then perform private.fail('too_many'); end if;
   if start < greatest(j.earliest, now() - interval '5 minutes') or start > j.latest then perform private.fail('time_not_in_window'); end if;
   if (j.pricing = 'hourly') <> (job_hours is not null) then perform private.fail('bad_price'); end if;
   if stages is null then minutes := coalesce((job_hours * 60)::int, minutes); end if;
   perform private.check_stages(stages, price, start, minutes);
-  perform private.keep_it_here(message);
+  perform private.keep_it_here(concat_ws(' . ', message, (select string_agg(s ->> 'title', ' . ') from jsonb_array_elements(stages) s)));
   -- A new offer replaces the last one.
   update public.offers o set state = 'withdrawn' where o.job_id = job and o.worker_id = me and o.state = 'sent';
   insert into public.offers (id, job_id, worker_id, price_cents, hours, starts_at, minutes, stages, message)
@@ -865,6 +886,7 @@ declare j public.jobs := private.my_job(job, 'worker');
 begin
   if j.starts_at > now() + interval '4 hours' then perform private.fail('too_early'); end if;
   if not private.may_do(j.worker_id, j) then perform private.fail('worker_not_cleared'); end if;
+  perform private.require_worker(j.worker_id);
   if not private.payment_ready(job) then perform private.fail('payment_not_ready'); end if;
   perform private.move_job(job, 'head_out', 'worker', j.worker_id);
 end $$;
@@ -875,6 +897,7 @@ declare j public.jobs := private.my_job(job, 'worker');
 begin
   if j.starts_at > now() + interval '4 hours' then perform private.fail('too_early'); end if;
   if not private.may_do(j.worker_id, j) then perform private.fail('worker_not_cleared'); end if;
+  perform private.require_worker(j.worker_id);
   if not private.payment_ready(job) then perform private.fail('payment_not_ready'); end if;
   perform private.move_job(job, case j.state when 'en_route' then 'start_arrived' else 'start_booked' end, 'worker', j.worker_id);
 end $$;
@@ -885,7 +908,7 @@ language plpgsql security definer set search_path = '' as $$
 declare j public.jobs := private.my_job(job, 'worker');
 begin
   perform private.check_submit(j, worked);
-  perform private.move_job(job, 'submit', 'worker', j.worker_id, note => note);
+  perform private.move_job(job, 'submit', 'worker', j.worker_id, note => private.between_them(note));
   -- Finishing early frees the rest of the slot.
   update public.jobs x set ends_at = greatest(x.starts_at + interval '1 minute', least(x.ends_at, now())) where x.id = job;
 end $$;
@@ -897,7 +920,7 @@ begin
   if length(trim(coalesce(note, ''))) < 5 then perform private.fail('note_required'); end if;
   if private.blocked(j.customer_id, j.worker_id) then perform private.fail('blocked'); end if;
   update public.jobs x set fixing = true where x.id = job;
-  perform private.move_job(job, 'request_fix', 'customer', j.customer_id, note => note);
+  perform private.move_job(job, 'request_fix', 'customer', j.customer_id, note => private.between_them(note, false));
 end $$;
 
 create function public.approve_job(job uuid) returns void
@@ -920,7 +943,7 @@ begin
     perform private.fail('window_closed');
   end if;
   if exists (select 1 from public.job_events v where v.job_id = job and v.action = 'resolve_complete') then perform private.fail('already_decided'); end if;
-  perform private.move_job(job, 'dispute_' || j.state, side, auth.uid(), note => note);
+  perform private.move_job(job, 'dispute_' || j.state, side, auth.uid(), note => private.without_contacts(note));
 end $$;
 
 -- A posted job goes back to other people if there is still time.
@@ -949,6 +972,7 @@ begin
   select case when x.customer_id = me then 'customer' else 'worker' end into side from public.jobs x where x.id = job;
   j := private.my_job(job, side);
   if reason is null or reason = 'stalled' then perform private.fail('reason_required'); end if;
+  note := private.between_them(note, false);
   if side = 'customer' and j.state in ('draft', 'held', 'open') then
     perform private.move_job(job, case j.state when 'draft' then 'discard' when 'held' then 'withdraw_held' else 'withdraw' end,
       'customer', me, reason, note);
@@ -1079,13 +1103,20 @@ language plpgsql security definer set search_path = '' as $$
 declare
   me uuid := auth.uid();
   j public.jobs;
+  said text := private.without_contacts(trim(coalesce(leave_review.body, '')));
+  holds boolean := private.message_about(said) = 'abuse';
 begin
   select * into j from public.jobs x where x.id = job and me in (x.customer_id, x.worker_id) for update;
   if j.id is null then raise exception 'not_your_job' using errcode = '42501'; end if;
   if j.state <> 'completed' then perform private.fail('not_possible_now'); end if;
   if j.completed_at < now() - make_interval(days => private.setting_int('review_reveal_days')) then perform private.fail('window_closed'); end if;
   insert into public.reviews (job_id, author_id, subject_id, of_worker, stars, body)
-  values (job, me, case when me = j.customer_id then j.worker_id else j.customer_id end, me = j.customer_id, leave_review.stars, private.without_contacts(trim(coalesce(leave_review.body, ''))));
+  values (job, me, case when me = j.customer_id then j.worker_id else j.customer_id end, me = j.customer_id, leave_review.stars, case when holds then '' else said end);
+  -- It may be a threat, or a true account of one. The stars count at once, and a person reads the words.
+  if holds then
+    insert into private.held_reviews values (job, me, said);
+    insert into private.concerns (kind, member_id, job_id, item, detail) values ('review_words', me, job, me, said);
+  end if;
   if (select count(*) from public.reviews r where r.job_id = job) = 2 then
     update public.reviews r set shown_at = now() where r.job_id = job and r.shown_at is null;
   end if;
@@ -1265,12 +1296,15 @@ begin
     else j.worker_id = me and j.state in ('en_route', 'in_progress', 'submitted') end, false) then
     raise exception 'not_your_job' using errcode = '42501';
   end if;
+  -- Every try is counted, because every one is looked at, and that costs money.
+  if not private.within_limit('photo:' || me, private.setting_int('photos_per_day'), '1 day') then perform private.fail('too_many'); end if;
   if exists (select 1 from public.job_photos p where p.id = new_id) then
-    if exists (select 1 from public.job_photos p where p.id = new_id and p.added_by = me and p.job_id = job and not p.ready) then return; end if;
+    -- The same picture sent again. Once a person has to judge it, it cannot be swapped for another.
+    if exists (select 1 from public.job_photos p where p.id = new_id and p.added_by = me and p.job_id = job and p.kind = add_photo.kind
+      and p.video = is_video and not p.ready and not p.held) then return; end if;
     perform private.fail('already_added');
   end if;
-  if (select count(*) from public.job_photos p where p.job_id = job and p.kind = add_photo.kind) >= 10
-    or not private.within_limit('photo:' || me, private.setting_int('photos_per_day'), '1 day') then
+  if (select count(*) from public.job_photos p where p.job_id = job and p.kind = add_photo.kind) >= 10 then
     perform private.fail('too_many');
   end if;
   if is_video and (select count(*) from public.job_photos p where p.job_id = job and p.kind = add_photo.kind and p.video) >= 2 then

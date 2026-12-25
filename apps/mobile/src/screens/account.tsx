@@ -109,7 +109,7 @@ export function AccountScreen() {
             label="Get a copy of your data"
             onPress={() => void download()}
           />
-          {member.standing === 'closing' ? null : (
+          {member.closingAt ? null : (
             <ListRow
               leading={<UserX {...icon} />}
               title="Delete your account"
@@ -180,8 +180,12 @@ export function DeleteScreen() {
         what was paid or refunded. It no longer has your name on it.
       </Text>
       <Text>
-        If money is still on its way to you, or a problem is still being sorted out, we finish that
-        first. Reviews you wrote stay, without your name.
+        If money is still on its way to you, or a problem or a report about you is still being
+        sorted out, we finish that first. Reviews you wrote stay, without your name.
+      </Text>
+      <Text>
+        If your account is on hold or you owe us money, we keep scrambled codes that let us
+        recognize you if you come back. The privacy policy says what they’re made from.
       </Text>
       <Text>
         If you have Pro, cancel it in the App Store or Google Play too. We can’t cancel it for you.

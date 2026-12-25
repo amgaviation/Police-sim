@@ -153,24 +153,26 @@ export function WorkScreen() {
     );
   }
   const live = services.filter((s) => s.live);
+  const agreed = gate.worksUnder;
   const active = profile.status === 'active';
   const status =
     profile.status === 'suspended'
       ? 'Your work page is paused. Contact support for help.'
-      : active
-        ? profile.accepting
-          ? 'You’re on the block. People can find and book you.'
-          : 'You’re taking a break. Nobody can book you on the spot.'
-        : live.length > 0
-          ? 'You’re ready. Go live when you want jobs.'
-          : 'Not visible yet. Finish the steps below.';
+      : active && !agreed
+        ? 'The worker agreement changed. Read it and agree before you take another job.'
+        : active
+          ? profile.accepting
+            ? 'You’re on the block. People can find and book you.'
+            : 'You’re taking a break. Nobody can book you on the spot.'
+          : live.length > 0
+            ? 'You’re ready. Go live when you want jobs.'
+            : 'Not visible yet. Finish the steps below.';
   const step = (done: boolean) =>
     done ? (
       <CircleCheck size={iconSize.control} color={theme.accent} />
     ) : (
       <Circle size={iconSize.control} color={theme.muted} />
     );
-  const agreed = gate.worksUnder;
   const tiers = services.map((s) => s.services.tier);
   const licensed = services.some((s) => s.services.trade);
   const checkRow = (kind: CheckKind, title: string, idle: string) => {
@@ -205,9 +207,9 @@ export function WorkScreen() {
   return (
     <Page
       action={
-        !active && live.length > 0 && !agreed && profile.status === 'draft' ? (
+        !agreed && (active || (live.length > 0 && profile.status === 'draft')) ? (
           <Button
-            label="Read the worker agreement"
+            label={active ? 'Read the new agreement' : 'Read the worker agreement'}
             onPress={() => router.push('/work/agreement')}
           />
         ) : !active && live.length > 0 && profile.status === 'draft' ? (

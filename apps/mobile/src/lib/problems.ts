@@ -25,9 +25,11 @@ const refusals: Record<string, string> = {
   terms_changed: 'The terms were just updated. Open them again, then agree.',
   work_terms_required: 'Agree to the worker agreement first, on your work page.',
   no_contact_details:
-    'Leave out phone numbers and email addresses. You can talk in the app once there’s an offer or a booking.',
+    'Leave out phone numbers, email addresses, and links. You can talk in the app once there’s an offer or a booking.',
   no_outside_payment:
     'Leave out other ways to pay. Payment goes through the app, so both of you are covered.',
+  your_own: 'You wrote this one yourself, so there’s nothing to report.',
+  not_said_here: 'That reads like a threat or abuse, so it wasn’t sent. Say it another way.',
   bad_name: 'That name can’t be used. Try another.',
   id_first: 'Do your ID check first.',
   already_done: 'This is already done.',
@@ -110,6 +112,10 @@ const messageOf = (error: unknown) =>
 
 /** True when the server refused for this reason. */
 export const refusedFor = (error: unknown, reason: string) => messageOf(error) === reason;
+
+/** True when the server knows something about the account that this phone has not heard yet. */
+export const isAboutAccount = (error: unknown) =>
+  ['terms_required', 'work_terms_required', 'account_closed'].includes(messageOf(error));
 
 /** True when the action needs a sign-in from the last few minutes. */
 export const needsSignIn = (error: unknown) => messageOf(error) === 'sign_in_again';

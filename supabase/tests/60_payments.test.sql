@@ -1,6 +1,6 @@
 begin;
 set local search_path = public, extensions;
-select plan(205);
+select plan(206);
 update settings set value = '1000000' where key = 'second_approver_cents';
 
 -- Starts from empty books, whatever this database was used for before. All of it comes back at the end.
@@ -403,7 +403,12 @@ select start_job(pg_temp.job(13));
 select pg_temp.as_user('a');
 select dispute_job(pg_temp.job(13), 'They left half way through');
 select pg_temp.as_user('f', 'aal2');
-select decide_dispute(pg_temp.job(13), 1000, 'Agreed by both in the chat');
+select is(decide_dispute(pg_temp.job(13), 1000, 'Agreed by both in the chat'), 'waiting', 'a small one waits too, soon after a large one to the same customer');
+select pg_temp.as_user('9', 'aal2');
+select decide_approval((staff_money() -> 'approvals' -> 0 ->> 'id')::uuid, true);
+select pg_temp.as_server();
+update settings set value = '1000000' where key = 'second_approver_cents';
+select pg_temp.as_user('f', 'aal2');
 select pg_temp.settle();
 select pg_temp.as_server();
 select results_eq($$ select state, cents, refunded_cents from payments where job_id = pg_temp.job(13) $$, $$ values ('captured', 3000, 0) $$, 'they are simply charged less');

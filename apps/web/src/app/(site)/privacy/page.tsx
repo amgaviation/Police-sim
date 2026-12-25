@@ -59,7 +59,8 @@ export default async function PrivacyPage() {
           If you share a job, whoever has the link sees first names, the town, and its progress.
         </li>
         <li>
-          Staff open personal records only for a reason, which is written down along with who
+          Staff see names and what was reported while they do their work. Opening someone’s full
+          record, or a job’s messages and photos, takes a reason. We write it down along with who
           looked.
         </li>
       </ul>
@@ -90,10 +91,18 @@ export default async function PrivacyPage() {
       <h2>How long we keep it</h2>
       <p>
         While you have an account. When you delete it, we wait {s.number('deletion_wait_days')} days
-        and until open jobs and payments are settled, then erase what identifies you and ask the
-        companies above to do the same. We keep payment records without your name for as long as tax
-        and accounting law requires. Companies that run checks and payments keep some records for
-        the time the law sets for them. [For the attorney to confirm: exact periods.]
+        and until open jobs, payments, and reports about you are settled (
+        {s.number('report_wait_days')} days at most for a report), then erase what identifies you
+        and ask the companies above to do the same. We keep payment records without your name for as
+        long as tax and accounting law requires. Companies that run checks and payments keep some
+        records for the time the law sets for them. Our log of what staff did stays too, because it
+        can’t be changed. [For the attorney to confirm: exact periods.]
+      </p>
+      <p>
+        If you leave while suspended, or while you owe us money, we keep scrambled codes made from
+        your name and birthday, and if you were suspended also from your email, phone number, and
+        card. They can’t be turned back into those details. They let us recognize the same person
+        coming back, and we delete them after {Math.round(s.number('ban_memory_days') / 365)} years.
       </p>
       <h2>Your choices</h2>
       <ul>

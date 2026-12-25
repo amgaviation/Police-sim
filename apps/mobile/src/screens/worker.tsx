@@ -10,7 +10,7 @@ import { useLoad } from '@/lib/load';
 import { useSaved } from '@/lib/saved';
 import { monthDay } from '@/lib/time';
 import { count, rateWords, within } from '@/lib/words';
-import { Button } from '@/ui/controls';
+import { Button, IconButton } from '@/ui/controls';
 import { Avatar, Rating, ratingWords } from '@/ui/person';
 import { ListRow, Message, Section, SkeletonRows, StaleNote } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
@@ -34,7 +34,7 @@ export function WorkerScreen({ id, service }: { id: string; service?: string | u
         rows(
           backend
             .from('reviews')
-            .select('stars, body, shown_at')
+            .select('id, stars, body, shown_at')
             .eq('subject_id', id)
             .eq('of_worker', true)
             .not('shown_at', 'is', null)
@@ -163,13 +163,25 @@ export function WorkerScreen({ id, service }: { id: string; service?: string | u
       </Section>
       <Section title="What people say">
         {reviews.length > 0 ? (
-          reviews.map((r, i) => (
-            <View key={i} style={{ gap: space.xs, paddingVertical: space.s }}>
-              <View style={{ flexDirection: 'row', gap: space.s }}>
+          reviews.map((r) => (
+            <View key={r.id} style={{ gap: space.xs, paddingVertical: space.s }}>
+              <View style={{ flexDirection: 'row', gap: space.s, alignItems: 'center' }}>
                 <Text kind="detailStrong">{count(r.stars, 'star')}</Text>
-                <Text kind="detail" color="muted">
+                <Text kind="detail" color="muted" style={{ flex: 1 }}>
                   {monthDay(r.shown_at ?? '')}
                 </Text>
+                {r.body && gate.joined ? (
+                  <IconButton
+                    icon={Flag}
+                    label={`Report this review from ${monthDay(r.shown_at ?? '')}`}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/report',
+                        params: { about: 'review', name: 'the person who wrote it', item: r.id },
+                      })
+                    }
+                  />
+                ) : null}
               </View>
               {r.body ? <Text>{r.body}</Text> : null}
             </View>

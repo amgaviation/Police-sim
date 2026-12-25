@@ -1071,6 +1071,7 @@ export type Database = {
           member_id: string;
           note: string;
           reporter_id: string;
+          said: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -1084,6 +1085,7 @@ export type Database = {
           member_id: string;
           note?: string;
           reporter_id: string;
+          said?: string | null;
         };
         Update: {
           about?: string;
@@ -1096,6 +1098,7 @@ export type Database = {
           member_id?: string;
           note?: string;
           reporter_id?: string;
+          said?: string | null;
         };
         Relationships: [
           {
@@ -1111,6 +1114,7 @@ export type Database = {
         Row: {
           author_id: string;
           body: string;
+          id: string;
           job_id: string;
           of_worker: boolean;
           shown_at: string | null;
@@ -1122,6 +1126,7 @@ export type Database = {
         Insert: {
           author_id: string;
           body?: string;
+          id?: string;
           job_id: string;
           of_worker: boolean;
           shown_at?: string | null;
@@ -1132,6 +1137,7 @@ export type Database = {
         Update: {
           author_id?: string;
           body?: string;
+          id?: string;
           job_id?: string;
           of_worker?: boolean;
           shown_at?: string | null;
@@ -1520,6 +1526,10 @@ export type Database = {
       close_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       close_concern: { Args: { concern: number; note: string }; Returns: undefined };
       decide_approval: { Args: { approval: string; approve: boolean }; Returns: undefined };
+      decide_check: {
+        Args: { member: string; note: string; of_kind: string; pass: boolean };
+        Returns: undefined;
+      };
       decide_dispute: { Args: { back: number; job: string; note: string }; Returns: string };
       decide_held: {
         Args: {
@@ -1531,15 +1541,15 @@ export type Database = {
         };
         Returns: undefined;
       };
-      decide_identity: {
-        Args: { member: string; note: string; pass: boolean };
-        Returns: undefined;
-      };
       decide_license: {
         Args: { approve: boolean; license: string; note: string; problem: string };
         Returns: undefined;
       };
       decide_photo: { Args: { note: string; photo: string; show: boolean }; Returns: undefined };
+      decide_review: {
+        Args: { author: string; job: string; note: string; show: boolean };
+        Returns: undefined;
+      };
       decide_rule: {
         Args: { approve: boolean; read_source?: boolean; rule: number };
         Returns: undefined;
@@ -1949,6 +1959,8 @@ export type Database = {
       suspend_member: { Args: { member: string; note: string }; Returns: undefined };
       take_back_extra: { Args: { extra: string }; Returns: undefined };
       take_challenge: { Args: { member: string }; Returns: string };
+      take_down_job: { Args: { job: string; note: string }; Returns: undefined };
+      take_down_words: { Args: { id: string; note: string; what: string }; Returns: undefined };
       take_job: { Args: { job: string; seen_price: number; start: string }; Returns: undefined };
       tip_job: { Args: { cents: number; job: string; new_id: string }; Returns: undefined };
       withdraw_offer: { Args: { offer: string }; Returns: undefined };

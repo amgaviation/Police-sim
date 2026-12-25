@@ -12,6 +12,8 @@ insert into public.settings (key, value, about, shown) values
   ('flagged_message_limit', '3', 'Messages about paying outside the app, or with contact details, in 30 days before staff are told.', false),
   ('reports_per_day', '20', 'Reports one member can send in a day.', false),
   ('second_approver_cents', '20000', 'Refunds of this much or more need a second person.', false),
+  ('report_wait_days', '30', 'Days an open report about someone can hold up deleting their account.', true),
+  ('ban_memory_days', '1095', 'Days we recognize someone who left while suspended or owing us money.', true),
   ('unpaid_wait_days', '60', 'Days an unpaid job can hold up deleting an account.', false);
 
 -- Checks ---------------------------------------------------------------------------------------
@@ -26,7 +28,13 @@ create table private.check_runs (
   report_ref text,
   state text not null default 'pending' check (state in ('pending', 'passed', 'review', 'failed')),
   started_at timestamptz not null default clock_timestamp(),
-  finished_at timestamptz
+  finished_at timestamptz,
+  -- When the provider was last asked, so an older answer never replaces a newer one.
+  read_at timestamptz,
+  -- A pass counts from the first time, however often the provider repeats it.
+  passed_at timestamptz,
+  -- Whose name the provider saw, as a key, while a person decides about it.
+  person_key text
 );
 create unique index one_open_check on private.check_runs (user_id, kind) where state = 'pending';
 create index on private.check_runs (person_ref);
@@ -43,11 +51,50 @@ create table private.persons (
 );
 create index on private.persons (person_key);
 alter table private.persons enable row level security;
+create function private.scrambled(what text) returns text
+language sql stable security definer set search_path = '' as $$
+  select encode(extensions.hmac(lower(what), (select v.decrypted_secret from vault.decrypted_secrets v where v.name = 'person_key'), 'sha256'), 'hex')
+$$;
 create function private.person_key(who text) returns text
 language sql stable security definer set search_path = '' as $$
-  select encode(extensions.hmac(lower(regexp_replace(who, '[^[:alnum:]|-]', '', 'g')),
-    (select v.decrypted_secret from vault.decrypted_secrets v where v.name = 'person_key'), 'sha256'), 'hex')
+  select private.scrambled(regexp_replace(who, '[^[:alnum:]|-]', '', 'g'))
 $$;
+
+-- How we recognize someone who left while suspended or owing money. Nothing here can be read back into a name, a number, or a card.
+create table private.kept_out (
+  key text not null,
+  kind text not null check (kind in ('person', 'email', 'phone', 'card')),
+  why text not null check (why in ('suspended', 'owes')),
+  member_id uuid not null,
+  at timestamptz not null default now(),
+  primary key (key, kind, member_id)
+);
+create index on private.kept_out (at);
+alter table private.kept_out enable row level security;
+
+create function private.seen_before(member uuid, of_kind text, what text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare k private.kept_out;
+begin
+  select * into k from private.kept_out x where x.kind = of_kind and x.key = private.scrambled(what) limit 1;
+  if k.key is null then return; end if;
+  -- An email belongs to one person. Numbers are handed on and cards are shared, so a person decides about those.
+  if of_kind = 'email' then update public.accounts a set status = 'suspended' where a.user_id = member and a.status = 'active'; end if;
+  insert into private.concerns (kind, member_id, detail, urgent)
+  values ('came_back', member, 'Same ' || of_kind || ' as member ' || k.member_id || ', who left ' || case k.why when 'owes' then 'owing us money' else 'while suspended' end, true);
+end $$;
+create function private.on_contact() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.email is not null and (tg_op = 'INSERT' or new.email is distinct from old.email) then perform private.seen_before(new.id, 'email', new.email); end if;
+  if new.phone_confirmed_at is not null and (tg_op = 'INSERT' or new.phone is distinct from old.phone or old.phone_confirmed_at is null) then
+    perform private.seen_before(new.id, 'phone', new.phone);
+  end if;
+  return new;
+end $$;
+-- Runs after "new_member", which makes the account.
+create trigger seen_before after insert or update of email, phone, phone_confirmed_at on auth.users
+  for each row execute function private.on_contact();
 
 -- The "check" function calls this as the member before it asks a provider. Returns the open visit, if there is one.
 create function public.may_start_check(kind text) returns text
@@ -120,7 +167,8 @@ declare
   v public.verifications;
   said text := outcome ->> 'state';
   why text := outcome ->> 'problem';
-  who text;
+  who text := nullif(outcome ->> 'person', '');
+  asked timestamptz := coalesce((outcome ->> 'read_at')::timestamptz, clock_timestamp());
   other uuid;
   told text;
 begin
@@ -131,19 +179,25 @@ begin
   -- Only the newest visit speaks for the member.
   if exists (select 1 from private.check_runs x where x.user_id = r.user_id and x.kind = r.kind and x.started_at > r.started_at) then return; end if;
   if exists (select 1 from public.accounts a where a.user_id = r.user_id and a.status = 'erased') then return; end if;
+  if r.read_at > asked then return; end if;
   select * into v from public.verifications x where x.user_id = r.user_id and x.kind = r.kind for update;
   if v.problem = 'under_18' then return; end if;
+  -- Staff said this report is not about them. The provider saying "clear" again does not change whose it is.
+  if r.kind = 'background' and r.state = 'failed' and v.problem = 'not_confirmed' and said = 'passed' then return; end if;
 
+  who := private.person_key(who);
   if r.kind = 'identity' and said = 'passed' then
     if not (outcome ->> 'adult')::boolean then
       said := 'failed'; why := 'under_18';
-    elsif (outcome ->> 'adult')::boolean is null or coalesce(outcome ->> 'person', '') = '' then
+    elsif (outcome ->> 'adult')::boolean is null or who is null then
       said := 'review'; why := 'unsure';
     else
-      who := private.person_key(outcome ->> 'person');
       perform pg_advisory_xact_lock(hashtextextended('person:' || who, 0));
       select p.user_id into other from private.persons p where p.person_key = who and p.user_id <> r.user_id limit 1;
-      if other is not null then
+      other := coalesce(other, (select k.member_id from private.kept_out k where k.kind = 'person' and k.key = who limit 1));
+      if exists (select 1 from private.persons p where p.user_id = r.user_id and p.person_key = who) then
+        null; -- The person we know, or one that staff already looked at.
+      elsif other is not null then
         said := 'review'; why := 'unsure';
         insert into private.concerns (kind, member_id, detail) values ('same_person', r.user_id, 'Same name and birthday as member ' || other);
       elsif exists (select 1 from private.persons p where p.user_id = r.user_id and p.person_key <> who) then
@@ -154,11 +208,19 @@ begin
         insert into private.persons values (r.user_id, who) on conflict (user_id) do nothing;
       end if;
     end if;
+  -- A clean report counts only for the person whose ID we checked, not for a friend's name typed on the provider's page.
+  elsif said = 'passed' and r.passed_at is null and not exists (select 1 from private.persons p where p.user_id = r.user_id and p.person_key = who) then
+    said := 'review'; why := 'unsure';
+    if v.problem is distinct from 'unsure' then
+      insert into private.concerns (kind, member_id, detail, urgent)
+      values ('different_person', r.user_id, 'The background report has another name or birthday than their ID, or none', true);
+    end if;
   end if;
 
   update private.check_runs x set state = case said when 'pending' then 'pending' else said end,
-    report_ref = coalesce(outcome ->> 'report', x.report_ref), finished_at = case when said <> 'pending' then now() end
-  where x.ref = r.ref;
+    report_ref = coalesce(outcome ->> 'report', x.report_ref), read_at = asked, person_key = coalesce(who, x.person_key),
+    passed_at = coalesce(x.passed_at, case when said = 'passed' then now() end), finished_at = case when said <> 'pending' then now() end
+  where x.ref = r.ref returning * into r;
   if said = v.status and why is not distinct from v.problem and said <> 'passed' then return; end if;
 
   update public.verifications x set updated_at = now(), problem = case when said <> 'passed' then why end,
@@ -166,18 +228,20 @@ begin
       -- An unfinished or stopped repeat does not undo the last good check. Its own end date does.
       when x.status = 'passed' and (said = 'pending' or (said = 'failed' and why in ('stopped', 'declined', 'needs_you'))) then 'passed'
       else said end,
-    expires_at = case when said = 'passed' and r.kind = 'background' then now() + make_interval(days => private.setting_int('background_valid_days'))
+    expires_at = case when said = 'passed' and r.kind = 'background' then r.passed_at + make_interval(days => private.setting_int('background_valid_days'))
       else x.expires_at end,
     recheck_by = case when said = 'passed' then null else x.recheck_by end,
     told_days = case when said = 'passed' then null else x.told_days end
   where x.user_id = r.user_id and x.kind = r.kind;
 
-  if said = 'review' and v.status <> 'review' then
+  if said = 'review' and v.status <> 'review' and (r.kind = 'identity' or why <> 'unsure') then
     insert into private.concerns (kind, member_id, detail) values (r.kind || '_review', r.user_id, why);
   end if;
   if why = 'under_18' then
     insert into private.concerns (kind, member_id, detail, urgent) values ('under_18', r.user_id, 'Their ID says they are under 18. The account is suspended.', true);
-    perform private.stop_member(r.user_id, null, 'Under 18');
+    if exists (select 1 from public.accounts a where a.user_id = r.user_id and a.status in ('active', 'closing')) then
+      perform private.stop_member(r.user_id, null, 'Under 18');
+    end if;
   end if;
   told := case
     when said = 'passed' and r.kind = 'identity' then 'We checked your ID. You can now offer everyday jobs.'
@@ -328,25 +392,43 @@ insert into private.message_rules (pattern, kind, about) values
 
 create function private.message_about(said text) returns text
 language sql stable security definer set search_path = '' as $$
-  select r.kind from private.message_rules r where said ~* ('\m' || r.pattern) order by r.kind limit 1
+  -- Also read with "ven-mo" and "v e n m o" put back together, and with the marks between words as spaces.
+  with forms as (select normalize(said, nfkc) as f),
+    all_forms as (select f from forms union all select translate(f, '-_.*', '    ') from forms
+      union all select regexp_replace(regexp_replace(f, '(?<=[a-z])[-_.*]+(?=[a-z])', '', 'gi'), '(?<![[:alnum:]])([a-z]) (?=[a-z](?![[:alnum:]]))', '\1', 'gi') from forms)
+  select r.kind from private.message_rules r where exists (select 1 from all_forms a where a.f ~* ('\m' || r.pattern)) order by r.kind limit 1
 $$;
 
 -- Takes out phone numbers and email addresses.
 create function private.without_contacts(said text) returns text
 language sql immutable set search_path = '' as $$
-  select regexp_replace(regexp_replace(said,
-    '(?<![0-9])(\+?1[ .-]?)?(\([2-9][0-9]{2}\)|[2-9][0-9]{2})[ .-]{0,3}[0-9]{3}[ .-]{0,3}[0-9]{4}(?![0-9])', '[number removed]', 'g'),
+  select regexp_replace(regexp_replace(regexp_replace(regexp_replace(said,
+    '(?<![0-9])(\+?1[ ._/-]{0,3})?(\([2-9][0-9]{2}\)|[2-9][0-9]{2})[ ._/-]{0,3}[0-9]{3}[ ._/-]{0,3}[0-9]{2}[ ._/-]{0,3}[0-9]{2}(?![0-9])', '[number removed]', 'g'),
+    -- One digit at a time.
+    '(?<![0-9])[2-9]([ ._/-]{1,3}[0-9]){9}(?![0-9])', '[number removed]', 'g'),
+    '[[:alnum:]._%+-]+ at [[:alnum:]-]+ dot (com|net|org|edu|io|me|us)\M', '[email removed]', 'gi'),
     '[[:alnum:]._%+-]+ ?(@|\(at\)|\[at\]) ?[[:alnum:]-]+( ?(\.|\(dot\)|\[dot\]) ?[[:alnum:]-]+)*( ?(\.|\(dot\)|\[dot\]) ?)[a-z]{2,}', '[email removed]', 'gi')
 $$;
 
--- For anything other members read before they have agreed to meet.
-create function private.keep_it_here(said text) returns void
+-- For notes and extras between two people on a job. Being asked to pay outside the app belongs in a complaint, so some may say it.
+create function private.between_them(said text, no_payment boolean default true) returns text
+language plpgsql stable security definer set search_path = '' as $$
+declare about text := private.message_about(said);
+begin
+  if about = 'abuse' then perform private.fail('not_said_here'); end if;
+  if about = 'payment' and no_payment then perform private.fail('no_outside_payment'); end if;
+  return private.without_contacts(said);
+end $$;
+
+-- For anything other members read before they have agreed to meet. A job may link to the shelf that needs putting together.
+create function private.keep_it_here(said text, no_links boolean default true) returns void
 language plpgsql stable security definer set search_path = '' as $$
 begin
-  if private.without_contacts(said) is distinct from said then perform private.fail('no_contact_details'); end if;
+  if private.without_contacts(said) is distinct from said
+    or (no_links and said ~* '(https?:|\mwww\.|\m[a-z0-9-]+\.(com|net|org|biz|me)\M|(^|\s)@[a-z0-9_.]{3,})') then perform private.fail('no_contact_details'); end if;
   case private.message_about(said)
     when 'payment' then perform private.fail('no_outside_payment');
-    when 'abuse' then perform private.fail('not_allowed');
+    when 'abuse' then perform private.fail('not_said_here');
     else null;
   end case;
 end $$;
@@ -380,6 +462,15 @@ begin
   end if;
 end $$;
 
+create table private.held_reviews (
+  job_id uuid not null,
+  author_id uuid not null,
+  body text not null,
+  primary key (job_id, author_id),
+  foreign key (job_id, author_id) references public.reviews on delete cascade
+);
+alter table private.held_reviews enable row level security;
+
 -- Reports --------------------------------------------------------------------------------------
 
 create table public.reports (
@@ -392,6 +483,8 @@ create table public.reports (
   item uuid,
   kind text not null check (kind in ('danger', 'harassment', 'outside_payment', 'scam', 'discrimination', 'not_allowed', 'not_them', 'under_18', 'other')),
   note text not null default '' check (length(note) <= 1000),
+  -- The words as they were, so deleting them later does not hide them.
+  said text,
   at timestamptz not null default now(),
   closed_at timestamptz
 );
@@ -410,6 +503,8 @@ declare
   me uuid := auth.uid();
   whom uuid;
   j public.jobs;
+  words text;
+  on_job uuid;
 begin
   if me is null then raise exception 'sign_in_required' using errcode = '42501'; end if;
   if exists (select 1 from public.reports r where r.id = new_id and r.reporter_id = me) then return; end if;
@@ -417,28 +512,35 @@ begin
   select * into j from public.jobs x where x.id = job;
   case about
     when 'message' then
-      select m.sender_id, t.job_id into whom, job from public.messages m join public.threads t on t.job_id = m.job_id and t.worker_id = m.worker_id
+      select m.sender_id, t.job_id, m.body into whom, job, words from public.messages m join public.threads t on t.job_id = m.job_id and t.worker_id = m.worker_id
       where m.id = item and me in (t.customer_id, t.worker_id);
     when 'photo' then
       select p.added_by, p.job_id into whom, job from public.job_photos p join public.jobs x on x.id = p.job_id
       where p.id = item and p.ready and (x.customer_id = me or private.sees_photos(p.job_id, p.kind));
     when 'job' then
-      if me in (j.customer_id, j.worker_id) or (j.state = 'open' and private.may_do(me, j)) then whom := j.customer_id; end if;
+      if me in (j.customer_id, j.worker_id) or (j.state = 'open' and private.may_do(me, j)) then
+        whom := j.customer_id;
+        words := concat_ws(' / ', j.title, nullif(j.details, ''));
+      end if;
     when 'review' then
-      select r.author_id into whom from public.reviews r where r.job_id = job and r.subject_id = me and r.shown_at is not null;
+      -- Anyone may report one they can read on a worker's page.
+      select r.author_id, r.job_id, r.body, case when me in (x.customer_id, x.worker_id) then x.id end into whom, on_job, words, job
+      from public.reviews r join public.jobs x on x.id = r.job_id where r.shown_at is not null and (r.id = item or (r.job_id = report.job and r.subject_id = me));
     else
       if exists (select 1 from public.worker_profiles w where w.user_id = member and w.status = 'active')
         or exists (select 1 from public.threads t where (t.customer_id = me and t.worker_id = member) or (t.worker_id = me and t.customer_id = member)) then
         whom := member;
+        words := (select concat_ws(' / ', p.display_name, w.about) from public.profiles p left join public.worker_profiles w on w.user_id = p.user_id where p.user_id = member);
       end if;
       -- A job belongs to a report about a person only when both were on it.
       if not (coalesce(me in (j.customer_id, j.worker_id), false) and coalesce(member in (j.customer_id, j.worker_id), false)) then job := null; end if;
   end case;
-  if whom is null or whom = me then raise exception 'not_found' using errcode = '42501'; end if;
-  insert into public.reports (id, reporter_id, member_id, job_id, about, item, kind, note)
-  values (new_id, me, whom, job, about, item, kind, trim(coalesce(note, '')));
+  if whom = me then perform private.fail('your_own'); end if;
+  if whom is null then raise exception 'not_found' using errcode = '42501'; end if;
+  insert into public.reports (id, reporter_id, member_id, job_id, about, item, kind, note, said)
+  values (new_id, me, whom, job, about, item, kind, trim(coalesce(note, '')), nullif(words, ''));
   insert into private.concerns (kind, member_id, job_id, item, detail, urgent)
-  values ('report', whom, job, new_id, kind, kind in ('danger', 'under_18'));
+  values ('report', whom, coalesce(on_job, job), new_id, kind, kind in ('danger', 'under_18'));
 end $$;
 
 -- Sharing a job with someone you trust -----------------------------------------------------------
@@ -586,12 +688,18 @@ language sql stable security definer set search_path = '' as $$
         and p.created_at > now() - make_interval(days => private.setting_int('unpaid_wait_days')))))
     or exists (select 1 from public.earnings e where e.worker_id = member and e.state = 'waiting')
     or exists (select 1 from public.refunds r where r.customer_id = member and r.state in ('sending', 'failed'))
+    -- Deleting an account does not make a report go away before someone has read it.
+    or exists (select 1 from private.concerns c where c.member_id = member and c.closed_at is null and (c.urgent or c.kind = 'report')
+      and c.at > now() - make_interval(days => private.setting_int('report_wait_days')))
 $$;
 
 -- What stays is money: amounts, dates, the town, and the kind of work, with nothing that says who it was.
 create function private.erase_member(member uuid) returns void
 language plpgsql security definer set search_path = '' as $$
-declare suspended boolean := (select status = 'suspended' from public.accounts where user_id = member);
+declare
+  -- Someone we suspended, or who owes us, cannot simply start again. We keep a few scrambled keys for that, and only for so long.
+  keep_why text := case when (select status = 'suspended' from public.accounts where user_id = member) then 'suspended'
+    when private.still_owed(member) > 0 then 'owes' end;
 begin
   insert into private.erasures (kind, ref)
   select 'photo', p.id::text from public.job_photos p join public.jobs j on j.id = p.job_id where p.added_by = member or j.customer_id = member
@@ -599,21 +707,36 @@ begin
   union all select 'membership', member::text from public.memberships m where m.user_id = member
   union all select r.kind, case r.kind when 'identity' then r.ref else r.person_ref end from private.check_runs r
     where r.user_id = member and (r.kind = 'identity' or r.person_ref is not null);
+  if keep_why is not null then
+    insert into private.kept_out (key, kind, why, member_id)
+    select p.person_key, 'person', keep_why, member from private.persons p where p.user_id = member
+    union select private.scrambled(u.email), 'email', keep_why, member from auth.users u where u.id = member and u.email is not null and keep_why = 'suspended'
+    union select private.scrambled(u.phone), 'phone', keep_why, member from auth.users u where u.id = member and u.phone_confirmed_at is not null and keep_why = 'suspended'
+    union select private.scrambled(c.fingerprint), 'card', keep_why, member from public.cards c where c.user_id = member and keep_why = 'suspended'
+    on conflict do nothing;
+  end if;
   delete from public.job_photos p using public.jobs j where j.id = p.job_id and (p.added_by = member or j.customer_id = member);
   delete from public.job_addresses a using public.jobs j where j.id = a.job_id and j.customer_id = member;
   update public.jobs set details = '', answers = '{}', title = case when service_id is null then 'Job' else title end where customer_id = member;
   update public.job_events set note = null where actor_id = member and note is not null;
   update public.messages set body = 'Deleted', flag = null where sender_id = member;
   update public.threads set last_body = 'Deleted' where last_from = member;
-  update public.offers set message = '' where worker_id = member;
+  update public.offers set message = '', stages = (select jsonb_agg(s || jsonb_build_object('title', 'Stage ' || n) order by n) from jsonb_array_elements(stages) with ordinality x(s, n))
+  where worker_id = member;
+  update public.change_orders set title = 'Extra', reason = '' where worker_id = member;
+  update public.job_parts p set title = initcap(p.kind) from public.jobs j where j.id = p.job_id and j.worker_id = member and p.kind <> 'whole';
+  update public.earnings e set title = 'Work' where e.worker_id = member and exists (select 1 from public.payments q join public.job_parts p on p.id = q.part_id
+    where q.id = e.payment_id and p.kind <> 'whole');
+  update public.reports set note = '' where reporter_id = member and note <> '';
+  update public.reports set said = null where member_id = member and said is not null;
+  update private.concerns set detail = null, note = null where member_id = member and (detail is not null or note is not null);
   -- Reviews they wrote are about someone else, and never named them. Reviews about them are about nobody now.
   update public.reviews set body = '' where subject_id = member;
   delete from public.addresses where user_id = member;
   delete from public.worker_licenses where worker_id = member;
   delete from public.verifications where user_id = member;
   delete from private.check_runs where user_id = member;
-  -- Kept only for someone we suspended, so they cannot simply start again.
-  if not suspended then delete from private.persons where user_id = member; end if;
+  delete from private.persons where user_id = member;
   delete from public.worker_profiles where user_id = member;
   delete from public.offer_templates where user_id = member;
   delete from public.expenses where user_id = member;
@@ -632,6 +755,7 @@ begin
   update private.payout_accounts set bank_last4 = null, bank_key = null where user_id = member;
   update public.profiles set display_name = null where user_id = member;
   update public.accounts set status = 'erased', adult_attested_at = null, closing_at = null where user_id = member;
+  delete from auth.audit_log_entries where payload ->> 'actor_id' = member::text or payload #>> '{traits,user_id}' = member::text;
   delete from auth.identities where user_id = member;
   delete from auth.sessions where user_id = member;
   delete from auth.one_time_tokens where user_id = member;
@@ -654,6 +778,7 @@ begin
     end;
   end loop;
   delete from private.erasures where done_at < now() - interval '30 days';
+  delete from private.kept_out where at < now() - make_interval(days => private.setting_int('ban_memory_days'));
   if exists (select 1 from private.erasures where done_at is null and next_try_at <= now()) then perform private.wake('erase'); end if;
 end $$;
 select cron.schedule('erase-due', '23 * * * *', 'select private.erase_due()');
@@ -717,6 +842,14 @@ begin
     'offer_templates', (select coalesce(jsonb_agg(to_jsonb(x) - 'user_id'), '[]') from public.offer_templates x where x.user_id = me),
     'membership', (select to_jsonb(x) - 'user_id' from public.memberships x where x.user_id = me),
     'reports_you_sent', (select coalesce(jsonb_agg(jsonb_build_object('about', x.about, 'kind', x.kind, 'note', x.note, 'sent', x.at)), '[]') from public.reports x where x.reporter_id = me),
+    'photos', (select coalesce(jsonb_agg(jsonb_build_object('id', x.id, 'job', x.job_id, 'kind', x.kind, 'video', x.video, 'added', x.added_at)), '[]') from public.job_photos x where x.added_by = me),
+    'extras_you_asked_for', (select coalesce(jsonb_agg(jsonb_build_object('job', x.job_id, 'title', x.title, 'reason', x.reason, 'cents', x.cents, 'state', x.state, 'asked', x.asked_at)), '[]') from public.change_orders x where x.worker_id = me),
+    'what_you_did_on_jobs', (select coalesce(jsonb_agg(jsonb_build_object('job', x.job_id, 'action', x.action, 'reason', x.reason, 'note', x.note, 'at', x.at) order by x.id), '[]') from public.job_events x where x.actor_id = me),
+    'invites', (select coalesce(jsonb_agg(x.job_id), '[]') from public.job_invites x where x.worker_id = me),
+    'refunds', (select coalesce(jsonb_agg(jsonb_build_object('cents', x.cents, 'state', x.state, 'at', x.at)), '[]') from public.refunds x where x.customer_id = me),
+    'you_owe_cents', private.still_owed(me),
+    'phones_you_used', (select coalesce(jsonb_agg(jsonb_build_object('platform', x.platform, 'confirmed', x.proved_at)), '[]') from private.phones x where x.user_id = me),
+    'jobs_you_shared', (select coalesce(jsonb_agg(x.job_id), '[]') from private.shared_trips x where x.member_id = me),
     'people_you_blocked', (select count(*) from public.blocks x where x.blocker_id = me)
   );
 end $$;

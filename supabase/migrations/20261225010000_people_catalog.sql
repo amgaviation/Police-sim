@@ -271,7 +271,7 @@ create table public.verifications (
   status text not null check (status in ('pending', 'passed', 'review', 'failed')),
   expires_at timestamptz,
   -- What the member can do about it, as one of our own words. Never what a report says.
-  problem text check (problem in ('under_18', 'document', 'document_expired', 'document_type', 'selfie', 'declined', 'stopped', 'unsure',
+  problem text check (problem in ('under_18', 'document', 'document_expired', 'document_type', 'selfie', 'declined', 'stopped', 'unsure', 'not_confirmed',
     'needs_you', 'review', 'pre_adverse', 'disputed', 'adverse')),
   -- The date by which the member has to show their face again. Work stops then if they have not.
   recheck_by timestamptz,
@@ -296,7 +296,8 @@ create table public.worker_licenses (
   problem text check (problem in ('not_found', 'other_name', 'expired', 'wrong_trade', 'not_active', 'other')),
   added_at timestamptz not null default now(),
   told_days smallint,
-  unique (worker_id, trade, state, number)
+  -- A renewal keeps its number, and is checked while the old one still counts.
+  unique (worker_id, trade, state, number, expires_on)
 );
 alter table public.worker_licenses enable row level security;
 create policy "workers read their licenses" on public.worker_licenses for select to authenticated
@@ -608,6 +609,7 @@ create table private.audit_log (
   before jsonb,
   after jsonb
 );
+create index on private.audit_log (target, at);
 alter table private.audit_log enable row level security;
 
 create function private.refuse_change() returns trigger

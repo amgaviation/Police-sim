@@ -368,8 +368,8 @@ export function PayoutsScreen() {
       {status.started ? (
         <Text color="muted">
           If you change your bank, payouts pause for{' '}
-          {span(settings?.payout_change_hold_hours ?? 72)}. That way nobody else can point your
-          money at theirs.
+          {span(settings?.payout_change_hold_hours ?? 72)}, or twice that if we can’t confirm this
+          phone runs our real app. That way nobody else can point your money at theirs.
         </Text>
       ) : null}
       {settings ? (

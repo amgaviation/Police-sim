@@ -12,6 +12,12 @@ language plpgsql set search_path = '' as $$
 begin
   if length(trim(coalesce(why, ''))) < 10 then raise exception 'reason_required' using errcode = 'P0001'; end if;
 end $$;
+-- Nobody decides about themselves, or about a job they are part of.
+create function private.not_about_me(me uuid, variadic members uuid[]) returns void
+language plpgsql set search_path = '' as $$
+begin
+  if me = any (members) then perform private.fail('about_you'); end if;
+end $$;
 -- Any role will do. For things everyone on the team needs.
 create function private.any_staff() returns uuid
 language plpgsql stable security definer set search_path = '' as $$
@@ -80,17 +86,18 @@ end $$;
 
 create function public.staff_concerns(closed boolean default false, max_results int default 100) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
+-- What people wrote is for those who deal with people. Finance sees that there is a concern, and about what.
+declare reads boolean := private.is_staff('trust') or private.is_staff('support');
 begin
   perform private.any_staff();
   return (select coalesce(jsonb_agg(x.r), '[]') from (
-    select jsonb_build_object('id', c.id, 'at', c.at, 'kind', c.kind, 'urgent', c.urgent, 'detail', c.detail, 'member', private.person(c.member_id),
+    select jsonb_build_object('id', c.id, 'at', c.at, 'kind', c.kind, 'urgent', c.urgent, 'detail', case when reads then c.detail end, 'member', private.person(c.member_id),
       'job', c.job_id, 'job_title', (select j.title from public.jobs j where j.id = c.job_id), 'item', c.item, 'closed_at', c.closed_at,
       'video', exists (select 1 from public.job_photos p where p.video and p.id in (c.item, (select r.item from public.reports r where r.id = c.item and r.about = 'photo'))),
       'closed_by', (select p.display_name from public.profiles p where p.user_id = c.closed_by), 'note', c.note,
-      'report', case when c.kind = 'report' then (select jsonb_build_object('kind', r.kind, 'about', r.about, 'note', r.note, 'from', private.person(r.reporter_id),
-        'said', case r.about when 'message' then (select m.body from public.messages m where m.id = r.item)
-          when 'review' then (select v.body from public.reviews v where v.job_id = r.job_id and v.author_id = r.member_id) end,
-        'photo', case when r.about = 'photo' then r.item end) from public.reports r where r.id = c.item) end) as r
+      'report', case when c.kind = 'report' then (select jsonb_build_object('kind', r.kind, 'about', r.about, 'item', r.item, 'note', case when reads then r.note end, 'from', private.person(r.reporter_id),
+        'said', case when reads then r.said end,
+        'photo', case when r.about = 'photo' and exists (select 1 from public.job_photos p where p.id = r.item) then r.item end) from public.reports r where r.id = c.item) end) as r
     from private.concerns c where (c.closed_at is not null) = closed
     order by c.urgent desc, case when closed then c.closed_at end desc, c.at limit least(greatest(max_results, 1), 200)) x);
 end $$;
@@ -102,7 +109,8 @@ declare
 begin
   perform private.need_reason(note);
   update private.concerns x set closed_at = now(), closed_by = me, note = trim(close_concern.note) where x.id = concern and x.closed_at is null returning * into c;
-  if c.id is null then perform private.fail('not_possible_now'); end if;
+  if c.id is null or c.kind = 'review_words' then perform private.fail('not_possible_now'); end if;
+  perform private.not_about_me(me, c.member_id);
   if c.kind = 'report' then update public.reports r set closed_at = now() where r.id = c.item; end if;
   perform private.note_down(me, 'close_concern', 'concerns:' || concern, jsonb_build_object('kind', c.kind, 'note', note));
 end $$;
@@ -115,6 +123,9 @@ language plpgsql security definer set search_path = '' as $$
 declare me uuid := private.any_staff();
 begin
   if length(trim(query)) < 2 then return '[]'; end if;
+  -- An email or an ID finds one person, so that is written down.
+  insert into private.audit_log (actor, action, target) select me, 'find_member', 'accounts:' || u.id from auth.users u
+  where lower(u.email) = lower(trim(query)) or u.id::text = trim(query);
   return (select coalesce(jsonb_agg(private.person(m.user_id) || jsonb_build_object('worker', m.worker, 'joined', m.joined_on)), '[]') from (
     select p.user_id, p.joined_on, exists (select 1 from public.worker_profiles w where w.user_id = p.user_id) as worker
     from public.profiles p join auth.users u on u.id = p.user_id
@@ -154,6 +165,7 @@ begin
   perform private.need_reason(note);
   -- An owner takes someone off the team first.
   if exists (select 1 from private.staff s where s.user_id = member) then perform private.fail('staff_account'); end if;
+  perform private.not_about_me(me, member);
   perform private.stop_member(member, me, trim(note));
 end $$;
 create function public.restore_member(member uuid, note text) returns void
@@ -161,6 +173,7 @@ language plpgsql security definer set search_path = '' as $$
 declare me uuid := private.require_staff('trust');
 begin
   perform private.need_reason(note);
+  perform private.not_about_me(me, member);
   if exists (select 1 from public.verifications v where v.user_id = member and v.problem = 'under_18') then perform private.fail('under_18'); end if;
   update public.accounts a set status = case when a.closing_at is null then 'active' else 'closing' end where a.user_id = member and a.status = 'suspended';
   if not found then perform private.fail('not_possible_now'); end if;
@@ -177,25 +190,39 @@ begin
   return (select coalesce(jsonb_agg(jsonb_build_object('member', private.person(v.user_id), 'kind', v.kind, 'problem', v.problem, 'at', v.updated_at,
       -- The report itself is read on the provider's own site. Nothing in it comes here.
       'ref', (select coalesce(r.report_ref, r.ref) from private.check_runs r where r.user_id = v.user_id and r.kind = v.kind order by r.started_at desc limit 1),
+      'id_ref', case when v.kind = 'background' then (select r.ref from private.check_runs r where r.user_id = v.user_id and r.kind = 'identity' and r.state = 'passed' order by r.started_at desc limit 1) end,
       'same_person', (select jsonb_agg(private.person(o.user_id)) from private.persons o where v.kind = 'identity' and o.user_id <> v.user_id
         and c.detail like '%' || o.user_id::text || '%')) order by v.updated_at), '[]')
     from public.verifications v
     left join lateral (select x.detail from private.concerns x where x.member_id = v.user_id and x.kind = 'same_person' order by x.at desc limit 1) c on true
     where v.status = 'review');
 end $$;
--- An ID check a person has to settle. Background checks are settled with the company that ran them, which sends the notices the law asks for.
-create function public.decide_identity(member uuid, pass boolean, note text) returns void
+-- Whether the person at the provider is this member. What a background report says is settled with the company that ran it, which sends the notices the law asks for.
+create function public.decide_check(member uuid, of_kind text, pass boolean, note text) returns void
 language plpgsql security definer set search_path = '' as $$
-declare me uuid := private.require_staff('trust');
+declare
+  me uuid := private.require_staff('trust');
+  run private.check_runs;
 begin
   perform private.need_reason(note);
-  update public.verifications v set status = case when pass then 'passed' else 'failed' end, problem = case when pass then null else 'unsure' end,
-    recheck_by = null, updated_at = now() where v.user_id = member and v.kind = 'identity' and v.status = 'review';
+  perform private.not_about_me(me, member);
+  update public.verifications v set status = case when pass then 'passed' else 'failed' end, problem = case when pass then null else 'not_confirmed' end,
+    recheck_by = null, updated_at = now() where v.user_id = member and v.kind = of_kind and v.status = 'review' and (of_kind = 'identity' or v.problem = 'unsure');
   if not found then perform private.fail('not_possible_now'); end if;
-  update private.check_runs r set state = case when pass then 'passed' else 'failed' end where r.user_id = member and r.kind = 'identity' and r.state = 'review';
-  perform private.note_down(me, 'decide_identity', 'accounts:' || member, jsonb_build_object('pass', pass, 'note', trim(note)));
-  perform private.mail(member, 'Your ID check', case when pass then 'We checked your ID. You can now offer everyday jobs.'
-    else 'We could not confirm your ID. You can try again in the app, under Work.' end);
+  update private.check_runs r set state = case when pass then 'passed' else 'failed' end, passed_at = case when pass then coalesce(r.passed_at, now()) end
+  where r.user_id = member and r.kind = of_kind and r.state = 'review' returning * into run;
+  if pass and of_kind = 'background' then
+    update public.verifications v set expires_at = run.passed_at + make_interval(days => private.setting_int('background_valid_days')), told_days = null
+    where v.user_id = member and v.kind = 'background';
+  elsif pass and run.person_key is not null then
+    -- The next face check compares with this person.
+    insert into private.persons values (member, run.person_key) on conflict (user_id) do update set person_key = excluded.person_key;
+  end if;
+  perform private.note_down(me, 'decide_check', 'accounts:' || member, jsonb_build_object('kind', of_kind, 'pass', pass, 'note', trim(note)));
+  perform private.mail(member, case of_kind when 'identity' then 'Your ID check' else 'Your background check' end,
+    case when pass and of_kind = 'identity' then 'We checked your ID. You can now offer everyday jobs.'
+    when pass then 'Your background check is done. You can now offer work in people''s homes and with their pets.'
+    else 'We could not confirm that the check was about you. You can try again in the app, under Work.' end);
   perform private.ping(member, 'checks', null);
 end $$;
 
@@ -205,6 +232,8 @@ begin
   perform private.require_staff('trust');
   return (select coalesce(jsonb_agg(x.r), '[]') from (select jsonb_build_object('id', l.id, 'member', private.person(l.worker_id), 'trade', l.trade, 'state', l.state, 'number', l.number,
       'expires_on', l.expires_on, 'status', l.status, 'problem', l.problem, 'added_at', l.added_at,
+      'also_held_by', (select jsonb_agg(private.person(o.worker_id)) from public.worker_licenses o where o.worker_id <> l.worker_id and o.state = l.state and o.trade = l.trade
+        and regexp_replace(lower(o.number), '[^a-z0-9]', '', 'g') = regexp_replace(lower(l.number), '[^a-z0-9]', '', 'g')),
       'rules', (select coalesce(jsonb_agg(jsonb_build_object('name', r.license_name, 'url', r.source_url, 'status', r.status)), '[]')
         from public.license_rules r where r.state = l.state and r.trade = l.trade)) as r
     from public.worker_licenses l where l.status = of_status order by l.added_at limit 200) x);
@@ -217,6 +246,7 @@ declare
 begin
   perform private.need_reason(note);
   if approve = (problem is not null) then perform private.fail('reason_required'); end if;
+  perform private.not_about_me(me, (select x.worker_id from public.worker_licenses x where x.id = license));
   if approve and exists (select 1 from public.worker_licenses x where x.id = license and x.expires_on < current_date) then perform private.fail('expired'); end if;
   update public.worker_licenses x set status = case when approve then 'approved' else 'rejected' end, problem = decide_license.problem
   where x.id = license returning * into l;
@@ -272,7 +302,7 @@ begin
       'price_cents', j.price_cents, 'city', j.city, 'in_state', j.in_state, 'since', j.state_since, 'latest', j.latest,
       'customer', private.person(j.customer_id), 'worker', private.person(j.worker_id),
       -- A held job is judged on its words, so they are part of the list.
-      'words', case when j.state = 'held' then concat_ws(' / ', nullif(j.details, ''), nullif(private.typed_answers(j.service_id, j.answers), '')) end) as r
+      'words', case when j.state = 'held' and private.is_staff('trust') then concat_ws(' / ', nullif(j.details, ''), nullif(private.typed_answers(j.service_id, j.answers), '')) end) as r
     from public.jobs j where j.state <> 'draft' and (of_state is null or j.state = of_state)
       and (query is null or j.id::text = trim(query) or j.title ilike '%' || replace(replace(trim(query), '\', '\\'), '%', '\%') || '%')
     order by case when of_state in ('held', 'disputed') then j.state_since end, j.created_at desc limit 100) x);
@@ -287,8 +317,9 @@ begin
   return (select to_jsonb(j) - 'point' - 'sent_hash' - 'customer_id' - 'worker_id' || jsonb_build_object('customer', private.person(j.customer_id), 'worker', private.person(j.worker_id))
       from public.jobs j where j.id = job) || jsonb_build_object(
     'events', (select coalesce(jsonb_agg(jsonb_build_object('at', e.at, 'action', e.action, 'actor', e.actor, 'reason', e.reason, 'note', e.note) order by e.id), '[]') from public.job_events e where e.job_id = job),
-    'messages', (select coalesce(jsonb_agg(jsonb_build_object('at', m.sent_at, 'from', (select p.display_name from public.profiles p where p.user_id = m.sender_id), 'text', m.body, 'flag', m.flag) order by m.sent_at), '[]')
+    'messages', (select coalesce(jsonb_agg(jsonb_build_object('id', m.id, 'at', m.sent_at, 'from', (select p.display_name from public.profiles p where p.user_id = m.sender_id), 'text', m.body, 'flag', m.flag) order by m.sent_at), '[]')
       from public.messages m where m.job_id = job),
+    'reviews', (select coalesce(jsonb_agg(jsonb_build_object('about', private.person(r.subject_id), 'from', private.person(r.author_id), 'stars', r.stars, 'words', r.body, 'shown_at', r.shown_at)), '[]') from public.reviews r where r.job_id = job),
     'photos', (select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'kind', p.kind, 'held', p.held, 'video', p.video) order by p.added_at), '[]') from public.job_photos p where p.job_id = job and (p.ready or p.held)),
     'payments', (select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'kind', p.kind, 'part', (select x.title from public.job_parts x where x.id = p.part_id), 'cents', p.cents,
         'state', p.state, 'refunded_cents', p.refunded_cents, 'bank_dispute', p.bank_dispute, 'problem', p.problem, 'paid_at', p.paid_at,
@@ -309,6 +340,8 @@ begin
   perform private.need_reason(note);
   select * into p from public.job_photos x where x.id = photo for update;
   if p.id is null then perform private.fail('not_found'); end if;
+  perform private.not_about_me(me, p.added_by);
+  update private.concerns c set closed_at = now(), closed_by = me, note = trim(decide_photo.note) where c.kind = 'photo_check' and c.item = photo and c.closed_at is null;
   if show then
     update public.job_photos x set ready = true, held = false where x.id = photo;
   else
@@ -316,18 +349,28 @@ begin
     insert into private.erasures (kind, ref) values ('photo', photo::text);
     perform private.wake('erase');
   end if;
-  update private.concerns c set closed_at = now(), closed_by = me, note = trim(decide_photo.note) where c.kind = 'photo_check' and c.item = photo and c.closed_at is null;
   perform private.note_down(me, 'decide_photo', 'jobs:' || p.job_id, jsonb_build_object('photo', photo, 'show', show, 'note', trim(note)));
   perform private.ping(j.customer_id, 'photo', j.id), private.ping(j.worker_id, 'photo', j.id) from public.jobs j where j.id = p.job_id;
 end $$;
-create function private.photo_disputed(photo text) returns boolean
+-- A concern about a photo that is gone has nothing left to decide.
+create function private.photo_gone() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  update private.concerns c set closed_at = now(), note = 'The photo was erased' where c.kind = 'photo_check' and c.item = old.id and c.closed_at is null;
+  return null;
+end $$;
+create trigger photo_gone after delete on public.job_photos for each row execute function private.photo_gone();
+
+-- Staff open a photo that waits for a decision, or those of a job they opened in the last hour, which was written down with a reason.
+create function private.may_open_photo(photo text) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select exists (select 1 from public.job_photos p join public.job_events e on e.job_id = p.job_id and e.action like 'dispute%' where p.id::text = left(photo, 36) and p.ready)
+  select exists (select 1 from public.job_photos p where p.id::text = left(photo, 36) and (
+    (private.is_staff('trust') and (p.held or exists (select 1 from public.reports r where r.about = 'photo' and r.item = p.id and r.closed_at is null)))
+    or ((private.is_staff('trust') or private.is_staff('support')) and exists (select 1 from private.audit_log l
+      where l.target = 'jobs:' || p.job_id and l.action = 'read_job' and l.actor = auth.uid() and l.at > now() - interval '1 hour'))))
 $$;
-create policy "trust staff open photos they have to judge" on storage.objects for select to authenticated
-  using (bucket_id = 'job-photos' and (select private.is_staff('trust')));
-create policy "support staff open photos of disputed jobs" on storage.objects for select to authenticated
-  using (bucket_id = 'job-photos' and (select private.is_staff('support')) and private.photo_disputed(name));
+create policy "staff open photos they have to judge" on storage.objects for select to authenticated
+  using (bucket_id = 'job-photos' and private.may_open_photo(name));
 
 -- A review goes only for breaking the content rules, never for being negative.
 create function public.remove_review(job uuid, about uuid, rule text, note text) returns void
@@ -340,10 +383,70 @@ begin
   if rule is null or rule not in ('threat', 'hate', 'private_details', 'sexual', 'not_this_job') then perform private.fail('reason_required'); end if;
   select * into was from public.reviews r where r.job_id = job and r.subject_id = about for update;
   if was.job_id is null then perform private.fail('not_found'); end if;
+  perform private.not_about_me(me, was.author_id, was.subject_id);
   -- The words go. The stars stay, so taking words down can never lift someone's score.
   update public.reviews r set body = '' where r.job_id = job and r.subject_id = about;
   insert into private.audit_log (actor, action, target, before, after) values (me, 'remove_review', 'jobs:' || job, jsonb_build_object('stars', was.stars, 'body', was.body),
     jsonb_build_object('rule', rule, 'note', trim(note)));
+end $$;
+
+-- A review whose words matched the rules for threats. Showing them is the rule; the stars counted from the start.
+create function public.decide_review(job uuid, author uuid, show boolean, note text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := private.require_staff('trust');
+  h private.held_reviews;
+begin
+  perform private.need_reason(note);
+  delete from private.held_reviews x where x.job_id = job and x.author_id = author returning * into h;
+  if h.job_id is null then perform private.fail('not_found'); end if;
+  perform private.not_about_me(me, r.author_id, r.subject_id) from public.reviews r where r.job_id = job and r.author_id = author;
+  if show then update public.reviews r set body = h.body where r.job_id = job and r.author_id = author; end if;
+  update private.concerns c set closed_at = now(), closed_by = me, note = trim(decide_review.note)
+  where c.kind = 'review_words' and c.job_id = job and c.item = author and c.closed_at is null;
+  perform private.note_down(me, 'decide_review', 'jobs:' || job, jsonb_build_object('show', show, 'note', trim(note)));
+end $$;
+
+-- A job that should never have been up. One that is booked is cancelled by suspending someone or by the people on it.
+create function public.take_down_job(job uuid, note text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := private.require_staff('trust');
+  j public.jobs;
+begin
+  perform private.need_reason(note);
+  select * into j from public.jobs x where x.id = job for update;
+  if j.id is null or j.state <> 'open' then perform private.fail('not_possible_now'); end if;
+  perform private.not_about_me(me, j.customer_id);
+  perform private.move_job(job, 'withdraw', 'admin', me);
+  perform private.note_down(me, 'take_down_job', 'jobs:' || job, jsonb_build_object('note', trim(note)));
+  perform private.mail(j.customer_id, 'We took down a job you posted', 'It asked for something we do not allow. To ask about this, reply to this email.');
+end $$;
+
+-- What a member wrote about themselves, or one message. The report keeps the words it was about.
+create function public.take_down_words(what text, id uuid, note text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := private.require_staff('trust');
+  whose uuid;
+begin
+  perform private.need_reason(note);
+  if what = 'message' then
+    update public.messages m set body = 'Removed by our team', flag = null where m.id = take_down_words.id returning m.sender_id into whose;
+    update public.threads t set last_body = 'Removed by our team' from public.messages m where m.id = take_down_words.id and t.job_id = m.job_id and t.worker_id = m.worker_id
+      and not exists (select 1 from public.messages n where n.job_id = m.job_id and n.worker_id = m.worker_id and n.sent_at > m.sent_at);
+  elsif what = 'about' then
+    update public.worker_profiles w set about = null where w.user_id = take_down_words.id returning w.user_id into whose;
+  elsif what = 'name' then
+    -- They pick a new one before they can do anything else.
+    update public.profiles p set display_name = null where p.user_id = take_down_words.id returning p.user_id into whose;
+  end if;
+  if whose is null then perform private.fail('not_found'); end if;
+  perform private.not_about_me(me, whose);
+  perform private.note_down(me, 'take_down_words', 'accounts:' || whose, jsonb_build_object('what', what, 'id', take_down_words.id, 'note', trim(note)));
+  perform private.mail(whose, 'We took down something you wrote', 'Your ' || case what when 'message' then 'message' when 'about' then 'description' else 'name' end
+    || ' broke our rules, so we removed it. To ask about this, reply to this email.');
+  perform private.ping(whose, 'account', null);
 end $$;
 
 -- Money ----------------------------------------------------------------------------------------------
@@ -380,7 +483,8 @@ create function public.save_setting(name text, now_is text) returns void
 language plpgsql security definer set search_path = '' as $$
 declare was public.settings;
 begin
-  perform private.require_staff('finance');
+  -- The one who sends refunds does not also decide which ones need a second person.
+  perform private.require_staff(case when name = 'second_approver_cents' then 'owner' else 'finance' end);
   select * into was from public.settings s where s.key = name for update;
   if was.key is null then perform private.fail('not_found'); end if;
   if jsonb_typeof(was.value) = 'number' then
@@ -419,9 +523,19 @@ end $$;
 -- fields holds the parts of a service. The console checks the questions before it sends them, and the table checks the rest.
 create function public.save_service(service text, fields jsonb) returns void
 language plpgsql security definer set search_path = '' as $$
-declare list record;
+declare
+  list record;
+  was public.services;
 begin
   perform private.require_staff('trust');
+  select * into was from public.services x where x.id = service for update;
+  -- Making work easier to get into is the owner's decision.
+  if (fields ->> 'tier')::int < coalesce(was.tier, private.words_tier(concat_ws(' . ', fields ->> 'name', fields ->> 'synonyms')), 0)
+    or was.gate is distinct from nullif(fields ->> 'gate', '') and was.gate is not null
+    or was.trade is distinct from nullif(fields ->> 'trade', '') and was.trade is not null
+    or (was.tier >= 3 and was.category_id <> fields ->> 'category_id') then
+    perform private.require_staff('owner');
+  end if;
   if service !~ '^[a-z0-9]+(-[a-z0-9]+)*$' or jsonb_typeof(fields -> 'questions') <> 'array' then perform private.fail('bad_value'); end if;
   select array(select jsonb_array_elements_text(fields -> 'synonyms')) as synonyms, array(select jsonb_array_elements_text(fields -> 'pricing')) as pricing,
     array(select jsonb_array_elements_text(fields -> 'photos')) as photos into list;
@@ -507,8 +621,8 @@ begin
 end $$;
 
 grant execute on function public.my_staff_roles, public.staff_home, public.staff_concerns, public.close_concern, public.staff_find_members, public.staff_member,
-  public.suspend_member, public.restore_member, public.staff_checks, public.decide_identity, public.staff_licenses, public.decide_license, public.staff_rules,
+  public.suspend_member, public.restore_member, public.staff_checks, public.decide_check, public.decide_review, public.take_down_job, public.take_down_words, public.staff_licenses, public.decide_license, public.staff_rules,
   public.save_rule, public.decide_rule, public.staff_jobs, public.staff_job, public.decide_photo, public.remove_review, public.staff_money, public.decide_approval,
   public.staff_settings, public.save_setting, public.save_flag, public.staff_catalog, public.save_service, public.save_category, public.staff_words, public.save_words,
   public.staff_team, public.save_staff, public.staff_audit to authenticated;
-grant execute on function private.is_staff, private.second_factor, private.photo_disputed to authenticated;
+grant execute on function private.is_staff, private.second_factor, private.may_open_photo to authenticated;

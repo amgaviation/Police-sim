@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { feel } from '@/ui/haptics';
-import { explain } from './problems';
+import { accountChanged } from './changes';
+import { explain, isAboutAccount } from './problems';
 
 /** Runs one action at a time, with a firm tick when it lands and an explanation when it doesn't. */
 export function useAct() {
@@ -18,6 +19,7 @@ export function useAct() {
       return true;
     } catch (error) {
       feel('refuse');
+      if (isAboutAccount(error)) accountChanged.tell();
       setProblem(explain(error));
       return false;
     } finally {

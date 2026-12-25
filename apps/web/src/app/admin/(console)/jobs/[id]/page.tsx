@@ -35,9 +35,16 @@ interface Job {
     reason: string | null;
     note: string | null;
   }[];
-  messages: { at: string; from: string | null; text: string; flag: string | null }[];
+  messages: { id: string; at: string; from: string | null; text: string; flag: string | null }[];
   photos: { id: string; kind: string; held: boolean; video: boolean | null }[];
   payments: Payment[];
+  reviews: {
+    about: Person | null;
+    from: Person | null;
+    stars: number;
+    words: string;
+    shown_at: string | null;
+  }[];
   waiting: { id: string; kind: string; cents: number }[] | null;
 }
 
@@ -79,6 +86,20 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
           </p>
         ) : null}
       </section>
+      {j.state === 'open' && trust ? (
+        <section>
+          <h2>Take the job down</h2>
+          <p>Only for something we don’t allow. The customer gets an email.</p>
+          <Change
+            row
+            name="take_down_job"
+            hidden={{ id }}
+            buttons={[{ label: 'Take it down', kind: 'danger' }]}
+          >
+            <Why />
+          </Change>
+        </section>
+      ) : null}
       {j.state === 'disputed' && support ? (
         <section>
           <h2>Settle the dispute</h2>
@@ -160,6 +181,19 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
             <span key="t" className="said">
               {m.text}
               {m.flag ? ` (${m.flag})` : ''}
+              {trust ? (
+                <details>
+                  <summary>Take it down</summary>
+                  <Change
+                    row
+                    name="take_down_words"
+                    hidden={{ id: m.id, what: 'message' }}
+                    buttons={[{ label: 'Take it down', kind: 'danger' }]}
+                  >
+                    <Why />
+                  </Change>
+                </details>
+              ) : null}
             </span>,
           ])}
         />
@@ -188,41 +222,55 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
           </div>
         )}
       </section>
-      {trust && j.state === 'completed' ? (
-        <section>
-          <h2>Take down a review’s words</h2>
-          <p>
-            Only for breaking a content rule, never for being negative. The stars stay either way.
-          </p>
-          <Change
-            name="review"
-            hidden={{ id }}
-            buttons={[{ label: 'Take the words down', kind: 'danger' }]}
-          >
-            <div className="row">
-              <Pick
-                label="Review about"
-                name="about"
-                options={[j.customer, j.worker].flatMap((p) =>
-                  p ? [[p.id, p.name ?? 'No name'] as [string, string]] : [],
-                )}
-              />
-              <Pick
-                label="Rule it breaks"
-                name="rule"
-                options={[
-                  ['threat', 'Threat'],
-                  ['hate', 'Hate'],
-                  ['private_details', 'Private details'],
-                  ['sexual', 'Sexual'],
-                  ['not_this_job', 'Not about this job'],
-                ]}
-              />
-            </div>
-            <Why />
-          </Change>
-        </section>
-      ) : null}
+      <section>
+        <h2>Reviews</h2>
+        <Items
+          of={j.reviews.map((r) => ({ ...r, id: r.about?.id ?? '' }))}
+          none="Nobody has written one."
+        >
+          {(r) => (
+            <>
+              <div className="head">
+                <h3>
+                  {r.stars} out of 5, about <Who person={r.about} />
+                </h3>
+                <span className="muted">
+                  {r.shown_at ? `Shown ${moment(r.shown_at)}` : 'Not shown yet'}
+                </span>
+              </div>
+              {r.words ? <p className="said">{r.words}</p> : <p className="muted">No words.</p>}
+              {trust && r.words ? (
+                <details>
+                  <summary>Take the words down</summary>
+                  <p>
+                    Only for breaking a content rule, never for being negative. The stars stay
+                    either way.
+                  </p>
+                  <Change
+                    row
+                    name="review"
+                    hidden={{ id, about: r.id }}
+                    buttons={[{ label: 'Take the words down', kind: 'danger' }]}
+                  >
+                    <Pick
+                      label="Rule it breaks"
+                      name="rule"
+                      options={[
+                        ['threat', 'Threat'],
+                        ['hate', 'Hate'],
+                        ['private_details', 'Private details'],
+                        ['sexual', 'Sexual'],
+                        ['not_this_job', 'Not about this job'],
+                      ]}
+                    />
+                    <Why />
+                  </Change>
+                </details>
+              ) : null}
+            </>
+          )}
+        </Items>
+      </section>
     </>
   );
 }

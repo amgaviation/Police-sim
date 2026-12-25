@@ -3,7 +3,6 @@
  * Needs a running backend: pnpm db:start
  */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import {
   addCard,
@@ -22,6 +21,7 @@ import {
   works,
   type Json,
 } from './local.ts';
+import { clip } from './fixtures/clip.ts';
 
 const run = Date.now().toString(36);
 const [ana, ben] = [
@@ -53,8 +53,8 @@ assert.deepEqual(
 assert.equal(sql(`select count(*) from private.check_runs where user_id = '${ben.id}'`), '1');
 pass('two taps open one ID check');
 
-const finish = async (kind: string, outcome: string) => {
-  const done = await check(ben, { do: 'fake', kind, outcome });
+const finish = async (kind: string, outcome: string, person?: string) => {
+  const done = await check(ben, { do: 'fake', kind, outcome, ...(person ? { person } : {}) });
   assert.equal(done.status, 200, JSON.stringify(done.body));
 };
 const standing = (kind: string) =>
@@ -85,6 +85,8 @@ for (const [table, body] of [
 await start(ben, 'background');
 await finish('background', 'needs_review');
 assert.equal(standing('background'), 'review:review');
+await finish('background', 'clear', 'A Friend|1980-2-2');
+assert.equal(standing('background'), 'review:unsure', 'A clean report about someone else counts.');
 await finish('background', 'clear');
 assert.equal(standing('background'), 'passed');
 await works(ben, 'go_live', {});
@@ -176,7 +178,6 @@ assert.deepEqual(seen.body, [{ id: fine }]);
 assert.equal(sql(`select count(*) from storage.objects where name = '${bad}'`), '0');
 pass('pictures are checked before anyone sees them');
 
-const clip = readFileSync(new URL('fixtures/clip.mov', import.meta.url));
 const film = async (stills = 4, video: Uint8Array = clip) => {
   const id = randomUUID();
   const sizes = Array.from({ length: stills }, () => plainJpeg.length).join(',');

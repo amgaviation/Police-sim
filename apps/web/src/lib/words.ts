@@ -29,6 +29,8 @@ const refusals: Record<string, string> = {
   not_possible_now: 'Someone already dealt with this. Refresh the page.',
   not_found: 'That isn’t here. Check the spelling.',
   staff_account: 'They’re on the team. An owner has to take them off first.',
+  about_you: 'This one is about you, so someone else has to decide.',
+  license_rule_required: 'Approve a license rule for that state and trade first.',
   under_18: 'Their ID says they’re under 18, so the account stays suspended.',
   expired: 'That license has expired.',
   read_source_first: 'Open the official page and tick the box first.',

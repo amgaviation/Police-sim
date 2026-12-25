@@ -108,7 +108,8 @@ Deno.serve(async (request) => {
         for (const any_ref of event.refs) {
           const [found] = (await must(server.rpc('find_check', { any_ref }))) ?? [];
           if (found?.kind !== from) continue;
-          const outcome = { ...(await checks[from].read(found.ref, found.report)) };
+          const read_at = new Date().toISOString();
+          const outcome = { ...(await checks[from].read(found.ref, found.report)), read_at };
           await must(server.rpc('note_check', { ref: found.ref, outcome }));
           return;
         }

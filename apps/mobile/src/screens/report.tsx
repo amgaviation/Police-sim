@@ -82,7 +82,7 @@ export function ReportScreen({
               onPress={() => void Linking.openURL('tel:911')}
             />
           </>
-        ) : (
+        ) : about === 'review' ? null : (
           <Text color="muted">You can block them too, from their page, the job, or the chat.</Text>
         )}
       </FormScreen>

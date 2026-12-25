@@ -1,7 +1,7 @@
 import { may, read, reasonGiven, type Person } from '@/lib/staff';
 import { moment, money, plain, statesWords } from '@/lib/words';
 import { JobLink, Numbers, Table } from '@/ui/bits';
-import { AskWhy, Change, Why } from '@/ui/form';
+import { AskWhy, Change, Pick, Why } from '@/ui/form';
 
 interface Member extends Person {
   email: string | null;
@@ -44,6 +44,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
   const why = await reasonGiven(id);
   if (!why) return <AskWhy id={id} what="this person’s record" />;
   const m = await read<Member>('staff_member', { member: id, reason: why });
+  const trust = await may('trust');
   return (
     <>
       <section>
@@ -69,7 +70,28 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
             {m.worker.state ? `, ${m.worker.state}` : ''}. {m.worker.about}
           </p>
         ) : null}
-        {(await may('trust')) ? (
+        {trust && (m.name || m.worker?.about) ? (
+          <details>
+            <summary>Take down their name or description</summary>
+            <Change
+              row
+              name="take_down_words"
+              hidden={{ id }}
+              buttons={[{ label: 'Take it down', kind: 'danger' }]}
+            >
+              <Pick
+                label="Which"
+                name="what"
+                options={[
+                  ...(m.name ? [['name', 'Name'] as [string, string]] : []),
+                  ...(m.worker?.about ? [['about', 'Description'] as [string, string]] : []),
+                ]}
+              />
+              <Why />
+            </Change>
+          </details>
+        ) : null}
+        {trust ? (
           <Change
             row
             name={m.status === 'suspended' ? 'restore' : 'suspend'}

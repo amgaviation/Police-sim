@@ -15,4 +15,6 @@ function signal() {
 }
 /** Something of this member's changed on the server. */
 export const changed = signal();
+/** Something about the account itself may have changed: its standing, or the terms it is under. */
+export const accountChanged = signal();
 export const signedOut = signal();

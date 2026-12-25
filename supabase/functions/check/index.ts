@@ -44,7 +44,9 @@ async function refresh(member: string, of: 'identity' | 'background') {
   const ref = await must(server.rpc('my_open_check', { member, kind: of }));
   if (!ref) return;
   const [found] = (await must(server.rpc('find_check', { any_ref: ref }))) ?? [];
-  const outcome = { ...(await checks[of].read(ref, found?.report ?? null)) };
+  // Taken before asking, so a slow old answer never replaces a newer one.
+  const read_at = new Date().toISOString();
+  const outcome = { ...(await checks[of].read(ref, found?.report ?? null)), read_at };
   await must(server.rpc('note_check', { ref, outcome }));
 }
 

@@ -67,9 +67,14 @@ const commands: Record<string, Command> = {
     (f) => ({ member: text(f, 'id'), note: text(f, 'note') }),
     'Restored.',
   ],
-  identity: [
-    'decide_identity',
-    (f) => ({ member: text(f, 'id'), pass: yes(f, 'pass'), note: text(f, 'note') }),
+  check: [
+    'decide_check',
+    (f) => ({
+      member: text(f, 'id'),
+      of_kind: text(f, 'kind'),
+      pass: yes(f, 'pass'),
+      note: text(f, 'note'),
+    }),
     'Decided.',
   ],
   license: [
@@ -145,6 +150,26 @@ const commands: Record<string, Command> = {
       note: text(f, 'note'),
     }),
     'The words are gone. The stars stay.',
+  ],
+  held_review: [
+    'decide_review',
+    (f) => ({
+      job: text(f, 'id'),
+      author: text(f, 'author'),
+      show: yes(f, 'show'),
+      note: text(f, 'note'),
+    }),
+    'Decided.',
+  ],
+  take_down_job: [
+    'take_down_job',
+    (f) => ({ job: text(f, 'id'), note: text(f, 'note') }),
+    'Taken down.',
+  ],
+  take_down_words: [
+    'take_down_words',
+    (f) => ({ what: text(f, 'what'), id: text(f, 'id'), note: text(f, 'note') }),
+    'Taken down, and we emailed them.',
   ],
   setting: ['save_setting', (f) => ({ name: text(f, 'id'), now_is: text(f, 'value') }), 'Saved.'],
   flag: [

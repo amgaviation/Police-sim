@@ -3,7 +3,7 @@
  * the API adds rules of its own, such as refusing an update that names no rows.
  */
 import assert from 'node:assert/strict';
-import { createHmac } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import { call, join, pass, rpc, sql, works, type Json } from './local.ts';
 
 /** What an authenticator app would show now. */
@@ -83,6 +83,31 @@ await works(owner, 'save_service', { service: 'mow-lawn', fields: mow });
 await works(owner, 'save_setting', { name: 'tip_days', now_is: '30' });
 assert(Number(sql('select count(*) from private.audit_log')) >= Number(before) + 7);
 pass('rules, switches, services, and settings save, and each change is written down');
+
+const member = await join(`staff-member-${Date.now()}@example.com`);
+const says = randomUUID();
+sql(`update auth.users set phone = '1555' || right(translate(id::text, '-abcdef', ''), 7), phone_confirmed_at = now() where id = '${member.id}';
+  update profiles set display_name = 'Test Person' where user_id = '${member.id}';
+  insert into worker_profiles (user_id, state, zip, about) values ('${member.id}', 'MI', '48220', 'Something we do not allow');
+  insert into private.check_runs (ref, user_id, kind, state) values ('${says}', '${member.id}', 'background', 'review');
+  insert into verifications (user_id, kind, status, problem) values ('${member.id}', 'background', 'review', 'unsure')`);
+const settle = {
+  member: member.id,
+  of_kind: 'background',
+  pass: true,
+  note: 'Same person, new surname',
+};
+assert((await rpc(member, 'decide_check', settle)).status >= 400);
+await works(owner, 'decide_check', settle);
+assert.equal(sql(`select status from verifications where user_id = '${member.id}'`), 'passed');
+await works(owner, 'take_down_words', { what: 'about', id: member.id, note: 'Breaks our rules' });
+assert.equal(sql(`select about from worker_profiles where user_id = '${member.id}'`), '');
+await works(owner, 'suspend_member', { member: member.id, note: 'Trying it out here' });
+await works(owner, 'restore_member', { member: member.id, note: 'Trying it out here' });
+assert(
+  (await rpc(owner, 'suspend_member', { member: owner.id, note: 'Trying it out' })).status >= 400,
+);
+pass('staff settle a check, take words down, and suspend, but not on their own account');
 
 sql(
   `delete from license_rules where id = ${rule}; delete from private.staff where user_id = '${first.id}'`,

@@ -47,12 +47,12 @@ describe('Stripe Identity', () => {
       {
         status: 'verified',
         verified_outputs: {
-          first_name: 'A',
+          first_name: 'JOSÉ ALLEN',
           last_name: 'B',
           dob: { year: 1990, month: 2, day: 3 },
         },
       },
-      { state: 'passed', adult: true, person: 'A B|1990-2-3' },
+      { state: 'passed', adult: true, person: 'JOSE B|1990-2-3' },
     ],
     // Too late to read the birthday, so a person decides.
     [{ status: 'verified', verified_outputs: { first_name: 'A' } }, { state: 'passed' }],
@@ -109,14 +109,29 @@ describe('Checkr', () => {
     });
   });
   it('goes from the invitation to the report', async () => {
-    const { send } = provider(
+    const { seen, send } = provider(
       { status: 'completed', report_id: 'rep' },
-      { status: 'complete', result: 'clear', adjudication: null },
+      { status: 'complete', result: 'clear', adjudication: null, candidate_id: 'cand' },
+      { first_name: 'A', middle_name: 'M', last_name: 'B', dob: '1990-02-03' },
     );
     expect(await checkr(checkrEnv, send).read('inv', null)).toEqual({
       state: 'passed',
       report: 'rep',
+      person: 'A B|1990-2-3',
     });
+    expect(seen[2]?.url).toBe('https://api.checkr-staging.com/v1/candidates/cand');
+  });
+  it('says nothing about who when the candidate is not filled in', async () => {
+    const { send } = provider({ status: 'complete', result: 'clear', candidate_id: 'cand' }, {});
+    expect(await checkr(checkrEnv, send).read('inv', 'rep')).toEqual({
+      state: 'passed',
+      report: 'rep',
+    });
+  });
+  it('does not open the candidate of a report that is not clear', async () => {
+    const { seen, send } = provider({ status: 'complete', result: 'consider', candidate_id: 'c' });
+    expect(await checkr(checkrEnv, send).read('inv', 'rep')).toMatchObject({ state: 'review' });
+    expect(seen).toHaveLength(1);
   });
   it.each([
     [{ status: 'complete', result: 'consider' }, 'review', 'review'],

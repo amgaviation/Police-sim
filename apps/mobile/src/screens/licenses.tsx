@@ -45,6 +45,7 @@ export function LicensesScreen() {
   const [trade, setTrade] = useState<string>();
   const [number, setNumber] = useState('');
   const [expires, setExpires] = useState('');
+  const [removing, setRemoving] = useState<string>();
   const {
     data,
     problem: failed,
@@ -89,6 +90,9 @@ export function LicensesScreen() {
   const { state } = data;
   const add = async () => {
     const until = expiryOf(expires);
+    const same = data.licenses.some(
+      (l) => l.trade === trade && l.number === number.trim() && l.expires_on === until,
+    );
     if (!trade) {
       setProblem('Pick the kind of work it’s for.');
       return;
@@ -99,6 +103,10 @@ export function LicensesScreen() {
     }
     if (!until) {
       setProblem('Enter the day it expires, like 12/31/2027. It has to be ahead.');
+      return;
+    }
+    if (same) {
+      setProblem('That one is already on your list. For a renewal, enter the new date.');
       return;
     }
     const done = await act('add', () =>
@@ -152,11 +160,33 @@ export function LicensesScreen() {
                   kind="secondary"
                   label="Remove"
                   say={`Remove your ${tradeWords(l.trade)} license`}
-                  busy={busy === l.id}
-                  onPress={() => void remove(l.id)}
+                  disabled={removing === l.id}
+                  onPress={() => setRemoving(l.id)}
                 />
               }
             />
+            {removing === l.id ? (
+              <View style={{ gap: space.s }}>
+                <Text announce="Remove this license?">
+                  {l.status === 'approved' && !over
+                    ? 'Remove it? Jobs that need this license close to you right away. For a renewal, add the new one below and keep this until it’s confirmed.'
+                    : 'Remove it from your list?'}
+                </Text>
+                <Button
+                  small
+                  kind="danger"
+                  label={busy === l.id ? 'Removing' : 'Remove it'}
+                  busy={busy === l.id}
+                  onPress={() => void remove(l.id)}
+                />
+                <Button
+                  small
+                  kind="secondary"
+                  label="Keep it"
+                  onPress={() => setRemoving(undefined)}
+                />
+              </View>
+            ) : null}
           </View>
         );
       })}

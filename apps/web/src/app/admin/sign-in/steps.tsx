@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react';
 import { Field, Said } from '@/ui/form';
-import { confirmFactor, signIn, startFactor, type Step } from './actions';
+import { confirmFactor, enterCode, sendCode, startFactor, type Step } from './actions';
 
 const none: Step = {};
 const code = {
@@ -15,27 +15,36 @@ const code = {
 } as const;
 
 export function EmailSteps() {
-  const [step, act, busy] = useActionState(signIn, none);
+  const [step, act, busy] = useActionState(sendCode, {});
+  if (step.email) return <EmailCode email={step.email} />;
   return (
     <form action={act} className="stack">
-      {step.email ? (
-        <>
-          <p>If {step.email} is on the team, a code is on its way there.</p>
-          <Field key="code" label="Code from the email" {...code} />
-        </>
-      ) : (
-        <Field key="email" label="Work email" name="email" type="email" required autoFocus />
-      )}
+      <Field label="Work email" name="email" type="email" required autoFocus />
       {step.problem ? <Said problem={step.problem} /> : null}
       <div className="buttons">
         <button className="main" disabled={busy}>
-          {step.email ? 'Sign in' : 'Send a code'}
+          Send a code
         </button>
-        {step.email ? (
-          <button name="again" value="yes" formNoValidate disabled={busy}>
-            Use another email
-          </button>
-        ) : null}
+      </div>
+    </form>
+  );
+}
+
+function EmailCode({ email }: { email: string }) {
+  const [step, act, busy] = useActionState(enterCode, none);
+  return (
+    <form action={act} className="stack">
+      <p role="status">If {email} is on the team, a code is on its way there.</p>
+      <input type="hidden" name="email" value={email} />
+      <Field label="Code from the email" {...code} />
+      {step.problem ? <Said problem={step.problem} /> : null}
+      <div className="buttons">
+        <button className="main" disabled={busy}>
+          Sign in
+        </button>
+        <a className="button" href="/admin/sign-in">
+          Use another email
+        </a>
       </div>
     </form>
   );
