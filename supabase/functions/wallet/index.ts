@@ -52,6 +52,9 @@ Deno.serve(async (request) => {
   const member = data.user.id;
 
   try {
+    if (['confirm', 'confirmed', 'check_payouts', 'check_pro'].includes(body.do)) {
+      await must(as.rpc('may_check'));
+    }
     switch (body.do) {
       case 'add_card': {
         await must(as.rpc('may_add_card'));

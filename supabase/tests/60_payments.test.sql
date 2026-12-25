@@ -1,6 +1,6 @@
 begin;
 set local search_path = public, extensions;
-select plan(173);
+select plan(201);
 
 -- Starts from empty books, whatever this database was used for before. All of it comes back at the end.
 set local session_replication_role = replica;
@@ -417,6 +417,41 @@ select pg_temp.approved(15);
 select results_eq($$ select net_cents, offset_cents, sent_cents from earnings where job_id = pg_temp.job(15) $$, $$ values (8500, 3400, 5100) $$, 'it comes out of the next job');
 select is(pg_temp.bal('worker_owes', 'b'), 0::bigint, 'and is settled');
 
+-- A reversal still on its way is not taken a second time from the next job
+select pg_temp.booked(31, ahead => '3 hours');
+select pg_temp.booked(32, ahead => '5 hours');
+update jobs set starts_at = now() - interval '32 minutes', ends_at = now() - interval '31 minutes' where id = pg_temp.job(32);
+select pg_temp.worked(31);
+select pg_temp.approved(31);
+select pg_temp.worked(32);
+select pg_temp.as_user('f', 'aal2');
+select refund_payment((pg_temp.pay(31)).id, 4000, 'Customer was right after all');
+select pg_temp.as_user('b');
+select is((select owed_cents from payout_status()), 0::bigint, 'money on its way back is not shown as owed');
+select pg_temp.as_user('a');
+select approve_job(pg_temp.job(32));
+select pg_temp.settle();
+select pg_temp.as_server();
+select results_eq($$ select offset_cents, sent_cents from earnings where job_id = pg_temp.job(32) $$, $$ values (0, 3400) $$, 'the next job is paid whole while the reversal is under way');
+select is(pg_temp.bal('worker_owes', 'b'), 0::bigint, 'and one refund is repaid once');
+select is((pg_temp.earned(31)).refunded_cents, 3400, 'the earning says what went back');
+
+-- A refund that does not arrive
+create function pg_temp.back(n int) returns refunds language sql security definer as $$ select r from refunds r where r.payment_id = (pg_temp.pay(n)).id $$;
+grant execute on function pg_temp.back to public;
+select note_refund_failed((pg_temp.back(31)).refund_ref, 'txn_back1');
+select results_eq($$ select state from refunds where payment_id = (pg_temp.pay(31)).id $$, $$ values ('failed') $$, 'a refund the bank returns is not called sent');
+select pg_temp.as_user('a');
+select results_eq($$ select refunded_cents, unsent_cents from job_money(pg_temp.job(31)) $$, $$ values (0, 4000) $$, 'the customer sees it is still owed');
+select throws_ok($$ select retry_refund((pg_temp.back(31)).id) $$, '42501', null, 'only staff send it again');
+select pg_temp.as_user('f', 'aal2');
+select retry_refund((pg_temp.back(31)).id);
+select throws_ok($$ select retry_refund((pg_temp.back(31)).id) $$, 'P0001', 'not_possible_now', 'once at a time');
+select pg_temp.settle();
+select pg_temp.as_user('a');
+select results_eq($$ select refunded_cents, unsent_cents from job_money(pg_temp.job(31)) $$, $$ values (4000, 0) $$, 'and it arrives');
+select pg_temp.as_server();
+
 -- Tips
 select pg_temp.as_user('a');
 select throws_ok($$ select tip_job(pg_temp.job(815), pg_temp.job(15), 60000) $$, 'P0001', 'bad_amount', 'a tip has a limit');
@@ -448,8 +483,27 @@ select note_bank_dispute('dp_2', (pg_temp.pay(17)).charge_ref, 4000, 1500, 'lost
 select note_bank_dispute('dp_2', (pg_temp.pay(17)).charge_ref, 4000, 1500, 'open', 'txn_dp2');
 select is(pg_temp.bal('bank_disputes'), 4000::bigint, 'losing one after paying the worker is our loss, counted once');
 select pg_temp.as_user('f', 'aal2');
-select throws_ok($$ select refund_payment((pg_temp.pay(17)).id, 100, 'They asked for it again') $$, 'P0001', 'not_possible_now', 'and it cannot be refunded as well');
+select refund_payment((pg_temp.pay(17)).id, 1000, 'The work was never finished');
 select pg_temp.as_server();
+select pg_temp.settle();
+select is(pg_temp.ops(17, 'refund'), 0, 'staff can take the worker''s share back without paying the customer twice');
+select results_eq($$ select state, cents from refunds where payment_id = (pg_temp.pay(17)).id $$, $$ values ('by_bank', 1000) $$, 'because their bank already did');
+select is(pg_temp.bal('bank_disputes'), 3000::bigint, 'which makes our loss smaller');
+select pg_temp.as_user('f', 'aal2');
+select throws_ok($$ select refund_payment((pg_temp.pay(17)).id, 3500, 'More than the bank returned') $$, 'P0001', 'bad_amount', 'and no further than that');
+select pg_temp.as_server();
+select throws_ok($$ select note_bank_dispute('dp_x', 'ch_unknown', 4000, 1500, 'open', 'txn_dpx') $$, 'P0002', 'unknown_charge', 'a message that comes before the payment is recorded is sent again');
+select pg_temp.booked(30, ahead => '30 hours');
+update jobs set starts_at = now() - interval '30 minutes', ends_at = now() - interval '29 minutes' where id = pg_temp.job(30);
+select pg_temp.worked(30);
+select pg_temp.as_server();
+select note_bank_dispute('dp_3', (pg_temp.pay(30)).charge_ref, 1000, 1500, 'open', 'txn_dp3');
+select note_bank_dispute('dp_3', (pg_temp.pay(30)).charge_ref, 1000, 1500, 'lost', 'txn_dp3');
+select is((pg_temp.earned(30)).id, null, 'a dispute lost before the work is approved pays nobody yet');
+create temp table held as select pg_temp.bal('held') as cents;
+select pg_temp.approved(30);
+select results_eq($$ select state, sent_cents from earnings where job_id = pg_temp.job(30) $$, $$ values ('sent', 3400) $$, 'the worker is paid in full once it is');
+select is(pg_temp.bal('held') - (select cents from held), 4000::bigint, 'and nothing of it stays held');
 
 -- Unpaid work
 select pg_temp.booked(18, customer => 'd');
@@ -482,6 +536,102 @@ select pg_temp.as_user('a');
 select cancel_job(pg_temp.job(20), 'changed_mind');
 select pg_temp.as_server();
 select pg_temp.settle();
+
+-- Handing in again after a fix, and an extra whose hold ran out
+select pg_temp.booked(33, price => 8000, hours => 4, ahead => '40 hours');
+update jobs set starts_at = now() - interval '33 minutes', ends_at = now() - interval '32 minutes' where id = pg_temp.job(33);
+select pg_temp.settle();
+select pg_temp.as_user('b');
+select start_job(pg_temp.job(33));
+select ask_for_more(pg_temp.job(933), pg_temp.job(33), 'Second coat', '', 2000);
+select ask_for_more(pg_temp.job(934), pg_temp.job(33), 'Second coat', '', 2000);
+select pg_temp.as_user('a');
+select answer_extra(pg_temp.job(934), true, 2000);
+select pg_temp.settle();
+select pg_temp.as_server();
+update payments p set state = 'failed', problem = 'declined', intent_ref = null from job_parts x where x.id = p.part_id and x.kind = 'extra' and p.job_id = pg_temp.job(33);
+select pg_temp.as_user('b');
+select submit_job(pg_temp.job(33), null, 2);
+select pg_temp.settle();
+select results_eq($$ select kind, pays, part_state from job_money(pg_temp.job(33)) order by kind $$,
+  $$ values ('extra', 'problem', 'submitted'), ('whole', 'paid', 'submitted') $$, 'an extra that was covered once is still owed when its hold is gone');
+select pg_temp.as_user('a');
+select request_fix(pg_temp.job(33), 'Please do the corner again');
+select pg_temp.as_user('b');
+select lives_ok($$ select submit_job(pg_temp.job(33), null, 2) $$, 'the same hours can be handed in again after a fix');
+select pg_temp.as_server();
+select is((select min(cents) from payments where job_id = pg_temp.job(33) and state = 'captured'), 4000, 'and the price stays what it was');
+update payments set state = 'planned', goal = 'capture', problem = null where job_id = pg_temp.job(33) and state = 'failed';
+select private.advance_money();
+select pg_temp.settle();
+
+-- A dispute part way through stages
+select pg_temp.booked(34, price => 30000, minutes => 5000, ahead => '60 hours', stages => jsonb_build_array(
+  jsonb_build_object('title', 'Stage one', 'cents', 10000, 'starts_at', to_char((now() + interval '60 hours') at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')),
+  jsonb_build_object('title', 'Stage two', 'cents', 10000, 'starts_at', to_char((now() + interval '90 hours') at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')),
+  jsonb_build_object('title', 'Stage three', 'cents', 10000, 'starts_at', to_char((now() + interval '120 hours') at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'))));
+update payments p set authorize_at = now() from job_parts x where x.id = p.part_id and x.title = 'Stage one';
+update job_parts set starts_at = now() - interval '1 minute' where title = 'Stage one';
+update jobs set starts_at = now() - interval '34 minutes', ends_at = now() - interval '33 minutes' where id = pg_temp.job(34);
+select private.advance_money();
+select pg_temp.settle();
+create function pg_temp.stage(title text) returns uuid language sql security definer as $$ select id from job_parts p where p.job_id = pg_temp.job(34) and p.title = stage.title $$;
+grant execute on function pg_temp.stage to public;
+select pg_temp.as_user('b');
+select start_job(pg_temp.job(34));
+select submit_stage(pg_temp.stage('Stage one'));
+select pg_temp.settle();
+select submit_stage(pg_temp.stage('Stage two'));
+select pg_temp.settle();
+select pg_temp.as_server();
+select results_eq($$ select x.state, p.state from payments p join job_parts x on x.id = p.part_id where p.job_id = pg_temp.job(34) order by x.starts_at $$,
+  $$ values ('submitted', 'captured'), ('submitted', 'captured'), ('planned', 'planned') $$, 'a stage finished early is held and charged then');
+select pg_temp.as_user('a');
+select dispute_job(pg_temp.job(34), 'The second stage is not right');
+select pg_temp.as_server();
+update payments set authorize_at = now() where job_id = pg_temp.job(34);
+select private.advance_money();
+select pg_temp.settle();
+select is((select p.state from payments p where p.part_id = pg_temp.stage('Stage three')), 'cancelled', 'a dispute never charges for a stage nobody started');
+select pg_temp.as_user('b');
+select is((select distinct worker_state from job_money(pg_temp.job(34))), 'none', 'nothing is on its way while it is looked at');
+select pg_temp.as_user('f', 'aal2');
+select decide_dispute(pg_temp.job(34), 5000, 'Half of the second stage was missing');
+select pg_temp.settle();
+select pg_temp.as_user('a');
+select throws_ok($$ select dispute_job(pg_temp.job(34), 'I still do not agree with it') $$, 'P0001', 'already_decided', 'a decision is not disputed again');
+select pg_temp.as_server();
+
+-- A hold nobody can finish, and a customer who cannot pay
+select pg_temp.booked(35, ahead => '45 hours');
+update private.money_ops set state = 'stuck' where payment_id = (pg_temp.pay(35)).id;
+select pg_temp.as_user('a');
+select is((select pays from job_money(pg_temp.job(35))), 'stuck', 'the customer is told it is our trouble');
+select pg_temp.as_server();
+insert into private.money_ops (kind, card_id, ref) values ('forget_card', pg_temp.chosen('a'), 'one');
+update private.money_ops set state = 'waiting' where payment_id = (pg_temp.pay(35)).id;
+select is((select array_agg(o ->> 'kind') from claim_money((select decrypted_secret from vault.decrypted_secrets where name = 'sender_key')) o), array['authorize'], 'a card is not forgotten while a hold still needs it');
+update private.money_ops set next_try_at = now() where state = 'waiting';
+select pg_temp.settle();
+
+-- A job anyone can take keeps the fee the customer agreed to when they posted it
+insert into jobs (id, customer_id, service_id, title, state, tier, pricing, price_cents, asked_cents, first_come, fee_cents, earliest, latest, city, in_state, zip, point, time_zone, sent_hash)
+select pg_temp.job(36), pg_temp.id('a'), 't-pay', 'First come', 'open', 1, 'fixed', 4000, 4000, true, 300, now(), now() + interval '5 days', 'Ferndale', 'MI', '48220', z.point, 'America/New_York', 'x'
+from private.zips z where z.zip = '48220';
+update cards set removed_at = null where user_id = pg_temp.id('a');
+insert into private.rate_counts (bucket, window_start, used) values ('declined:' || pg_temp.id('a'), now(), 99);
+select pg_temp.as_user('b');
+select throws_ok($$ select take_job(pg_temp.job(36), now() + interval '80 hours', 4000) $$, 'P0001', 'job_gone', 'a worker is not told that the customer''s card keeps failing');
+select pg_temp.as_server();
+delete from private.rate_counts where bucket = 'declined:' || pg_temp.id('a');
+select pg_temp.as_user('b');
+select take_job(pg_temp.job(36), now() + interval '80 hours', 4000);
+select pg_temp.as_server();
+select results_eq($$ select cents, fee_cents from payments where job_id = pg_temp.job(36) $$, $$ values (4300, 300) $$, 'the fee is the one from when it was posted');
+select pg_temp.as_user('b');
+select cancel_job(pg_temp.job(36), 'schedule');
+select pg_temp.as_server();
+select is((select fee_cents from jobs where id = pg_temp.job(36)), 300, 'and stays when it goes back to other people');
 
 -- Cards again
 select pg_temp.booked(21, ahead => '20 hours');

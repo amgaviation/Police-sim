@@ -136,7 +136,7 @@ create table public.payments (
   card_id uuid references public.cards on delete restrict,
   intent_ref text unique,
   charge_ref text unique,
-  problem text check (problem in ('declined', 'funds', 'expired', 'authenticate', 'no_card')),
+  problem text check (problem in ('declined', 'funds', 'expired', 'authenticate', 'no_card', 'card_gone')),
   tries int not null default 0,
   tried_at timestamptz,
   paid_at timestamptz,
@@ -172,6 +172,8 @@ create table public.earnings (
   offset_cents int not null default 0 check (offset_cents between 0 and net_cents),
   sent_cents int not null default 0,
   reversed_cents int not null default 0 check (reversed_cents between 0 and sent_cents),
+  -- The worker's share of refunds decided after it was sent. They keep net_cents less this.
+  refunded_cents int not null default 0 check (refunded_cents between 0 and net_cents),
   state text not null default 'waiting' check (state in ('waiting', 'sent')),
   available_at timestamptz not null,
   earned_at timestamptz not null default now(),
@@ -184,7 +186,7 @@ create index on public.earnings (job_id);
 create index on public.earnings (available_at) where state = 'waiting';
 alter table public.earnings enable row level security;
 create policy "workers read their earnings" on public.earnings for select to authenticated using (worker_id = (select auth.uid()));
-grant select (id, job_id, worker_id, kind, title, gross_cents, commission_cents, net_cents, offset_cents, sent_cents, reversed_cents, state,
+grant select (id, job_id, worker_id, kind, title, gross_cents, commission_cents, net_cents, offset_cents, sent_cents, reversed_cents, refunded_cents, state,
   available_at, earned_at, sent_at) on public.earnings to authenticated;
 
 create table public.refunds (
@@ -192,7 +194,8 @@ create table public.refunds (
   payment_id uuid not null references public.payments on delete restrict,
   customer_id uuid not null references auth.users on delete restrict,
   cents int not null check (cents > 0),
-  state text not null default 'sending' check (state in ('sending', 'sent', 'failed')),
+  -- by_bank: their bank had already given it back.
+  state text not null default 'sending' check (state in ('sending', 'sent', 'failed', 'by_bank')),
   refund_ref text unique,
   by_staff uuid,
   at timestamptz not null default now()
@@ -304,12 +307,19 @@ create unique index one_payment_op on private.money_ops (payment_id) where state
 create unique index one_capture on private.money_ops (payment_id) where kind = 'capture' and state <> 'refused';
 create unique index one_earning_op on private.money_ops (earning_id) where state in ('waiting', 'stuck');
 create unique index one_transfer on private.money_ops (earning_id) where kind = 'transfer' and state <> 'refused';
-create unique index one_refund on private.money_ops (refund_id) where refund_id is not null;
+create unique index one_refund on private.money_ops (refund_id) where state in ('waiting', 'stuck');
 create index on private.money_ops (next_try_at) where state = 'waiting';
 create index on private.money_ops (payment_id);
 create index on private.money_ops (card_id);
 create index on private.money_ops (after_op);
 alter table private.money_ops enable row level security;
+
+-- What a worker owes us that is not already on its way back.
+create function private.still_owed(worker uuid) returns bigint
+language sql stable security definer set search_path = '' as $$
+  select greatest(private.balance('worker_owes', worker) - (select coalesce(sum(o.cents), 0) from private.money_ops o
+    join public.earnings e on e.id = o.earning_id where e.worker_id = worker and o.kind = 'reverse' and o.state in ('waiting', 'stuck')), 0)::bigint
+$$;
 
 create function private.on_money_op() returns trigger
 language plpgsql security definer set search_path = '' as $$
@@ -373,12 +383,12 @@ create function private.payment_refused(p public.payments, why text, intent text
 language plpgsql security definer set search_path = '' as $$
 declare
   j public.jobs;
-  known text := case when why in ('declined', 'funds', 'expired', 'authenticate', 'no_card') then why else 'declined' end;
+  known text := case when why in ('declined', 'funds', 'expired', 'authenticate', 'no_card', 'card_gone') then why else 'declined' end;
 begin
   update public.payments set state = 'failed', problem = known, intent_ref = intent, tries = tries + 1, tried_at = now(), capture_before = null
   where id = p.id;
   -- Counted by private.check_payer.
-  if known <> 'authenticate' then perform private.within_limit('declined:' || p.customer_id, 1, '1 hour'); end if;
+  if known not in ('authenticate', 'card_gone') then perform private.within_limit('declined:' || p.customer_id, 1, '1 hour'); end if;
   select * into j from public.jobs where id = p.job_id;
   if p.tries = 4 and p.goal = 'capture' and p.kind <> 'tip' then
     insert into private.concerns (kind, member_id, job_id, detail) values ('unpaid', p.customer_id, p.job_id, p.cents || ' cents for finished work');
@@ -461,14 +471,13 @@ language plpgsql security definer set search_path = '' as $$
 declare
   p public.payments;
   d record;
-  owed bigint;
   kept int;
   earned uuid;
   label text;
   wait interval := '0';
 begin
   select * into p from public.payments where id = payment for update;
-  if p.state <> 'captured' or p.bank_dispute in ('open', 'lost') or exists (select 1 from public.earnings e where e.payment_id = payment) then return; end if;
+  if p.state <> 'captured' or p.bank_dispute = 'open' or exists (select 1 from public.earnings e where e.payment_id = payment) then return; end if;
   if p.kind = 'work' and not exists (select 1 from public.job_parts x where x.id = p.part_id and x.state = 'approved') then return; end if;
   d := private.division(p);
   perform private.post('release', 'release:' || payment, payment, null, p.worker_id, jsonb_build_object(
@@ -480,8 +489,7 @@ begin
   end if;
   -- An earlier refund the worker still owes comes out first. One at a time, so two payments cannot both repay it.
   perform pg_advisory_xact_lock(hashtextextended('owes:' || p.worker_id, 0));
-  owed := private.balance('worker_owes', p.worker_id);
-  kept := least(greatest(owed, 0), d.net);
+  kept := least(private.still_owed(p.worker_id), d.net);
   select case p.kind when 'tip' then 'Tip' when 'fee' then 'Cancellation' else x.title end into label
   from public.jobs j left join public.job_parts x on x.id = p.part_id where j.id = p.job_id;
   insert into public.earnings (payment_id, job_id, worker_id, kind, title, gross_cents, commission_cents, net_cents, offset_cents, available_at)
@@ -512,7 +520,35 @@ end $$;
 
 -- Refunds --------------------------------------------------------------------------------------
 
+-- When a customer goes to their bank instead of us. We carry the loss unless staff decide otherwise.
+create table private.bank_disputes (
+  dispute_ref text primary key,
+  payment_id uuid not null references public.payments on delete restrict,
+  cents int not null,
+  state text not null check (state in ('open', 'won', 'lost')),
+  at timestamptz not null default now()
+);
+create index on private.bank_disputes (payment_id);
+alter table private.bank_disputes enable row level security;
+
+-- What the customer already got back through their bank and we have not yet counted as a refund.
+create function private.bank_returned(payment uuid) returns int
+language sql stable security definer set search_path = '' as $$
+  select (coalesce((select sum(d.cents) from private.bank_disputes d where d.payment_id = payment and d.state = 'lost'), 0)
+    - coalesce((select sum(r.cents) from public.refunds r where r.payment_id = payment and r.state = 'by_bank'), 0))::int
+$$;
+
+-- Settles a refund for a customer whose bank already paid them: what we held covers our loss.
+create function private.settled_by_bank(refund uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare r public.refunds;
+begin
+  update public.refunds x set state = 'by_bank', refund_ref = null where x.id = refund returning * into r;
+  perform private.post('refund_by_bank', 'by-bank:' || refund, r.payment_id, null, null, jsonb_build_object('held', r.cents, 'bank_disputes', -r.cents));
+end $$;
+
 -- Gives money back from a captured payment. If the worker already has their share, it is asked back first.
+-- After a lost bank dispute the customer already has it, so this only decides that the worker does not.
 create function private.give_back(payment uuid, back int, staff uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -527,8 +563,11 @@ declare
   first_op uuid;
 begin
   select * into p from public.payments where id = payment for update;
-  if p.state <> 'captured' or p.bank_dispute in ('open', 'lost') then perform private.fail('not_possible_now'); end if;
-  if back < 1 or back > p.cents - p.refunded_cents then perform private.fail('bad_amount'); end if;
+  if p.state <> 'captured' or p.bank_dispute = 'open' then perform private.fail('not_possible_now'); end if;
+  if back is null or back < 1 or back > p.cents - p.refunded_cents or (p.bank_dispute = 'lost' and back > private.bank_returned(payment)) then
+    perform private.fail('bad_amount');
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended('owes:' || p.worker_id, 0));
   select * into e from public.earnings x where x.payment_id = payment for update;
   if exists (select 1 from private.money_ops o where o.earning_id = e.id and o.state in ('waiting', 'stuck')) then perform private.fail('money_moving'); end if;
   was := private.division(p);
@@ -553,9 +592,14 @@ begin
       if still_there > 0 then
         insert into private.money_ops (kind, earning_id, cents, ref) values ('reverse', e.id, still_there, e.transfer_ref) returning id into first_op;
       end if;
+      update public.earnings set refunded_cents = refunded_cents + less where id = e.id;
     end if;
   end if;
-  insert into private.money_ops (kind, refund_id, cents, ref, after_op) values ('refund', refund, back, p.charge_ref, first_op);
+  if p.bank_dispute = 'lost' then
+    perform private.settled_by_bank(refund);
+  else
+    insert into private.money_ops (kind, refund_id, cents, ref, after_op) values ('refund', refund, back, p.charge_ref, first_op);
+  end if;
   perform private.payment_changed(p);
 end $$;
 
@@ -651,10 +695,13 @@ declare
   less int;
 begin
   if j.state <> 'in_progress' then return; end if;
-  if exists (select 1 from public.payments p where p.job_id = j.id and p.kind = 'work' and p.state = 'planned' and private.payment_busy(p.id)) then
+  if exists (select 1 from public.payments p join private.money_ops o on o.payment_id = p.id
+    where p.job_id = j.id and p.kind = 'work' and p.state = 'planned' and o.state = 'waiting') then
     perform private.fail('money_moving');
   end if;
-  if worked is null or worked = j.hours then return; end if;
+  -- Handing it in again after a fix keeps the hours from the first time.
+  if worked is null or worked = j.hours or exists (
+    select 1 from public.job_parts q where q.job_id = j.id and q.kind = 'whole' and q.state = 'fixing') then return; end if;
   select * into x from public.job_parts q where q.job_id = j.id and q.kind = 'whole' and q.state = 'planned';
   if x.id is null or j.hours is null or worked < 0.5 or worked > j.hours or worked * 2 <> floor(worked * 2) then
     perform private.fail('bad_hours');
@@ -685,9 +732,9 @@ declare
 begin
   if act = 'submit' then
     for x in select * from public.job_parts q where q.job_id = j.id and q.state in ('planned', 'fixing') order by q.created_at loop
-      -- An extra the card never covered is not payable.
-      if x.kind = 'extra' and x.state = 'planned' and not exists (
-        select 1 from public.payments q where q.part_id = x.id and q.state in ('authorized', 'captured')) then
+      -- An extra the card never covered is not payable. One it covered once is still owed if that hold has since gone.
+      if x.kind = 'extra' and x.state = 'planned' and exists (
+        select 1 from public.payments q where q.part_id = x.id and q.held_cents is null) then
         update public.job_parts set state = 'cancelled' where id = x.id;
         perform private.set_goal(q.id, 'void') from public.payments q where q.part_id = x.id;
       else
@@ -725,6 +772,14 @@ begin
     update public.job_parts q set state = 'cancelled' where q.job_id = j.id and q.state <> 'approved';
     update public.change_orders c set state = 'lapsed' where c.job_id = j.id and c.state = 'asked';
   elsif j.state = 'disputed' then
+    -- Work never goes on after this, so stages nobody started are not paid for.
+    for x in select q.* from public.job_parts q join public.payments f on f.part_id = q.id
+      where q.job_id = j.id and q.kind = 'stage' and q.state = 'planned' and (
+        exists (select 1 from public.job_parts w where w.job_id = j.id and w.kind = 'stage' and w.state = 'planned' and w.starts_at < q.starts_at)
+        or (q.starts_at > now() and f.state in ('planned', 'failed'))) loop
+      update public.job_parts set state = 'cancelled' where id = x.id;
+      perform private.set_goal(q.id, 'void') from public.payments q where q.part_id = x.id;
+    end loop;
     update public.change_orders c set state = 'lapsed' where c.job_id = j.id and c.state = 'asked';
   end if;
 end $$;
@@ -821,7 +876,11 @@ begin
     or not exists (select 1 from public.job_parts q where q.job_id = j.id and q.kind = 'stage' and q.state = 'planned' and q.starts_at > x.starts_at) then
     perform private.fail('not_possible_now');
   end if;
-  if not exists (select 1 from public.payments p where p.part_id = part and p.state = 'authorized') then perform private.fail('payment_not_ready'); end if;
+  if exists (select 1 from public.payments p join private.money_ops o on o.payment_id = p.id where p.part_id = part and p.state = 'planned' and o.state = 'waiting') then
+    perform private.fail('money_moving');
+  end if;
+  -- Finished ahead of its hold is fine: it is held and charged now.
+  if not exists (select 1 from public.payments p where p.part_id = part and p.state in ('planned', 'authorized')) then perform private.fail('payment_not_ready'); end if;
   update public.job_parts set state = 'submitted', submitted_at = now() where id = part;
   perform private.set_goal(p.id, 'capture') from public.payments p where p.part_id = part;
   perform private.ping(j.customer_id, 'job', j.id);
@@ -846,16 +905,20 @@ end $$;
 
 -- Everything the job screen needs to say about money. Each side sees only its own figures.
 create function public.job_money(job uuid) returns table (part_id uuid, kind text, title text, cents int, starts_at timestamptz, part_state text,
-  payment_id uuid, pays text, problem text, refunded_cents int, worker_cents int, worker_state text, commission_bps int)
+  payment_id uuid, pays text, problem text, refunded_cents int, unsent_cents int, worker_cents int, worker_state text, commission_bps int)
 language sql stable security definer set search_path = '' as $$
   select x.id, coalesce(x.kind, p.kind), coalesce(x.title, ''), p.cents, x.starts_at, x.state,
     case when me.hires then p.id end,
-    case p.state when 'planned' then case when private.payment_busy(p.id) or p.authorize_at <= now() then 'checking' else 'later' end
+    case p.state when 'planned' then case
+        when exists (select 1 from private.money_ops o where o.payment_id = p.id and o.state = 'stuck') then 'stuck'
+        when private.payment_busy(p.id) or p.authorize_at <= now() then 'checking' else 'later' end
       when 'authorized' then 'ready' when 'failed' then 'problem' when 'captured' then 'paid' else 'cancelled' end,
     case when me.hires then p.problem end,
-    p.refunded_cents,
+    -- What went back to the customer, and what should have but did not arrive.
+    p.refunded_cents - f.cents, f.cents,
     case when not me.hires then (private.division(p)).net end,
-    case when not me.hires then case when e.id is null then 'none' when e.state = 'sent' then 'sent' when e.available_at > now() then 'new_worker'
+    case when not me.hires then case when e.id is null then 'none' when e.state = 'sent' then 'sent'
+      when j.state = 'disputed' or p.bank_dispute = 'open' then 'on_hold' when e.available_at > now() then 'new_worker'
       when not coalesce(a.ready, false) then 'needs_account' when a.hold_until > now() then 'account_changed' else 'sending' end end,
     case when not me.hires then p.commission_bps end
   from public.jobs j
@@ -864,6 +927,7 @@ language sql stable security definer set search_path = '' as $$
   left join public.job_parts x on x.id = p.part_id
   left join public.earnings e on e.payment_id = p.id
   left join private.payout_accounts a on a.user_id = p.worker_id
+  cross join lateral (select coalesce(sum(r.cents), 0)::int as cents from public.refunds r where r.payment_id = p.id and r.state = 'failed') f
   where j.id = job and (me.hires or (j.worker_id = auth.uid() and p.worker_id = auth.uid() and (p.kind = 'work' or p.state = 'captured')))
     and p.goal <> 'void'
   order by x.starts_at nulls last, p.created_at
@@ -937,7 +1001,7 @@ declare
   c public.cards;
   next_card uuid;
 begin
-  select * into c from public.cards x where x.id = card and x.user_id = me and x.removed_at is null for update;
+  select * into c from public.cards x where x.id = card and x.user_id = me and x.removed_at is null for no key update;
   if c.id is null then return; end if;
   select x.id into next_card from public.cards x where x.user_id = me and x.id <> card and x.removed_at is null order by x.added_at desc limit 1;
   if next_card is null and exists (select 1 from public.jobs j where j.customer_id = me
@@ -960,6 +1024,14 @@ begin
   end if;
 end $$;
 
+-- Every question that makes us ask a provider something.
+create function public.may_check() returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then raise exception 'sign_in_required' using errcode = '42501'; end if;
+  if not private.within_limit('provider:' || auth.uid(), 60, '1 hour') then perform private.fail('too_many'); end if;
+end $$;
+
 create function public.may_set_up_payouts() returns void
 language plpgsql security definer set search_path = '' as $$
 declare me uuid := private.require_member();
@@ -973,7 +1045,7 @@ create function public.payout_status() returns table (started boolean, ready boo
 language sql stable security definer set search_path = '' as $$
   select a.user_id is not null, coalesce(a.ready, false), coalesce(a.needs_more, false), a.bank_last4, case when a.hold_until > now() then a.hold_until end,
     (select coalesce(sum(e.net_cents - e.offset_cents), 0) from public.earnings e where e.worker_id = me.id and e.state = 'waiting'),
-    greatest(private.balance('worker_owes', me.id), 0)
+    private.still_owed(me.id)
   from (select auth.uid() as id) me left join private.payout_accounts a on a.user_id = me.id
   where me.id is not null
 $$;
@@ -999,6 +1071,9 @@ begin
     where o.id in (
       select w.id from private.money_ops w where w.state = 'waiting' and w.next_try_at <= now()
         and not exists (select 1 from private.money_ops f where f.id = w.after_op and f.state = 'waiting')
+        -- A card is not forgotten while something still means to use it.
+        and not (w.kind = 'forget_card' and exists (
+          select 1 from private.money_ops f where f.card_id = w.card_id and f.kind = 'authorize' and f.state = 'waiting'))
       order by w.created_at limit 10 for update skip locked)
     returning o.*)
   select jsonb_build_object('id', o.id, 'kind', o.kind, 'again', o.tries > 1, 'cents', o.cents, 'ref', o.ref,
@@ -1087,7 +1162,7 @@ begin
     select x.* into p from public.payments x join public.refunds r on r.payment_id = x.id where r.id = o.refund_id;
     if got is not null then
       update public.refunds set state = 'sent', refund_ref = got ->> 'refund' where id = o.refund_id;
-      perform private.post('refund', 'refund:' || o.refund_id, p.id, got ->> 'entry', null, jsonb_build_object('held', o.cents, 'processor', -o.cents));
+      perform private.post('refund', 'refund:' || o.id, p.id, got ->> 'entry', null, jsonb_build_object('held', o.cents, 'processor', -o.cents));
     else
       update public.refunds set state = 'failed' where id = o.refund_id;
       insert into private.concerns (kind, member_id, job_id, detail) values ('refund_failed', p.customer_id, p.job_id, left(why, 200));
@@ -1214,28 +1289,17 @@ language sql security definer set search_path = '' as $$
   insert into private.provider_events (id, kind) values (event, event_done.kind) on conflict do nothing
 $$;
 
--- When a customer goes to their bank instead of us. We carry the loss unless staff decide otherwise.
-create table private.bank_disputes (
-  dispute_ref text primary key,
-  payment_id uuid not null references public.payments on delete restrict,
-  cents int not null,
-  state text not null check (state in ('open', 'won', 'lost')),
-  at timestamptz not null default now()
-);
-create index on private.bank_disputes (payment_id);
-alter table private.bank_disputes enable row level security;
 -- taken and returned are the provider's lines for the money leaving and coming back.
 create function public.note_bank_dispute(dispute text, charge text, amount int, cost int, now_is text, taken text, returned text default null) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
   p public.payments;
   was text;
-  released boolean;
 begin
   select * into p from public.payments where charge_ref = charge for update;
   if p.id is null then
-    insert into private.concerns (kind, detail) values ('unknown_charge', dispute);
-    return;
+    -- It can arrive before we have recorded the payment. Failing makes the provider send it again, and the daily check finds what never fits.
+    raise exception 'unknown_charge' using errcode = 'P0002';
   end if;
   select d.state into was from private.bank_disputes d where d.dispute_ref = dispute;
   if was is not distinct from now_is or was in ('won', 'lost') then return; end if;
@@ -1248,15 +1312,13 @@ begin
     update private.bank_disputes d set state = now_is where d.dispute_ref = dispute;
   end if;
   update public.payments set bank_dispute = now_is where id = p.id;
-  released := exists (select 1 from private.ledger_txns t where t.source = 'release:' || p.id);
   if now_is = 'won' then
     perform private.post('bank_dispute_won', 'dispute-won:' || dispute, p.id, returned, null, jsonb_build_object('processor', amount, 'bank_disputes', -amount));
+  end if;
+  -- Won or lost, the worker did the work. The loss stays with us unless staff take it back.
+  if now_is <> 'open' then
     perform private.release(p.id);
     perform private.advance_earning(e.id) from public.earnings e where e.payment_id = p.id;
-  elsif now_is = 'lost' and not released then
-    -- The customer has it back through their bank, so what we were holding covers it.
-    perform private.post('bank_dispute_lost', 'dispute-lost:' || dispute, p.id, null, null,
-      jsonb_build_object('held', least(amount, p.cents - p.refunded_cents), 'bank_disputes', -least(amount, p.cents - p.refunded_cents)));
   end if;
 end $$;
 
@@ -1270,7 +1332,7 @@ begin
   update public.refunds x set state = 'failed' where x.refund_ref = refund and x.state = 'sent' returning * into r;
   if r.id is null then return; end if;
   select * into p from public.payments where id = r.payment_id;
-  perform private.post('refund_returned', 'refund-returned:' || r.id, p.id, entry, null, jsonb_build_object('processor', r.cents, 'held', -r.cents));
+  perform private.post('refund_returned', 'refund-returned:' || refund, p.id, entry, null, jsonb_build_object('processor', r.cents, 'held', -r.cents));
   insert into private.concerns (kind, member_id, job_id, detail) values ('refund_failed', p.customer_id, p.job_id, r.cents || ' cents came back');
   perform private.payment_changed(p);
 end $$;
@@ -1328,6 +1390,28 @@ begin
   perform private.give_back(payment, back, me);
   insert into private.audit_log (actor, action, target, after)
   values (me, 'refund_payment', 'payments:' || payment, jsonb_build_object('back', back, 'note', note));
+end $$;
+
+-- Sends a refund that failed once more, or settles it when the customer's bank has paid them since.
+create function public.retry_refund(refund uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := private.require_staff('finance');
+  r public.refunds;
+  p public.payments;
+begin
+  select * into r from public.refunds where id = refund;
+  select * into p from public.payments where id = r.payment_id for update;
+  select * into r from public.refunds where id = refund for update;
+  if r.id is null or r.state <> 'failed' or p.bank_dispute = 'open' then perform private.fail('not_possible_now'); end if;
+  if p.bank_dispute = 'lost' and private.bank_returned(p.id) >= r.cents then
+    perform private.settled_by_bank(refund);
+  else
+    update public.refunds set state = 'sending', refund_ref = null where id = refund;
+    insert into private.money_ops (kind, refund_id, cents, ref) values ('refund', refund, r.cents, p.charge_ref);
+  end if;
+  insert into private.audit_log (actor, action, target) values (me, 'retry_refund', 'refunds:' || refund);
+  perform private.payment_changed(p);
 end $$;
 
 -- Puts something the provider never answered back in line.
@@ -1410,6 +1494,9 @@ begin
     order by x.authorize_at limit 500
   loop
     begin
+      -- Someone is changing it right now. The next round looks again.
+      perform 1 from public.payments x where x.id = p.id and x.state = p.state and x.goal = p.goal for update skip locked;
+      continue when not found;
       if p.state = 'failed' and p.goal <> 'void' then
         perform private.start_over(p.id);
       elsif p.state = 'authorized' and p.goal = 'hold' then
@@ -1434,10 +1521,18 @@ begin
   end loop;
   for p in select x.id from public.job_parts x join public.jobs j on j.id = x.job_id where x.state = 'submitted' and j.state = 'in_progress'
     and x.submitted_at < now() - make_interval(hours => private.setting_int('auto_release_hours')) limit 500 loop
-    perform private.approve_part(p.id);
+    begin
+      perform private.approve_part(p.id);
+    exception when others then
+      raise warning 'stage % was not approved: %', p.id, sqlerrm;
+    end;
   end loop;
   for p in select e.id from public.earnings e where e.state = 'waiting' and e.available_at <= now() order by e.available_at limit 500 loop
-    perform private.advance_earning(p.id);
+    begin
+      perform private.advance_earning(p.id);
+    exception when others then
+      raise warning 'earning % was not sent: %', p.id, sqlerrm;
+    end;
   end loop;
   delete from private.provider_events where at < now() - interval '60 days';
 end $$;
@@ -1488,7 +1583,7 @@ language plpgsql stable security definer set search_path = '' as $$
 declare me uuid := private.require_pro();
 begin
   return query select m::date,
-    (select coalesce(sum(e.net_cents), 0)::bigint from public.earnings e where e.worker_id = me and date_trunc('month', e.earned_at) = m),
+    (select coalesce(sum(e.net_cents - e.refunded_cents), 0)::bigint from public.earnings e where e.worker_id = me and date_trunc('month', e.earned_at) = m),
     (select count(*)::int from public.jobs j where j.worker_id = me and j.state = 'completed' and date_trunc('month', j.completed_at) = m),
     (select count(distinct o.job_id)::int from public.offers o where o.worker_id = me and date_trunc('month', o.sent_at) = m),
     (select count(distinct o.job_id)::int from public.offers o where o.worker_id = me and o.state = 'accepted' and date_trunc('month', o.sent_at) = m)
@@ -1500,7 +1595,7 @@ language plpgsql stable security definer set search_path = '' as $$
 declare me uuid := private.require_pro();
 begin
   return query select j.customer_id, p.display_name, count(*)::int,
-    (select coalesce(sum(e.net_cents), 0)::bigint from public.earnings e join public.jobs k on k.id = e.job_id where e.worker_id = me and k.customer_id = j.customer_id),
+    (select coalesce(sum(e.net_cents - e.refunded_cents), 0)::bigint from public.earnings e join public.jobs k on k.id = e.job_id where e.worker_id = me and k.customer_id = j.customer_id),
     max(j.completed_at)
   from public.jobs j join public.profiles p on p.user_id = j.customer_id
   where j.worker_id = me and j.state = 'completed' and not private.blocked(me, j.customer_id)
@@ -1539,7 +1634,7 @@ grant select, delete, insert (id, on_day, kind, miles, cents, note) on public.ex
 
 grant execute on function public.ask_for_more, public.take_back_extra, public.answer_extra, public.submit_stage, public.approve_stage, public.job_money,
   public.tip_job, public.retry_payment, public.drop_tip, public.choose_card, public.remove_card, public.may_add_card, public.may_set_up_payouts,
-  public.payout_status, public.decide_dispute, public.refund_payment, public.retry_money, public.am_pro, public.my_months, public.my_clients to authenticated;
+  public.payout_status, public.decide_dispute, public.refund_payment, public.retry_refund, public.retry_money, public.may_check, public.am_pro, public.my_months, public.my_clients to authenticated;
 grant execute on function public.claim_money, public.finish_money, public.note_intent, public.find_intent, public.find_payer, public.save_payer, public.save_card,
   public.find_payout_account, public.save_payout_account, public.refresh_payout_account, public.note_payout, public.event_seen, public.event_done, public.note_bank_dispute, public.note_refund_failed,
   public.reconcile, public.save_membership to service_role;

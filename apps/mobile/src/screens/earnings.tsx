@@ -62,7 +62,7 @@ function bankWords(status: Bank): string {
 }
 
 const columns =
-  'id, job_id, kind, title, gross_cents, commission_cents, net_cents, offset_cents, sent_cents, reversed_cents, state, earned_at, jobs(title)';
+  'id, job_id, kind, title, gross_cents, commission_cents, net_cents, offset_cents, refunded_cents, state, earned_at, jobs(title)';
 const page = 1000;
 /** Every payment since a moment, however many there are. */
 async function earningsSince(from: string, to: string) {
@@ -136,7 +136,7 @@ export function EarningsScreen() {
     );
   }
   const list = earned.data;
-  const kept = list.reduce((sum, e) => sum + e.net_cents - e.reversed_cents, 0);
+  const kept = list.reduce((sum, e) => sum + e.net_cents - e.refunded_cents, 0);
   const months = [...new Set(list.map((e) => monthYear(e.earned_at)))];
   const save = () =>
     act('save', () =>
@@ -151,7 +151,7 @@ export function EarningsScreen() {
             dollars(e.gross_cents),
             dollars(e.commission_cents),
             dollars(e.net_cents),
-            dollars(e.reversed_cents),
+            dollars(e.refunded_cents),
           ]),
         ]),
       ),
@@ -215,22 +215,22 @@ export function EarningsScreen() {
             <Section
               key={month}
               title={month}
-              detail={usd(those.reduce((sum, e) => sum + e.net_cents - e.reversed_cents, 0))}
+              detail={usd(those.reduce((sum, e) => sum + e.net_cents - e.refunded_cents, 0))}
             >
               <View>
                 {those.map((e) => {
                   const detail = [
                     e.kind === 'tip' ? 'Tip' : e.kind === 'fee' ? 'Cancellation fee' : null,
                     monthDay(e.earned_at),
-                    e.reversed_cents > 0
-                      ? `${usd(e.reversed_cents)} taken back`
+                    e.refunded_cents > 0
+                      ? `${usd(e.refunded_cents)} taken back`
                       : e.state === 'sent'
                         ? 'Sent'
                         : 'Not sent yet',
                   ]
                     .filter(Boolean)
                     .join('. ');
-                  const amount = usd(e.net_cents - e.reversed_cents);
+                  const amount = usd(e.net_cents - e.refunded_cents);
                   return (
                     <ListRow
                       key={e.id}

@@ -69,7 +69,7 @@ export function PaymentProblem({ job, view }: { job: Job; view: JobView }) {
       });
       if (build.stripe && !(await confirmWithBank(started))) return;
       const { ready } = await wallet<{ ready: boolean }>({ do: 'confirmed', payment });
-      if (!ready) throw new Error('card_not_saved');
+      if (!ready) throw new Error('bank_not_confirmed');
     }).then((ok) => ok && changed.tell());
   return (
     <Box loud>
@@ -84,7 +84,7 @@ export function PaymentProblem({ job, view }: { job: Job; view: JobView }) {
             : ''}
         </Text>
       </View>
-      {bank ? null : <PayWith cards={cards} />}
+      <PayWith cards={cards} />
       {problem ? (
         <Text kind="detail" color="danger" announce={problem}>
           {problem}
@@ -170,17 +170,19 @@ export function JobPrice({ job, view }: { job: Job; view: JobView }) {
   const parts = view.money;
   if (parts.length === 0) return null;
   const back = parts.reduce((sum, p) => sum + p.refunded_cents, 0);
+  const unsent = parts.reduce((sum, p) => sum + p.unsent_cents, 0);
   const paid = parts.some((p) => p.pays === 'paid');
   const allPaid = parts.length > 1 && parts.every((p) => p.pays === 'paid');
   return (
     <Section title={paid ? 'What you paid' : 'What you pay'}>
       <Bill
         lines={[
-          ...parts.map((part) => ({
+          ...parts.map((part, i) => ({
             what: nameOf(part),
             amount: usd(part.cents),
             note:
-              part.kind === 'whole' && job.fee_cents > 0
+              // The whole job carries it, or the first stage.
+              i === 0 && ['whole', 'stage'].includes(part.kind) && job.fee_cents > 0
                 ? `Includes a ${usd(job.fee_cents)} service fee. ${paysWords(part, job.time_zone)}`
                 : allPaid
                   ? undefined
@@ -188,10 +190,19 @@ export function JobPrice({ job, view }: { job: Job; view: JobView }) {
             bad: part.pays === 'problem',
           })),
           ...(back > 0 ? [{ what: 'Sent back to you', amount: `−${usd(back)}` }] : []),
+          ...(unsent > 0
+            ? [
+                {
+                  what: 'We still owe you',
+                  amount: `−${usd(unsent)}`,
+                  note: 'Your bank didn’t take it. We’re sorting it out',
+                },
+              ]
+            : []),
         ]}
         total={
-          parts.length > 1 || back > 0
-            ? { what: 'Total', amount: usd(total(parts) - back) }
+          parts.length > 1 || back + unsent > 0
+            ? { what: 'Total', amount: usd(total(parts) - back - unsent) }
             : undefined
         }
       />

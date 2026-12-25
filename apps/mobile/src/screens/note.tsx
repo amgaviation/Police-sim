@@ -68,6 +68,12 @@ export function NoteScreen({ job: id, kind }: { job: string; kind: NoteKind }) {
 
   const booking = job.hours;
   const hours = worked ?? booking;
+  const money = view.data?.money ?? [];
+  // After a fix, the hours from the first time stand.
+  const again = money.some((p) => p.part_state === 'fixing');
+  const unpaid = money.filter(
+    (p) => p.kind === 'extra' && p.part_state === 'planned' && p.pays !== 'ready',
+  );
   const fee = customer && booked && settings && reason !== 'no_show' ? lateFee(settings, job) : 0;
   const cost = fee > 0 ? `It costs ${usd(fee)}, which goes to them.` : 'You won’t be charged.';
 
@@ -142,7 +148,7 @@ export function NoteScreen({ job: id, kind }: { job: string; kind: NoteKind }) {
         case 'dispute':
           return ask('dispute_job', { job: id, note });
         case 'finish':
-          return ask('submit_job', { job: id, note, worked: hours });
+          return ask('submit_job', { job: id, note, worked: again ? null : hours });
         case 'review':
           return ask('leave_review', { job: id, stars, body: text.trim() });
       }
@@ -186,7 +192,13 @@ export function NoteScreen({ job: id, kind }: { job: string; kind: NoteKind }) {
           ))}
         </Choices>
       ) : null}
-      {kind === 'finish' && booking !== null && hours !== null && booking > 0.5 ? (
+      {kind === 'finish' && unpaid.length > 0 ? (
+        <Text color="danger">
+          {unpaid.map((p) => p.title).join(', ')}: {them}’s card hasn’t gone through for this. If
+          you finish now, you may not be paid for it. You can ask them to fix their card first.
+        </Text>
+      ) : null}
+      {kind === 'finish' && !again && booking !== null && hours !== null && booking > 0.5 ? (
         <View style={{ gap: space.s }}>
           <Text kind="strong">How many hours did you work?</Text>
           <Stepper

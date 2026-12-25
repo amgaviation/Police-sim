@@ -68,7 +68,7 @@ Newest last. Locked decisions are in `SPEC.md` section 1 and need the owner's ap
 
 **D-033 The share is fixed at booking.** Commission is copied onto the job when it is booked. Joining or leaving Pro changes later bookings only.
 
-**D-034 Who carries a loss.** When a customer goes to their bank instead of us, the platform carries the loss unless staff decide otherwise. When a refund comes after the worker was paid, the transfer is reversed first, and what cannot be taken back is recorded as owed by the worker and taken from later earnings.
+**D-034 Who carries a loss.** When a customer goes to their bank instead of us, the platform carries the loss and the worker is paid once the work is approved, whether the dispute ended before or after that. Staff can decide otherwise: a refund on a payment the bank already took back sends no money to the customer, only takes the worker's share back, up to what the bank took. When a refund comes after the worker was paid, the transfer is reversed first, and what cannot be taken back is recorded as owed by the worker and taken from later earnings.
 
 **D-035 Same card, two accounts.** Nobody can book a worker whose account shares a card with theirs. Members of one household who share a card therefore cannot hire each other, which is accepted.
 

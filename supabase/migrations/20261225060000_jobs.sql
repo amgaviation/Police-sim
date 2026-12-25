@@ -461,7 +461,7 @@ begin
     update public.jobs set worker_id = worker, price_cents = price, hours = job_hours, starts_at = start,
       ends_at = start + make_interval(mins => minutes), booked_at = now(),
       booked_by = case act when 'accept_offer' then 'offer' when 'take_open' then 'take' else 'direct' end,
-      fee_cents = private.setting_int('customer_fee_cents'), commission_bps = private.commission_for(worker)
+      fee_cents = case act when 'take_open' then fee_cents else private.setting_int('customer_fee_cents') end, commission_bps = private.commission_for(worker)
     where id = job;
     perform private.move_job(job, act, actor, auth.uid());
   exception when exclusion_violation then
@@ -581,11 +581,13 @@ begin
     perform private.fail('bad_price');
   end if;
   insert into public.jobs (id, customer_id, service_id, title, details, answers, tier, trade, pricing, price_cents, hours, asked_cents, asked_hours,
-    earliest, latest, city, in_state, zip, point, time_zone, first_come, sent_hash)
+    earliest, latest, city, in_state, zip, point, time_zone, first_come, fee_cents, sent_hash)
   values (new_id, me, service, coalesce(svc.name, trim(title)), trim(details),
     case when service is null then '{}' else private.check_answers(service, answers) end,
     svc.tier, svc.trade, pricing, price, job_hours, price, job_hours, greatest(earliest, now()), latest,
-    home.city, home.state, home.zip, private.blurred(place.point, me || home.zip), place.time_zone, first_come, hash);
+    home.city, home.state, home.zip, private.blurred(place.point, me || home.zip), place.time_zone, first_come,
+    -- Taking it books it, so the price the customer agrees to now already includes our fee.
+    case when first_come then private.setting_int('customer_fee_cents') else 0 end, hash);
   insert into public.job_addresses values (new_id, home.line1, home.line2, nullif(trim(access_notes), ''));
   return true;
 end $$;
@@ -771,6 +773,12 @@ begin
     or not private.can_pay(j.customer_id) then perform private.fail('job_gone'); end if;
   if j.price_cents <> seen_price then perform private.fail('price_changed'); end if;
   if private.recent_drops(me) >= private.setting_int('worker_drop_limit') then perform private.fail('too_many_drops'); end if;
+  -- Why the customer cannot pay is not the worker's business.
+  begin
+    perform private.check_payer(j.customer_id);
+  exception when raise_exception then
+    perform private.fail('job_gone');
+  end;
   perform private.book(job, 'take_open', 'worker', me, j.price_cents, j.hours, start,
     coalesce((j.hours * 60)::int, private.setting_int('default_job_minutes')));
 end $$;
@@ -891,6 +899,7 @@ begin
   if j.state = 'completed' and j.completed_at < now() - make_interval(hours => private.setting_int('dispute_window_hours')) then
     perform private.fail('window_closed');
   end if;
+  if exists (select 1 from public.job_events v where v.job_id = job and v.action = 'resolve_complete') then perform private.fail('already_decided'); end if;
   perform private.move_job(job, 'dispute_' || j.state, side, auth.uid(), note => note);
 end $$;
 
@@ -938,7 +947,7 @@ begin
     perform private.move_job(job, 'cancel_' || j.state, 'worker', me, reason, note);
   else
     perform private.move_job(job, 'reopen_' || j.state, 'worker', me, reason, note);
-    update public.jobs set worker_id = null, starts_at = null, ends_at = null, booked_at = null, booked_by = null, fee_cents = 0, commission_bps = null,
+    update public.jobs set worker_id = null, starts_at = null, ends_at = null, booked_at = null, booked_by = null, fee_cents = case when first_come then fee_cents else 0 end, commission_bps = null,
       price_cents = asked_cents, hours = asked_hours
     where id = job;
     perform private.ping(me, 'job', job);

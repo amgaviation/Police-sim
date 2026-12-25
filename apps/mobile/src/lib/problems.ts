@@ -75,6 +75,9 @@ const refusals: Record<string, string> = {
   not_a_worker: 'Set up where you work first.',
   pro_required: 'This is part of Pro.',
   card_not_saved: 'That card wasn’t saved. Try again, or use another.',
+  bank_not_confirmed: 'Your bank didn’t confirm it. Try again, or use another card.',
+  already_decided:
+    'Our team already looked at this job and decided. Contact support if something is still wrong.',
   provider_problem: 'Our payment service isn’t answering. Try again in a few minutes.',
   phone_only: 'This works in the phone app, not in a browser.',
 };

@@ -101,6 +101,11 @@ describe('holding a card', () => {
   });
 });
 
+test('a card that is gone is for the customer to replace', async () => {
+  const { pay } = provider([400, { error: { type: 'x', param: 'payment_method' } }]);
+  expect(await pay.perform(op({}))).toEqual({ refused: 'card_gone' });
+});
+
 describe('taking the payment', () => {
   const capture = op({ kind: 'capture', ref: 'pi_1', cents: 3000 });
   test('takes the amount asked and reports the cost', async () => {
@@ -202,6 +207,16 @@ test('reads what a message is about, in both of Stripe’s forms', () => {
     related_object: { id: 'acct_2' },
   };
   expect(readNotice(v2)).toMatchObject({ about: 'account', ref: 'acct_2' });
+  const person = {
+    id: 'evt_4',
+    type: 'v2.core.account_person.updated',
+    related_object: { id: 'person_1' },
+  };
+  expect(readNotice({ ...person, data: { account_id: 'acct_2' } })).toMatchObject({
+    about: 'account',
+    ref: 'acct_2',
+  });
+  expect(readNotice(person)).toMatchObject({ about: null });
   expect(
     readNotice({ id: 'evt_3', type: 'product.created', data: { object: { id: 'x' } } }),
   ).toMatchObject({ about: null });

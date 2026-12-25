@@ -335,6 +335,8 @@ function CustomerJob({
       : null;
   const disputable =
     state === 'completed' &&
+    // Our team's decision ends it.
+    !view.events.some((e) => e.action === 'resolve_complete') &&
     job.completed_at &&
     settings &&
     new Date(job.completed_at).getTime() + settings.dispute_window_hours * 3_600_000 > now;

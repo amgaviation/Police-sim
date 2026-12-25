@@ -183,6 +183,10 @@ export function stripe(env: Env, send: typeof fetch = fetch): Payments {
         );
         if (answer.status < 400) return held(answer.body);
         const error = part(answer.body['error']);
+        // The card itself is no longer there, which only the customer can put right.
+        if (answer.status !== 402 && error['param'] === 'payment_method') {
+          return { refused: 'card_gone' };
+        }
         if (answer.status !== 402) return { again: `Stripe refused the request: ${code(answer)}` };
         const intent = idOf(error['payment_intent']);
         return { refused: why(error), ...(intent ? { intent } : {}) };
@@ -510,7 +514,13 @@ export function stripe(env: Env, send: typeof fetch = fetch): Payments {
 export function readNotice(event: Fields): Notice | null {
   const [id, type] = [text(event['id']), text(event['type'])];
   if (!id || !type) return null;
-  const ref = idOf(part(event['data'])['object']) ?? idOf(event['related_object']) ?? '';
+  const data = part(event['data']);
+  // Messages about someone on an account, or a link to it, name the account in their data.
+  const ref =
+    (type.startsWith('v2.core.account') ? text(data['account_id']) : null) ??
+    idOf(data['object']) ??
+    idOf(event['related_object']) ??
+    '';
   const about = /^payment_intent\./.test(type)
     ? 'intent'
     : /^charge\.dispute\./.test(type)
@@ -523,6 +533,9 @@ export function readNotice(event: Fields): Notice | null {
             ? 'refund'
             : null;
   const account = text(event['account']);
+  if (about === 'account' && !(account ?? ref).startsWith('acct_')) {
+    return { id, type, about: null, ref, account };
+  }
   // An event about a bank account names the bank account. We need the account it belongs to.
   return {
     id,

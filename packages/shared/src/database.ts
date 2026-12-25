@@ -222,6 +222,7 @@ export type Database = {
           net_cents: number;
           offset_cents: number;
           payment_id: string;
+          refunded_cents: number;
           reversed_cents: number;
           sent_at: string | null;
           sent_cents: number;
@@ -242,6 +243,7 @@ export type Database = {
           net_cents: number;
           offset_cents?: number;
           payment_id: string;
+          refunded_cents?: number;
           reversed_cents?: number;
           sent_at?: string | null;
           sent_cents?: number;
@@ -261,6 +263,7 @@ export type Database = {
           net_cents?: number;
           offset_cents?: number;
           payment_id?: string;
+          refunded_cents?: number;
           reversed_cents?: number;
           sent_at?: string | null;
           sent_cents?: number;
@@ -1522,6 +1525,7 @@ export type Database = {
           refunded_cents: number;
           starts_at: string;
           title: string;
+          unsent_cents: number;
           worker_cents: number;
           worker_state: string;
         }[];
@@ -1549,6 +1553,7 @@ export type Database = {
         Returns: undefined;
       };
       may_add_card: { Args: Record<PropertyKey, never>; Returns: undefined };
+      may_check: { Args: Record<PropertyKey, never>; Returns: undefined };
       may_set_up_payouts: { Args: Record<PropertyKey, never>; Returns: undefined };
       my_clients: {
         Args: Record<PropertyKey, never>;
@@ -1684,6 +1689,7 @@ export type Database = {
       request_fix: { Args: { job: string; note: string }; Returns: undefined };
       retry_money: { Args: { op: string }; Returns: undefined };
       retry_payment: { Args: { payment: string }; Returns: undefined };
+      retry_refund: { Args: { refund: string }; Returns: undefined };
       save_card: { Args: { card: Json; member: string }; Returns: string };
       save_membership: {
         Args: { ends?: string; from_store?: string; member: string; will_renew?: boolean };

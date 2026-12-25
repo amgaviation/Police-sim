@@ -44,6 +44,8 @@ export function RecordsScreen() {
   const { act, busy, problem, setProblem } = useAct();
   const fresh = () => ({
     id: randomUUID(),
+    /** What the last try said, when nobody knows whether it was saved. */
+    tried: '',
     kind: 'miles' as 'miles' | 'expense',
     amount: '',
     note: '',
@@ -72,9 +74,13 @@ export function RecordsScreen() {
       );
       return;
     }
+    const said = JSON.stringify([value.kind, amount, value.note.trim(), day]);
+    // Changed since a try that lost its answer, so it is a new record.
+    const id = value.tried && value.tried !== said ? randomUUID() : value.id;
+    change({ id, tried: said });
     const done = await act('add', async () => {
       const { error } = await backend.from('expenses').insert({
-        id: value.id,
+        id,
         on_day: day,
         kind: value.kind,
         ...(miles ? { miles: Math.round(amount * 10) / 10 } : { cents: Math.round(amount * 100) }),

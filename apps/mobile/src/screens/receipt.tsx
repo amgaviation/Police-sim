@@ -83,19 +83,24 @@ export function ReceiptScreen({ job: id }: { job: string }) {
         .join(', '),
     },
     ...(p.fee_cents > 0 ? [{ what: 'Service fee', amount: usd(p.fee_cents) }] : []),
-    ...p.refunds
-      .filter((r) => r.state !== 'failed')
-      .map((r) => ({
-        what: 'Sent back to you',
-        amount: `−${usd(r.cents)}`,
-        note: `${fullDay(r.at)}. Banks take 5 to 10 business days to show it`,
-      })),
+    ...p.refunds.map((r) => ({
+      what:
+        r.state === 'failed'
+          ? 'We still owe you'
+          : r.state === 'by_bank'
+            ? 'Returned by your bank'
+            : 'Sent back to you',
+      amount: `−${usd(r.cents)}`,
+      note:
+        r.state === 'failed'
+          ? 'Your bank didn’t take it. We’re sorting it out'
+          : r.state === 'by_bank'
+            ? undefined
+            : `${fullDay(r.at)}. Banks take 5 to 10 business days to show it`,
+    })),
   ]);
   const sum = paid.data.reduce(
-    (all, p) =>
-      all +
-      p.cents -
-      p.refunds.filter((r) => r.state !== 'failed').reduce((back, r) => back + r.cents, 0),
+    (all, p) => all + p.cents - p.refunds.reduce((back, r) => back + r.cents, 0),
     0,
   );
   const total: BillLine = { what: 'Total paid', amount: usd(sum) };

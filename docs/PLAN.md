@@ -60,7 +60,8 @@ Preview in a browser with `?scale=2` for 200% text.
 - [ ] Staff screens for disputes and refunds. The server side is done; the console is Phase 6
 - [ ] Links to the terms and privacy policy on the Pro screen, which the stores require. Phase 6, with the legal pages
 - [ ] A real sheet, card, Apple Pay, Google Pay, and store purchase on phones. Needs the owner's test accounts and a development build
-- [ ] Phase review
+- [x] Phase review: 17 findings, all fixed, with a test for each fix in the money rules
+- [ ] Pause Stripe's own payouts, not only our transfers, after a worker's bank details change (TM12). Phase 6
 
 ## Phase 6: verification, safety, moderation, admin
 

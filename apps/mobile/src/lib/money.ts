@@ -16,15 +16,24 @@ export interface Part {
   part_state: 'planned' | 'submitted' | 'fixing' | 'approved' | 'cancelled' | null;
   /** Only for the customer. */
   payment_id: string | null;
-  pays: 'later' | 'checking' | 'ready' | 'problem' | 'paid' | 'cancelled';
-  problem: 'declined' | 'funds' | 'expired' | 'authenticate' | 'no_card' | null;
+  pays: 'later' | 'checking' | 'stuck' | 'ready' | 'problem' | 'paid' | 'cancelled';
+  problem: 'declined' | 'funds' | 'expired' | 'authenticate' | 'no_card' | 'card_gone' | null;
   refunded_cents: number;
+  /** Sent back, but it did not arrive. We still owe it. */
+  unsent_cents: number;
   /** Only for the worker. */
   worker_cents: number | null;
   /** Our share, set when the job was booked. */
   commission_bps: number | null;
   worker_state:
-    'none' | 'sent' | 'new_worker' | 'needs_account' | 'account_changed' | 'sending' | null;
+    | 'none'
+    | 'sent'
+    | 'on_hold'
+    | 'new_worker'
+    | 'needs_account'
+    | 'account_changed'
+    | 'sending'
+    | null;
 }
 export interface Extra {
   id: string;
@@ -97,6 +106,7 @@ export const problemWords: Record<NonNullable<Part['problem']>, string> = {
   expired: 'The card has expired.',
   authenticate: 'Your bank wants you to confirm it’s you.',
   no_card: 'There’s no card to charge.',
+  card_gone: 'We can’t use that card anymore. Add it again, or use another.',
 };
 
 /** What a customer is told about one line. */
@@ -104,6 +114,7 @@ export function paysWords(part: Part, zone: string): string {
   if (part.pays === 'paid') return 'Paid';
   if (part.pays === 'ready') return 'Held on your card';
   if (part.pays === 'checking') return 'Checking your card';
+  if (part.pays === 'stuck') return 'Our payment service is having trouble. We’re on it';
   if (part.pays === 'problem') return 'Didn’t go through';
   if (part.pays === 'cancelled') return 'Not charged';
   return part.kind === 'stage' && part.starts_at
@@ -115,6 +126,8 @@ export function earnsWords(part: Part): string {
   switch (part.worker_state) {
     case 'sent':
       return 'Sent to you';
+    case 'on_hold':
+      return 'On hold until the problem is settled';
     case 'new_worker':
       return 'Yours. New workers wait a few days for their first payments';
     case 'needs_account':
@@ -130,23 +143,34 @@ export function earnsWords(part: Part): string {
           ? 'Paid. Yours once they approve'
           : part.pays === 'problem'
             ? 'The customer’s card needs fixing. We’ve told them'
-            : part.pays === 'checking'
-              ? 'Checking the customer’s card'
-              : 'The customer’s card is checked closer to the start';
+            : part.pays === 'stuck'
+              ? 'Our payment service is having trouble. We’re on it'
+              : part.pays === 'checking'
+                ? 'Checking the customer’s card'
+                : 'The customer’s card is checked closer to the start';
   }
 }
 
 /** What cancelling costs, from the settings. Null while they load. */
 export function cancelWords(settings: Settings | undefined, start: string | null, zone: string) {
   if (!settings) return null;
-  if (!settings.late_cancel_fee_bps || !settings.cancel_fee_max_cents)
-    return 'You can cancel for free until the work starts.';
-  if (!start) return `Cancelling late can cost up to ${usd(settings.cancel_fee_max_cents)}.`;
+  const {
+    late_cancel_fee_bps: late,
+    no_show_fee_bps: missed,
+    cancel_fee_max_cents: most,
+  } = settings;
+  const share = (bps: number) => `${bps / 100}% of the price, up to ${usd(most)}`;
+  const nobody =
+    missed && most ? ` If you’re not there when they come, it costs ${share(missed)}.` : '';
+  if (!late || !most) return `You can cancel for free until the work starts.${nobody}`;
+  if (!start) return `Cancelling late can cost up to ${usd(most)}.${nobody}`;
   const by = new Date(Date.parse(start) - settings.late_cancel_hours * 3_600_000);
-  const cost = `${settings.late_cancel_fee_bps / 100}% of the price, up to ${usd(settings.cancel_fee_max_cents)}, and goes to them`;
-  return by.getTime() > Date.now()
-    ? `You can cancel for free until ${moment(by, zone)}, or until they set out. After that it costs ${cost}.`
-    : `Cancelling now costs ${cost}.`;
+  const cost = `${share(late)}, and goes to them`;
+  return (
+    (by.getTime() > Date.now()
+      ? `You can cancel for free until ${moment(by, zone)}, or until they set out. After that it costs ${cost}.`
+      : `Cancelling now costs ${cost}.`) + nobody
+  );
 }
 /** The same amount the server would charge for cancelling right now. */
 export function lateFee(
