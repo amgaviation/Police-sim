@@ -72,4 +72,4 @@ Newest last. Locked decisions are in `SPEC.md` section 1 and need the owner's ap
 
 **D-035 Same card, two accounts.** Nobody can book a worker whose account shares a card with theirs. Members of one household who share a card therefore cannot hire each other, which is accepted.
 
-**D-036 Pro in test builds.** Our server does not tell a store test purchase (sandbox, TestFlight, internal testing) from a real one. Apple's reviewers buy with test purchases in the real build, so refusing them all would fail review. The limit on who may use them has to be set in RevenueCat before launch, and is a step in `LAUNCH.md`.
+**D-036 Pro in test builds.** Our server does not tell a store test purchase (sandbox, TestFlight, internal testing) from a real one. RevenueCat decides who may use them, under Project Settings, General, Sandbox testing access, and its default is "Anybody" (https://www.revenuecat.com/docs/projects/sandbox-access). Before launch it must be "Allowed App User IDs only", with the test and review accounts listed. A step in `LAUNCH.md`.
