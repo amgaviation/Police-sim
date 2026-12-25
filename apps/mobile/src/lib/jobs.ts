@@ -30,10 +30,12 @@ export interface Brief {
   photos: number;
   my_offer: string | null;
   created_at: string;
+  /** The clock at the address. */
+  time_zone: string;
 }
 
 const columns =
-  'id, customer_id, worker_id, service_id, title, details, answers, state, held_for, tier, pricing, price_cents, hours, fee_cents, earliest, latest, starts_at, ends_at, city, zip, first_come, booked_by, created_at, booked_at, submitted_at, completed_at, state_since';
+  'id, customer_id, worker_id, service_id, title, details, answers, state, held_for, tier, pricing, price_cents, hours, fee_cents, earliest, latest, starts_at, ends_at, city, zip, time_zone, first_come, booked_by, created_at, booked_at, submitted_at, completed_at, state_since';
 export interface Job {
   id: string;
   customer_id: string;
@@ -54,6 +56,7 @@ export interface Job {
   ends_at: string | null;
   city: string;
   zip: string;
+  time_zone: string;
   first_come: boolean;
   booked_by: 'offer' | 'take' | 'direct' | null;
   created_at: string;
@@ -100,6 +103,10 @@ export interface JobPhoto {
   kind: 'job' | 'before' | 'after';
   uri: string;
 }
+interface Review {
+  stars: number;
+  body: string;
+}
 export interface JobView {
   /** The caller's side of the job. A worker who has not been booked gets a brief instead. */
   job: Job | null;
@@ -109,9 +116,11 @@ export interface JobView {
   photos: JobPhoto[];
   people: Record<string, Person>;
   address: Address | null;
+  /** People the customer asked for by name. */
+  asked: string[];
   questions: Question[];
-  myReview: { stars: number; body: string } | null;
-  theirReview: { stars: number; body: string } | null;
+  myReview: Review | null;
+  theirReview: Review | null;
 }
 
 export async function people(ids: (string | null)[]): Promise<Record<string, Person>> {
@@ -128,7 +137,7 @@ async function loadJob(id: string, me: string): Promise<JobView> {
   const brief = job ? null : (((await ask('job_brief', { job: id })) as Brief[])[0] ?? null);
   const service = (job ?? brief)?.service_id;
   const worker = job?.worker_id === me;
-  const [offers, events, photos, reviews, asked, address] = await Promise.all([
+  const [offers, events, photos, reviews, invites, kind, address] = await Promise.all([
     rows(backend.from('offers').select('*').eq('job_id', id).order('price_cents')),
     rows(
       backend
@@ -138,7 +147,8 @@ async function loadJob(id: string, me: string): Promise<JobView> {
         .order('id'),
     ),
     rows(backend.from('job_photos').select('id, kind').eq('job_id', id).order('added_at')),
-    rows(backend.from('reviews').select('author_id, stars, body').eq('job_id', id)),
+    ask('job_reviews', { job: id }),
+    rows(backend.from('job_invites').select('worker_id').eq('job_id', id)),
     service
       ? rows(backend.from('services').select('questions').eq('id', service))
       : Promise.resolve([]),
@@ -155,9 +165,8 @@ async function loadJob(id: string, me: string): Promise<JobView> {
     job?.customer_id ?? null,
     job?.worker_id ?? null,
     ...offers.map((o) => o.worker_id),
+    ...invites.map((i) => i.worker_id),
   ];
-  const mine = reviews.find((r) => r.author_id === me);
-  const theirs = reviews.find((r) => r.author_id !== me);
   return {
     job,
     brief,
@@ -169,9 +178,10 @@ async function loadJob(id: string, me: string): Promise<JobView> {
     }),
     people: await people(others.filter((other) => other !== me)),
     address,
-    questions: (asked[0]?.questions ?? []) as unknown as Question[],
-    myReview: mine ?? null,
-    theirReview: theirs ?? null,
+    questions: (kind[0]?.questions ?? []) as unknown as Question[],
+    asked: invites.map((i) => i.worker_id),
+    myReview: reviews.find((r) => r.mine) ?? null,
+    theirReview: reviews.find((r) => !r.mine) ?? null,
   };
 }
 export const useJob = (id: string, me: string | null) =>

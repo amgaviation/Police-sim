@@ -17,6 +17,7 @@ import {
   type Day,
 } from '@/lib/time';
 import { explain } from '@/lib/problems';
+import { photoUri } from '@/lib/photo-files';
 import { pickPhotos } from '@/lib/photos';
 import { Button, Choice, Choices, IconButton } from './controls';
 import { Text } from './text';
@@ -25,8 +26,17 @@ import { useTheme } from './theme';
 const furthest = 179;
 
 /** A week of days at a time, so any day is a tap or two away and nothing opens over the form. */
-export function DayPicker({ day, onChange }: { day: Day; onChange: (day: Day) => void }) {
-  const today = dayOf(new Date());
+export function DayPicker({
+  day,
+  zone,
+  onChange,
+}: {
+  day: Day;
+  /** Whose clock says what today is. */
+  zone?: string | undefined;
+  onChange: (day: Day) => void;
+}) {
+  const today = dayOf(new Date(), zone);
   const [week, setWeek] = useState(() => Math.max(0, Math.floor(daysBetween(today, day) / 7)));
   const first = addDays(today, week * 7);
   const days = Array.from({ length: 7 }, (_, i) => addDays(first, i)).filter(
@@ -75,6 +85,13 @@ export interface LocalPhoto {
   id: string;
   uri: string;
 }
+
+/** Photos still on this phone. Any the phone has since cleared are left out. */
+export const localPhotos = (ids: string[]): LocalPhoto[] =>
+  ids.flatMap((id) => {
+    const uri = photoUri(id);
+    return uri ? [{ id, uri }] : [];
+  });
 
 export function Photos({
   photos,
@@ -127,15 +144,15 @@ export function AddPhotos({
 }: {
   /** How many more fit. */
   room: number;
-  onPicked: (uris: string[]) => void;
+  onPicked: (ids: string[]) => void;
   busy?: boolean;
 }) {
   const [problem, setProblem] = useState<string>();
   const add = async (from: 'camera' | 'library') => {
     setProblem(undefined);
     try {
-      const uris = await pickPhotos(from, room);
-      if (uris.length > 0) onPicked(uris);
+      const ids = await pickPhotos(from, room);
+      if (ids.length > 0) onPicked(ids);
     } catch (error) {
       setProblem(explain(error));
     }
@@ -150,7 +167,7 @@ export function AddPhotos({
   return (
     <View style={{ gap: space.xs }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-        <View style={{ flexGrow: 1 }}>
+        <View style={{ flexGrow: 1, flexShrink: 1 }}>
           <Button
             small
             kind="secondary"
@@ -160,7 +177,7 @@ export function AddPhotos({
             onPress={() => void add('camera')}
           />
         </View>
-        <View style={{ flexGrow: 1 }}>
+        <View style={{ flexGrow: 1, flexShrink: 1 }}>
           <Button
             small
             kind="secondary"

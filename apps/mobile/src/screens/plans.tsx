@@ -74,9 +74,9 @@ function Lists({ mine, me }: { mine: Mine; me: string }) {
     const who = other ? (customer ? `with ${other.name}` : `for ${other.name}`) : null;
     const time = j.starts_at
       ? planned.includes(j.state)
-        ? clock(j.starts_at)
-        : monthDay(j.starts_at)
-      : monthDay(j.earliest);
+        ? clock(j.starts_at, j.time_zone)
+        : monthDay(j.starts_at, j.time_zone)
+      : monthDay(j.earliest, j.time_zone);
     const detail =
       j.state === 'submitted' && other
         ? customer
@@ -117,7 +117,8 @@ function Lists({ mine, me }: { mine: Mine; me: string }) {
   const coming = mine.jobs
     .filter((j) => planned.includes(j.state) && j.starts_at)
     .sort((a, b) => (a.starts_at ?? '').localeCompare(b.starts_at ?? ''));
-  const days = [...new Set(coming.map((j) => dayOf(new Date(j.starts_at ?? ''))))];
+  const dayFor = (j: Job) => dayOf(new Date(j.starts_at ?? ''), j.time_zone);
+  const days = [...new Set(coming.map(dayFor))].sort();
   const waiting = mine.jobs.filter(
     (j) => !needsYou(j) && !planned.includes(j.state) && !over.includes(j.state),
   );
@@ -128,9 +129,9 @@ function Lists({ mine, me }: { mine: Mine; me: string }) {
     <>
       {now.length > 0 ? <Section title="Needs you">{now.map(row)}</Section> : null}
       {days.map((d) => {
-        const those = coming.filter((j) => dayOf(new Date(j.starts_at ?? '')) === d);
+        const those = coming.filter((j) => dayFor(j) === d);
         return (
-          <Section key={d} title={dayWords(those[0]?.starts_at ?? d)}>
+          <Section key={d} title={dayWords(those[0]?.starts_at ?? d, those[0]?.time_zone)}>
             {those.map(row)}
           </Section>
         );
@@ -142,7 +143,11 @@ function Lists({ mine, me }: { mine: Mine; me: string }) {
             <ListRow
               key={o.id}
               title={o.job?.title ?? 'A job that’s gone'}
-              detail={o.job ? windowWords(o.job.earliest, o.job.latest) : 'Someone else got it'}
+              detail={
+                o.job
+                  ? windowWords(o.job.earliest, o.job.latest, o.job.time_zone)
+                  : 'Someone else got it'
+              }
               label={`${o.job?.title ?? 'A job that’s gone'}, you offered ${usd(o.price_cents)}`}
               trailing={<Text kind="strong">{usd(o.price_cents)}</Text>}
               onPress={() => open(o.job_id)}

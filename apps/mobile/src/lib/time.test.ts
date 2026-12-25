@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
-import { addDays, at, clock, daysBetween, dayWords, lengthWords, windowWords } from './time';
+import { addDays, at, clock, dayOf, daysBetween, dayWords, lengthWords, windowWords } from './time';
 
 beforeAll(() => {
   vi.useFakeTimers({ now: new Date(2027, 2, 13, 10, 0) });
@@ -29,4 +29,14 @@ it('writes an arrival window, or one moment when both ends match', () => {
 });
 it('writes lengths', () => {
   expect([30, 60, 90, 240].map(lengthWords)).toEqual(['30 min', '1 hour', '1.5 hours', '4 hours']);
+});
+it('reads and sets a clock somewhere else', () => {
+  const la = 'America/Los_Angeles';
+  expect(at('2027-03-13', 9, 0, la).toISOString()).toBe('2027-03-13T17:00:00.000Z');
+  expect(at('2027-03-14', 9, 0, la).toISOString()).toBe('2027-03-14T16:00:00.000Z');
+  expect(at('2027-03-14', 0, 0, la).toISOString()).toBe('2027-03-14T08:00:00.000Z');
+  expect(clock('2027-03-13T17:30:00Z', la)).toMatch(/^9:30\sAM$/);
+  expect(dayOf(new Date('2027-03-13T05:00:00Z'), la)).toBe('2027-03-12');
+  expect(dayOf(new Date('2027-03-13T05:00:00Z'), 'America/New_York')).toBe('2027-03-13');
+  expect(dayOf(new Date('2027-03-13T08:00:00Z'), la)).toBe('2027-03-13');
 });

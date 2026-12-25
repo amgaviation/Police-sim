@@ -1,6 +1,8 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import { randomUUID } from 'expo-crypto';
 import * as Picker from 'expo-image-picker';
 import { backend } from './backend';
+import { dropPicked, keepPhoto, photoUri } from './photo-files';
 
 /** Longest side in pixels: enough to see a leak, small enough for a weak signal. */
 const longest = 2000;
@@ -16,7 +18,7 @@ async function shrink({ uri, width, height }: Picker.ImagePickerAsset): Promise<
   return (await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.8 })).uri;
 }
 
-/** Local copies of the photos someone takes or picks. Throws `camera_off` when the camera is not allowed. */
+/** Makes our own copies of the photos someone takes or picks, and gives their IDs. Throws `camera_off` when the camera is not allowed. */
 export async function pickPhotos(from: 'camera' | 'library', room: number): Promise<string[]> {
   if (from === 'camera' && !(await Picker.requestCameraPermissionsAsync()).granted) {
     throw new Error('camera_off');
@@ -32,16 +34,20 @@ export async function pickPhotos(from: 'camera' | 'library', room: number): Prom
         });
   if (picked.canceled) return [];
   const local: string[] = [];
-  for (const asset of picked.assets.slice(0, room)) local.push(await shrink(asset));
+  for (const asset of picked.assets) {
+    if (local.length < room) {
+      const id = randomUUID();
+      await keepPhoto(id, await shrink(asset));
+      local.push(id);
+    }
+    dropPicked(asset.uri);
+  }
   return local;
 }
 
-export async function sendPhoto(
-  id: string,
-  uri: string,
-  job: string,
-  kind: 'job' | 'before' | 'after',
-) {
+export async function sendPhoto(id: string, job: string, kind: 'job' | 'before' | 'after') {
+  const uri = photoUri(id);
+  if (!uri) throw new Error('not_stored');
   const body = await (await fetch(uri)).arrayBuffer();
   const asked = new URLSearchParams({ id, job, kind }).toString();
   const result = await backend.functions.invoke(`photo?${asked}`, {

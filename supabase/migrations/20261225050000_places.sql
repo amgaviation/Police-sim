@@ -1,30 +1,46 @@
 -- The middle of every ZIP code, and the states it reaches into. US Census Bureau, public domain:
 -- https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/2025_Gaz_zcta_national.zip
 -- https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_county20_natl.txt
--- Distances in the app are between these points, so no distance can reveal anyone's home.
 create table private.zips (
   zip public.us_zip primary key,
   states text[] not null check (cardinality(states) > 0),
-  point extensions.geography(point, 4326) not null
+  point extensions.geography(point, 4326) not null,
+  -- Set below.
+  time_zone text
 );
 alter table private.zips enable row level security;
 
 -- ZIP codes used only for mailboxes are not in the Census list. They take the middle of their three-digit area.
-create function private.zip_place(asked text) returns table (states text[], point extensions.geography)
+create function private.zip_place(asked text) returns table (states text[], point extensions.geography, time_zone text)
 language sql stable security definer set search_path = '' as $$
-  (select z.states, z.point from private.zips z where z.zip = asked)
+  (select z.states, z.point, z.time_zone from private.zips z where z.zip = asked)
   union all
   (select array[mode() within group (order by z.states[1])],
-    extensions.st_centroid(extensions.st_collect(z.point::extensions.geometry))::extensions.geography
+    extensions.st_centroid(extensions.st_collect(z.point::extensions.geometry))::extensions.geography,
+    mode() within group (order by z.time_zone)
   from private.zips z
   where z.zip >= left(asked, 3) || '00' and z.zip <= left(asked, 3) || '99'
     and not exists (select 1 from private.zips e where e.zip = asked)
   having count(*) > 0)
 $$;
 
+-- Where distances are measured from: one to two miles off the middle of the ZIP code, in a direction nobody can work out.
+-- The same person and ZIP code always give the same spot, so asking from many places finds that spot and never the ZIP code.
+create table private.blur_key (only_row boolean primary key default true check (only_row), key bytea not null);
+alter table private.blur_key enable row level security;
+insert into private.blur_key (key) values (extensions.gen_random_bytes(32));
+create function private.blurred(point extensions.geography, seed text) returns extensions.geography
+language sql stable security definer set search_path = '' as $$
+  select extensions.st_project(point, 1609.344 * (1 + (get_byte(h, 0) * 256 + get_byte(h, 1)) / 65536.0),
+    2 * pi() * (get_byte(h, 2) * 256 + get_byte(h, 3)) / 65536.0)
+  from (select extensions.hmac(convert_to(seed, 'UTF8'), k.key, 'sha256') as h from private.blur_key k) x
+$$;
+
+-- "Within this many miles", in steps.
 create function private.miles(a extensions.geography, b extensions.geography) returns int
 language sql immutable strict set search_path = '' as $$
-  select greatest(1, round(extensions.st_distance(a, b) / 1609.344))::int
+  select case when d <= 2 then 2 when d <= 25 then ceil(d / 5) * 5 else ceil(d / 10) * 10 end::int
+  from (select extensions.st_distance(a, b) / 1609.344 as d) x
 $$;
 
 insert into private.zips (zip, states, point)
@@ -33671,3 +33687,34 @@ from (select string_to_array(line, ' ') as f from string_to_table($zips$01001 42
 99926 55.14 -131.47 AK
 99927 56.33 -133.61 AK
 99929 56.22 -131.92 AK$zips$, E'\n') line) r;
+
+-- The clock people there use, so a job's time means the time at its address. Each entry starts a stretch of ZIP codes.
+-- Looked up from each middle point with https://github.com/photostructure/tz-lookup (public domain).
+update private.zips z set time_zone = (array['America/New_York', 'America/Chicago', 'America/Denver', 'America/Phoenix', 'America/Los_Angeles',
+  'America/Anchorage', 'America/Adak', 'Pacific/Honolulu'])[strpos('ECMZPADH', r.code)]
+from (select left(run, 5) as first, right(run, 1) as code, lead(left(run, 5), 1, '999999') over (order by run) as next
+  from regexp_split_to_table($runs$01001E 32401C 32424E 32425C 32430E 32431C 32449E 32455C 32456E 32459C 32465E 32466C 32601E 35004C 36852E 36853C 36854E 36855C
+36856E 36858C 36867E 36871C 36877E 36879C 37302E 37305C 37307E 37313C 37315E 37318C 37321E 37324C 37325E 37327C 37329E 37330C
+37331E 37334C 37336E 37337C 37340E 37342C 37343E 37345C 37350E 37352C 37353E 37355C 37361E 37365C 37369E 37373C 37379E 37380C
+37385E 37387C 37391E 37394C 37396E 37397C 37402E 37405C 37406E 37419C 37421E 38001C 38504E 38505C 39813E 40111C 40115E 40119C
+40121E 40140C 40142E 40143C 40150E 40152C 40155E 40176C 40177E 40178C 40202E 42001C 42501E 42602C 42603E 42629C 42631E 42713C
+42718E 42721C 42724E 42726C 42728E 42729C 42732E 42741C 42748E 42749C 42753E 42754C 42758E 42759C 42776E 42782C 42788E 46301C
+46501E 46531C 46536E 46574C 46580E 47520C 47521E 47523C 47524E 47531C 47532E 47537C 47541E 47550C 47551E 47552C 47553E 47574C
+47575E 47577C 47578E 47579C 47580E 47588C 47590E 47601C 47654E 47665C 47683E 47708C 47802E 47922C 47923E 47928C 47929E 47943C
+47944E 47951C 47952E 47963C 47965E 47974C 47975E 47977C 47980E 49801C 49805E 49807C 49808E 49812C 49814E 49815C 49816E 49821C
+49822E 49831C 49833E 49834C 49835E 49847C 49849E 49852C 49853E 49858C 49861E 49863C 49864E 49870C 49871E 49873C 49878E 49879C
+49880E 49881C 49883E 49886C 49891E 49892C 49894E 49896C 49901E 49911C 49912E 49938C 49942E 49959C 49960E 49968C 49970E 50001C
+57532M 57533C 57537M 57538C 57543M 57544C 57547M 57548C 57551M 57555C 57567M 57568C 57574M 57576C 57577M 57579C 57601M 57631C
+57633M 57646C 57648M 58001C 58520M 58521C 58529M 58530C 58533M 58538C 58562M 58563C 58564M 58565C 58601M 58638C 58639M 58701C
+58795M 58833C 58835M 58844C 58845M 58847C 58849M 58852C 58853M 60002C 67731M 67734C 67735M 67736C 67741M 67743C 67745M 67747C
+67756M 67757C 67758M 67764C 67836M 67837C 67855M 67859C 67860M 67862C 67878M 67882C 69021M 69022C 69023M 69024C 69027M 69028C
+69030M 69032C 69033M 69034C 69037M 69038C 69041M 69042C 69043M 69044C 69045M 69046C 69121M 69123C 69125M 69130C 69131M 69132C
+69133M 69135C 69140M 69142C 69144M 69151C 69153M 69157C 69162M 69163C 69168M 69169C 69211M 69212C 69218M 69219C 69301M 70001C
+79821M 79830C 79835M 79842C 79847M 79848C 79849M 79852C 79853M 79854C 79901M 83302P 83311M 83469P 83522M 83523P 83542M 83543P
+83547M 83548P 83549M 83552P 83554M 83555P 83602M 83611P 83612M 83638P 83639M 83677P 83686M 83801P 83802M 83803P 83808M 83809P
+83811M 83812P 83836M 83840P 83845M 83847P 83849M 83851P 83867M 83869P 83873M 83876P 84001M 85003Z  
+85922M 85923Z 86003M 86004Z 86020M 86023Z 86030M 86031Z 86033M 86038Z 86039M 86046Z 86053M 86301Z 86503M 86505Z 86506M 86512Z
+86514M 89001P 89042M 89043P 89311M 89314P 89830M 89831P 96701H 97001P 97840M 97841P 97901M 97903P 97906M 97907P 97910M 97920P
+99501A 99546D 99548A$runs$, '\s+') run) r
+where z.zip >= r.first and z.zip < r.next;
+alter table private.zips alter column time_zone set not null;

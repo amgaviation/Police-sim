@@ -85,8 +85,8 @@ for (const [n, who] of neighbors.entries()) {
   sql(`insert into verifications (user_id, kind, status) select '${id}', k, 'passed'
       from unnest(array['identity'${who.background ? ", 'background'" : ''}]) k
       where not exists (select 1 from verifications v where v.user_id = '${id}' and v.kind = k);
-    insert into worker_profiles (user_id, about, state, zip, radius_miles, time_zone)
-      values ('${id}', ${q(who.about)}, 'MI', '${who.zip}', 15, 'America/Detroit') on conflict (user_id) do nothing;
+    insert into worker_profiles (user_id, about, state, zip, radius_miles)
+      values ('${id}', ${q(who.about)}, 'MI', '${who.zip}', 15) on conflict (user_id) do nothing;
     insert into worker_hours (worker_id, weekday, starts, ends) select '${id}', d, '08:00', '19:00' from generate_series(0, 6) d
       where not exists (select 1 from worker_hours h where h.worker_id = '${id}');`);
   const first = who.does.find(([service]) => known(service));
@@ -101,9 +101,9 @@ for (const [n, who] of neighbors.entries()) {
     const start = `now() - interval '${20 * (i + 1) + n} days'`;
     sql(`with job as (
         insert into jobs (id, customer_id, worker_id, service_id, title, tier, pricing, price_cents, state, earliest, latest,
-          starts_at, ends_at, city, in_state, zip, point, booked_by, created_at, booked_at, submitted_at, completed_at)
+          starts_at, ends_at, city, in_state, zip, point, time_zone, booked_by, sent_hash, created_at, booked_at, submitted_at, completed_at)
         select gen_random_uuid(), '${customer.id}', '${id}', s.id, s.name, s.tier, 'fixed', ${first[2]}, 'completed', ${start}, ${start},
-          ${start}, ${start} + interval '1 hour', 'Ferndale', 'MI', '48220', w.location, 'offer', ${start}, ${start}, ${start}, ${start}
+          ${start}, ${start} + interval '1 hour', 'Ferndale', 'MI', '48220', w.location, w.time_zone, 'offer', '', ${start}, ${start}, ${start}, ${start}
         from services s, worker_profiles w where s.id = '${first[0]}' and w.user_id = '${id}' returning id),
       thread as (insert into threads (job_id, worker_id, customer_id, last_at) select id, '${id}', '${customer.id}', ${start} from job)
       insert into reviews (job_id, author_id, subject_id, of_worker, stars, body, written_at, shown_at)

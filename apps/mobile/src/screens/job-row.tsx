@@ -2,7 +2,7 @@ import { iconSize, radius } from '@illdoit/shared';
 import { View } from 'react-native';
 import type { Brief } from '@/lib/jobs';
 import { windowWords } from '@/lib/time';
-import { count, priceWords } from '@/lib/words';
+import { priceWords, within } from '@/lib/words';
 import { Hand } from '@/ui/drawings/hand';
 import { ListRow } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
@@ -12,11 +12,11 @@ import { useTheme } from '@/ui/theme';
 export function JobRow({ job, onPress }: { job: Brief; onPress: () => void }) {
   const theme = useTheme();
   const price = priceWords(job.price_cents, job.hours);
-  const when = windowWords(job.earliest, job.latest);
+  const when = windowWords(job.earliest, job.latest, job.time_zone);
   const note = job.invited ? 'They asked for you' : job.my_offer ? 'You’ve offered' : null;
   return (
     <ListRow
-      label={[job.title, note, price, when, `about ${count(job.miles, 'mile')} away in ${job.city}`]
+      label={[job.title, note, price, when, `${within(job.miles)}, in ${job.city}`]
         .filter(Boolean)
         .join(', ')}
       leading={
@@ -40,7 +40,7 @@ export function JobRow({ job, onPress }: { job: Brief; onPress: () => void }) {
         <View style={{ alignItems: 'flex-end' }}>
           <Text kind="strong">{job.price_cents === null ? 'Offers' : price}</Text>
           <Text kind="detail" color="muted">
-            {job.miles} mi
+            Within {job.miles} mi
           </Text>
         </View>
       }

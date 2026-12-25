@@ -3,6 +3,8 @@ import { cents, formatUsd, type JobState, type Question } from '@illdoit/shared'
 /** $45, or $45.50 when there are cents. */
 export const usd = (amount: number) => formatUsd(cents(amount)).replace(/\.00$/, '');
 export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+/** Distances come in steps, so this is the most it could be: within 5 miles. */
+export const within = (miles: number) => `within ${count(miles, 'mile')}`;
 export function listed(items: string[]): string {
   if (items.length < 2) return items.join('');
   return `${items.slice(0, -1).join(', ')}${items.length > 2 ? ',' : ''} or ${items.at(-1) ?? ''}`;
@@ -73,6 +75,45 @@ export const cancelReasons = {
   no_show: 'They didn’t show up',
   other: 'Something else',
 } as const;
+const reasonWords: Record<string, string> = { ...cancelReasons, stalled: 'It was never started' };
+const happened: Record<string, string> = {
+  publish: 'Posted',
+  hold: 'Sent to be checked',
+  release_hold: 'Checked and posted',
+  reject_hold: 'Turned down after a check',
+  withdraw_held: 'Taken down',
+  book_direct: 'Booked',
+  accept_offer: 'Offer accepted',
+  take_open: 'Taken',
+  withdraw: 'Taken down',
+  expire: 'Ran out of time',
+  head_out: 'On the way',
+  start_booked: 'Started',
+  start_arrived: 'Started',
+  reopen_booked: 'Worker dropped out. Posted again',
+  reopen_en_route: 'Worker dropped out. Posted again',
+  cancel_booked: 'Cancelled',
+  cancel_en_route: 'Cancelled',
+  submit: 'Marked as done',
+  request_fix: 'Asked for a fix',
+  approve: 'Approved',
+  auto_release: 'Approved automatically',
+  dispute_in_progress: 'Problem reported',
+  dispute_submitted: 'Problem reported',
+  dispute_completed: 'Problem reported',
+  resolve_complete: 'Sorted out and finished',
+  resolve_cancel: 'Sorted out and cancelled',
+};
+/** What happened, and why if someone said. The clock ending something reads differently from a person doing it. */
+export function eventWords(e: { action: string; actor: string; reason: string | null }) {
+  const what =
+    e.actor === 'system' && e.action === 'reject_hold'
+      ? 'Its time passed before we finished checking it'
+      : e.actor === 'system' && e.action === 'dispute_in_progress'
+        ? 'Nobody marked it done, so we’re checking'
+        : (happened[e.action] ?? 'Updated');
+  return { what, why: (e.reason && reasonWords[e.reason]) ?? null };
+}
 
 const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 /** Every day, Monday to Friday, or the days by name, Monday first. */

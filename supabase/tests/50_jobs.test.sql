@@ -1,6 +1,6 @@
 begin;
 set local search_path = public, extensions;
-select plan(118);
+select plan(156);
 
 -- Ana hires. Ben and Cy work. Dee is unrelated.
 create function pg_temp.id(who text) returns uuid language sql immutable as $$ select ('00000000-0000-4000-8000-00000000000' || who)::uuid $$;
@@ -31,7 +31,8 @@ update profiles set display_name = case user_id when pg_temp.id('a') then 'Ana E
 where user_id in (pg_temp.id('a'), pg_temp.id('b'), pg_temp.id('c'), pg_temp.id('d'));
 insert into services (id, category_id, name, tier, trade, pricing, questions) values
   ('t-mow', 'lawn-garden', 'Test mowing work', 1, null, '{fixed,hourly,offers}',
-    '[{"id":"size","ask":"How big?","type":"one","options":["Small","Big"]},{"id":"gate","ask":"Is there a gate?","type":"yes_no"}]'),
+    '[{"id":"size","ask":"How big?","type":"one","options":["Small","Big"]},{"id":"gate","ask":"Is there a gate?","type":"yes_no"},{"id":"else","ask":"What else?","type":"text"}]'),
+  ('t-bathe', 'lawn-garden', 'Bathe and diagnose test work', 1, null, '{fixed,offers}', '[]'),
   ('t-home', 'lawn-garden', 'Test home work', 2, null, '{fixed,offers}', '[]'),
   ('t-wire', 'lawn-garden', 'Test wiring work', 3, 'electrical', '{fixed,offers}', '[]');
 insert into verifications (user_id, kind, status) values (pg_temp.id('b'), 'identity', 'passed'), (pg_temp.id('c'), 'identity', 'passed');
@@ -61,6 +62,13 @@ grant execute on function pg_temp.post, pg_temp.offer, pg_temp.state to public;
 select is((select states from private.zip_place('48220')), '{MI}', 'a ZIP code knows its state');
 select isnt((select point from private.zip_place('48222')), null, 'a mailbox ZIP code still has a place');
 select is_empty($$ select * from private.zip_place('00000') $$, 'a made-up ZIP code has none');
+select is((select array_agg(time_zone order by zip) from private.zips where zip in ('48220', '60601', '80202', '85003', '90012', '96813')),
+  '{America/New_York,America/Chicago,America/Denver,America/Phoenix,America/Los_Angeles,Pacific/Honolulu}', 'and its clock');
+select is((select time_zone from worker_profiles where user_id = pg_temp.id('b')), 'America/New_York', 'a worker is on the clock of their ZIP code');
+select ok((select st_distance(w.location, z.point) between 1600 and 3300 from worker_profiles w, private.zips z
+  where w.user_id = pg_temp.id('b') and z.zip = '48220'), 'a worker is not placed at the middle of their ZIP code');
+select is(private.miles(st_point(-83, 42)::geography, st_point(-83, 42 + n)::geography), miles, 'distances come in steps')
+from (values (0, 2), (0.05, 5), (0.1, 10), (0.45, 40)) t(n, miles);
 select throws_ok($$ update worker_profiles set state = 'OH' where user_id = pg_temp.id('b') $$, 'P0001', 'zip_not_in_state',
   'a worker cannot claim a state their ZIP code is not in');
 
@@ -68,7 +76,9 @@ select throws_ok($$ update worker_profiles set state = 'OH' where user_id = pg_t
 select pg_temp.as_user('a');
 select is(pg_temp.post(1), 'open', 'a job opens at once');
 select is(pg_temp.post(1), 'open', 'sending it twice');
+select is((select time_zone from jobs), 'America/New_York', 'on the clock at its address');
 select is((select count(*)::int from jobs), 1, 'makes one job');
+select throws_ok($$ select pg_temp.post(1, price => 5000) $$, 'P0001', 'already_sent', 'an edited copy is not taken for the first one');
 select throws_ok($$ select pg_temp.post(2, address => 902) $$, 'P0001', 'zip_not_in_state', 'the state must match the ZIP code');
 select throws_ok($$ select pg_temp.post(2, address => 903) $$, 'P0001', 'address_required', 'someone else''s address is refused');
 select throws_ok($$ select pg_temp.post(2, answers => '{"size":"Enormous"}') $$, 'P0001', 'bad_answer', 'an answer must be one of the choices');
@@ -84,11 +94,19 @@ select throws_ok($$ select point from jobs $$, '42501', null, 'the map point is 
 select throws_ok($$ insert into job_events (job_id, action, actor) values (pg_temp.job(1), 'approve', 'customer') $$, '42501', null, 'nobody writes history');
 
 -- Held work
+select pg_temp.as_server();
+select is(private.words_tier(said), tier, said) from (values ('get rid of the paint stripper', null), ('fix the stitches on my jacket', null),
+  ('bring me some weed killer', null), ('steal my car back', 5), ('diagnose my rash', 5), ('buy me a gun', 5), ('bring a hacksaw', null)) t(said, tier);
+select pg_temp.as_user('a');
 select is(pg_temp.post(10, service => null, title => 'Move a piano to the porch'), 'held', '"Something else" waits for a person');
 select is(pg_temp.post(11, service => null, title => 'Walk my dog on Tuesday', details => 'My dog is friendly'), 'open', 'clear words settle it');
 select is((select tier from jobs where id = pg_temp.job(11)), 2::smallint, 'at the tier they call for');
 select throws_ok($$ select pg_temp.post(12, service => null, title => 'Get me some weed please') $$, 'P0001', 'not_allowed', 'prohibited work is refused');
 select is(pg_temp.post(13, details => 'Also babysit for an hour'), 'held', 'a normal service cannot hide gated work');
+select is(pg_temp.post(15, answers => '{"else":"Bring me some weed"}'), 'held', 'or a typed answer');
+select is(pg_temp.post(16, service => 't-bathe', details => 'Diagnose the noise, my beat up mower needs fuel injector cleaning. Do not forget the weeds'),
+  'open', 'our own service names and everyday words hold nothing up');
+select cancel_job(pg_temp.job(16), 'other');
 select is(pg_temp.post(14, service => 't-wire'), 'held', 'licensed work waits while its rule is unknown');
 select throws_ok($$ select decide_held(pg_temp.job(10), true, 1) $$, '42501', 'not_allowed', 'the customer cannot release it');
 select pg_temp.as_server();
@@ -126,7 +144,10 @@ select throws_ok($$ select pg_temp.offer(101, 11) $$, 'P0001', 'job_gone', 'a mi
 select throws_ok($$ select pg_temp.offer(101, 14) $$, 'P0001', 'job_gone', 'a missing license rule blocks the offer');
 select throws_ok($$ select pg_temp.offer(101, 1, ahead => '3 days') $$, 'P0001', 'time_not_in_window', 'the time must suit the customer');
 select lives_ok($$ select pg_temp.offer(101, 1, 4200) $$, 'a cleared worker offers');
+select lives_ok($$ select pg_temp.offer(101, 1, 4200) $$, 'sending it twice is fine');
+select throws_ok($$ select pg_temp.offer(101, 1, 4100) $$, 'P0001', 'already_sent', 'an edited copy is not');
 select lives_ok($$ select pg_temp.offer(102, 1, 4100) $$, 'and changes their mind');
+select is((select name from names(array[pg_temp.id('a')])), 'Ana', 'a worker with an offer gets a first name');
 select is((select string_agg(state, ',' order by id) from offers), 'withdrawn,sent', 'only the latest offer stands');
 select pg_temp.as_user('c');
 select pg_temp.offer(103, 1, 3900);
@@ -159,6 +180,7 @@ select throws_ok($$ select send_message(pg_temp.job(203), pg_temp.job(1), pg_tem
 select is_empty($$ select 1 from job_events $$, 'and they cannot read the job''s history');
 select pg_temp.as_user('b');
 select is((select line1 from job_address(pg_temp.job(1))), '1 Test St', 'the booked worker sees the address');
+select is((select name from names(array[pg_temp.id('a')])), 'Ana Example', 'and the full name');
 select pg_temp.offer(104, 3, 4000);
 select pg_temp.as_user('a');
 select throws_ok($$ select accept_offer(pg_temp.job(104), 4000) $$, 'P0001', 'worker_busy', 'one worker cannot be booked twice at once');
@@ -167,7 +189,19 @@ select throws_ok($$ select accept_offer(pg_temp.job(104), 4000) $$, 'P0001', 'wo
 select pg_temp.as_user('b');
 select throws_ok($$ select approve_job(pg_temp.job(1)) $$, '42501', 'not_your_job', 'a worker cannot approve their own work');
 select throws_ok($$ select head_out(pg_temp.job(1)) $$, 'P0001', 'too_early', 'nobody heads out a day early');
+select pg_temp.as_user('a');
 select throws_ok($$ select cancel_job(pg_temp.job(1), 'no_show') $$, 'P0001', 'too_early', 'a no-show needs the time to pass');
+select pg_temp.as_user('b');
+select pg_temp.as_server();
+create temp table kept as select id, starts_at, ends_at, earliest from jobs where id = pg_temp.job(1);
+update jobs set earliest = now() - interval '1 hour', starts_at = now() - interval '20 minutes', ends_at = now() + interval '40 minutes' where id = pg_temp.job(1);
+select pg_temp.as_user('b');
+select throws_ok($$ select cancel_job(pg_temp.job(1), 'no_show') $$, 'P0001', 'head_out_first', 'or a worker who set out');
+select head_out(pg_temp.job(1));
+select throws_ok($$ select cancel_job(pg_temp.job(1), 'no_show') $$, 'P0001', 'too_early', 'and then waited');
+select pg_temp.as_server();
+update jobs j set earliest = k.earliest, starts_at = k.starts_at, ends_at = k.ends_at, state = 'booked' from kept k where k.id = j.id;
+select pg_temp.as_user('b');
 select lives_ok($$ select cancel_job(pg_temp.job(1), 'unwell') $$, 'a worker drops out');
 select is(pg_temp.state(1), 'open', 'and the posted job opens again');
 select is_empty($$ select 1 from jobs where id = pg_temp.job(1) $$, 'without them on it');
@@ -216,6 +250,13 @@ select lives_ok($$ select submit_job(pg_temp.job(30), 'All done') $$, 'submitted
 select throws_ok($$ select add_photo(pg_temp.job(302), pg_temp.job(30), 'job') $$, '42501', 'not_your_job', 'a worker cannot add the customer''s photos');
 select pg_temp.as_user('a');
 select is((select count(*)::int from job_photos), 0, 'nobody else sees a photo before it is cleaned');
+select pg_temp.as_server();
+-- Finished before it was due to begin, and booked again for the same time.
+insert into jobs (id, customer_id, worker_id, service_id, title, state, tier, pricing, price_cents, earliest, latest, starts_at, ends_at, city, in_state, zip, point,
+  time_zone, booked_by, sent_hash)
+select pg_temp.job(31), customer_id, worker_id, service_id, title, 'booked', tier, pricing, price_cents, earliest, latest, starts_at, starts_at + interval '1 hour',
+  city, in_state, zip, point, time_zone, booked_by, 'x' from jobs where id = pg_temp.job(30);
+select pg_temp.as_user('a');
 select throws_ok($$ select request_fix(pg_temp.job(30), '') $$, 'P0001', 'note_required', 'a fix needs a reason');
 select lives_ok($$ select request_fix(pg_temp.job(30), 'The left edge was missed') $$, 'the customer asks for a fix');
 select pg_temp.as_user('b');
@@ -225,7 +266,8 @@ select pg_temp.as_user('a');
 select lives_ok($$ select approve_job(pg_temp.job(30)) $$, 'the customer approves');
 select lives_ok($$ select leave_review(pg_temp.job(30), 2, 'Missed a spot') $$, 'the customer reviews');
 select pg_temp.as_user('b');
-select is((select count(*)::int from reviews), 0, 'the worker cannot see it yet');
+select is((select count(*)::int from job_reviews(pg_temp.job(30))), 0, 'the worker cannot see it yet');
+select is((select count(*)::int from reviews where subject_id = pg_temp.id('b')), 0, 'by any route');
 select pg_temp.as_guest();
 select is((select count(*)::int from reviews where subject_id = pg_temp.id('b')), 0, 'nor can the public');
 select pg_temp.as_user('b');
@@ -234,10 +276,30 @@ select pg_temp.as_guest();
 select is((select stars::int from reviews where subject_id = pg_temp.id('b')), 2, 'a low review shows once both are in');
 select is((select reviews from find_workers('48220', 't-mow') where worker_id = pg_temp.id('b')), 1, 'and counts');
 select throws_ok($$ select author_id from reviews $$, '42501', null, 'the public never sees who wrote it');
+select pg_temp.as_user('d');
+select throws_ok($$ select job_id from reviews $$, '42501', null, 'nor do other members see which job it was');
+select is_empty($$ select 1 from job_reviews(pg_temp.job(30)) $$, 'or ask by job');
+select pg_temp.as_user('b');
+select results_eq($$ select mine, stars from job_reviews(pg_temp.job(30)) order by mine $$, $$ values (false, 2), (true, 5) $$, 'the two on the job see both');
+select pg_temp.as_server();
+update job_photos set ready = true, added_by = pg_temp.id('a') where id = pg_temp.job(301);
+select pg_temp.as_user('b');
+select is((select count(*)::int from job_photos), 1, 'a worker keeps a job''s photos for a while');
+select pg_temp.as_server();
+update jobs set state_since = now() - interval '30 days' where id = pg_temp.job(30);
+select pg_temp.as_user('b');
+select is((select count(*)::int from job_photos), 0, 'and not for good');
+select pg_temp.as_guest();
 
 -- Public pages
-select results_eq($$ select name, stars, reviews, background_checked from worker_page(pg_temp.id('b'), '48220') $$,
-  $$ values ('Ben Example', 2.0, 1, false) $$, 'anyone can read a worker''s page');
+select results_eq($$ select name, stars, reviews, id_checked, background_checked, accepting from worker_page(pg_temp.id('b'), '48220') $$,
+  $$ values ('Ben Example', 2.0, 1, true, false, true) $$, 'anyone can read a worker''s page');
+select pg_temp.as_server();
+update verifications set expires_at = now() - interval '1 day' where user_id = pg_temp.id('b');
+select results_eq($$ select id_checked, accepting from worker_page(pg_temp.id('b')) $$, $$ values (false, false) $$, 'which says when an ID check has run out');
+update verifications set expires_at = null where user_id = pg_temp.id('b');
+select pg_temp.as_guest();
+select is(zip_zone('60601'), 'America/Chicago', 'and any ZIP code''s clock');
 select is((select miles from worker_page(pg_temp.id('b'))), null, 'without a ZIP code there is no distance');
 select is_empty($$ select 1 from worker_page(pg_temp.id('a')) $$, 'someone who is not a worker has no page');
 select is(zip_states('48220'), '{MI}', 'a ZIP code gives its state');
@@ -246,11 +308,18 @@ select is(not_offered_yet('mow my lawn'), null, 'work on offer is not');
 
 -- Blocking
 select pg_temp.as_user('a');
-insert into blocks (blocked_id) values (pg_temp.id('b'));
+select throws_ok($$ insert into blocks (blocked_id) values (pg_temp.id('b')) $$, '42501', null, 'blocking goes through the server');
+select pg_temp.post(40, ahead => '8 days', invite => array[pg_temp.id('b'), pg_temp.id('d')]);
+select is((select array_agg(worker_id) from job_invites where job_id = pg_temp.job(40)), array[pg_temp.id('b')], 'only someone who can take the job is asked');
+select lives_ok($$ select block_member(pg_temp.id('b')) $$, 'one member blocks another');
+select is(pg_temp.state(31) || ',' || pg_temp.state(20), 'cancelled,cancelled', 'which ends what they had booked');
+select is((select count(*)::int from job_invites) + (select count(*)::int from offers where state = 'sent' and worker_id = pg_temp.id('b')), 0,
+  'and what they had asked or offered');
 select is_empty($$ select 1 from find_workers('48220') where worker_id = pg_temp.id('b') $$, 'a blocked worker is not found');
 select is_empty($$ select 1 from worker_page(pg_temp.id('b')) $$, 'and their page is gone for the person who blocked them');
 select pg_temp.as_user('b');
 select is((select count(*)::int from blocks), 0, 'and is not told');
+select throws_ok($$ select * from job_address(pg_temp.job(20)) $$, '42501', 'not_your_job', 'and loses the address');
 select throws_ok($$ select pg_temp.offer(105, 3) $$, 'P0001', 'job_gone', 'and cannot offer');
 select is_empty($$ select 1 from job_brief(pg_temp.job(3)) $$, 'and cannot see their jobs');
 
@@ -258,6 +327,7 @@ select is_empty($$ select 1 from job_brief(pg_temp.job(3)) $$, 'and cannot see t
 select pg_temp.as_server();
 update jobs set earliest = now() - interval '2 days', latest = now() - interval '1 day' where id = pg_temp.job(3);
 update jobs set state = 'submitted', submitted_at = now() - interval '49 hours' where id = pg_temp.job(20);
+update jobs set worker_id = pg_temp.id('c') where id = pg_temp.job(20);
 select private.advance_jobs();
 select is(pg_temp.state(3) || ',' || pg_temp.state(20), 'expired,completed', 'old posts expire and quiet approvals go through');
 

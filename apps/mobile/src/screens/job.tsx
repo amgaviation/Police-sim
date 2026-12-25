@@ -1,5 +1,4 @@
 import { radius, space, type JobState } from '@illdoit/shared';
-import { randomUUID } from 'expo-crypto';
 import * as Linking from 'expo-linking';
 import { Stack, useRouter } from 'expo-router';
 import MapPin from 'lucide-react-native/icons/map-pin';
@@ -13,21 +12,38 @@ import { useGate } from '@/lib/gate';
 import { useJob, type Brief, type Job, type JobView, type Offer } from '@/lib/jobs';
 import { useLoad } from '@/lib/load';
 import { useNow } from '@/lib/now';
+import { dropPhoto } from '@/lib/photo-files';
 import { sendPhoto } from '@/lib/photos';
-import { clock, dayWords, lengthWords, moment, windowWords } from '@/lib/time';
-import { answered, cancelReasons, count, priceWords, stateWords, usd } from '@/lib/words';
+import { useDraft } from '@/lib/saved';
+import { clock, dayWords, elsewhere, lengthWords, moment, windowWords } from '@/lib/time';
+import { answered, count, eventWords, priceWords, stateWords, usd, within } from '@/lib/words';
 import { Button, Choice, Choices } from '@/ui/controls';
 import { Avatar, Rating, ratingWords } from '@/ui/person';
-import { AddPhotos, Photos } from '@/ui/pickers';
+import { AddPhotos, localPhotos, Photos } from '@/ui/pickers';
 import { ListRow, Message, Section, SkeletonRows, StaleNote } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
 import { useTheme } from '@/ui/theme';
+import { BlockPerson } from './block';
 import { Page } from './form';
 
+/** What to say about a job that was just sent. */
+interface Sent {
+  /** Photos that did not upload. */
+  lost: number;
+  /** It had already arrived, before their last change. */
+  early: boolean;
+  /** Someone they asked for who can't take it. */
+  without: string | undefined;
+}
 type Kind = 'cancel' | 'fix' | 'dispute' | 'finish' | 'review';
 
 /** One job, for whoever is looking: the customer, the person doing it, or someone deciding whether to offer. */
-export function JobScreen({ id, lost }: { id: string; lost: number }) {
+export function JobScreen({
+  id,
+  ...sent
+}: {
+  id: string;
+} & Sent) {
   const router = useRouter();
   const gate = useGate();
   const view = useJob(id, gate.me);
@@ -81,7 +97,7 @@ export function JobScreen({ id, lost }: { id: string; lost: number }) {
       <Stack.Screen options={{ title: '' }} />
       {job ? (
         job.customer_id === gate.me ? (
-          <CustomerJob {...shared} job={job} lost={lost} />
+          <CustomerJob {...shared} job={job} {...sent} />
         ) : (
           <WorkerJob {...shared} job={job} />
         )
@@ -135,10 +151,16 @@ function Facts({
   job,
 }: {
   view: JobView;
-  job: Pick<Job, 'details' | 'answers' | 'price_cents' | 'hours'> & { when: string; where: string };
+  job: Pick<Job, 'details' | 'answers' | 'price_cents' | 'hours' | 'time_zone'> & {
+    when: string;
+    where: string;
+  };
 }) {
   const facts = [
-    { ask: 'When', said: job.when },
+    {
+      ask: 'When',
+      said: elsewhere(job.time_zone) ? `${job.when}, on the clock there` : job.when,
+    },
     { ask: 'Where', said: job.where },
     { ask: 'Price', said: priceWords(job.price_cents, job.hours) },
     ...answered(view.questions, job.answers),
@@ -196,48 +218,19 @@ function PersonRow({
   );
 }
 
-const happened: Record<string, string> = {
-  publish: 'Posted',
-  hold: 'Sent to be checked',
-  release_hold: 'Checked and posted',
-  reject_hold: 'Turned down after a check',
-  withdraw_held: 'Taken down',
-  book_direct: 'Booked',
-  accept_offer: 'Offer accepted',
-  take_open: 'Taken',
-  withdraw: 'Taken down',
-  expire: 'Ran out of time',
-  head_out: 'On the way',
-  start_booked: 'Started',
-  start_arrived: 'Started',
-  reopen_booked: 'Worker dropped out. Posted again',
-  reopen_en_route: 'Worker dropped out. Posted again',
-  cancel_booked: 'Cancelled',
-  cancel_en_route: 'Cancelled',
-  submit: 'Marked as done',
-  request_fix: 'Asked for a fix',
-  approve: 'Approved',
-  auto_release: 'Approved automatically',
-  dispute_in_progress: 'Problem reported',
-  dispute_submitted: 'Problem reported',
-  dispute_completed: 'Problem reported',
-  resolve_complete: 'Sorted out and finished',
-  resolve_cancel: 'Sorted out and cancelled',
-};
-
 function Story({ view }: { view: JobView }) {
   if (view.events.length === 0) return null;
   return (
     <Section title="What’s happened">
       <View style={{ gap: space.m }}>
         {view.events.map((e) => {
-          const reason = e.reason ? cancelReasons[e.reason as keyof typeof cancelReasons] : null;
+          const { what, why } = eventWords(e);
           return (
             <View key={e.id}>
-              <Text kind="strong">{happened[e.action] ?? 'Updated'}</Text>
+              <Text kind="strong">{what}</Text>
               <Text kind="detail" color="muted">
                 {moment(e.at)}
-                {reason ? `. ${reason}` : ''}
+                {why ? `. ${why}` : ''}
               </Text>
               {e.note ? <Text>{e.note}</Text> : null}
             </View>
@@ -299,7 +292,20 @@ function useNote(job: string) {
 
 const live: JobState[] = ['booked', 'en_route', 'in_progress', 'submitted', 'disputed'];
 
-function CustomerJob({ view, job, again, stale, lost }: Shared & { job: Job; lost: number }) {
+const checking = (view: JobView) =>
+  view.events.findLast((e) => e.action.startsWith('dispute'))?.actor === 'system'
+    ? 'Nobody marked this done, so a person on our team is checking how it went.'
+    : 'A person on our team will read this and get back to you.';
+
+function CustomerJob({
+  view,
+  job,
+  again,
+  stale,
+  lost,
+  early,
+  without,
+}: Shared & { job: Job } & Sent) {
   const router = useRouter();
   const note = useNote(job.id);
   const { act, busy, problem } = useAct();
@@ -320,6 +326,9 @@ function CustomerJob({ view, job, again, stale, lost }: Shared & { job: Job; los
     settings &&
     new Date(job.completed_at).getTime() + settings.dispute_window_hours * 3_600_000 > now;
 
+  const over = state === 'cancelled' || state === 'expired';
+  const last = view.events.at(-1);
+  const dropped = over && last?.actor === 'worker' && last.reason !== 'no_show';
   let detail: string | undefined;
   if (state === 'held') detail = heldWords[job.held_for ?? 'tier'];
   else if (state === 'open')
@@ -328,10 +337,14 @@ function CustomerJob({ view, job, again, stale, lost }: Shared & { job: Job; los
         ? 'Pick the one you like. Nobody is booked until you do.'
         : job.first_come
           ? 'The first person who says yes gets it.'
-          : 'People nearby can see it now. You’ll find their offers here.';
-  else if (state === 'booked' && job.starts_at) detail = moment(job.starts_at);
-  else if (state === 'disputed')
-    detail = 'We’ve got both sides of this. A person on our team will read it and get back to you.';
+          : last?.action.startsWith('reopen')
+            ? 'The person you booked dropped out, so other people can see it again.'
+            : 'People nearby can see it now. You’ll find their offers here.';
+  else if (state === 'booked' && job.starts_at) detail = moment(job.starts_at, job.time_zone);
+  else if (state === 'disputed') detail = checking(view);
+  else if (dropped)
+    detail = `${worker?.name ?? 'The person you booked'} can’t do it. Post it again to find someone else.`;
+  else if (state === 'expired') detail = 'Its time passed before anyone was booked.';
   else if (releases)
     detail = `Look it over. If we don’t hear from you, it’s approved ${moment(releases)}.`;
 
@@ -368,6 +381,27 @@ function CustomerJob({ view, job, again, stale, lost }: Shared & { job: Job; los
           {count(lost, 'photo')} didn’t upload. The job is posted. Add them again below.
         </Text>
       ) : null}
+      {early ? (
+        <Text>
+          This went in the first time you sent it, before your last change. Check that it’s right.
+        </Text>
+      ) : null}
+      {without ? (
+        <Text>
+          {without} can’t take this one, so they weren’t asked. Other people nearby can see it.
+        </Text>
+      ) : null}
+      {over ? (
+        <Button
+          label="Post it again"
+          onPress={() =>
+            router.push({
+              pathname: '/post/[service]',
+              params: { service: job.service_id ?? 'other', from: job.id },
+            })
+          }
+        />
+      ) : null}
       {worker ? (
         <PersonRow
           person={worker}
@@ -376,7 +410,9 @@ function CustomerJob({ view, job, again, stale, lost }: Shared & { job: Job; los
               ? 'Working on it'
               : live.includes(state)
                 ? 'Doing this job'
-                : 'Did this job'
+                : over
+                  ? 'Was booked for this'
+                  : 'Did this job'
           }
           onPress={() => router.push({ pathname: '/worker/[id]', params: { id: worker.user_id } })}
           onMessage={() => chat(worker.user_id)}
@@ -389,14 +425,15 @@ function CustomerJob({ view, job, again, stale, lost }: Shared & { job: Job; los
           <Invite job={job} view={view} />
         </>
       ) : null}
+      {over ? <Invite job={job} view={view} over /> : null}
       <Proof view={view} />
       <Facts
         view={view}
         job={{
           ...job,
           when: job.starts_at
-            ? `${moment(job.starts_at)}${job.ends_at && live.includes(state) ? `, until about ${clock(job.ends_at)}` : ''}`
-            : windowWords(job.earliest, job.latest),
+            ? `${moment(job.starts_at, job.time_zone)}${job.ends_at && live.includes(state) ? `, until about ${clock(job.ends_at, job.time_zone)}` : ''}`
+            : windowWords(job.earliest, job.latest, job.time_zone),
           where: `${job.city}, ${job.zip}`,
         }}
       />
@@ -429,6 +466,9 @@ function CustomerJob({ view, job, again, stale, lost }: Shared & { job: Job; los
       {state === 'in_progress' || state === 'submitted' || disputable ? (
         <Button small kind="secondary" label="Report a problem" onPress={() => note('dispute')} />
       ) : null}
+      {worker ? (
+        <BlockPerson id={worker.user_id} name={worker.name} onDone={() => router.dismissTo('/')} />
+      ) : null}
     </Page>
   );
 }
@@ -459,6 +499,7 @@ function Offers({
   const router = useRouter();
   const [sort, setSort] = useState<Sort>('price');
   const { act, busy, problem } = useAct();
+  const now = useNow(60_000);
   const stars = (o: Offer) => view.people[o.worker_id]?.stars ?? 0;
   const sorted = [...offers].sort((a, b) =>
     sort === 'price'
@@ -481,6 +522,7 @@ function Offers({
       {sorted.map((o) => {
         const person = view.people[o.worker_id];
         const name = person?.name ?? 'Someone';
+        const passed = Date.parse(o.starts_at) < now;
         return (
           <View
             key={o.id}
@@ -496,21 +538,25 @@ function Offers({
             <ListRow
               leading={<Avatar id={o.worker_id} name={name} size={48} />}
               title={name}
-              detail={`${moment(o.starts_at)}, about ${lengthWords(o.minutes)}`}
-              label={`${name}, ${priceWords(o.price_cents, o.hours)}, ${moment(o.starts_at)}, ${ratingWords(person?.stars ?? null, person?.reviews ?? 0)}. See their page`}
+              detail={`${moment(o.starts_at, job.time_zone)}, about ${lengthWords(o.minutes)}`}
+              label={`${name}, ${priceWords(o.price_cents, o.hours)}, ${moment(o.starts_at, job.time_zone)}, ${ratingWords(person?.stars ?? null, person?.reviews ?? 0)}. See their page`}
               onPress={() => router.push({ pathname: '/worker/[id]', params: { id: o.worker_id } })}
               trailing={<Rating stars={person?.stars ?? null} reviews={person?.reviews ?? 0} />}
             />
             <Text kind="title">{priceWords(o.price_cents, o.hours)}</Text>
             {o.message ? <Text>{o.message}</Text> : null}
-            <Button
-              label={`Pick ${name}`}
-              onPress={() =>
-                router.push({ pathname: '/accept/[offer]', params: { offer: o.id, job: job.id } })
-              }
-            />
+            {passed ? (
+              <Text color="muted">This start time has passed. Ask them for a new one.</Text>
+            ) : (
+              <Button
+                label={`Pick ${name}`}
+                onPress={() =>
+                  router.push({ pathname: '/accept/[offer]', params: { offer: o.id, job: job.id } })
+                }
+              />
+            )}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-              <View style={{ flexGrow: 1 }}>
+              <View style={{ flexGrow: 1, flexShrink: 1 }}>
                 <Button
                   small
                   kind="secondary"
@@ -518,7 +564,7 @@ function Offers({
                   onPress={() => onMessage(o.worker_id)}
                 />
               </View>
-              <View style={{ flexGrow: 1 }}>
+              <View style={{ flexGrow: 1, flexShrink: 1 }}>
                 <Button
                   small
                   kind="secondary"
@@ -537,8 +583,8 @@ function Offers({
   );
 }
 
-/** People close by who do this and have not offered yet. */
-function Invite({ job, view }: { job: Job; view: JobView }) {
+/** People close by who do this and have not offered yet. Once a job is over, asking one starts a new one. */
+function Invite({ job, view, over = false }: { job: Job; view: JobView; over?: boolean }) {
   const router = useRouter();
   const { act, busy, problem } = useAct();
   const [asked, setAsked] = useState<string[]>([]);
@@ -551,13 +597,26 @@ function Invite({ job, view }: { job: Job; view: JobView }) {
       })) as FoundWorker[],
   );
   const offered = new Set(view.offers.map((o) => o.worker_id));
-  const people = (near.data ?? []).filter((w) => !offered.has(w.worker_id)).slice(0, 5);
-  if (people.length === 0) return null;
+  const people = (near.data ?? [])
+    .filter((w) => w.worker_id !== job.worker_id && (over || !offered.has(w.worker_id)))
+    .slice(0, 5);
+  const waiting = over
+    ? []
+    : view.asked.filter((id) => !offered.has(id)).flatMap((id) => view.people[id]?.name ?? []);
+  if (people.length === 0 && waiting.length === 0) return null;
   return (
-    <Section title="Ask someone" detail="They get a note that you’d like them for this.">
+    <Section
+      title={over ? 'Ask someone else' : 'Ask someone'}
+      detail={
+        over
+          ? 'You’ll check the details before it’s sent.'
+          : 'They get a note that you’d like them for this.'
+      }
+    >
+      {waiting.length > 0 ? <Text>You’ve asked: {waiting.join(', ')}</Text> : null}
       <Problem text={problem} />
       {people.map((w) => {
-        const done = asked.includes(w.worker_id);
+        const done = !over && [...asked, ...view.asked].includes(w.worker_id);
         return (
           <View
             key={w.worker_id}
@@ -567,8 +626,8 @@ function Invite({ job, view }: { job: Job; view: JobView }) {
               <ListRow
                 leading={<Avatar id={w.worker_id} name={w.name} size={48} />}
                 title={w.name}
-                detail={`${w.stars === null ? 'New here' : `${w.stars.toFixed(1)} stars (${w.reviews})`}, ${w.miles} mi`}
-                label={`${w.name}, ${ratingWords(w.stars, w.reviews)}, about ${count(w.miles, 'mile')} away. See their page`}
+                detail={`${w.stars === null ? 'New here' : `${w.stars.toFixed(1)} stars (${w.reviews})`}, ${within(w.miles)}`}
+                label={`${w.name}, ${ratingWords(w.stars, w.reviews)}, ${within(w.miles)}. See their page`}
                 onPress={() =>
                   router.push({ pathname: '/worker/[id]', params: { id: w.worker_id } })
                 }
@@ -581,11 +640,22 @@ function Invite({ job, view }: { job: Job; view: JobView }) {
               say={done ? `Asked ${w.name}` : `Ask ${w.name}`}
               disabled={done}
               busy={busy === w.worker_id}
-              onPress={() =>
+              onPress={() => {
+                if (over) {
+                  router.push({
+                    pathname: '/post/[service]',
+                    params: {
+                      service: job.service_id ?? 'other',
+                      from: job.id,
+                      worker: w.worker_id,
+                    },
+                  });
+                  return;
+                }
                 void act(w.worker_id, () =>
                   ask('invite_worker', { job: job.id, worker: w.worker_id }),
-                ).then((ok) => ok && setAsked((now) => [...now, w.worker_id]))
-              }
+                ).then((ok) => ok && setAsked((now) => [...now, w.worker_id]));
+              }}
             />
           </View>
         );
@@ -606,14 +676,45 @@ function AddJobPhotos({
   again: () => void;
 }) {
   const { act, busy, problem } = useAct();
-  const room = 10 - have.photos.filter((p) => p.kind === kind).length;
-  const add = (uris: string[]) =>
+  // Photos that have not gone yet stay on the phone until they do.
+  const { value, change } = useDraft<{ ids: string[] }>(`photos:${job}:${kind}`, { ids: [] });
+  const waiting = localPhotos(value.ids);
+  const room = 10 - waiting.length - have.photos.filter((p) => p.kind === kind).length;
+  const forget = (id: string) => {
+    dropPhoto(id);
+    change((now) => ({ ids: now.ids.filter((x) => x !== id) }));
+  };
+  const send = (ids: string[]) =>
     act('photos', async () => {
-      for (const uri of uris) await sendPhoto(randomUUID(), uri, job, kind);
+      for (const id of ids) {
+        await sendPhoto(id, job, kind);
+        forget(id);
+      }
     }).then(again);
   return (
-    <View style={{ gap: space.xs }}>
-      <AddPhotos room={room} busy={Boolean(busy)} onPicked={(uris) => void add(uris)} />
+    <View style={{ gap: space.s }}>
+      {waiting.length > 0 && !busy ? (
+        <>
+          <Text kind="detail" color="muted">
+            {count(waiting.length, 'photo')} not sent yet
+          </Text>
+          <Photos photos={waiting} onRemove={forget} />
+          <Button
+            small
+            kind="secondary"
+            label="Send now"
+            onPress={() => void send(waiting.map((p) => p.id))}
+          />
+        </>
+      ) : null}
+      <AddPhotos
+        room={room}
+        busy={Boolean(busy)}
+        onPicked={(ids) => {
+          change((now) => ({ ids: [...now.ids, ...ids] }));
+          void send([...waiting.map((p) => p.id), ...ids]);
+        }}
+      />
       {busy ? (
         <Text kind="detail" color="muted" announce="Uploading">
           Uploading
@@ -705,9 +806,9 @@ function WorkerJob({ view, job, again, stale }: Shared & { job: Job }) {
         title={job.title}
         detail={
           state === 'disputed'
-            ? 'A person on our team will read both sides and get back to you.'
+            ? checking(view)
             : job.starts_at
-              ? moment(job.starts_at)
+              ? moment(job.starts_at, job.time_zone)
               : undefined
         }
       />
@@ -748,7 +849,7 @@ function WorkerJob({ view, job, again, stale }: Shared & { job: Job }) {
           ) : (
             <Text color="muted">
               {address.city}, {address.state} {address.zip}. The street address shows{' '}
-              {address.shows_at ? moment(address.shows_at) : 'closer to the start'}.
+              {address.shows_at ? moment(address.shows_at, job.time_zone) : 'closer to the start'}.
             </Text>
           )}
         </Section>
@@ -770,7 +871,9 @@ function WorkerJob({ view, job, again, stale }: Shared & { job: Job }) {
         view={view}
         job={{
           ...job,
-          when: job.starts_at ? moment(job.starts_at) : windowWords(job.earliest, job.latest),
+          when: job.starts_at
+            ? moment(job.starts_at, job.time_zone)
+            : windowWords(job.earliest, job.latest, job.time_zone),
           where: job.city,
         }}
       />
@@ -781,6 +884,13 @@ function WorkerJob({ view, job, again, stale }: Shared & { job: Job }) {
       ) : null}
       {state === 'in_progress' || state === 'submitted' ? (
         <Button small kind="secondary" label="Report a problem" onPress={() => note('dispute')} />
+      ) : null}
+      {customer ? (
+        <BlockPerson
+          id={customer.user_id}
+          name={customer.name}
+          onDone={() => router.dismissTo('/')}
+        />
       ) : null}
     </Page>
   );
@@ -824,7 +934,7 @@ function OpenJob({ view, me, brief, again, stale }: Shared & { brief: Brief }) {
                 : 'Open for offers'
         }
         title={brief.title}
-        detail={`About ${count(brief.miles, 'mile')} away in ${brief.city}`}
+        detail={`${brief.city}, ${within(brief.miles)}`}
       />
       <PersonRow
         person={{
@@ -848,7 +958,7 @@ function OpenJob({ view, me, brief, again, stale }: Shared & { brief: Brief }) {
         view={view}
         job={{
           ...brief,
-          when: windowWords(brief.earliest, brief.latest),
+          when: windowWords(brief.earliest, brief.latest, brief.time_zone),
           where: `${brief.city}. You get the address once you’re booked.`,
         }}
       />

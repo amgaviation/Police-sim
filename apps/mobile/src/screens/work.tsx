@@ -323,7 +323,6 @@ export function WorkAreaScreen() {
         state: found,
         radius_miles: radius,
         about: about.trim() || null,
-        time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       };
       await rows(
         profile
@@ -783,7 +782,7 @@ export function WorkHoursScreen() {
         />
       ) : null}
       <Text kind="detail" color="muted">
-        Times are for {Intl.DateTimeFormat().resolvedOptions().timeZone.replaceAll('_', ' ')}.
+        Times are on the clock where you work.
       </Text>
     </Page>
   );

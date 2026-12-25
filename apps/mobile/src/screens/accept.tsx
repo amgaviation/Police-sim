@@ -26,6 +26,7 @@ export function AcceptScreen({ offer: id, job }: { offer: string; job: string })
   const offer = view.data?.offers.find((o) => o.id === id && o.state === 'sent');
   const fee = settings.data?.customer_fee_cents;
   const failed = view.problem ?? settings.problem;
+  const zone = view.data?.job?.time_zone;
   const name = offer ? (view.data?.people[offer.worker_id]?.name ?? 'them') : '';
 
   let body;
@@ -56,7 +57,7 @@ export function AcceptScreen({ offer: id, job }: { offer: string; job: string })
   } else {
     const total = offer.price_cents + fee;
     const lines: [string, string][] = [
-      ['When', `${moment(offer.starts_at)}, about ${lengthWords(offer.minutes)}`],
+      ['When', `${moment(offer.starts_at, zone)}, about ${lengthWords(offer.minutes)}`],
       [name, priceWords(offer.price_cents, offer.hours)],
       ...(fee > 0 ? [['Service fee', usd(fee)] as [string, string]] : []),
       ['Total', usd(total)],

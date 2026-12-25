@@ -4,19 +4,31 @@ import { useRouter } from 'expo-router';
 import MapPin from 'lucide-react-native/icons/map-pin';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { ask } from '@/lib/ask';
+import { ask, rows } from '@/lib/ask';
 import { useAct } from '@/lib/act';
 import { backend } from '@/lib/backend';
 import { useService, useSettings, type FoundWorker, type ServiceInfo } from '@/lib/catalog';
 import { useGate } from '@/lib/gate';
 import type { Answers } from '@/lib/jobs';
 import { useLoad } from '@/lib/load';
+import { dropPhoto } from '@/lib/photo-files';
 import { sendPhoto } from '@/lib/photos';
+import { refusedFor } from '@/lib/problems';
 import { useDraft, useSaved } from '@/lib/saved';
-import { addDays, at, dayOf, dayWords, lengthWords, moment, clock, type Day } from '@/lib/time';
+import {
+  addDays,
+  at,
+  clock,
+  dayOf,
+  dayWords,
+  elsewhere,
+  lengthWords,
+  moment,
+  type Day,
+} from '@/lib/time';
 import { goingRate, count, pricingNames, usd } from '@/lib/words';
 import { Button, Choice, Choices, MoneyField, Stepper, TextField } from '@/ui/controls';
-import { AddPhotos, DayPicker, Photos, type LocalPhoto } from '@/ui/pickers';
+import { AddPhotos, DayPicker, localPhotos, Photos } from '@/ui/pickers';
 import { ListRow, Message, Section, SkeletonRows } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
 import { useAddresses } from './address';
@@ -30,14 +42,14 @@ const parts = [
   ['Any time', 8, 21],
 ] as const;
 type Part = (typeof parts)[number][0];
-const partOver = (day: Day, part: Part) => {
+const partOver = (day: Day, part: Part, zone?: string) => {
   const found = parts.find(([name]) => name === part);
   // Leave at least half an hour for someone to answer.
-  return at(day, found?.[2] ?? 21).getTime() < Date.now() + 30 * 60_000;
+  return at(day, found?.[2] ?? 21, 0, zone).getTime() < Date.now() + 30 * 60_000;
 };
-function firstDay(): Day {
-  const today = dayOf(new Date());
-  return partOver(today, 'Any time') ? addDays(today, 1) : today;
+function firstDay(zone?: string): Day {
+  const today = dayOf(new Date(), zone);
+  return partOver(today, 'Any time', zone) ? addDays(today, 1) : today;
 }
 
 interface Draft {
@@ -53,6 +65,7 @@ interface Draft {
   price: number | null;
   hours: number;
   firstCome: boolean;
+  photos: string[];
 }
 
 const something: ServiceInfo = {
@@ -77,6 +90,7 @@ export function PostScreen({
   title,
   worker,
   book,
+  from,
 }: {
   service: string;
   /** What they typed in search, for a job that fits nothing in the catalog. */
@@ -85,6 +99,8 @@ export function PostScreen({
   worker?: string | undefined;
   /** Book that person now instead of asking. */
   book: boolean;
+  /** One of their own jobs to post again. */
+  from?: string | undefined;
 }) {
   const other = id === 'other';
   const found = useService(other ? null : id);
@@ -97,8 +113,21 @@ export function PostScreen({
     ]);
     return { name: page?.name ?? null, rate: rates.find((r) => r.service_id === id) ?? null };
   });
-  const problem = found.problem ?? who.problem;
-  if (problem && (!service || (worker && !who.data))) {
+  const old = useLoad(
+    from ? `again:${from}` : null,
+    async () =>
+      (
+        await rows(
+          backend
+            .from('jobs')
+            .select('title, details, answers, zip, pricing, price_cents, hours, first_come')
+            .eq('id', from ?? ''),
+        )
+      )[0] ?? null,
+  );
+  const waiting = !service || (worker && !who.data) || (from && old.data === undefined);
+  const problem = found.problem ?? who.problem ?? old.problem;
+  if (problem && waiting) {
     return (
       <Page>
         <Message
@@ -110,6 +139,7 @@ export function PostScreen({
             onPress: () => {
               found.again();
               who.again();
+              old.again();
             },
           }}
         />
@@ -127,7 +157,7 @@ export function PostScreen({
       </Page>
     );
   }
-  if (!service || (worker && !who.data)) {
+  if (!service || waiting) {
     return (
       <Page>
         <SkeletonRows count={5} label="Loading the job" />
@@ -141,6 +171,24 @@ export function PostScreen({
       title={title ?? ''}
       worker={worker && who.data?.name ? { id: worker, name: who.data.name, rate } : null}
       book={book && rate?.instant_book === true}
+      from={from ?? null}
+      again={
+        old.data
+          ? {
+              title: old.data.title,
+              details: old.data.details,
+              answers: old.data.answers as Answers,
+              zip: old.data.zip,
+              pricing: old.data.pricing,
+              price:
+                old.data.price_cents !== null && old.data.pricing === 'hourly' && old.data.hours
+                  ? Math.round(old.data.price_cents / old.data.hours)
+                  : old.data.price_cents,
+              hours: old.data.hours ?? 2,
+              firstCome: old.data.first_come,
+            }
+          : null
+      }
     />
   );
 }
@@ -159,18 +207,23 @@ function PostForm({
   title,
   worker,
   book,
+  from,
+  again,
 }: {
   service: ServiceInfo;
   title: string;
   worker: { id: string; name: string; rate: Rate | null } | null;
   book: boolean;
+  from: string | null;
+  /** What the old job said, and roughly where it was. */
+  again: (Partial<Draft> & { zip: string }) | null;
 }) {
   const router = useRouter();
   const gate = useGate();
   const { zip, noteDraft } = useSaved();
   const other = service.id === 'other';
   const { value, change, clear, ready } = useDraft<Draft>(
-    `post:${service.id}:${worker?.id ?? ''}`,
+    `post:${[service.id, worker?.id, book ? 'book' : '', from, title].join(':')}`,
     {
       id: randomUUID(),
       title,
@@ -184,11 +237,13 @@ function PostForm({
       price: null,
       hours: 2,
       firstCome: false,
+      photos: [],
+      ...again,
     },
   );
   // Kept out of the saved draft: people put gate codes here.
   const [access, setAccess] = useState('');
-  const [photos, setPhotos] = useState<LocalPhoto[]>([]);
+  const photos = localPhotos(value.photos);
   const { act, busy, problem, setProblem } = useAct();
   const settings = useSettings();
   const addresses = useAddresses();
@@ -205,15 +260,26 @@ function PostForm({
       service: service.id,
       title: other ? next.title || value.title || 'Something else' : service.name,
       worker: worker?.id ?? null,
+      book,
+      phrase: title,
+      from,
     });
   };
 
-  const today = dayOf(new Date());
+  const place =
+    addresses.data?.find((a) => a.id === value.address) ??
+    addresses.data?.find((a) => a.zip === again?.zip) ??
+    addresses.data?.[0];
+  // Times are the ones at the address, wherever this phone is.
+  const clocks = useLoad(place ? `zone:${place.zip}` : null, () =>
+    ask('zip_zone', { zip: place?.zip ?? '' }),
+  );
+  const zone = clocks.data ?? undefined;
+  const today = dayOf(new Date(), zone);
   const savedDay = value.day && value.day >= today ? value.day : null;
-  const day = savedDay ?? firstDay();
-  const open = parts.filter(([name]) => !partOver(day, name));
+  const day = savedDay ?? firstDay(zone);
+  const open = parts.filter(([name]) => !partOver(day, name, zone));
   const part = open.some(([name]) => name === value.part) ? value.part : (open.at(-1)?.[0] ?? null);
-  const place = addresses.data?.find((a) => a.id === value.address) ?? addresses.data?.[0];
   const ways = service.pricing.includes('offers')
     ? service.pricing
     : [...service.pricing, 'offers'];
@@ -243,6 +309,10 @@ function PostForm({
     if (other && value.title.trim().length < 4) return 'Say what you need done in a few words.';
     if (other && value.details.trim().length < 10) return 'Add a sentence or two about the job.';
     if (!place) return 'Add the address where the job is.';
+    if (!zone) {
+      clocks.again();
+      return 'We’re still checking the time at that address. Try again in a moment.';
+    }
     if (book && !value.start) return 'Pick a start time.';
     if (!book && !part) return 'Pick another day.';
     if (price === undefined) return 'Set your price, or pick Open to offers.';
@@ -257,7 +327,7 @@ function PostForm({
       setProblem(lack);
       return;
     }
-    let lost = 0;
+    const result = { lost: 0, early: false, without: false };
     const sent = await act('post', async () => {
       const shared = {
         new_id: value.id,
@@ -267,6 +337,11 @@ function PostForm({
         address: place?.id ?? '',
         access_notes: access,
       };
+      // It arrived earlier without this phone hearing back. Open what was sent rather than post a second one.
+      const sentBefore = (error: unknown) => {
+        if (!refusedFor(error, 'already_sent')) throw error;
+        result.early = true;
+      };
       if (book && worker) {
         await ask('book_worker', {
           ...shared,
@@ -274,33 +349,45 @@ function PostForm({
           start: value.start ?? '',
           job_hours: hourly ? value.hours : null,
           seen_total: (price ?? 0) + (fee ?? 0),
-        });
+        }).catch(sentBefore);
       } else {
-        const [, from, to] = parts.find(([name]) => name === part) ?? parts[3];
+        const [, opens, closes] = parts.find(([name]) => name === part) ?? parts[3];
         await ask('post_job', {
           ...shared,
           title: value.title,
-          earliest: at(day, from).toISOString(),
-          latest: at(day, to).toISOString(),
+          earliest: at(day, opens, 0, zone).toISOString(),
+          latest: at(day, closes, 0, zone).toISOString(),
           pricing,
           price: price ?? null,
           job_hours: hourly ? value.hours : null,
           first_come: value.firstCome && price !== null,
           invite: worker ? [worker.id] : [],
-        });
+        }).catch(sentBefore);
+        if (worker) {
+          const asked = await rows(
+            backend.from('job_invites').select('worker_id').eq('job_id', value.id),
+          ).catch(() => null);
+          result.without = asked !== null && !asked.some((i) => i.worker_id === worker.id);
+        }
       }
       // The job is in. A photo that fails now can be added again from the job itself.
       for (const photo of photos) {
-        await sendPhoto(photo.id, photo.uri, value.id, 'job').catch(() => lost++);
+        await sendPhoto(photo.id, value.id, 'job').catch(() => result.lost++);
       }
     });
     if (!sent) return;
+    value.photos.forEach(dropPhoto);
     await clear().catch(() => undefined);
     noteDraft(null);
     router.dismissTo('/');
     router.push({
       pathname: '/job/[id]',
-      params: { id: value.id, ...(lost ? { lost: String(lost) } : {}) },
+      params: {
+        id: value.id,
+        ...(result.lost ? { lost: String(result.lost) } : {}),
+        ...(result.early ? { early: '1' } : {}),
+        ...(result.without && worker ? { without: worker.name } : {}),
+      },
     });
   };
 
@@ -376,14 +463,15 @@ function PostForm({
       >
         <Photos
           photos={photos}
-          onRemove={(gone) => setPhotos(photos.filter((p) => p.id !== gone))}
+          onRemove={(gone) => {
+            dropPhoto(gone);
+            edit({ photos: value.photos.filter((id) => id !== gone) });
+          }}
         />
         <AddPhotos
           room={10 - photos.length}
           busy={Boolean(busy)}
-          onPicked={(uris) =>
-            setPhotos((now) => [...now, ...uris.map((uri) => ({ id: randomUUID(), uri }))])
-          }
+          onPicked={(ids) => change((now) => ({ photos: [...now.photos, ...ids] }))}
         />
       </Section>
 
@@ -445,12 +533,13 @@ function PostForm({
       ) : null}
 
       <Section title="When?">
-        <DayPicker day={day} onChange={(next) => edit({ day: next, start: null })} />
+        <DayPicker day={day} zone={zone} onChange={(next) => edit({ day: next, start: null })} />
         {book && worker ? (
           <OpenTimes
             worker={worker}
             day={day}
             minutes={minutes}
+            zone={zone}
             start={value.start}
             onDay={(next) => edit({ day: next, start: null })}
             onStart={(start) => edit({ start })}
@@ -471,6 +560,11 @@ function PostForm({
         ) : (
           <Text color="muted">Today is nearly over. Pick another day.</Text>
         )}
+        {zone && elsewhere(zone) ? (
+          <Text kind="detail" color="muted">
+            Times are on the clock at the address, not this phone’s.
+          </Text>
+        ) : null}
       </Section>
 
       {book ? (
@@ -543,7 +637,7 @@ function PostForm({
       )}
       {book && value.start ? (
         <Text kind="strong" color="accent">
-          {moment(value.start)}
+          {moment(value.start, zone)}
         </Text>
       ) : null}
     </Page>
@@ -580,6 +674,7 @@ function OpenTimes({
   worker,
   day,
   minutes,
+  zone,
   start,
   onDay,
   onStart,
@@ -587,6 +682,7 @@ function OpenTimes({
   worker: { id: string; name: string };
   day: Day;
   minutes: number;
+  zone: string | undefined;
   start: string | null;
   onDay: (day: Day) => void;
   onStart: (start: string) => void;
@@ -595,8 +691,8 @@ function OpenTimes({
     ask('open_times', { worker: worker.id, minutes, from_day: day, days: 14 }),
   );
   const all = times.data ?? [];
-  const here = all.filter((time) => dayOf(new Date(time)) === day);
-  const next = all.find((time) => dayOf(new Date(time)) > day);
+  const here = all.filter((time) => dayOf(new Date(time), zone) === day);
+  const next = all.find((time) => dayOf(new Date(time), zone) > day);
   if (times.problem && !times.data) return <Text color="muted">{times.problem}</Text>;
   if (!times.data) return <SkeletonRows count={1} label="Loading open times" />;
   if (here.length > 0) {
@@ -605,7 +701,7 @@ function OpenTimes({
         {here.map((time) => (
           <Choice
             key={time}
-            label={clock(time)}
+            label={clock(time, zone)}
             basis={92}
             selected={time === start}
             onPress={() => onStart(time)}
@@ -625,8 +721,8 @@ function OpenTimes({
         <Button
           small
           kind="secondary"
-          label={`Next open day: ${dayWords(next)}`}
-          onPress={() => onDay(dayOf(new Date(next)))}
+          label={`Next open day: ${dayWords(next, zone)}`}
+          onPress={() => onDay(dayOf(new Date(next), zone))}
         />
       ) : null}
     </View>

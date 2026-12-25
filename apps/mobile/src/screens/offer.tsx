@@ -6,7 +6,8 @@ import { useAct } from '@/lib/act';
 import { useSettings } from '@/lib/catalog';
 import { useGate } from '@/lib/gate';
 import { useJob, type Brief } from '@/lib/jobs';
-import { addDays, at, clock, dayOf, dayWords, windowWords, type Day } from '@/lib/time';
+import { useDraft } from '@/lib/saved';
+import { at, clock, dayOf, dayWords, windowWords, type Day } from '@/lib/time';
 import { count, usd } from '@/lib/words';
 import { Button, Choice, Choices, MoneyField, TextField } from '@/ui/controls';
 import { Message, Section, SkeletonRows } from '@/ui/surfaces';
@@ -66,21 +67,27 @@ function OfferForm({
   const router = useRouter();
   const settings = useSettings().data;
   const { act, busy, problem, setProblem } = useAct();
-  const [id] = useState(randomUUID);
   const hourly = brief.pricing === 'hourly';
   const asked = brief.price_cents;
-  const [hours, setHours] = useState(last?.hours ?? brief.hours ?? 2);
-  const [rate, setRate] = useState<number | null>(() => {
-    const total = last?.price ?? asked;
-    const over = last?.hours ?? brief.hours;
-    return total === null ? null : hourly && over ? Math.round(total / over) : total;
+  const total = last?.price ?? asked;
+  const over = last?.hours ?? brief.hours;
+  // Kept on the phone until it is sent. The ID stays the same only while the offer does, so a resend never doubles it.
+  const { value, change, clear, ready } = useDraft(`offer:${brief.id}:${take ? 'take' : ''}`, {
+    id: randomUUID(),
+    tried: '',
+    hours: last?.hours ?? brief.hours ?? 2,
+    rate: total === null ? null : hourly && over ? Math.round(total / over) : total,
+    minutes: 60,
+    message: last?.message ?? '',
+    start: null as string | null,
   });
-  const [minutes, setMinutes] = useState(60);
-  const [message, setMessage] = useState(last?.message ?? '');
+  const { hours, rate, minutes, message } = value;
+  const zone = brief.time_zone;
   const times = starts(brief);
-  const [start, setStart] = useState<Date>();
-  const days = [...new Set(times.map(dayOf))];
-  const [day, setDay] = useState<Day>(days[0] ?? addDays(dayOf(new Date()), 0));
+  const start = times.find((t) => t.toISOString() === value.start);
+  const days = [...new Set(times.map((t) => dayOf(t, zone)))];
+  const [picked, setPicked] = useState<Day>();
+  const day = picked ?? (start ? dayOf(start, zone) : days[0]);
   const price = take ? asked : rate === null ? null : Math.round(hourly ? rate * hours : rate);
   const cut =
     settings && price !== null ? Math.round((price * settings.commission_bps) / 10_000) : null;
@@ -94,25 +101,37 @@ function OfferForm({
       setProblem('The total has to be at least $5.');
       return;
     }
+    const offer = {
+      job: brief.id,
+      price,
+      job_hours: hourly ? hours : null,
+      start: start.toISOString(),
+      minutes,
+      message,
+    };
+    const tried = JSON.stringify(offer);
+    const id = value.tried && value.tried !== tried ? randomUUID() : value.id;
+    if (!take) change({ id, tried });
     const done = await act('send', () =>
       take
         ? ask('take_job', { job: brief.id, start: start.toISOString(), seen_price: price })
-        : ask('make_offer', {
-            new_id: id,
-            job: brief.id,
-            price,
-            job_hours: hourly ? hours : null,
-            start: start.toISOString(),
-            minutes,
-            message,
-          }),
+        : ask('make_offer', { new_id: id, ...offer }),
     );
-    if (done) router.back();
+    if (!done) return;
+    await clear().catch(() => undefined);
+    router.dismissTo({ pathname: '/job/[id]', params: { id: brief.id } });
   };
+  if (!ready) {
+    return (
+      <Page>
+        <SkeletonRows count={4} label="Loading your offer" />
+      </Page>
+    );
+  }
   return (
     <FormScreen
       title={take ? 'Take this job' : 'Your offer'}
-      detail={`${brief.title}. ${windowWords(brief.earliest, brief.latest)}`}
+      detail={`${brief.title}. ${windowWords(brief.earliest, brief.latest, zone)}`}
       action={
         <>
           {problem ? (
@@ -146,11 +165,11 @@ function OfferForm({
             {days.map((d) => (
               <Choice
                 key={d}
-                label={dayWords(at(d, 12))}
+                label={dayWords(at(d, 12, 0, zone), zone)}
                 selected={d === day}
                 onPress={() => {
-                  setDay(d);
-                  setStart(undefined);
+                  setPicked(d);
+                  change({ start: null });
                 }}
               />
             ))}
@@ -159,15 +178,15 @@ function OfferForm({
         {times.length > 0 ? (
           <Choices label="Start time">
             {times
-              .filter((t) => dayOf(t) === day)
+              .filter((t) => dayOf(t, zone) === day)
               .map((t) => (
                 <Choice
                   key={t.toISOString()}
-                  label={clock(t)}
+                  label={clock(t, zone)}
                   basis={92}
                   selected={t.getTime() === start?.getTime()}
                   onPress={() => {
-                    setStart(t);
+                    change({ start: t.toISOString() });
                     setProblem(undefined);
                   }}
                 />
@@ -188,7 +207,7 @@ function OfferForm({
             <MoneyField
               label={hourly ? 'Per hour' : 'For the whole job'}
               value={rate}
-              onChange={setRate}
+              onChange={(next) => change({ rate: next })}
               detail={
                 asked === null
                   ? 'They’re open to offers'
@@ -196,7 +215,7 @@ function OfferForm({
               }
             />
             {hourly ? (
-              <Hours value={hours} onChange={setHours} />
+              <Hours value={hours} onChange={(next) => change({ hours: next })} />
             ) : (
               <>
                 <Text kind="strong">How long will it take?</Text>
@@ -207,7 +226,7 @@ function OfferForm({
                       label={m === 480 ? 'All day' : m < 60 ? '30 min' : count(m / 60, 'hour')}
                       basis={92}
                       selected={m === minutes}
-                      onPress={() => setMinutes(m)}
+                      onPress={() => change({ minutes: m })}
                     />
                   ))}
                 </Choices>
@@ -218,7 +237,7 @@ function OfferForm({
             label="Say hello (optional)"
             hint="How you’d do it, what you’ll bring"
             value={message}
-            onChange={setMessage}
+            onChange={(next) => change({ message: next })}
             lines={3}
             maxLength={500}
             autoCapitalize="sentences"

@@ -46,10 +46,16 @@ Newest last. Locked decisions are in `SPEC.md` section 1 and need the owner's ap
 
 **D-022 Accepted for now.** Auth's `/otp` tells a caller who sets `create_user: false` whether an email has an account. The app never sets it. Closing this needs a proxy in front of Auth. Guessing a code is limited per internet address only, so a captcha is needed before launch (TM18).
 
-**D-023 Places are ZIP codes.** Every distance is measured between the middles of ZIP codes, from public US Census data, so no distance can narrow down a home (TM3, TM4). The state comes from the ZIP code too, because it decides which license rules apply. An exact point for an address needs a maps provider and is only for the booked worker.
+**D-023 Places are ZIP codes.** Distances start from the middle of a ZIP code, from public US Census data. The point kept for a person or a job is moved 1 to 2 miles by a secret offset, and distances are shown in steps ("within 5 miles"), so comparing many of them does not give away the ZIP code (TM3, TM4). Radius checks allow 3 extra miles for this. Job times use the clock at the address, which also comes from the ZIP code. The state comes from the ZIP code too, because it decides which license rules apply. An exact point for an address needs a maps provider and is only for the booked worker.
 
 **D-024 One channel per member.** The database tells a member's own private channel that something changed, and the phone then reads what it is allowed to. No job or chat has a channel, so there is none to leak or to remove people from (TM35). Live projects must switch off public access in the Realtime settings.
 
 **D-025 Photos go through our server.** The phone sends a JPEG to the `photo` function, which copies only what is needed to draw it. Originals are never stored, and clients cannot write to the bucket (TM6, TM7).
 
 **D-026 Held jobs.** "Something else" opens by itself only when its words clearly mean work in the home or with pets, at tier 2. Prohibited words are refused. Everything else waits for a person, and so does a normal job whose text mentions gated or prohibited work, or whose state has no approved license rule. The word list is ours and is a first filter, not a guarantee.
+
+**D-027 Blocking ends plans, not work.** Blocking someone cancels what the two have booked but not started, under the same rules as cancelling it by hand, and closes offers and invites between them. Work under way or waiting for approval stays, so it can be finished, approved, or reported. A worker who blocks a customer to get out of a booking still has it counted as a dropped job.
+
+**D-028 A worker's no-show claim has to be earned.** They must have set out, and the waiting time counts from the later of the start and when they set out. Too many claims in 30 days flags the worker for a person to look at.
+
+**D-029 A resend is the same request or it is refused.** The phone picks each new record's ID. The same ID with the same content is answered as before; with different content it fails, and the app opens what arrived the first time.

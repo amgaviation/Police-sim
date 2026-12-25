@@ -16,13 +16,13 @@ insert into public.settings (key, value, about, shown) values
 
 alter table public.worker_profiles add column time_zone text not null default 'America/New_York'
   check ((timestamptz '2020-01-01 00:00Z' at time zone time_zone) is not null);
-grant select (time_zone), insert (time_zone), update (time_zone) on public.worker_profiles to authenticated;
-grant select (time_zone) on public.worker_profiles to anon;
+-- The server sets it from the ZIP code.
+grant select (time_zone) on public.worker_profiles to anon, authenticated;
 alter table public.worker_services add column minutes int not null default 60 check (minutes between 15 and 720);
 grant select (minutes), insert (minutes), update (minutes) on public.worker_services to authenticated;
 grant select (minutes) on public.worker_services to anon;
 
--- Workers sit at the middle of their ZIP code.
+-- Workers sit near the middle of their ZIP code.
 create function private.place_worker() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare place record;
@@ -31,7 +31,8 @@ begin
   if place.point is null or not new.state = any (place.states) then
     raise exception 'zip_not_in_state' using errcode = 'P0001';
   end if;
-  new.location := place.point;
+  new.location := private.blurred(place.point, new.user_id || new.zip);
+  new.time_zone := place.time_zone;
   return new;
 end $$;
 drop trigger forget_point on public.worker_profiles;
@@ -51,9 +52,9 @@ create table public.blocks (
 create index on public.blocks (blocked_id);
 alter table public.blocks enable row level security;
 create policy "members read their blocks" on public.blocks for select to authenticated using (blocker_id = (select auth.uid()));
-create policy "members block" on public.blocks for insert to authenticated with check (blocker_id = (select auth.uid()));
 create policy "members unblock" on public.blocks for delete to authenticated using (blocker_id = (select auth.uid()));
-grant select, delete, insert (blocked_id) on public.blocks to authenticated;
+-- Adding one goes through block_member(), which also ends what the two had planned.
+grant select, delete on public.blocks to authenticated;
 
 create function private.blocked(a uuid, b uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
@@ -132,7 +133,13 @@ create table public.jobs (
   in_state public.us_state not null,
   zip public.us_zip not null,
   point extensions.geography(point, 4326) not null,
+  -- The clock at the address.
+  time_zone text not null,
   first_come boolean not null default false,
+  -- What the phone sent, to tell a resend from an edited copy.
+  sent_hash text not null,
+  -- Back for a fix. It no longer holds a place in the worker's calendar.
+  fixing boolean not null default false,
   -- How it was booked decides what happens when the worker drops out, and when the address shows.
   booked_by text check (booked_by in ('offer', 'take', 'direct')),
   created_at timestamptz not null default now(),
@@ -148,7 +155,7 @@ create table public.jobs (
     or (worker_id is not null and starts_at is not null and ends_at is not null and price_cents is not null and booked_by is not null)),
   -- One person cannot be in two places.
   constraint worker_is_free exclude using gist (worker_id with =, tstzrange(starts_at, ends_at) with &&)
-    where (state in ('booked', 'en_route', 'in_progress'))
+    where (state in ('booked', 'en_route', 'in_progress') and not fixing)
 );
 create index on public.jobs (customer_id, created_at desc);
 create index on public.jobs (worker_id, starts_at desc);
@@ -159,7 +166,7 @@ alter table public.jobs enable row level security;
 create policy "both sides read their job" on public.jobs for select to authenticated
   using (customer_id = (select auth.uid()) or worker_id = (select auth.uid()));
 grant select (id, customer_id, worker_id, service_id, title, details, answers, state, held_for, tier, pricing, price_cents,
-  hours, fee_cents, earliest, latest, starts_at, ends_at, city, in_state, zip, first_come, booked_by, created_at,
+  hours, fee_cents, earliest, latest, starts_at, ends_at, city, in_state, zip, time_zone, first_come, booked_by, created_at,
   booked_at, submitted_at, completed_at, state_since) on public.jobs to authenticated;
 grant select on public.jobs to service_role;
 
@@ -168,7 +175,7 @@ create table public.job_addresses (
   job_id uuid primary key references public.jobs on delete cascade,
   line1 text not null,
   line2 text,
-  access_notes text check (length(access_notes) <= 300)
+  access_notes text check (length(access_notes) <= 500)
 );
 alter table public.job_addresses enable row level security;
 create policy "customers read their job's address" on public.job_addresses for select to authenticated using (exists (
@@ -313,8 +320,9 @@ create policy "anyone reads shown reviews of active workers" on public.reviews f
   using (author_id = (select auth.uid()) or (shown_at is not null and (subject_id = (select auth.uid())
     or (of_worker and exists (select 1 from public.worker_profiles w where w.user_id = subject_id and w.status = 'active')))));
 -- Who wrote it stays off the public page: a name and a job together say where someone lives.
-grant select (subject_id, of_worker, stars, body, shown_at) on public.reviews to anon;
-grant select on public.reviews to authenticated, service_role;
+-- The two people on a job read theirs through job_reviews().
+grant select (subject_id, of_worker, stars, body, shown_at) on public.reviews to anon, authenticated;
+grant select on public.reviews to service_role;
 
 -- Photos ---------------------------------------------------------------------------------------
 
@@ -419,6 +427,12 @@ begin
   return j;
 end $$;
 
+-- Booking two people together and one blocking the other cannot happen at the same moment.
+create function private.lock_pair(a uuid, b uuid) returns void
+language sql security definer set search_path = '' as $$
+  select pg_advisory_xact_lock(hashtextextended(least(a, b) || ':' || greatest(a, b), 1))
+$$;
+
 create function private.open_thread(job uuid, worker uuid, customer uuid) returns void
 language sql security definer set search_path = '' as $$
   insert into public.threads (job_id, worker_id, customer_id) values (job, worker, customer) on conflict do nothing
@@ -434,6 +448,7 @@ begin
   if start < j.earliest or start > j.latest or start < now() - interval '5 minutes' then perform private.fail('time_not_in_window'); end if;
   -- Checked against the agreed time, not the end of the window.
   j.starts_at := start;
+  perform private.lock_pair(worker, j.customer_id);
   if not private.may_do(worker, j) then perform private.fail('worker_not_cleared'); end if;
   begin
     update public.jobs set worker_id = worker, price_cents = price, hours = job_hours, starts_at = start,
@@ -460,17 +475,17 @@ create table private.word_rules (
 alter table private.word_rules enable row level security;
 create trigger audit after insert or update or delete on private.word_rules for each row execute function private.audit('id');
 insert into private.word_rules (pattern, tier, about) values
-  ('(buy|sell|get|bring|deliver|ship|build|make|print) (me )?(a |an |some |my )?(gun|firearm|rifle|pistol|ammo|ammunition|silencer|explosive|bomb)', 5, 'Weapons'),
-  ('ghost gun', 5, 'Weapons'),
-  ('(buy|sell|get|bring|deliver|grow|cook) (me )?(some |my )?(weed|marijuana|cocaine|heroin|meth|fentanyl|mdma|molly|shrooms|pills|drugs)', 5, 'Drugs'),
-  ('(escort|erotic|nude|sexual|happy ending|onlyfans|stripper|sensual)', 5, 'Sexual services'),
-  ('(asbestos|lead paint|black mold|biohazard|crime scene|radon|mercury spill|septic waste|hazardous)', 5, 'Hazardous materials'),
+  ('(buy|sell|get|bring|deliver|ship|build|make|print) (me )?(a |an |some |my )?(guns?|firearms?|rifles?|pistols?|ammo|ammunition|silencers?|explosives?|bombs?)\M(?! ?(safe|rack|cabinet|case))', 5, 'Weapons'),
+  ('ghost guns?\M', 5, 'Weapons'),
+  ('(buy|sell|get|bring|deliver|grow|cook) (me )?(some |my )?(weed|marijuana|cocaine|heroin|meth|fentanyl|mdma|molly|shrooms|pills|drugs)\M(?! ?(killer|whack|eat|trim|barrier|puller|spray|and feed))', 5, 'Drugs'),
+  ('(escorts\M|escort service|erotic|nude|sexual|happy ending|onlyfans|(hire|book|send) (me )?(a |some )?strippers?\M|sensual)', 5, 'Sexual services'),
+  ('(asbestos|lead paint|black mold|biohazard|crime scene|radon|mercury spill|septic waste|hazardous (waste|material|chemical))', 5, 'Hazardous materials'),
   ('(legal advice|write my will|represent me in court|divorce papers|immigration papers)', 5, 'Legal advice'),
-  ('(give (me |him |her )?(a |an )?(injection|shot|iv)|inject|draw blood|wound care|catheter|botox|prescri|stitches|insulin|diagnos)', 5, 'Medical care'),
-  ('(break into|steal|fake id|forge|hack|follow my (wife|husband|girlfriend|boyfriend|ex)|spy on|beat up|take my (test|exam)|write my essay)', 5, 'Illegal or harmful'),
+  ('(give (me |him |her )?(a |an )?(injection|shot|iv)\M|inject (me|him|her|my)\M|draw (my |his |her )?blood|wound care|catheter|botox|prescribe|(remove|take out) (my |his |her )?stitches|insulin|diagnose (me|him|her|my (rash|pain|symptom|cough|mole|kid|child|son|daughter|mom|dad))\M)', 5, 'Medical care'),
+  ('((break into (?!my)|steal\M|fake ids?\M|forge\M|hack (into|someone|my (ex|wife|husband))|follow my (wife|husband|girlfriend|boyfriend|ex)\M|spy on|beat up (him|her|someone|my (ex|neighbor|boss))\M|take my (test|exam)\M|write my essay))', 5, 'Illegal or harmful'),
   ('(babysit|nanny|child ?care|watch my (kid|son|daughter|baby|child|toddler)|pick up my (kid|son|daughter|child))', 4, 'Childcare'),
-  ('(elder ?care|caregiver|bathe|look after my (mom|dad|mother|father|grand)|senior care)', 4, 'Senior help'),
-  ('(drive me|give me a ride|ride to the|taxi|chauffeur)', 4, 'Passenger transport'),
+  ('(elder ?care|caregiver|bathe (me|my (mom|dad|mother|father|grand|wife|husband|parent))|look after my (mom|dad|mother|father|grand)|senior care)', 4, 'Senior help'),
+  ('(drive me|give me a ride|ride to the|taxi\M|chauffeur)', 4, 'Passenger transport'),
   ('(electric|wiring|outlet|breaker|plumb|pipe|gas line|furnace|water heater|hvac|air condition|roof|foundation|demolish|load.?bearing|pesticide|exterminat|locksmith|tree removal|weld)', 3, 'Often licensed'),
   ('(inside (my|the) (house|home|apartment)|my (dog|cat|pet)|house ?sit|clean my|bedroom|kitchen|bathroom)', 2, 'In the home, or pets');
 
@@ -478,6 +493,14 @@ insert into private.word_rules (pattern, tier, about) values
 create function private.words_tier(said text) returns int
 language sql stable security definer set search_path = '' as $$
   select max(r.tier) from private.word_rules r where said ~* ('\m' || r.pattern)
+$$;
+
+-- The answers people type themselves. The rest are our own words.
+create function private.typed_answers(service text, answers jsonb) returns text
+language sql stable security definer set search_path = '' as $$
+  select coalesce(string_agg(answers ->> (q ->> 'id'), ' . '), '')
+  from public.services s, jsonb_array_elements(s.questions) q
+  where s.id = service and q ->> 'type' not in ('one', 'many', 'number', 'yes_no')
 $$;
 
 -- Keeps only answers to questions the service asks, in the shape it asks for.
@@ -509,7 +532,7 @@ end $$;
 
 -- Creates the job in draft. Returns false when this phone already sent it.
 create function private.draft_job(new_id uuid, service text, title text, details text, answers jsonb, address uuid,
-  access_notes text, earliest timestamptz, latest timestamptz, pricing text, price int, job_hours numeric, first_come boolean)
+  access_notes text, earliest timestamptz, latest timestamptz, pricing text, price int, job_hours numeric, first_come boolean, hash text)
 returns boolean
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -520,7 +543,9 @@ declare
 begin
   perform pg_advisory_xact_lock(hashtextextended(new_id::text, 0));
   if exists (select 1 from public.jobs where id = new_id) then
-    if exists (select 1 from public.jobs where id = new_id and customer_id = me) then return false; end if;
+    if exists (select 1 from public.jobs where id = new_id and customer_id = me and sent_hash = hash) then return false; end if;
+    -- It arrived the first time, and then someone changed it before trying again.
+    if exists (select 1 from public.jobs where id = new_id and customer_id = me) then perform private.fail('already_sent'); end if;
     raise exception 'not_your_job' using errcode = '42501';
   end if;
   if not private.within_limit('post:' || me, private.setting_int('posts_per_day'), '1 day') then perform private.fail('too_many'); end if;
@@ -543,11 +568,11 @@ begin
     perform private.fail('bad_price');
   end if;
   insert into public.jobs (id, customer_id, service_id, title, details, answers, tier, trade, pricing, price_cents, hours, asked_cents, asked_hours,
-    earliest, latest, city, in_state, zip, point, first_come)
+    earliest, latest, city, in_state, zip, point, time_zone, first_come, sent_hash)
   values (new_id, me, service, coalesce(svc.name, trim(title)), trim(details),
     case when service is null then '{}' else private.check_answers(service, answers) end,
     svc.tier, svc.trade, pricing, price, job_hours, price, job_hours, greatest(earliest, now()), latest,
-    home.city, home.state, home.zip, place.point, first_come);
+    home.city, home.state, home.zip, private.blurred(place.point, me || home.zip), place.time_zone, first_come, hash);
   insert into public.job_addresses values (new_id, home.line1, home.line2, nullif(trim(access_notes), ''));
   return true;
 end $$;
@@ -565,9 +590,10 @@ declare
   asked uuid;
 begin
   if private.draft_job(new_id, service, title, details, answers, address, access_notes, earliest, latest, pricing, price,
-    job_hours, first_come) then
+    job_hours, first_come, md5(jsonb_build_array(service, title, details, answers, address, access_notes, earliest, latest, pricing, price,
+      job_hours, first_come, invite)::text)) then
     select * into j from public.jobs where id = new_id;
-    said := private.words_tier(j.title || ' . ' || j.details);
+    said := private.words_tier(case when service is null then j.title else private.typed_answers(service, j.answers) end || ' . ' || j.details);
     if service is null then
       -- Only clear words settle it. Everything else waits for a person.
       if said = 2 then update public.jobs set tier = 2 where id = new_id; else why := 'tier'; end if;
@@ -599,6 +625,9 @@ create function private.tell_invited(job uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 declare i record;
 begin
+  -- Someone who cannot take this job is not asked.
+  delete from public.job_invites v using public.jobs j
+  where v.job_id = job and j.id = job and not private.may_do(v.worker_id, j);
   for i in select v.worker_id, j.customer_id from public.job_invites v join public.jobs j on j.id = v.job_id where v.job_id = job loop
     perform private.open_thread(job, i.worker_id, i.customer_id);
     perform private.ping(i.worker_id, 'invite', job);
@@ -613,7 +642,10 @@ begin
   if (select count(*) from public.job_invites i where i.job_id = job) >= 10 then perform private.fail('too_many'); end if;
   if not private.may_do(worker, j) then perform private.fail('worker_not_cleared'); end if;
   insert into public.job_invites (job_id, worker_id) values (job, worker) on conflict do nothing;
-  if found then perform private.tell_invited(job); end if;
+  if found then
+    perform private.open_thread(job, worker, j.customer_id);
+    perform private.ping(worker, 'invite', job);
+  end if;
 end $$;
 
 -- A person gives a held job its tier, or turns it away.
@@ -653,7 +685,9 @@ declare
   me uuid := private.require_member();
   j public.jobs;
 begin
-  if exists (select 1 from public.offers o where o.id = new_id and o.worker_id = me) then return; end if;
+  if exists (select 1 from public.offers o where o.id = new_id and o.worker_id = me and o.job_id = job and o.price_cents = price
+    and o.hours is not distinct from job_hours and o.starts_at = start and o.message = trim(coalesce(make_offer.message, ''))) then return; end if;
+  if exists (select 1 from public.offers o where o.id = new_id) then perform private.fail('already_sent'); end if;
   select * into j from public.jobs where id = job for update;
   -- The same answer for a job that is gone and one this worker may not see.
   if j.id is null or not private.may_do(me, j) then perform private.fail('job_gone'); end if;
@@ -700,6 +734,7 @@ begin
   select x.* into o from public.offers x where x.id = offer for update;
   if o.state <> 'sent' then perform private.fail('offer_gone'); end if;
   if o.price_cents + private.setting_int('customer_fee_cents') <> seen_total then perform private.fail('price_changed'); end if;
+  if o.starts_at < now() - interval '5 minutes' then perform private.fail('offer_time_passed'); end if;
   update public.offers x set state = 'accepted' where x.id = offer;
   perform private.book(o.job_id, 'accept_offer', 'customer', o.worker_id, o.price_cents, o.hours, o.starts_at, o.minutes);
 end $$;
@@ -742,13 +777,14 @@ begin
   if (s.pricing = 'hourly') <> (job_hours is not null) then perform private.fail('bad_price'); end if;
   price := case when s.pricing = 'hourly' then round(s.rate_cents * job_hours) else s.rate_cents end;
   mins := coalesce((job_hours * 60)::int, s.minutes);
-  if not private.draft_job(new_id, service, '', details, answers, address, access_notes, start, start, s.pricing, price, job_hours, false) then
+  if not private.draft_job(new_id, service, '', details, answers, address, access_notes, start, start, s.pricing, price, job_hours, false,
+    md5(jsonb_build_array(worker, service, details, answers, address, access_notes, start, job_hours)::text)) then
     return;
   end if;
   if price + private.setting_int('customer_fee_cents') <> seen_total then perform private.fail('price_changed'); end if;
   select * into j from public.jobs where id = new_id;
-  if private.words_tier(j.details) > greatest(3, j.tier) then perform private.fail('not_allowed'); end if;
-  if extensions.st_distance(j.point, w.location) > w.radius_miles * 1609.344 then perform private.fail('too_far'); end if;
+  if private.words_tier(private.typed_answers(service, j.answers) || ' . ' || j.details) > greatest(3, j.tier) then perform private.fail('not_allowed'); end if;
+  if extensions.st_distance(j.point, w.location) > (w.radius_miles + 3) * 1609.344 then perform private.fail('too_far'); end if;
   if not private.works_then(worker, w.time_zone, start, mins) then perform private.fail('worker_busy'); end if;
   perform private.book(new_id, 'book_direct', 'customer', worker, price, job_hours, start, mins);
 end $$;
@@ -811,6 +847,8 @@ language plpgsql security definer set search_path = '' as $$
 declare j public.jobs := private.my_job(job, 'customer');
 begin
   if length(trim(coalesce(note, ''))) < 5 then perform private.fail('note_required'); end if;
+  if private.blocked(j.customer_id, j.worker_id) then perform private.fail('blocked'); end if;
+  update public.jobs x set fixing = true where x.id = job;
   perform private.move_job(job, 'request_fix', 'customer', j.customer_id, note => note);
 end $$;
 
@@ -853,11 +891,19 @@ begin
     return;
   end if;
   if j.state not in ('booked', 'en_route') then perform private.fail('not_possible_now'); end if;
-  if reason = 'no_show' and now() < j.starts_at + make_interval(mins => private.setting_int('no_show_minutes')) then
+  -- A worker who never set out cannot say the customer was not there. That is dropping the job.
+  if reason = 'no_show' and side = 'worker' and j.state <> 'en_route' then perform private.fail('head_out_first'); end if;
+  if reason = 'no_show' and now() < greatest(j.starts_at, case side when 'worker' then j.state_since end)
+    + make_interval(mins => private.setting_int('no_show_minutes')) then
     perform private.fail('too_early');
   end if;
   if side = 'customer' or reason = 'no_show' then
     perform private.move_job(job, 'cancel_' || j.state, side, me, reason, note);
+    if side = 'worker' and (select count(*) from public.job_events e where e.actor_id = me and e.worker_id = me and e.reason = 'no_show'
+      and e.at > now() - interval '30 days') >= private.setting_int('worker_drop_limit') then
+      insert into private.concerns (kind, member_id, job_id, detail)
+      values ('no_show_claims', me, job, 'Several customers reported as not there in 30 days');
+    end if;
     return;
   end if;
   update private.address_views v set dropped_at = now() where v.job_id = job and v.worker_id = me;
@@ -877,6 +923,26 @@ begin
   end if;
 end $$;
 
+-- Ends everything the two have not started yet. Work under way stays, so it can be finished, approved, or reported.
+create function public.block_member(member uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := auth.uid();
+  planned uuid;
+begin
+  if me is null then raise exception 'sign_in_required' using errcode = '42501'; end if;
+  perform private.lock_pair(me, member);
+  insert into public.blocks (blocker_id, blocked_id) values (me, member) on conflict do nothing;
+  for planned in select j.id from public.jobs j where j.state in ('booked', 'en_route')
+    and ((j.customer_id = me and j.worker_id = member) or (j.customer_id = member and j.worker_id = me)) loop
+    perform public.cancel_job(planned, 'other');
+  end loop;
+  update public.offers o set state = 'lapsed' from public.jobs j where j.id = o.job_id and o.state = 'sent'
+    and ((j.customer_id = me and o.worker_id = member) or (j.customer_id = member and o.worker_id = me));
+  delete from public.job_invites i using public.jobs j where j.id = i.job_id and j.state in ('draft', 'held', 'open')
+    and ((j.customer_id = me and i.worker_id = member) or (j.customer_id = member and i.worker_id = me));
+end $$;
+
 -- The exact address, for the booked worker, from booking until shortly after the job ends.
 create function public.job_address(job uuid) returns table (line1 text, line2 text, city text, state text, zip text, access_notes text, shows_at timestamptz)
 language plpgsql security definer set search_path = '' as $$
@@ -886,7 +952,8 @@ declare
 begin
   select * into j from public.jobs x where x.id = job and x.worker_id = auth.uid();
   if j.id is null or not (j.state in ('booked', 'en_route', 'in_progress', 'submitted', 'disputed')
-    or (j.state = 'completed' and j.completed_at > now() - make_interval(hours => private.setting_int('dispute_window_hours')))) then
+    or (j.state = 'completed' and j.completed_at > now() - make_interval(hours => private.setting_int('dispute_window_hours'))))
+    or (j.state <> 'in_progress' and private.blocked(j.customer_id, j.worker_id)) then
     raise exception 'not_your_job' using errcode = '42501';
   end if;
   opens := case when j.booked_by = 'take' then j.starts_at - make_interval(hours => private.setting_int('address_reveal_hours')) end;
@@ -960,6 +1027,13 @@ exception when unique_violation then
   perform private.fail('already_reviewed');
 end $$;
 
+-- The caller's own review of a job, and the other side's once both show.
+create function public.job_reviews(job uuid) returns table (mine boolean, stars int, body text)
+language sql stable security definer set search_path = '' as $$
+  select r.author_id = auth.uid(), r.stars::int, r.body from public.reviews r
+  where r.job_id = job and (r.author_id = auth.uid() or (r.subject_id = auth.uid() and r.shown_at is not null))
+$$;
+
 -- Finding each other --------------------------------------------------------------------------
 
 create function private.rating(member uuid, as_worker boolean, out stars numeric, out reviews int)
@@ -969,7 +1043,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- People near a ZIP code who can take work there. Pro membership plays no part in the order.
--- Open to signed-out visitors on purpose: it returns only what a worker's public page shows, and whole miles between ZIP codes.
+-- Open to signed-out visitors on purpose: it returns only what a worker's public page shows, and a distance in steps from a blurred spot.
 create function public.find_workers(near_zip text, service text default null, named text default null, max_results int default 20)
 returns table (worker_id uuid, name text, about text, miles int, stars numeric, reviews int, jobs_done int, does text[],
   pricing text, rate_cents int, instant_book boolean)
@@ -980,8 +1054,8 @@ language sql stable security definer set search_path = '' as $$
     d.does, s.pricing, s.rate_cents, coalesce(s.instant_book, false)
   from place
   join public.worker_profiles w on w.status = 'active' and w.accepting
-    and extensions.st_dwithin(w.location, place.point, 160935)
-    and extensions.st_dwithin(w.location, place.point, w.radius_miles * 1609.344)
+    and extensions.st_dwithin(w.location, place.point, 170000)
+    and extensions.st_dwithin(w.location, place.point, (w.radius_miles + 3) * 1609.344)
   join public.profiles n on n.user_id = w.user_id
   left join public.worker_services s on s.worker_id = w.user_id and s.service_id = find_workers.service
   cross join lateral private.rating(w.user_id, true) r
@@ -992,21 +1066,22 @@ language sql stable security definer set search_path = '' as $$
     and cardinality(d.does) > 0
     and not coalesce(private.blocked(auth.uid(), w.user_id), false)
     and w.user_id is distinct from auth.uid()
-  order by private.miles(w.location, place.point) / 5, coalesce(r.stars, 4) desc, private.miles(w.location, place.point), w.user_id
+  order by greatest(5, private.miles(w.location, place.point)), coalesce(r.stars, 4) desc, private.miles(w.location, place.point), w.user_id
   limit least(greatest(max_results, 1), 50)
 $$;
 
 -- A worker's public page. Nothing for someone who is not taking work, or where either side blocked the other.
 create function public.worker_page(worker uuid, near_zip text default null)
-returns table (name text, about text, miles int, stars numeric, reviews int, jobs_done int, background_checked boolean, accepting boolean)
+returns table (name text, about text, miles int, stars numeric, reviews int, jobs_done int, id_checked boolean, background_checked boolean, accepting boolean)
 language sql stable security definer set search_path = '' as $$
   select n.display_name, w.about, private.miles(w.location, (select p.point from private.zip_place(near_zip) p)), r.stars, r.reviews,
     (select count(*)::int from public.jobs j where j.worker_id = w.user_id and j.state = 'completed'),
-    exists (select 1 from public.verifications v where v.user_id = w.user_id and v.kind = 'background' and v.status = 'passed'
-      and (v.expires_at is null or v.expires_at > now())), w.accepting
+    c.identity, c.identity and c.background, c.identity and w.accepting
   from public.worker_profiles w
   join public.profiles n on n.user_id = w.user_id
   cross join lateral private.rating(w.user_id, true) r
+  cross join lateral (select coalesce(bool_or(v.kind = 'identity'), false) as identity, coalesce(bool_or(v.kind = 'background'), false) as background
+    from public.verifications v where v.user_id = w.user_id and v.status = 'passed' and (v.expires_at is null or v.expires_at > now())) c
   where w.user_id = worker and w.status = 'active' and not coalesce(private.blocked(auth.uid(), w.user_id), false)
 $$;
 
@@ -1014,6 +1089,12 @@ $$;
 create function public.zip_states(zip text) returns text[]
 language sql stable security definer set search_path = '' as $$
   select p.states from private.zip_place(zip) p
+$$;
+
+-- The clock at a ZIP code, so times mean the same to everyone wherever their phone is.
+create function public.zip_zone(zip text) returns text
+language sql stable security definer set search_path = '' as $$
+  select p.time_zone from private.zip_place(zip) p
 $$;
 
 -- The category someone is asking for when we know the work but do not offer it anywhere yet, and nothing on offer fits the words.
@@ -1035,14 +1116,14 @@ $$;
 create function private.briefs(viewer uuid, ids uuid[])
 returns table (id uuid, title text, details text, answers jsonb, service_id text, category text, tier smallint, pricing text, price_cents int,
   hours numeric, earliest timestamptz, latest timestamptz, city text, miles int, first_come boolean, invited boolean,
-  customer_name text, customer_stars numeric, customer_reviews int, photos int, my_offer uuid, created_at timestamptz)
+  customer_name text, customer_stars numeric, customer_reviews int, photos int, my_offer uuid, created_at timestamptz, time_zone text)
 language sql stable security definer set search_path = '' as $$
   select j.id, j.title, j.details, j.answers, j.service_id, c.name, j.tier, j.pricing, j.price_cents, j.hours, j.earliest, j.latest, j.city,
     private.miles(j.point, w.location), j.first_come,
     exists (select 1 from public.job_invites i where i.job_id = j.id and i.worker_id = viewer),
     split_part(trim(p.display_name), ' ', 1), r.stars, r.reviews,
     (select count(*)::int from public.job_photos f where f.job_id = j.id and f.kind = 'job' and f.ready),
-    (select o.id from public.offers o where o.job_id = j.id and o.worker_id = viewer and o.state = 'sent'), j.created_at
+    (select o.id from public.offers o where o.job_id = j.id and o.worker_id = viewer and o.state = 'sent'), j.created_at, j.time_zone
   from public.jobs j
   join public.worker_profiles w on w.user_id = viewer
   join public.profiles p on p.user_id = j.customer_id
@@ -1055,7 +1136,7 @@ $$;
 create function public.job_brief(job uuid)
 returns table (id uuid, title text, details text, answers jsonb, service_id text, category text, tier smallint, pricing text, price_cents int,
   hours numeric, earliest timestamptz, latest timestamptz, city text, miles int, first_come boolean, invited boolean,
-  customer_name text, customer_stars numeric, customer_reviews int, photos int, my_offer uuid, created_at timestamptz)
+  customer_name text, customer_stars numeric, customer_reviews int, photos int, my_offer uuid, created_at timestamptz, time_zone text)
 language sql stable security definer set search_path = '' as $$
   select * from private.briefs(auth.uid(), array[job])
 $$;
@@ -1064,13 +1145,13 @@ $$;
 create function public.nearby_jobs(max_results int default 50)
 returns table (id uuid, title text, details text, answers jsonb, service_id text, category text, tier smallint, pricing text, price_cents int,
   hours numeric, earliest timestamptz, latest timestamptz, city text, miles int, first_come boolean, invited boolean,
-  customer_name text, customer_stars numeric, customer_reviews int, photos int, my_offer uuid, created_at timestamptz)
+  customer_name text, customer_stars numeric, customer_reviews int, photos int, my_offer uuid, created_at timestamptz, time_zone text)
 language sql stable security definer set search_path = '' as $$
   select b.* from private.briefs(auth.uid(), array(
     select j.id from public.jobs j join public.worker_profiles w on w.user_id = auth.uid()
     where j.state = 'open' and j.latest > now() and j.customer_id <> w.user_id
       and (exists (select 1 from public.job_invites i where i.job_id = j.id and i.worker_id = w.user_id)
-        or (extensions.st_dwithin(j.point, w.location, w.radius_miles * 1609.344)
+        or (extensions.st_dwithin(j.point, w.location, (w.radius_miles + 3) * 1609.344)
           and (j.service_id is null or exists (select 1 from public.worker_services s where s.worker_id = w.user_id and s.service_id = j.service_id))))
     order by j.created_at desc limit 300)) b
   order by b.invited desc, b.latest, b.id
@@ -1078,9 +1159,13 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- Names of the people on the other side of the caller's jobs and offers, who may not have a public page.
+-- A worker gets a customer's first name until they are booked.
 create function public.names(members uuid[]) returns table (user_id uuid, name text, stars numeric, reviews int)
 language sql stable security definer set search_path = '' as $$
-  select p.user_id, p.display_name, r.stars, r.reviews from public.profiles p
+  select p.user_id, case when exists (select 1 from public.threads t where t.customer_id = auth.uid() and t.worker_id = p.user_id)
+      or exists (select 1 from public.jobs j where j.worker_id = auth.uid() and j.customer_id = p.user_id)
+    then p.display_name else split_part(trim(p.display_name), ' ', 1) end, r.stars, r.reviews
+  from public.profiles p
   cross join lateral private.rating(p.user_id, exists (select 1 from public.threads t where t.worker_id = p.user_id and t.customer_id = auth.uid())) r
   where p.user_id = any (members[1:100]) and exists (select 1 from public.threads t
     where (t.customer_id = auth.uid() and t.worker_id = p.user_id) or (t.worker_id = auth.uid() and t.customer_id = p.user_id))
@@ -1090,7 +1175,10 @@ $$;
 
 create function private.sees_photos(job uuid, kind text) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select exists (select 1 from public.jobs j where j.id = job and (auth.uid() in (j.customer_id, j.worker_id)
+  select exists (select 1 from public.jobs j where j.id = job and (auth.uid() = j.customer_id
+    -- A worker's look at someone's home ends with the job.
+    or (auth.uid() = j.worker_id and (j.state in ('booked', 'en_route', 'in_progress', 'submitted', 'disputed')
+      or j.state_since > now() - make_interval(hours => private.setting_int('dispute_window_hours'))))
     or (kind = 'job' and j.state = 'open' and private.may_do(auth.uid(), j))))
 $$;
 grant execute on function private.sees_photos to authenticated;
@@ -1171,5 +1259,5 @@ grant execute on function public.post_job, public.invite_worker, public.decide_h
   public.decline_offer, public.accept_offer, public.take_job, public.book_worker, public.open_times, public.head_out,
   public.start_job, public.submit_job, public.request_fix, public.approve_job, public.dispute_job, public.cancel_job,
   public.job_address, public.send_message, public.read_thread, public.leave_review, public.job_brief, public.nearby_jobs,
-  public.names, public.add_photo to authenticated;
-grant execute on function public.find_workers, public.worker_page, public.zip_states, public.not_offered_yet to anon, authenticated;
+  public.names, public.add_photo, public.block_member, public.job_reviews to authenticated;
+grant execute on function public.find_workers, public.worker_page, public.zip_states, public.zip_zone, public.not_offered_yet to anon, authenticated;

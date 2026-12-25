@@ -32,7 +32,7 @@ const service = sql(
 );
 for (const worker of [ben, cy]) {
   for (const [table, body] of [
-    ['worker_profiles', { state: 'MI', zip: '48220', time_zone: 'America/New_York' }],
+    ['worker_profiles', { state: 'MI', zip: '48220' }],
     ['worker_services', { service_id: service, pricing: 'fixed', rate_cents: 4000 }],
   ] as const) {
     const added = await call(`/rest/v1/${table}`, { token: worker.token, body });

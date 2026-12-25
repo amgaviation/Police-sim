@@ -47,7 +47,8 @@ Preview in a browser with `?scale=2` for 200% text.
 - [x] App screens for all of the above, clicked through end to end by two people in browsers
 - [ ] Video on a job (CU2). Moved to Phase 6, with the moderation it needs; metadata has to be removed on the server
 - [ ] Arrival tracking on a map (CU6, TM43). Moved to Phase 7, with notifications. Needs the maps provider
-- [ ] Phase review and fixes
+- [x] Phase review: 20 findings, all fixed
+- [ ] Rate limits on the lookups people can make without signing in (TM46). Phase 8
 
 ## Phase 5: payments
 

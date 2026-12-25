@@ -288,6 +288,7 @@ export type Database = {
           ends_at: string | null;
           fee_cents: number;
           first_come: boolean;
+          fixing: boolean;
           held_for: string | null;
           hours: number | null;
           id: string;
@@ -296,12 +297,14 @@ export type Database = {
           point: unknown;
           price_cents: number | null;
           pricing: string;
+          sent_hash: string;
           service_id: string | null;
           starts_at: string | null;
           state: string;
           state_since: string;
           submitted_at: string | null;
           tier: number | null;
+          time_zone: string;
           title: string;
           trade: string | null;
           worker_id: string | null;
@@ -323,6 +326,7 @@ export type Database = {
           ends_at?: string | null;
           fee_cents?: number;
           first_come?: boolean;
+          fixing?: boolean;
           held_for?: string | null;
           hours?: number | null;
           id: string;
@@ -331,12 +335,14 @@ export type Database = {
           point: unknown;
           price_cents?: number | null;
           pricing: string;
+          sent_hash: string;
           service_id?: string | null;
           starts_at?: string | null;
           state?: string;
           state_since?: string;
           submitted_at?: string | null;
           tier?: number | null;
+          time_zone: string;
           title: string;
           trade?: string | null;
           worker_id?: string | null;
@@ -357,6 +363,7 @@ export type Database = {
           ends_at?: string | null;
           fee_cents?: number;
           first_come?: boolean;
+          fixing?: boolean;
           held_for?: string | null;
           hours?: number | null;
           id?: string;
@@ -365,12 +372,14 @@ export type Database = {
           point?: unknown;
           price_cents?: number | null;
           pricing?: string;
+          sent_hash?: string;
           service_id?: string | null;
           starts_at?: string | null;
           state?: string;
           state_since?: string;
           submitted_at?: string | null;
           tier?: number | null;
+          time_zone?: string;
           title?: string;
           trade?: string | null;
           worker_id?: string | null;
@@ -881,6 +890,7 @@ export type Database = {
       add_photo: { Args: { job: string; kind: string; new_id: string }; Returns: undefined };
       allow_contact_change: { Args: Record<PropertyKey, never>; Returns: undefined };
       approve_job: { Args: { job: string }; Returns: undefined };
+      block_member: { Args: { member: string }; Returns: undefined };
       book_worker: {
         Args: {
           access_notes: string;
@@ -980,7 +990,16 @@ export type Database = {
           pricing: string;
           service_id: string;
           tier: number;
+          time_zone: string;
           title: string;
+        }[];
+      };
+      job_reviews: {
+        Args: { job: string };
+        Returns: {
+          body: string;
+          mine: boolean;
+          stars: number;
         }[];
       };
       leave_review: { Args: { body: string; job: string; stars: number }; Returns: undefined };
@@ -1044,6 +1063,7 @@ export type Database = {
           pricing: string;
           service_id: string;
           tier: number;
+          time_zone: string;
           title: string;
         }[];
       };
@@ -1097,6 +1117,7 @@ export type Database = {
           about: string;
           accepting: boolean;
           background_checked: boolean;
+          id_checked: boolean;
           jobs_done: number;
           miles: number;
           name: string;
@@ -1105,6 +1126,7 @@ export type Database = {
         }[];
       };
       zip_states: { Args: { zip: string }; Returns: string[] };
+      zip_zone: { Args: { zip: string }; Returns: string };
     };
     Enums: {
       [_ in never]: never;

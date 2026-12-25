@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, use, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { signedOut } from './changes';
+import { dropAllPhotos } from './photo-files';
 
 // Plain storage on the phone: drafts and preferences only. No codes, keys, or gate codes.
 const DRAFT = 'draft:';
@@ -9,6 +10,10 @@ export interface DraftNote {
   service: string;
   title: string;
   worker: string | null;
+  /** The rest of what reopens the same form. */
+  book: boolean;
+  phrase: string;
+  from: string | null;
 }
 interface Saved {
   ready: boolean;
@@ -27,6 +32,7 @@ interface Saved {
 async function forgetDrafts() {
   const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(DRAFT));
   await AsyncStorage.multiRemove(keys);
+  dropAllPhotos();
 }
 
 const Context = createContext<Saved | null>(null);
@@ -109,9 +115,9 @@ export function useDraft<T extends object>(name: string, empty: T) {
     };
   }, [name]);
   const change = useCallback(
-    (next: Partial<T>) => {
+    (next: Partial<T> | ((now: T) => Partial<T>)) => {
       setValue((now) => {
-        const all = { ...now, ...next };
+        const all = { ...now, ...(typeof next === 'function' ? next(now) : next) };
         AsyncStorage.setItem(DRAFT + name, JSON.stringify(all)).catch(() => undefined);
         return all;
       });

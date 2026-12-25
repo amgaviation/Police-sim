@@ -25,7 +25,7 @@ export function BlockedScreen() {
       <Page>
         <Message
           title="Nobody is blocked"
-          detail="Block someone from their page. You won’t see each other or get each other’s jobs."
+          detail="Block someone from their page, a job, or a chat. You won’t see each other or get each other’s jobs."
           action={{ label: 'Go back', onPress: () => router.back() }}
         />
       </Page>

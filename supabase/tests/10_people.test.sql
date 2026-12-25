@@ -40,7 +40,7 @@ select is((select count(*)::int from accounts where user_id in (pg_temp.id('a'),
 -- Accounts and profiles
 select pg_temp.as_user('a');
 select is((select count(*)::int from accounts), 1, 'a member sees only their own account');
-select is((select count(*)::int from profiles), 1, 'a member sees no profile of someone who is not a worker');
+select is((select count(*)::int from profiles where user_id in (pg_temp.id('a'), pg_temp.id('b'), pg_temp.id('c'))), 1, 'a member sees no profile of someone who is not a worker');
 select throws_ok($$ update accounts set status = 'active' $$, '42501', null, 'a member cannot write their account status');
 select lives_ok($$ select confirm_adult() $$, 'a member confirms they are an adult');
 select lives_ok($$ update profiles set display_name = 'Ana' $$, 'a member names themselves');
@@ -146,7 +146,8 @@ select lives_ok($$ update accounts set status = 'suspended' where user_id = pg_t
 select lives_ok($$ insert into feature_flags (key, enabled) values ('t-other', true) $$, 'or a change of settings');
 update worker_profiles set location = extensions.st_point(-83, 42) where user_id = pg_temp.id('b');
 update worker_profiles set zip = '90001', state = 'CA' where user_id = pg_temp.id('b');
-select is((select location from worker_profiles where user_id = pg_temp.id('b')), (select point from private.zip_place('90001')),
+select is((select location from worker_profiles where user_id = pg_temp.id('b')),
+  (select private.blurred(point, pg_temp.id('b') || '90001') from private.zip_place('90001')),
   'moving moves the map point to the new ZIP code');
 select lives_ok($$ delete from auth.users where id = pg_temp.id('b') $$, 'a worker with checks and services can be deleted');
 select is_empty($$ select 1 from worker_services where worker_id = pg_temp.id('b') $$, 'and their services go too');

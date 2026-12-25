@@ -23,7 +23,7 @@ import { useLoad } from '@/lib/load';
 import { useSaved } from '@/lib/saved';
 import { useServiceSearch } from '@/lib/search';
 import { useSession } from '@/lib/session';
-import { count, rateWords, usd } from '@/lib/words';
+import { rateWords, usd, within } from '@/lib/words';
 import { Choice, Choices, SearchField } from '@/ui/controls';
 import { Hand } from '@/ui/drawings/hand';
 import { Street } from '@/ui/drawings/street';
@@ -107,7 +107,7 @@ export function WorkerRow({ worker, onPress }: { worker: FoundWorker; onPress: (
   const does = worker.does.join(', ');
   return (
     <ListRow
-      label={`${worker.name}, ${rate ?? does}, ${ratingWords(worker.stars, worker.reviews)}, about ${count(worker.miles, 'mile')} away`}
+      label={`${worker.name}, ${rate ?? does}, ${ratingWords(worker.stars, worker.reviews)}, ${within(worker.miles)}`}
       leading={<Avatar id={worker.worker_id} name={worker.name} size={48} />}
       title={worker.name}
       detail={rate ?? does}
@@ -116,7 +116,7 @@ export function WorkerRow({ worker, onPress }: { worker: FoundWorker; onPress: (
         <View style={{ alignItems: 'flex-end' }}>
           <Rating stars={worker.stars} reviews={worker.reviews} />
           <Text kind="detail" color="muted">
-            {worker.miles} mi
+            Within {worker.miles} mi
           </Text>
         </View>
       }
@@ -159,6 +159,10 @@ export function HomeScreen() {
   const named = useLoad(
     !working && zip && words.length >= 2 ? `named:${zip}:${words}` : null,
     async () => (await ask('find_workers', { near_zip: zip, named: words })) as FoundWorker[],
+  );
+  // Someone whose profile or checks aren't finished sees no jobs, and needs to know why.
+  const ready = useLoad(working ? `ready:${member ?? ''}` : null, async () =>
+    (await ask('my_live_services')).some((s) => s.live),
   );
   const jobs = useLoad(
     working ? `nearby:${member ?? ''}` : null,
@@ -207,7 +211,7 @@ export function HomeScreen() {
               {'worker_id' in it ? (
                 <Pin
                   spot={i}
-                  label={`${it.name}, about ${count(it.miles, 'mile')} away`}
+                  label={`${it.name}, ${within(it.miles)}`}
                   note={it.name.split(' ')[0] ?? ''}
                   onPress={() => openWorker(it.worker_id)}
                 >
@@ -288,7 +292,7 @@ export function HomeScreen() {
             {working ? 'Jobs near you' : 'What needs doing?'}
           </Text>
           {working ? (
-            <NearbyJobs jobs={jobs} onOpen={openJob} />
+            <NearbyJobs jobs={jobs} ready={ready.data !== false} onOpen={openJob} />
           ) : (
             <>
               <View onLayout={(e) => (field.current = e.nativeEvent.layout.y)}>
@@ -310,6 +314,9 @@ export function HomeScreen() {
                       params: {
                         service: saved.draft?.service ?? 'other',
                         ...(saved.draft?.worker ? { worker: saved.draft.worker } : {}),
+                        ...(saved.draft?.book ? { book: '1' } : {}),
+                        ...(saved.draft?.phrase ? { title: saved.draft.phrase } : {}),
+                        ...(saved.draft?.from ? { from: saved.draft.from } : {}),
                       },
                     })
                   }
@@ -453,8 +460,11 @@ function PeopleState({
 
 function NearbyJobs({
   jobs,
+  ready,
   onOpen,
 }: {
+  /** False when none of their services can take jobs yet. */
+  ready: boolean;
   jobs: { data: Brief[] | undefined; problem: string | undefined; again: () => void };
   onOpen: (id: string) => void;
 }) {
@@ -469,6 +479,15 @@ function NearbyJobs({
     );
   }
   if (!jobs.data) return <SkeletonRows count={4} label="Loading jobs near you" />;
+  if (jobs.data.length === 0 && !ready) {
+    return (
+      <Message
+        title="You’re not set up to get jobs yet"
+        detail="Finish your work page and pass the checks your services need. Jobs show up here after that."
+        action={{ label: 'See what’s left', onPress: () => router.push('/work') }}
+      />
+    );
+  }
   if (jobs.data.length === 0) {
     return (
       <Message

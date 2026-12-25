@@ -1,21 +1,20 @@
 import { iconSize, space } from '@illdoit/shared';
 import { useRouter } from 'expo-router';
-import Ban from 'lucide-react-native/icons/ban';
 import ShieldCheck from 'lucide-react-native/icons/shield-check';
 import { View } from 'react-native';
 import { ask, rows } from '@/lib/ask';
-import { useAct } from '@/lib/act';
 import { backend } from '@/lib/backend';
 import { useGate } from '@/lib/gate';
 import { useLoad } from '@/lib/load';
 import { useSaved } from '@/lib/saved';
 import { monthDay } from '@/lib/time';
-import { count, rateWords } from '@/lib/words';
+import { count, rateWords, within } from '@/lib/words';
 import { Button } from '@/ui/controls';
 import { Avatar, Rating, ratingWords } from '@/ui/person';
 import { ListRow, Message, Section, SkeletonRows, StaleNote } from '@/ui/surfaces';
 import { Text } from '@/ui/text';
 import { useTheme } from '@/ui/theme';
+import { BlockPerson } from './block';
 import { Page } from './form';
 import { loadRates } from './post';
 
@@ -25,7 +24,6 @@ export function WorkerScreen({ id, service }: { id: string; service?: string | u
   const router = useRouter();
   const gate = useGate();
   const { zip } = useSaved();
-  const { act, busy, problem: refused } = useAct();
   const { data, problem, again } = useLoad(
     `worker:${id}:${zip ?? ''}:${gate.me ?? ''}`,
     async () => {
@@ -35,11 +33,11 @@ export function WorkerScreen({ id, service }: { id: string; service?: string | u
         rows(
           backend
             .from('reviews')
-            .select('stars, body, written_at')
+            .select('stars, body, shown_at')
             .eq('subject_id', id)
             .eq('of_worker', true)
             .not('shown_at', 'is', null)
-            .order('written_at', { ascending: false })
+            .order('shown_at', { ascending: false })
             .limit(20),
         ),
       ]);
@@ -90,18 +88,11 @@ export function WorkerScreen({ id, service }: { id: string; service?: string | u
       params: { service: rate.service_id, worker: id, ...(book ? { book: '1' } : {}) },
     });
   };
-  const block = async () => {
-    if (!gate.pass()) return;
-    const done = await act('block', () =>
-      rows(backend.from('blocks').insert({ blocked_id: id }).select('blocked_id')),
-    );
-    if (done) router.dismissTo('/');
-  };
   const canBook = page.accepting && main?.instant_book === true;
   return (
     <Page
       action={
-        main && !self ? (
+        main && !self && page.id_checked ? (
           <Button
             label={canBook ? `Book ${page.name}` : `Ask ${page.name}`}
             onPress={() => open(main)}
@@ -117,7 +108,7 @@ export function WorkerScreen({ id, service }: { id: string; service?: string | u
         </Text>
         <View
           accessible
-          accessibilityLabel={`${ratingWords(stars, page.reviews)}, ${count(page.jobs_done, 'job')} done${miles === null ? '' : `, about ${count(miles, 'mile')} away`}`}
+          accessibilityLabel={`${ratingWords(stars, page.reviews)}, ${count(page.jobs_done, 'job')} done${miles === null ? '' : `, ${within(miles)}`}`}
           style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.m }}
         >
           <Rating stars={stars} reviews={page.reviews} />
@@ -126,19 +117,23 @@ export function WorkerScreen({ id, service }: { id: string; service?: string | u
           </Text>
           {miles === null ? null : (
             <Text kind="detail" color="muted">
-              About {count(miles, 'mile')} away
+              Within {count(miles, 'mile')}
             </Text>
           )}
         </View>
       </View>
       {page.about ? <Text>{page.about}</Text> : null}
-      <View style={{ flexDirection: 'row', gap: space.s, alignItems: 'center' }}>
-        <ShieldCheck size={iconSize.control} color={theme.accent} />
-        <Text style={{ flex: 1 }}>
-          {page.background_checked ? 'ID and background check passed' : 'ID checked'}
-        </Text>
-      </View>
-      {page.accepting ? null : (
+      {page.id_checked ? (
+        <View style={{ flexDirection: 'row', gap: space.s, alignItems: 'center' }}>
+          <ShieldCheck size={iconSize.control} color={theme.accent} />
+          <Text style={{ flex: 1 }}>
+            {page.background_checked ? 'ID and background check passed' : 'ID checked'}
+          </Text>
+        </View>
+      ) : (
+        <Text color="muted">{page.name} isn’t taking jobs right now.</Text>
+      )}
+      {page.accepting || !page.id_checked ? null : (
         <Text color="muted">
           {page.name} is taking a break from instant bookings. You can still ask.
         </Text>
@@ -153,9 +148,9 @@ export function WorkerScreen({ id, service }: { id: string; service?: string | u
                 <ListRow
                   key={rate.service_id}
                   title={rate.services.name}
-                  detail={now ? 'Book now' : 'Ask first'}
-                  label={`${rate.services.name}, ${words}. ${now ? 'Book now' : 'Ask first'}`}
-                  onPress={self ? undefined : () => open(rate)}
+                  detail={page.id_checked ? (now ? 'Book now' : 'Ask first') : undefined}
+                  label={`${rate.services.name}, ${words}${page.id_checked ? `. ${now ? 'Book now' : 'Ask first'}` : ''}`}
+                  onPress={self || !page.id_checked ? undefined : () => open(rate)}
                   trailing={<Text kind="strong">{words}</Text>}
                 />
               );
@@ -167,12 +162,12 @@ export function WorkerScreen({ id, service }: { id: string; service?: string | u
       </Section>
       <Section title="What people say">
         {reviews.length > 0 ? (
-          reviews.map((r) => (
-            <View key={r.written_at} style={{ gap: space.xs, paddingVertical: space.s }}>
+          reviews.map((r, i) => (
+            <View key={i} style={{ gap: space.xs, paddingVertical: space.s }}>
               <View style={{ flexDirection: 'row', gap: space.s }}>
                 <Text kind="detailStrong">{count(r.stars, 'star')}</Text>
                 <Text kind="detail" color="muted">
-                  {monthDay(r.written_at)}
+                  {monthDay(r.shown_at ?? '')}
                 </Text>
               </View>
               {r.body ? <Text>{r.body}</Text> : null}
@@ -182,27 +177,9 @@ export function WorkerScreen({ id, service }: { id: string; service?: string | u
           <Text color="muted">No reviews yet. Everyone starts somewhere.</Text>
         )}
       </Section>
-      {self ? null : (
-        <>
-          {refused ? (
-            <Text kind="detail" color="danger" announce={refused}>
-              {refused}
-            </Text>
-          ) : null}
-          <Button
-            small
-            kind="secondary"
-            icon={Ban}
-            label={`Block ${page.name}`}
-            busy={busy === 'block'}
-            onPress={() => void block()}
-          />
-          <Text kind="detail" color="muted">
-            You won’t see each other or get each other’s jobs. They aren’t told. You can undo it
-            under You.
-          </Text>
-        </>
-      )}
+      {self ? null : gate.joined ? (
+        <BlockPerson id={id} name={page.name} onDone={() => router.dismissTo('/')} />
+      ) : null}
     </Page>
   );
 }

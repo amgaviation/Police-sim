@@ -2,6 +2,7 @@ import { radius, space } from '@illdoit/shared';
 import { randomUUID } from 'expo-crypto';
 import { Stack, useRouter } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
+import Ban from 'lucide-react-native/icons/ban';
 import SendHorizontal from 'lucide-react-native/icons/send-horizontal';
 import { useEffect, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, TextInput, View } from 'react-native';
@@ -13,6 +14,7 @@ import { useGate } from '@/lib/gate';
 import { people } from '@/lib/jobs';
 import { useLoad } from '@/lib/load';
 import { explain } from '@/lib/problems';
+import { useDraft } from '@/lib/saved';
 import { clock, dayOf, dayWords } from '@/lib/time';
 import { IconButton } from '@/ui/controls';
 import { feel } from '@/ui/haptics';
@@ -20,6 +22,7 @@ import { column, Message as Notice, SkeletonRows, StaleNote } from '@/ui/surface
 import { Tap } from '@/ui/tap';
 import { Text } from '@/ui/text';
 import { useTextScale, useTheme } from '@/ui/theme';
+import { ConfirmBlock } from './block';
 import { Page } from './form';
 
 interface Line {
@@ -40,8 +43,14 @@ export function ChatScreen({ job, worker }: { job: string; worker: string }) {
   const header = useHeaderHeight();
   const { bottom } = useSafeAreaInsets();
   const { me } = useGate();
-  const [text, setText] = useState('');
-  const [waiting, setWaiting] = useState<Waiting[]>([]);
+  // What they typed and what has not gone yet stay on the phone, so a lost signal or a closed app loses neither.
+  const { value, change, ready } = useDraft<{ text: string; waiting: Waiting[] }>(
+    `chat:${job}:${worker}`,
+    { text: '', waiting: [] },
+  );
+  const { text, waiting } = value;
+  const [going, setGoing] = useState<string[]>([]);
+  const [blocking, setBlocking] = useState(false);
   const { data, problem, again } = useLoad(me && `chat:${job}:${worker}:${me}`, async () => {
     const [threads, lines] = await Promise.all([
       rows(backend.from('threads').select('*').eq('job_id', job).eq('worker_id', worker)),
@@ -71,7 +80,7 @@ export function ChatScreen({ job, worker }: { job: string; worker: string }) {
     void ask('read_thread', { job, worker }).then(changed.tell, () => undefined);
   }, [unread, job, worker]);
 
-  if (!data || !me) {
+  if (!data || !me || !ready) {
     return (
       <Page>
         {problem ? (
@@ -97,8 +106,12 @@ export function ChatScreen({ job, worker }: { job: string; worker: string }) {
       </Page>
     );
   }
+  const here = new Set(data.lines.map((l) => l.id));
   const send = async (line: Waiting) => {
-    setWaiting((now) => [{ ...line }, ...now.filter((w) => w.id !== line.id)]);
+    setGoing((now) => [...now, line.id]);
+    change((now) => ({
+      waiting: [line, ...now.waiting.filter((w) => w.id !== line.id && !here.has(w.id))],
+    }));
     try {
       // The id is chosen here, so sending again after a lost answer never doubles it.
       await ask('send_message', { new_id: line.id, job, worker, body: line.body });
@@ -106,19 +119,27 @@ export function ChatScreen({ job, worker }: { job: string; worker: string }) {
       again();
     } catch (error) {
       feel('refuse');
-      setWaiting((now) =>
-        now.map((w) => (w.id === line.id ? { ...line, problem: explain(error) } : w)),
-      );
+      setGoing((now) => now.filter((id) => id !== line.id));
+      change((now) => ({
+        waiting: now.waiting.map((w) =>
+          w.id === line.id ? { ...line, problem: explain(error) } : w,
+        ),
+      }));
     }
   };
   const submit = () => {
     const body = text.trim();
     if (!body) return;
-    setText('');
+    change({ text: '' });
     void send({ id: randomUUID(), body, sender_id: me, sent_at: new Date().toISOString() });
   };
-  const here = new Set(data.lines.map((l) => l.id));
-  const all: Waiting[] = [...waiting.filter((w) => !here.has(w.id)), ...data.lines];
+  const all: Waiting[] = [
+    // One left over from before the app closed never got an answer, so it is offered again.
+    ...waiting
+      .filter((w) => !here.has(w.id))
+      .map((w) => (w.problem || going.includes(w.id) ? w : { ...w, problem: '' })),
+    ...data.lines,
+  ];
   const seenAt =
     data.thread.customer_id === me ? data.thread.worker_read_at : data.thread.customer_read_at;
   const name = data.them?.name ?? 'Chat';
@@ -128,7 +149,24 @@ export function ChatScreen({ job, worker }: { job: string; worker: string }) {
       keyboardVerticalOffset={header}
       style={{ flex: 1, backgroundColor: theme.bg }}
     >
-      <Stack.Screen options={{ title: name }} />
+      <Stack.Screen
+        options={{
+          title: name,
+          headerRight: () => (
+            <IconButton icon={Ban} label={`Block ${name}`} onPress={() => setBlocking(true)} />
+          ),
+        }}
+      />
+      {blocking ? (
+        <View style={[column, { padding: space.l }]}>
+          <ConfirmBlock
+            id={data.thread.customer_id === me ? data.thread.worker_id : data.thread.customer_id}
+            name={name}
+            onDone={() => router.dismissTo('/')}
+            onCancel={() => setBlocking(false)}
+          />
+        </View>
+      ) : null}
       {problem ? (
         <View style={{ padding: space.m }}>
           <StaleNote />
@@ -158,8 +196,9 @@ export function ChatScreen({ job, worker }: { job: string; worker: string }) {
           const newDay =
             !before || dayOf(new Date(before.sent_at)) !== dayOf(new Date(item.sent_at));
           const pending = !here.has(item.id);
-          const under = item.problem
-            ? `Not sent. ${item.problem} Tap to try again.`
+          const failed = item.problem !== undefined;
+          const under = failed
+            ? ['Not sent.', item.problem, 'Tap to try again.'].filter(Boolean).join(' ')
             : pending
               ? 'Sending'
               : index === 0
@@ -196,7 +235,7 @@ export function ChatScreen({ job, worker }: { job: string; worker: string }) {
                   {dayWords(item.sent_at)}
                 </Text>
               ) : null}
-              {item.problem ? (
+              {failed ? (
                 <Tap
                   label={`Not sent: ${item.body}. Try again`}
                   onPress={() => {
@@ -212,8 +251,8 @@ export function ChatScreen({ job, worker }: { job: string; worker: string }) {
               {under ? (
                 <Text
                   kind="detail"
-                  color={item.problem ? 'danger' : 'muted'}
-                  announce={item.problem ? under : undefined}
+                  color={failed ? 'danger' : 'muted'}
+                  announce={failed ? under : undefined}
                   style={{ textAlign: mine ? 'right' : 'left' }}
                 >
                   {under}
@@ -237,7 +276,7 @@ export function ChatScreen({ job, worker }: { job: string; worker: string }) {
           <TextInput
             accessibilityLabel={`Message to ${name}`}
             value={text}
-            onChangeText={setText}
+            onChangeText={(next) => change({ text: next })}
             placeholder={`Message ${name}`}
             placeholderTextColor={theme.muted}
             multiline

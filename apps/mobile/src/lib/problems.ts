@@ -37,6 +37,10 @@ const refusals: Record<string, string> = {
   not_possible_now: 'This job has moved on since you opened it.',
   job_gone: 'Someone else got this job, or it was taken down.',
   offer_gone: 'That offer isn’t open anymore.',
+  offer_time_passed: 'That start time has passed. Ask them for a new one.',
+  already_sent: 'This was already sent, before your last change.',
+  blocked: 'You two can’t work together anymore. Report a problem instead.',
+  head_out_first: 'Tap “I’m on my way” first, so we know you went.',
   price_changed: 'The price just changed. Check the new one, then try again.',
   time_not_in_window: 'Pick a time inside the customer’s window.',
   worker_not_cleared: 'This person can’t take this job right now.',
@@ -60,6 +64,9 @@ const refusals: Record<string, string> = {
 /** Database errors are plain objects, not Error instances. */
 const messageOf = (error: unknown) =>
   typeof error === 'object' && error !== null && 'message' in error ? String(error.message) : '';
+
+/** True when the server refused for this reason. */
+export const refusedFor = (error: unknown, reason: string) => messageOf(error) === reason;
 
 /** True when the action needs a sign-in from the last few minutes. */
 export const needsSignIn = (error: unknown) => messageOf(error) === 'sign_in_again';

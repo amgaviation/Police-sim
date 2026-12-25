@@ -47,9 +47,13 @@ export function NoteScreen({ job: id, kind }: { job: string; kind: NoteKind }) {
   const them =
     view.data?.people[(customer ? job.worker_id : job.customer_id) ?? '']?.name ?? 'them';
   const booked = job.worker_id !== null;
-  const late =
-    job.starts_at !== null &&
-    now > new Date(job.starts_at).getTime() + (settings?.no_show_minutes ?? 15) * 60_000;
+  // A worker has to have set out, and waited there, before they can say nobody came.
+  const from = customer
+    ? job.starts_at
+    : job.state === 'en_route' && job.starts_at
+      ? [job.starts_at, job.state_since].sort((a, b) => Date.parse(a) - Date.parse(b))[1]
+      : null;
+  const late = from ? now > Date.parse(from) + (settings?.no_show_minutes ?? 15) * 60_000 : false;
   const reasons = (
     booked
       ? customer
@@ -68,7 +72,11 @@ export function NoteScreen({ job: id, kind }: { job: string; kind: NoteKind }) {
       detail: booked
         ? customer
           ? `${them} will be told right away.`
-          : `${them} will be told, and the job goes back to other people if there’s time.`
+          : reason === 'no_show'
+            ? `This ends the booking. ${them} will be told you went and they weren’t there.`
+            : job.booked_by === 'direct'
+              ? `This ends the booking. ${them} will be told right away.`
+              : `${them} will be told, and the job goes back to other people if there’s time.`
         : 'Nobody will see it anymore. Offers you have go away.',
       label: 'Anything to add? (optional)',
       button: booked ? (customer ? 'Cancel booking' : 'Drop the job') : 'Take it down',
@@ -129,7 +137,7 @@ export function NoteScreen({ job: id, kind }: { job: string; kind: NoteKind }) {
           return ask('leave_review', { job: id, stars, body: text.trim() });
       }
     });
-    if (done) router.back();
+    if (done) router.dismissTo({ pathname: '/job/[id]', params: { id } });
   };
   return (
     <FormScreen
