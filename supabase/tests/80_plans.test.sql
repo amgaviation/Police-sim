@@ -51,6 +51,8 @@ create function pg_temp.sky(inches numeric, starts interval, hours int, issued i
   select public.note_weather('48220', 'grid', now() - issued, (select jsonb_agg(jsonb_build_object('weather', 'snow', 'hour', date_trunc('hour', now()) + starts + make_interval(hours => h), 'value', round(inches / hours, 3)))
     from generate_series(0, hours - 1) h))
 $$;
+delete from private.weather_places;
+
 -- Notifications ----------------------------------------------------------------------------------
 select pg_temp.as_user('b');
 select save_push_token('token-of-b-phone', 'ios');
