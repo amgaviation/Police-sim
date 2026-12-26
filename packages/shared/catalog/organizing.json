@@ -1,0 +1,741 @@
+{
+  "id": "organizing",
+  "name": "Organizing and house-sitting",
+  "services": [
+    {
+      "id": "organize-closet",
+      "name": "Organize a closet",
+      "synonyms": [
+        "messy closet",
+        "closet organizer",
+        "too many clothes",
+        "closet overflowing",
+        "closet clean out"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "type",
+          "ask": "What kind of closet is it?",
+          "type": "one",
+          "options": ["Walk-in", "Reach-in", "Hall closet", "Linen closet"]
+        },
+        {
+          "id": "sort",
+          "ask": "What needs to happen?",
+          "type": "many",
+          "options": ["Sort and donate", "Fold and hang", "Add bins", "Label shelves"]
+        },
+        {
+          "id": "bins",
+          "ask": "Do you have bins or hangers?",
+          "type": "one",
+          "options": ["Yes", "Some", "No"]
+        }
+      ],
+      "photos": ["The closet with the doors open"]
+    },
+    {
+      "id": "swap-seasonal-clothes",
+      "name": "Swap seasonal clothes",
+      "synonyms": [
+        "winter clothes storage",
+        "put away summer clothes",
+        "wardrobe rotation",
+        "switch out closet"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "people", "ask": "How many people's clothes?", "type": "number", "unit": "people" },
+        {
+          "id": "store",
+          "ask": "Where do off-season clothes go?",
+          "type": "one",
+          "options": ["Under the bed", "Attic or basement", "Another closet", "Not sure"]
+        },
+        {
+          "id": "pack",
+          "ask": "What do you have to store them in?",
+          "type": "one",
+          "options": ["Bins", "Vacuum bags", "Nothing yet"]
+        }
+      ],
+      "photos": ["The closet", "The place clothes will be stored"]
+    },
+    {
+      "id": "organize-garage",
+      "name": "Organize a garage",
+      "synonyms": [
+        "cant park in garage",
+        "messy garage",
+        "garage clean out",
+        "garage storage help",
+        "too much junk in garage"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "cars", "ask": "How many cars should it hold?", "type": "number", "unit": "cars" },
+        {
+          "id": "full",
+          "ask": "How full is it now?",
+          "type": "one",
+          "options": ["Some clutter", "Half full", "Packed"]
+        },
+        {
+          "id": "items",
+          "ask": "What is mostly in there?",
+          "type": "many",
+          "options": ["Tools", "Sports gear", "Boxes", "Yard gear", "Furniture"]
+        }
+      ],
+      "photos": ["The garage from the open door"]
+    },
+    {
+      "id": "organize-attic-basement",
+      "name": "Organize an attic or basement",
+      "synonyms": ["basement clutter", "sort attic boxes", "storage room mess", "boxes everywhere"],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "space",
+          "ask": "Which space is it?",
+          "type": "one",
+          "options": ["Attic", "Basement", "Crawl space", "Storage room"]
+        },
+        { "id": "boxes", "ask": "About how many boxes?", "type": "number", "unit": "boxes" },
+        {
+          "id": "entry",
+          "ask": "How do you get in?",
+          "type": "one",
+          "options": ["Stairs", "Pull-down ladder", "Hatch"]
+        }
+      ],
+      "photos": ["The space from the entry", "The stairs or ladder"]
+    },
+    {
+      "id": "sort-paper-piles",
+      "name": "Sort paper piles and set up files",
+      "synonyms": [
+        "paper clutter",
+        "filing system",
+        "stacks of mail",
+        "organize documents",
+        "lost paperwork"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "piles",
+          "ask": "How much paper is there?",
+          "type": "one",
+          "options": ["One pile", "A few boxes", "A full room"]
+        },
+        {
+          "id": "system",
+          "ask": "What do you want at the end?",
+          "type": "one",
+          "options": ["File folders", "Binders", "Less paper", "Not sure"]
+        },
+        { "id": "shred", "ask": "Is there a shredder?", "type": "yes_no" }
+      ],
+      "photos": ["The room from the doorway", "The file cabinet, closed"]
+    },
+    {
+      "id": "organize-pantry",
+      "name": "Organize a pantry",
+      "synonyms": [
+        "messy pantry",
+        "expired food",
+        "pantry containers",
+        "snack bins",
+        "cant find anything in pantry"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        { "id": "shelves", "ask": "How many shelves?", "type": "number", "unit": "shelves" },
+        {
+          "id": "jars",
+          "ask": "Do you want food moved to containers?",
+          "type": "one",
+          "options": ["Yes, I have them", "Yes, I need them", "No"]
+        },
+        { "id": "dates", "ask": "Should they pull expired food?", "type": "yes_no" }
+      ],
+      "photos": ["The pantry with the door open"]
+    },
+    {
+      "id": "organize-kitchen",
+      "name": "Organize kitchen cabinets and drawers",
+      "synonyms": [
+        "kitchen clutter",
+        "no counter space",
+        "messy drawers",
+        "cabinet organizer",
+        "food container mess"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "cabinets",
+          "ask": "How many cabinets and drawers?",
+          "type": "number",
+          "unit": "spaces"
+        },
+        {
+          "id": "trouble",
+          "ask": "What bothers you most?",
+          "type": "many",
+          "options": [
+            "Counters",
+            "Pots and pans",
+            "Food containers",
+            "Under the sink",
+            "Junk drawer"
+          ]
+        },
+        {
+          "id": "dividers",
+          "ask": "Do you want dividers or racks added?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The cabinets with doors open", "The counters"]
+    },
+    {
+      "id": "organize-bathroom-storage",
+      "name": "Organize a bathroom or linen storage",
+      "synonyms": [
+        "messy vanity",
+        "under sink clutter",
+        "towel storage",
+        "makeup organizer",
+        "too many toiletries"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        { "id": "bathrooms", "ask": "How many bathrooms?", "type": "number", "unit": "bathrooms" },
+        {
+          "id": "spots",
+          "ask": "Which spots?",
+          "type": "many",
+          "options": ["Vanity", "Under the sink", "Medicine cabinet", "Towels", "Shower shelf"]
+        }
+      ],
+      "photos": ["The vanity or shelves to sort"]
+    },
+    {
+      "id": "organize-kids-room",
+      "name": "Organize toys and a kid's room",
+      "synonyms": [
+        "toy clutter",
+        "playroom organizer",
+        "toys everywhere",
+        "toy rotation",
+        "nursery organizing"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "rooms", "ask": "How many rooms have toys?", "type": "number", "unit": "rooms" },
+        {
+          "id": "kinds",
+          "ask": "What piles up the most?",
+          "type": "many",
+          "options": ["Building blocks", "Stuffed animals", "Art supplies", "Books", "Clothes"]
+        },
+        {
+          "id": "let_go",
+          "ask": "Should they set aside toys to give away?",
+          "type": "one",
+          "options": ["Yes", "No", "Ask me first"]
+        }
+      ],
+      "photos": ["The room from the doorway, with nobody in it"]
+    },
+    {
+      "id": "organize-home-office",
+      "name": "Organize a home office",
+      "synonyms": [
+        "messy desk",
+        "desk clutter",
+        "cable mess",
+        "office reset",
+        "cant work at my desk"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "desk",
+          "ask": "What needs work?",
+          "type": "many",
+          "options": ["Desk", "Shelves", "Drawers", "Cables", "Supplies"]
+        },
+        {
+          "id": "desks",
+          "ask": "How many work spots are in the room?",
+          "type": "number",
+          "unit": "spots"
+        },
+        {
+          "id": "style",
+          "ask": "How do you like things stored?",
+          "type": "one",
+          "options": ["Out where I see it", "Hidden away", "Not sure"]
+        }
+      ],
+      "photos": ["The desk and shelves with papers covered"]
+    },
+    {
+      "id": "organize-books-media",
+      "name": "Organize books, records, or games",
+      "synonyms": [
+        "sort bookshelf",
+        "alphabetize records",
+        "vinyl collection",
+        "too many books",
+        "catalog collection"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "what",
+          "ask": "What are you sorting?",
+          "type": "many",
+          "options": ["Books", "Records", "Movies", "Games", "Comics"]
+        },
+        { "id": "amount", "ask": "About how many items?", "type": "number", "unit": "items" },
+        {
+          "id": "order",
+          "ask": "How should they be arranged?",
+          "type": "one",
+          "options": ["By name", "By type", "By color", "Not sure"]
+        },
+        { "id": "list", "ask": "Do you want a written list?", "type": "yes_no" }
+      ],
+      "photos": ["The shelves or stacks"]
+    },
+    {
+      "id": "organize-craft-workshop",
+      "name": "Organize a craft room or workshop",
+      "synonyms": [
+        "craft room mess",
+        "sort tools",
+        "sewing room",
+        "tool bench clutter",
+        "yarn stash"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "hobby",
+          "ask": "What is the room used for?",
+          "type": "one",
+          "options": ["Sewing or yarn", "Paper crafts", "Woodworking", "Art", "Mixed"]
+        },
+        {
+          "id": "storage",
+          "ask": "What storage is there?",
+          "type": "many",
+          "options": ["Shelves", "Pegboard", "Drawers", "Bins", "None"]
+        },
+        { "id": "goal", "ask": "What must you be able to do in there?", "type": "text" }
+      ],
+      "photos": ["The work surface", "The shelves or tool wall"]
+    },
+    {
+      "id": "organize-storage-unit",
+      "name": "Organize a storage unit",
+      "synonyms": [
+        "storage unit clean out",
+        "shrink storage unit",
+        "storage locker mess",
+        "cant find things in storage"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "unit",
+          "ask": "How big is the unit?",
+          "type": "one",
+          "options": ["5 by 5", "5 by 10", "10 by 10", "10 by 20 or larger", "Not sure"]
+        },
+        {
+          "id": "plan",
+          "ask": "What do you want done?",
+          "type": "many",
+          "options": ["Make an aisle", "Label boxes", "List contents", "Pull items to donate"]
+        },
+        {
+          "id": "floor",
+          "ask": "Which floor is it on?",
+          "type": "one",
+          "options": ["Ground", "Upper with elevator", "Upper with stairs"]
+        }
+      ],
+      "photos": ["The unit with the door open"]
+    },
+    {
+      "id": "declutter-home",
+      "name": "Declutter a whole home",
+      "synonyms": [
+        "too much stuff",
+        "overwhelmed by clutter",
+        "professional organizer",
+        "messy house"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        { "id": "rooms", "ask": "How many rooms?", "type": "number", "unit": "rooms" },
+        {
+          "id": "state",
+          "ask": "How full are the rooms?",
+          "type": "one",
+          "options": ["Surfaces covered", "Floors partly blocked", "Narrow paths only"]
+        },
+        {
+          "id": "work",
+          "ask": "How do you want to work?",
+          "type": "one",
+          "options": ["Side by side", "They sort, I decide", "Not sure"]
+        }
+      ],
+      "photos": ["Each room from its doorway"]
+    },
+    {
+      "id": "downsize-home",
+      "name": "Sort belongings for a smaller home",
+      "synonyms": [
+        "downsizing help",
+        "moving to smaller place",
+        "parents moving",
+        "what to keep",
+        "rightsizing"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        {
+          "id": "now",
+          "ask": "How many rooms are you leaving?",
+          "type": "number",
+          "unit": "rooms"
+        },
+        {
+          "id": "next",
+          "ask": "How many rooms is the new place?",
+          "type": "number",
+          "unit": "rooms"
+        },
+        {
+          "id": "destinations",
+          "ask": "Where will extra things go?",
+          "type": "many",
+          "options": ["Family", "Donation", "Sale", "Not sure"]
+        }
+      ],
+      "photos": ["The rooms with the most to sort"]
+    },
+    {
+      "id": "prep-estate-sale",
+      "name": "Sort and price for an estate sale",
+      "synonyms": [
+        "estate sale help",
+        "sell household contents",
+        "price items",
+        "sale in moms house",
+        "tag sale setup"
+      ],
+      "tier": 2,
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        { "id": "rooms", "ask": "How many rooms of items?", "type": "number", "unit": "rooms" },
+        {
+          "id": "special",
+          "ask": "Are there antiques or collections?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "needs",
+          "ask": "What help do you need?",
+          "type": "many",
+          "options": ["Sorting", "Pricing", "Setting up tables", "Tagging", "Advertising text"]
+        }
+      ],
+      "photos": ["The main rooms", "Any collections"]
+    },
+    {
+      "id": "create-home-inventory",
+      "name": "Make a home inventory list",
+      "synonyms": [
+        "insurance inventory",
+        "list of belongings",
+        "photo record of house",
+        "document my stuff"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "rooms",
+          "ask": "How many rooms should be listed?",
+          "type": "number",
+          "unit": "rooms"
+        },
+        {
+          "id": "detail",
+          "ask": "How much detail?",
+          "type": "one",
+          "options": ["Main items only", "Everything", "Not sure"]
+        },
+        {
+          "id": "format",
+          "ask": "How do you want it?",
+          "type": "one",
+          "options": ["Spreadsheet", "Photo folder", "Printed binder"]
+        }
+      ],
+      "photos": ["One room as an example"]
+    },
+    {
+      "id": "sort-digital-photos",
+      "name": "Sort digital photos into albums",
+      "synonyms": [
+        "too many photos",
+        "duplicate photos",
+        "organize pictures",
+        "photo library mess",
+        "phone full of pictures"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "photos", "ask": "About how many photos?", "type": "number", "unit": "photos" },
+        {
+          "id": "kept",
+          "ask": "Where are they now?",
+          "type": "many",
+          "options": ["Phone", "Computer", "Memory cards", "Online storage", "Old discs"]
+        },
+        {
+          "id": "albums",
+          "ask": "How should they be grouped?",
+          "type": "one",
+          "options": ["By year", "By event", "By person", "Not sure"]
+        }
+      ],
+      "photos": ["The devices or cards that hold the photos"]
+    },
+    {
+      "id": "make-recipe-book",
+      "name": "Turn recipe cards into a book",
+      "synonyms": ["family cookbook", "type up recipes", "grandmas recipes", "recipe binder"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "recipes", "ask": "How many recipes?", "type": "number", "unit": "recipes" },
+        {
+          "id": "written",
+          "ask": "How are they written?",
+          "type": "one",
+          "options": ["Handwritten", "Printed clippings", "Digital", "A mix"]
+        },
+        {
+          "id": "copies",
+          "ask": "How many copies do you want?",
+          "type": "number",
+          "unit": "copies"
+        }
+      ],
+      "photos": ["The recipe box or binder"]
+    },
+    {
+      "id": "house-sit",
+      "name": "House-sit overnight",
+      "synonyms": [
+        "house sitter",
+        "watch my house",
+        "stay at my house",
+        "someone to stay while on vacation"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        { "id": "nights", "ask": "How many nights?", "type": "number", "unit": "nights" },
+        {
+          "id": "chores",
+          "ask": "What should they take care of?",
+          "type": "many",
+          "options": ["Plants", "Mail", "Trash day", "Pool check", "Lights"]
+        },
+        {
+          "id": "sleep",
+          "ask": "Where would they sleep?",
+          "type": "one",
+          "options": ["Guest room", "Sofa bed", "Main bedroom"]
+        }
+      ],
+      "photos": ["The room where they would sleep"]
+    },
+    {
+      "id": "check-on-home",
+      "name": "Check on a home during a trip",
+      "synonyms": [
+        "home check",
+        "drop in while away",
+        "check house for leaks",
+        "vacation home watch",
+        "winter home check"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "visits", "ask": "How many visits in all?", "type": "number", "unit": "visits" },
+        {
+          "id": "check",
+          "ask": "What should they look at?",
+          "type": "many",
+          "options": [
+            "Leaks",
+            "Heating or cooling",
+            "Doors and windows",
+            "Yard",
+            "Fridge and freezer"
+          ]
+        },
+        {
+          "id": "report",
+          "ask": "How should they report back?",
+          "type": "one",
+          "options": ["Photos", "Short message", "Checklist"]
+        }
+      ],
+      "photos": ["The shutoffs or systems to look at"]
+    },
+    {
+      "id": "water-plants",
+      "name": "Water plants while you travel",
+      "synonyms": [
+        "plant sitter",
+        "plants dying",
+        "water garden",
+        "houseplant care",
+        "water my plants"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "plants", "ask": "How many plants?", "type": "number", "unit": "plants" },
+        {
+          "id": "where",
+          "ask": "Where are they?",
+          "type": "many",
+          "options": ["Indoors", "Porch or balcony", "Garden beds", "Greenhouse"]
+        },
+        { "id": "picky", "ask": "Do any need special care?", "type": "text" }
+      ],
+      "photos": ["The plants, grouped by room", "The watering can or hose"]
+    },
+    {
+      "id": "collect-mail",
+      "name": "Collect mail and packages",
+      "synonyms": [
+        "mail pickup while away",
+        "package on porch",
+        "hold my packages",
+        "bring in mail",
+        "porch pirates"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "pickups", "ask": "How many pickups?", "type": "number", "unit": "pickups" },
+        {
+          "id": "drop",
+          "ask": "Where should it go?",
+          "type": "one",
+          "options": ["Inside the home", "They hold it", "A neighbor", "Not sure"]
+        },
+        { "id": "large", "ask": "Are any large boxes expected?", "type": "yes_no" }
+      ],
+      "photos": ["The mailbox or porch from outside"]
+    },
+    {
+      "id": "decorate-indoors-holiday",
+      "name": "Decorate indoors for a holiday",
+      "synonyms": [
+        "christmas tree setup",
+        "holiday decorator",
+        "decorate my house",
+        "trim the tree",
+        "halloween decor inside"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "holiday",
+          "ask": "Which holiday?",
+          "type": "one",
+          "options": ["Christmas", "Hanukkah", "Halloween", "Thanksgiving", "Other"]
+        },
+        {
+          "id": "pieces",
+          "ask": "What needs decorating?",
+          "type": "many",
+          "options": ["Tree", "Mantel", "Stairs", "Table", "Windows"]
+        },
+        {
+          "id": "decor",
+          "ask": "Who has the decorations?",
+          "type": "one",
+          "options": ["I have them", "Please bring some", "A mix"]
+        }
+      ],
+      "photos": ["The rooms to decorate", "The decorations you have"]
+    },
+    {
+      "id": "take-down-holiday-decor",
+      "name": "Take down and pack holiday decorations",
+      "synonyms": [
+        "take down christmas tree",
+        "put away christmas",
+        "undecorate",
+        "pack ornaments",
+        "tree still up"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        { "id": "bins", "ask": "How many bins of decorations?", "type": "number", "unit": "bins" },
+        {
+          "id": "tree",
+          "ask": "What kind of tree is there?",
+          "type": "one",
+          "options": ["Real", "Artificial", "No tree"]
+        },
+        {
+          "id": "goes",
+          "ask": "Where do the bins get stored?",
+          "type": "one",
+          "options": ["Attic", "Basement", "Garage", "Closet"]
+        }
+      ],
+      "photos": ["The decorations as they look now"]
+    }
+  ]
+}

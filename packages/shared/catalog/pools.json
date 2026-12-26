@@ -1,0 +1,625 @@
+{
+  "id": "pools",
+  "name": "Pools and hot tubs",
+  "services": [
+    {
+      "id": "open-pool",
+      "name": "Open a pool for the season",
+      "synonyms": [
+        "pool opening",
+        "take off pool cover",
+        "get pool ready for summer",
+        "start up pool"
+      ],
+      "tier": 3,
+      "trade": "pool_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "type",
+          "ask": "What kind of pool is it?",
+          "type": "one",
+          "options": ["In-ground", "Above ground"]
+        },
+        {
+          "id": "cover",
+          "ask": "What cover is on it?",
+          "type": "one",
+          "options": ["Mesh", "Solid with water on top", "Automatic", "None"]
+        },
+        {
+          "id": "water",
+          "ask": "How did the water look last fall?",
+          "type": "one",
+          "options": ["Clear", "Green", "Not sure"]
+        }
+      ],
+      "photos": ["The covered pool", "The pump and filter"]
+    },
+    {
+      "id": "close-pool",
+      "name": "Close a pool for winter",
+      "synonyms": ["winterize pool", "pool closing", "put on pool cover", "blow out pool lines"],
+      "tier": 3,
+      "trade": "pool_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "type",
+          "ask": "What kind of pool is it?",
+          "type": "one",
+          "options": ["In-ground", "Above ground"]
+        },
+        {
+          "id": "cover",
+          "ask": "Do you have a winter cover?",
+          "type": "one",
+          "options": ["Yes in good shape", "Yes but damaged", "No"]
+        },
+        {
+          "id": "extras",
+          "ask": "What else must be closed?",
+          "type": "many",
+          "options": ["Heater", "Waterfall", "Slide", "Attached spa", "None"]
+        }
+      ],
+      "photos": ["The whole pool", "The pump and filter"]
+    },
+    {
+      "id": "clean-pool",
+      "name": "Clean a pool every week",
+      "synonyms": [
+        "weekly pool cleaning",
+        "pool guy",
+        "pool maintenance",
+        "vacuum pool",
+        "skim pool"
+      ],
+      "tier": 1,
+      "pricing": ["per_visit"],
+      "questions": [
+        {
+          "id": "type",
+          "ask": "What kind of pool is it?",
+          "type": "one",
+          "options": ["In-ground", "Above ground"]
+        },
+        {
+          "id": "size",
+          "ask": "About how many gallons?",
+          "type": "one",
+          "options": ["Under 10000", "10000 to 20000", "Over 20000", "Not sure"]
+        },
+        {
+          "id": "system",
+          "ask": "How is it treated?",
+          "type": "one",
+          "options": ["Chlorine", "Salt", "Other", "Not sure"]
+        },
+        { "id": "trees", "ask": "Do trees hang over it?", "type": "yes_no" }
+      ],
+      "photos": ["The whole pool", "The pump and filter"]
+    },
+    {
+      "id": "clean-pool-debris",
+      "name": "Clean out a pool after a storm",
+      "synonyms": [
+        "leaves in pool",
+        "dirt in bottom of pool",
+        "one time pool cleaning",
+        "muddy pool after storm"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "debris",
+          "ask": "What is in the pool?",
+          "type": "many",
+          "options": ["Leaves", "Mud or sand", "Branches", "Not sure"]
+        },
+        { "id": "see", "ask": "Can you see the bottom?", "type": "yes_no" },
+        { "id": "pump", "ask": "Is the pump running?", "type": "yes_no" }
+      ],
+      "photos": ["The pool surface", "The bottom if it is visible"]
+    },
+    {
+      "id": "clear-green-pool",
+      "name": "Clear up green pool water",
+      "synonyms": ["green pool", "algae in pool", "cloudy pool water", "swampy pool"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "color",
+          "ask": "How does the water look?",
+          "type": "one",
+          "options": ["Light green", "Dark green", "Cloudy white", "Black spots on walls"]
+        },
+        {
+          "id": "pump",
+          "ask": "Do the pump and filter work?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "long",
+          "ask": "How long has it been like this?",
+          "type": "one",
+          "options": ["Days", "Weeks", "Months or more"]
+        }
+      ],
+      "photos": ["The water in daylight", "The pump and filter"]
+    },
+    {
+      "id": "balance-pool-water",
+      "name": "Test and balance pool water",
+      "synonyms": ["pool water test", "pool chemicals off", "pool burns eyes", "ph too high"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "body",
+          "ask": "What needs testing?",
+          "type": "one",
+          "options": ["Pool", "Hot tub", "Both"]
+        },
+        {
+          "id": "system",
+          "ask": "What keeps it clean?",
+          "type": "one",
+          "options": ["Chlorine", "Salt", "Bromine", "Not sure"]
+        },
+        { "id": "have", "ask": "Which chemicals do you have?", "type": "text" }
+      ],
+      "photos": ["The water", "The chemicals you have"]
+    },
+    {
+      "id": "clean-pool-filter",
+      "name": "Clean a pool filter",
+      "synonyms": [
+        "pool filter dirty",
+        "filter pressure high",
+        "backwash filter",
+        "pool cartridge cleaning"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "type",
+          "ask": "What kind of filter is it?",
+          "type": "one",
+          "options": ["Cartridge", "Sand", "DE powder", "Not sure"]
+        },
+        { "id": "gauge", "ask": "What does the pressure gauge read?", "type": "text" },
+        {
+          "id": "last",
+          "ask": "When was the filter last cleaned?",
+          "type": "one",
+          "options": ["Within a month", "Months ago", "Not sure"]
+        }
+      ],
+      "photos": ["The filter and its gauge"]
+    },
+    {
+      "id": "repair-pool-pump",
+      "name": "Repair or replace a pool pump",
+      "synonyms": [
+        "pool pump not working",
+        "pool pump loud",
+        "pump won't prime",
+        "pool pump leaking"
+      ],
+      "tier": 3,
+      "trade": "pool_contracting",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What is the pump doing?",
+          "type": "one",
+          "options": ["Not turning on", "Humming only", "Loud", "Leaking", "Not pulling water"]
+        },
+        {
+          "id": "want",
+          "ask": "What do you want done?",
+          "type": "one",
+          "options": ["Repair", "Replace", "Need advice"]
+        },
+        {
+          "id": "speed",
+          "ask": "Is it a variable speed pump?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The pump and pipes", "The label on the motor"]
+    },
+    {
+      "id": "repair-pool-heater",
+      "name": "Repair or install a pool heater",
+      "synonyms": [
+        "pool heater not working",
+        "pool too cold",
+        "pool heater error",
+        "pool heat pump"
+      ],
+      "tier": 3,
+      "trade": "pool_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "job",
+          "ask": "What do you need?",
+          "type": "one",
+          "options": ["Repair", "Replace", "Add a first heater"]
+        },
+        {
+          "id": "type",
+          "ask": "What kind of heater?",
+          "type": "one",
+          "options": ["Gas", "Electric heat pump", "Solar", "Not sure"]
+        },
+        { "id": "code", "ask": "What code does it show, if any?", "type": "text" }
+      ],
+      "photos": ["The heater and its display", "The label on it"]
+    },
+    {
+      "id": "replace-pool-liner",
+      "name": "Replace a pool liner",
+      "synonyms": ["new vinyl liner", "torn pool liner", "wrinkled liner", "faded liner"],
+      "tier": 3,
+      "trade": "pool_contracting",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "type",
+          "ask": "What kind of pool is it?",
+          "type": "one",
+          "options": ["In-ground", "Above ground"]
+        },
+        { "id": "length", "ask": "How long is the pool?", "type": "number", "unit": "feet" },
+        { "id": "width", "ask": "How wide is the pool?", "type": "number", "unit": "feet" },
+        {
+          "id": "shape",
+          "ask": "What shape is it?",
+          "type": "one",
+          "options": ["Rectangle", "Oval", "Round", "Kidney or curved", "Other"]
+        }
+      ],
+      "photos": ["The whole pool", "The damaged liner"]
+    },
+    {
+      "id": "patch-pool-liner",
+      "name": "Patch a hole in a pool liner",
+      "synonyms": [
+        "liner tear",
+        "small hole in pool liner",
+        "vinyl pool patch",
+        "pool liner ripped"
+      ],
+      "tier": 3,
+      "trade": "pool_contracting",
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "where",
+          "ask": "Where is the hole?",
+          "type": "one",
+          "options": ["Wall above water", "Wall under water", "Floor", "Not sure"]
+        },
+        { "id": "size", "ask": "How long is the tear?", "type": "number", "unit": "inches" },
+        { "id": "full", "ask": "Is the pool full now?", "type": "yes_no" }
+      ],
+      "photos": ["The tear with something for scale"]
+    },
+    {
+      "id": "find-pool-leak",
+      "name": "Find and fix a pool leak",
+      "synonyms": [
+        "pool losing water",
+        "pool leak detection",
+        "have to keep filling pool",
+        "wet ground by pool"
+      ],
+      "tier": 3,
+      "trade": "pool_contracting",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "loss",
+          "ask": "How much does it drop in a day?",
+          "type": "number",
+          "unit": "inches"
+        },
+        {
+          "id": "when",
+          "ask": "When does it lose water?",
+          "type": "one",
+          "options": ["Pump on", "Pump off", "All the time", "Not sure"]
+        },
+        { "id": "stops", "ask": "Does it stop at a certain level?", "type": "text" },
+        {
+          "id": "surface",
+          "ask": "What is the pool made of?",
+          "type": "one",
+          "options": ["Concrete or plaster", "Vinyl", "Fiberglass", "Not sure"]
+        }
+      ],
+      "photos": ["The pool and waterline", "The pump area and any wet ground"]
+    },
+    {
+      "id": "resurface-pool",
+      "name": "Resurface or acid wash a pool",
+      "synonyms": [
+        "pool replastering",
+        "stained pool plaster",
+        "rough pool bottom",
+        "drain and clean pool"
+      ],
+      "tier": 3,
+      "trade": "pool_contracting",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "surface",
+          "ask": "What is the surface now?",
+          "type": "one",
+          "options": ["Plaster", "Pebble", "Paint", "Fiberglass", "Not sure"]
+        },
+        {
+          "id": "look",
+          "ask": "What is wrong with it?",
+          "type": "many",
+          "options": ["Stains", "Rough feel", "Cracks", "Peeling"]
+        },
+        {
+          "id": "size",
+          "ask": "How many gallons is the pool?",
+          "type": "one",
+          "options": ["Under 15000", "15000 to 30000", "Over 30000", "Not sure"]
+        }
+      ],
+      "photos": ["The pool walls and floor", "The worst area close up"]
+    },
+    {
+      "id": "repair-pool-tile",
+      "name": "Repair pool tile or coping",
+      "synonyms": [
+        "pool tile falling off",
+        "loose pool coping",
+        "cracked pool edge",
+        "waterline tile replacement"
+      ],
+      "tier": 3,
+      "trade": "pool_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "part",
+          "ask": "What is damaged?",
+          "type": "many",
+          "options": ["Waterline tile", "Edge stones", "Pool deck", "Joint around the edge"]
+        },
+        { "id": "length", "ask": "How many feet are damaged?", "type": "number", "unit": "feet" },
+        { "id": "spare", "ask": "Do you have matching tile?", "type": "yes_no" }
+      ],
+      "photos": ["The damaged edge or tile"]
+    },
+    {
+      "id": "replace-pool-light",
+      "name": "Replace a pool light",
+      "synonyms": [
+        "pool light not working",
+        "water inside pool light",
+        "led pool light",
+        "pool light trips breaker"
+      ],
+      "tier": 3,
+      "trade": "pool_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "count", "ask": "How many lights?", "type": "number", "unit": "lights" },
+        {
+          "id": "symptom",
+          "ask": "What is wrong with it?",
+          "type": "one",
+          "options": [
+            "Does not turn on",
+            "Has water inside",
+            "Trips the breaker",
+            "Want a new color"
+          ]
+        },
+        {
+          "id": "pool",
+          "ask": "Is it in a pool or a spa?",
+          "type": "one",
+          "options": ["Pool", "Spa", "Both"]
+        }
+      ],
+      "photos": ["The light in the wall", "The light switch or timer"]
+    },
+    {
+      "id": "service-salt-system",
+      "name": "Repair or add a pool salt system",
+      "synonyms": [
+        "salt cell not working",
+        "saltwater conversion",
+        "low salt light",
+        "no chlorine from salt cell"
+      ],
+      "tier": 3,
+      "trade": "pool_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "job",
+          "ask": "What do you need?",
+          "type": "one",
+          "options": ["Fix one", "Replace the cell", "Switch from chlorine"]
+        },
+        { "id": "light", "ask": "What does the control panel show?", "type": "text" },
+        {
+          "id": "size",
+          "ask": "How large is the pool?",
+          "type": "one",
+          "options": [
+            "Under 15000 gallons",
+            "15000 to 30000 gallons",
+            "Over 30000 gallons",
+            "Not sure"
+          ]
+        }
+      ],
+      "photos": ["The salt cell and control panel"]
+    },
+    {
+      "id": "install-pool-cover",
+      "name": "Install or repair a pool cover",
+      "synonyms": [
+        "automatic pool cover stuck",
+        "safety cover for pool",
+        "torn pool cover",
+        "pool cover anchors"
+      ],
+      "tier": 3,
+      "trade": "pool_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "type",
+          "ask": "What kind of cover?",
+          "type": "one",
+          "options": ["Automatic", "Safety cover with anchors", "Solar cover and reel", "Not sure"]
+        },
+        {
+          "id": "job",
+          "ask": "What does it need?",
+          "type": "one",
+          "options": ["New cover", "Repair", "Replacement of an old one"]
+        },
+        {
+          "id": "deck",
+          "ask": "What surrounds the pool?",
+          "type": "one",
+          "options": ["Concrete", "Pavers", "Wood deck", "Grass"]
+        }
+      ],
+      "photos": ["The pool and the deck around it", "The current cover"]
+    },
+    {
+      "id": "install-above-ground-pool",
+      "name": "Set up or remove an above-ground pool",
+      "synonyms": [
+        "above ground pool installation",
+        "take down pool",
+        "put up pool",
+        "pool wall collapsed"
+      ],
+      "tier": 3,
+      "trade": "pool_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "job",
+          "ask": "What do you need?",
+          "type": "one",
+          "options": ["Set up", "Take down", "Both"]
+        },
+        { "id": "across", "ask": "How far across is the pool?", "type": "number", "unit": "feet" },
+        {
+          "id": "ground",
+          "ask": "How level is the ground?",
+          "type": "one",
+          "options": ["Level", "Slight slope", "Steep slope", "Not sure"]
+        }
+      ],
+      "photos": ["The spot or the pool now", "The way into the yard"]
+    },
+    {
+      "id": "refresh-hot-tub",
+      "name": "Drain, clean, and refill a hot tub",
+      "synonyms": ["hot tub smells", "foamy hot tub", "hot tub cleaning", "change hot tub water"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "seats",
+          "ask": "How many people does it seat?",
+          "type": "number",
+          "unit": "people"
+        },
+        {
+          "id": "last",
+          "ask": "When was the water last changed?",
+          "type": "one",
+          "options": ["Under 3 months ago", "Longer ago", "Not sure"]
+        },
+        {
+          "id": "drain",
+          "ask": "Where can the water drain?",
+          "type": "one",
+          "options": ["Lawn", "Driveway", "A drain", "Not sure"]
+        },
+        { "id": "place", "ask": "Is the tub outdoors?", "type": "yes_no" }
+      ],
+      "photos": ["The hot tub and its water", "The filter"]
+    },
+    {
+      "id": "repair-hot-tub",
+      "name": "Repair a hot tub",
+      "synonyms": [
+        "hot tub not heating",
+        "hot tub leaking",
+        "spa jets not working",
+        "hot tub error code"
+      ],
+      "tier": 3,
+      "trade": "pool_contracting",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What is the hot tub doing?",
+          "type": "one",
+          "options": [
+            "Not heating",
+            "Leaking",
+            "Jets not working",
+            "Tripping the breaker",
+            "Showing a code"
+          ]
+        },
+        { "id": "model", "ask": "What brand and model is it?", "type": "text" },
+        { "id": "reach", "ask": "Is there room to open the side panels?", "type": "yes_no" }
+      ],
+      "photos": ["The control panel", "The equipment behind the side panel"]
+    },
+    {
+      "id": "replace-hot-tub-cover",
+      "name": "Replace a hot tub cover",
+      "synonyms": [
+        "hot tub cover waterlogged",
+        "heavy spa cover",
+        "torn hot tub cover",
+        "cover lifter"
+      ],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "have", "ask": "Do you have the new cover?", "type": "yes_no" },
+        {
+          "id": "shape",
+          "ask": "What shape is the tub?",
+          "type": "one",
+          "options": ["Square", "Rectangle", "Round", "Other"]
+        },
+        { "id": "lift", "ask": "Do you want a cover lifter added?", "type": "yes_no" },
+        { "id": "size", "ask": "How wide is the tub?", "type": "number", "unit": "inches" }
+      ],
+      "photos": ["The hot tub with its cover on"]
+    }
+  ]
+}

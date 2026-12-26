@@ -1,0 +1,1025 @@
+{
+  "id": "electrical",
+  "name": "Electrical",
+  "services": [
+    {
+      "id": "repair-dead-outlet",
+      "name": "Fix a dead outlet",
+      "synonyms": [
+        "outlet not working",
+        "no power to outlet",
+        "plug stopped working",
+        "loose outlet"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "count",
+          "ask": "How many outlets are dead?",
+          "type": "number",
+          "unit": "outlets"
+        },
+        {
+          "id": "reset",
+          "ask": "Have you tried the breaker and reset button?",
+          "type": "yes_no"
+        },
+        {
+          "id": "after",
+          "ask": "Did it stop after something happened?",
+          "type": "one",
+          "options": ["A storm", "Plugging something in", "Nothing I noticed", "Other"]
+        }
+      ],
+      "photos": ["The dead outlet", "The breaker panel with the door open"]
+    },
+    {
+      "id": "replace-outlets",
+      "name": "Replace old outlets and switches",
+      "synonyms": [
+        "update outlets",
+        "two prong outlets",
+        "yellowed outlets",
+        "plugs fall out of outlet",
+        "usb outlet"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "outlets",
+          "ask": "How many outlets?",
+          "type": "number",
+          "unit": "outlets"
+        },
+        {
+          "id": "switches",
+          "ask": "How many switches?",
+          "type": "number",
+          "unit": "switches"
+        },
+        {
+          "id": "style",
+          "ask": "What do you want put in?",
+          "type": "one",
+          "options": ["Same style", "Three-prong", "With USB ports", "Need advice"]
+        }
+      ],
+      "photos": ["One of the outlets", "One of the switches"]
+    },
+    {
+      "id": "add-outlet",
+      "name": "Add a new outlet",
+      "synonyms": ["need more outlets", "install outlet in wall", "outlet behind tv", "extra plug"],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "count",
+          "ask": "How many new outlets?",
+          "type": "number",
+          "unit": "outlets"
+        },
+        {
+          "id": "spot",
+          "ask": "Where will they go?",
+          "type": "many",
+          "options": ["Inside wall", "Outside wall", "Garage", "Floor", "Kitchen island"]
+        },
+        {
+          "id": "near",
+          "ask": "Is there a working outlet nearby?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The wall where the outlet should go"]
+    },
+    {
+      "id": "install-gfci",
+      "name": "Install a GFCI outlet",
+      "synonyms": [
+        "bathroom outlet with reset button",
+        "kitchen gfci",
+        "gfci keeps tripping",
+        "outlet near sink"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "room",
+          "ask": "Where is it needed?",
+          "type": "many",
+          "options": ["Bathroom", "Kitchen", "Garage", "Outdoors", "Laundry"]
+        },
+        {
+          "id": "count",
+          "ask": "How many outlets need it?",
+          "type": "number",
+          "unit": "outlets"
+        },
+        {
+          "id": "now",
+          "ask": "What is there now?",
+          "type": "one",
+          "options": ["A regular outlet", "An old GFCI", "Nothing"]
+        }
+      ],
+      "photos": ["The current outlet and what is near it"]
+    },
+    {
+      "id": "install-240v-outlet",
+      "name": "Install a 240-volt outlet",
+      "synonyms": [
+        "220 outlet",
+        "dryer outlet",
+        "range outlet",
+        "welder plug",
+        "high voltage outlet"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "for",
+          "ask": "What will plug into it?",
+          "type": "one",
+          "options": ["Dryer", "Range", "Shop tool", "Air conditioner", "Car charger", "Other"]
+        },
+        {
+          "id": "distance",
+          "ask": "How far is it from the panel?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "plug",
+          "ask": "Do you know the plug shape or amps?",
+          "type": "text"
+        }
+      ],
+      "photos": ["The breaker panel with the door open", "The plug or label on the machine"]
+    },
+    {
+      "id": "repair-light-switch",
+      "name": "Fix a light switch",
+      "synonyms": [
+        "switch not working",
+        "switch loose",
+        "light won't turn off",
+        "three way switch problem"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What is wrong with the switch?",
+          "type": "one",
+          "options": ["Does nothing", "Works sometimes", "Feels loose", "Makes a buzzing sound"]
+        },
+        {
+          "id": "controls",
+          "ask": "Does another switch run the same light?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The switch", "The light it controls"]
+    },
+    {
+      "id": "install-dimmer",
+      "name": "Install a dimmer switch",
+      "synonyms": ["dim the lights", "replace switch with dimmer", "dimmer buzzing", "led dimmer"],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "count",
+          "ask": "How many dimmers?",
+          "type": "number",
+          "unit": "dimmers"
+        },
+        {
+          "id": "bulbs",
+          "ask": "What bulbs are in the lights?",
+          "type": "one",
+          "options": ["LED", "Older bulbs", "Not sure"]
+        },
+        {
+          "id": "ways",
+          "ask": "Do two switches control the light?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The switch now", "The light it runs"]
+    },
+    {
+      "id": "replace-light-fixture",
+      "name": "Replace a light fixture",
+      "synonyms": [
+        "hang new light",
+        "change ceiling light",
+        "swap light fixture",
+        "install vanity light",
+        "pendant light"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "count",
+          "ask": "How many fixtures?",
+          "type": "number",
+          "unit": "fixtures"
+        },
+        {
+          "id": "where",
+          "ask": "Where do they go?",
+          "type": "many",
+          "options": ["Ceiling", "Bathroom vanity", "Over an island", "Hallway or stairs"]
+        },
+        {
+          "id": "height",
+          "ask": "How high is the ceiling?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "have",
+          "ask": "Do you have the new fixtures?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The current fixture", "The new fixture or its box"]
+    },
+    {
+      "id": "hang-chandelier",
+      "name": "Hang a chandelier",
+      "synonyms": [
+        "heavy light fixture",
+        "foyer light",
+        "high ceiling light",
+        "chandelier installation"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "weight",
+          "ask": "About how heavy is it?",
+          "type": "one",
+          "options": ["Under 50 pounds", "50 pounds or more", "Not sure"]
+        },
+        {
+          "id": "height",
+          "ask": "How high will it hang?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "assembled",
+          "ask": "Does it need to be put together?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The ceiling where it will hang", "The chandelier"]
+    },
+    {
+      "id": "install-recessed-lights",
+      "name": "Install recessed lights",
+      "synonyms": ["can lights", "pot lights", "led ceiling lights", "room too dark"],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "count",
+          "ask": "How many lights?",
+          "type": "number",
+          "unit": "lights"
+        },
+        {
+          "id": "above",
+          "ask": "What is above the ceiling?",
+          "type": "one",
+          "options": ["Attic", "Another floor", "Flat roof", "Not sure"]
+        },
+        {
+          "id": "now",
+          "ask": "Is there a ceiling light there now?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The whole ceiling"]
+    },
+    {
+      "id": "install-cabinet-lighting",
+      "name": "Install under-cabinet lights",
+      "synonyms": [
+        "kitchen counter lights",
+        "led strip under cabinets",
+        "dark countertops",
+        "cabinet lighting"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "length",
+          "ask": "How many feet of cabinets?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "power",
+          "ask": "How should they be powered?",
+          "type": "one",
+          "options": ["Wired to a switch", "Plugged in", "Need advice"]
+        },
+        {
+          "id": "have",
+          "ask": "Do you have the lights?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The underside of the cabinets and the counter"]
+    },
+    {
+      "id": "fix-flickering-lights",
+      "name": "Fix flickering lights",
+      "synonyms": [
+        "lights flicker",
+        "lights dim when ac starts",
+        "lights blinking",
+        "led flickering"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        {
+          "id": "extent",
+          "ask": "Which lights flicker?",
+          "type": "one",
+          "options": ["One light", "One room", "The whole house"]
+        },
+        {
+          "id": "trigger",
+          "ask": "When does it happen?",
+          "type": "one",
+          "options": ["When something turns on", "In wind or rain", "Randomly", "All the time"]
+        },
+        {
+          "id": "dimmer",
+          "ask": "Are they on a dimmer?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The lights that flicker", "The breaker panel with the door open"]
+    },
+    {
+      "id": "install-ceiling-fan",
+      "name": "Install a ceiling fan",
+      "synonyms": [
+        "hang ceiling fan",
+        "replace light with fan",
+        "ceiling fan with light",
+        "put up fan"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "now",
+          "ask": "What is on the ceiling now?",
+          "type": "one",
+          "options": ["A fan", "A light", "Nothing"]
+        },
+        {
+          "id": "height",
+          "ask": "How high is the ceiling?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "slope",
+          "ask": "Is the ceiling sloped?",
+          "type": "yes_no"
+        },
+        {
+          "id": "have",
+          "ask": "Do you have the fan?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The ceiling where the fan goes", "The fan or its box"]
+    },
+    {
+      "id": "repair-ceiling-fan",
+      "name": "Repair a ceiling fan",
+      "synonyms": [
+        "ceiling fan wobbles",
+        "fan not spinning",
+        "fan making noise",
+        "fan remote not working",
+        "pull chain broke"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What is the fan doing?",
+          "type": "one",
+          "options": [
+            "Wobbling",
+            "Making noise",
+            "Not spinning",
+            "Light is out",
+            "Remote or chain is broken"
+          ]
+        },
+        {
+          "id": "height",
+          "ask": "How high is the fan?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "control",
+          "ask": "How is it controlled?",
+          "type": "many",
+          "options": ["Wall switch", "Pull chain", "Remote"]
+        }
+      ],
+      "photos": ["The fan from below"]
+    },
+    {
+      "id": "replace-bathroom-fan",
+      "name": "Install a bathroom exhaust fan",
+      "synonyms": [
+        "bathroom fan loud",
+        "bath vent not working",
+        "steamy bathroom",
+        "bathroom fan replacement"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "now",
+          "ask": "Is there a fan there now?",
+          "type": "yes_no"
+        },
+        {
+          "id": "vent",
+          "ask": "Where does it blow the air?",
+          "type": "one",
+          "options": ["Through the roof", "Through a wall", "Into the attic", "Not sure"]
+        },
+        {
+          "id": "features",
+          "ask": "What should the new one have?",
+          "type": "many",
+          "options": ["Light", "Heater", "Humidity sensor", "Just a fan"]
+        }
+      ],
+      "photos": ["The current fan or the ceiling", "The attic above if you can reach it"]
+    },
+    {
+      "id": "fix-tripping-breaker",
+      "name": "Fix a breaker that keeps tripping",
+      "synonyms": [
+        "breaker keeps tripping",
+        "breaker won't reset",
+        "power goes out in one room",
+        "overloaded circuit"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "when",
+          "ask": "When does it trip?",
+          "type": "one",
+          "options": ["Right away", "When something runs", "Randomly"]
+        },
+        {
+          "id": "runs",
+          "ask": "What is on that circuit?",
+          "type": "text"
+        },
+        {
+          "id": "type",
+          "ask": "Does the breaker have a test button?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The panel with the tripped breaker showing"]
+    },
+    {
+      "id": "upgrade-electrical-panel",
+      "name": "Upgrade an electrical panel",
+      "synonyms": [
+        "replace breaker box",
+        "fuse box replacement",
+        "200 amp upgrade",
+        "breaker panel full"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "amps",
+          "ask": "What size is the panel now?",
+          "type": "one",
+          "options": ["60 amps", "100 amps", "150 amps", "200 amps", "Not sure"]
+        },
+        {
+          "id": "reason",
+          "ask": "Why upgrade?",
+          "type": "many",
+          "options": [
+            "No open slots",
+            "Adding a big appliance",
+            "Old fuse box",
+            "Insurance asked",
+            "Other"
+          ]
+        },
+        {
+          "id": "place",
+          "ask": "Where is the panel?",
+          "type": "one",
+          "options": ["Garage", "Basement", "Inside closet or wall", "Outside"]
+        }
+      ],
+      "photos": ["The panel with the door open", "The electric meter outside"]
+    },
+    {
+      "id": "add-circuit",
+      "name": "Add a dedicated circuit",
+      "synonyms": [
+        "new breaker",
+        "separate circuit for freezer",
+        "add circuit for microwave",
+        "appliance needs own circuit"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "for",
+          "ask": "What is the circuit for?",
+          "type": "text"
+        },
+        {
+          "id": "open",
+          "ask": "Are there empty slots in the panel?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "walls",
+          "ask": "Is there an attic or basement to run wire through?",
+          "type": "one",
+          "options": ["Attic", "Basement or crawl space", "Both", "Neither"]
+        }
+      ],
+      "photos": ["The breaker panel with the door open", "Where the circuit should end"]
+    },
+    {
+      "id": "install-ev-charger",
+      "name": "Install an EV charger",
+      "synonyms": [
+        "electric car charger",
+        "level 2 charger",
+        "charge car at home",
+        "home charging station"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "have",
+          "ask": "Do you have the charger?",
+          "type": "yes_no"
+        },
+        {
+          "id": "spot",
+          "ask": "Where will the car park?",
+          "type": "one",
+          "options": ["Garage", "Driveway", "Carport", "Shared lot"]
+        },
+        {
+          "id": "distance",
+          "ask": "How far is the panel from the car?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "amps",
+          "ask": "What size is your panel?",
+          "type": "one",
+          "options": ["100 amps", "150 amps", "200 amps", "Not sure"]
+        }
+      ],
+      "photos": ["The breaker panel with the door open", "The wall where the charger goes"]
+    },
+    {
+      "id": "install-standby-generator",
+      "name": "Install a standby generator",
+      "synonyms": [
+        "whole house generator",
+        "backup generator",
+        "automatic generator",
+        "power goes out a lot"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "power",
+          "ask": "What should it run?",
+          "type": "one",
+          "options": ["Whole house", "Only the essentials", "Need advice"]
+        },
+        {
+          "id": "fuel",
+          "ask": "What fuel is available?",
+          "type": "one",
+          "options": ["Natural gas", "Propane", "Diesel", "Not sure"]
+        },
+        {
+          "id": "have",
+          "ask": "Do you own the generator already?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The spot outside for it", "The electric and gas meters"]
+    },
+    {
+      "id": "add-generator-hookup",
+      "name": "Add a portable generator hookup",
+      "synonyms": [
+        "transfer switch",
+        "generator inlet box",
+        "interlock kit",
+        "plug generator into house"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "size",
+          "ask": "How many watts is the generator?",
+          "type": "one",
+          "options": ["Under 5000", "5000 to 10000", "Over 10000", "Do not have one yet"]
+        },
+        {
+          "id": "run",
+          "ask": "What do you want to run?",
+          "type": "many",
+          "options": ["Fridge", "Furnace", "Well or sump pump", "Lights", "Air conditioner"]
+        },
+        {
+          "id": "distance",
+          "ask": "How far is the panel from an outside wall?",
+          "type": "number",
+          "unit": "feet"
+        }
+      ],
+      "photos": ["The breaker panel with the door open", "The generator outlets"]
+    },
+    {
+      "id": "wire-doorbell",
+      "name": "Wire a doorbell",
+      "synonyms": [
+        "doorbell not ringing",
+        "doorbell transformer",
+        "replace doorbell chime",
+        "video doorbell no power"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "job",
+          "ask": "What do you need?",
+          "type": "one",
+          "options": [
+            "Fix one that stopped",
+            "Replace a wired one",
+            "Add wiring where there is none"
+          ]
+        },
+        {
+          "id": "chime",
+          "ask": "Is there a chime box inside?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "video",
+          "ask": "Is it a video doorbell?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The doorbell button", "The chime box inside"]
+    },
+    {
+      "id": "install-outdoor-lights",
+      "name": "Install outdoor wall lights",
+      "synonyms": [
+        "porch light not working",
+        "motion sensor light",
+        "flood light",
+        "garage lights outside",
+        "security light"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "count",
+          "ask": "How many lights?",
+          "type": "number",
+          "unit": "lights"
+        },
+        {
+          "id": "wire",
+          "ask": "Is there wiring at each spot?",
+          "type": "one",
+          "options": ["Yes at all", "At some", "No", "Not sure"]
+        },
+        {
+          "id": "control",
+          "ask": "How should they turn on?",
+          "type": "one",
+          "options": ["Switch", "Motion", "Dusk to dawn", "Not sure"]
+        }
+      ],
+      "photos": ["Each spot on the outside wall"]
+    },
+    {
+      "id": "install-landscape-lights",
+      "name": "Install landscape lighting",
+      "synonyms": ["yard lights", "path lights", "low voltage lights", "uplights for trees"],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "count",
+          "ask": "About how many lights?",
+          "type": "number",
+          "unit": "lights"
+        },
+        {
+          "id": "areas",
+          "ask": "What should be lit?",
+          "type": "many",
+          "options": ["Path", "Trees", "House front", "Patio or deck", "Steps"]
+        },
+        {
+          "id": "outlet",
+          "ask": "Is there an outdoor outlet?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The yard areas to light"]
+    },
+    {
+      "id": "wire-smoke-alarms",
+      "name": "Install wired smoke alarms",
+      "synonyms": [
+        "hardwired smoke detectors",
+        "smoke alarm replacement",
+        "carbon monoxide detector install",
+        "interconnected alarms"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "count",
+          "ask": "How many alarms?",
+          "type": "number",
+          "unit": "alarms"
+        },
+        {
+          "id": "now",
+          "ask": "What is there now?",
+          "type": "one",
+          "options": ["Wired alarms", "Battery alarms", "None", "Not sure"]
+        },
+        {
+          "id": "height",
+          "ask": "How high is the highest ceiling?",
+          "type": "number",
+          "unit": "feet"
+        }
+      ],
+      "photos": ["One of the current alarms", "The highest ceiling"]
+    },
+    {
+      "id": "run-power-outbuilding",
+      "name": "Run power to a shed or garage",
+      "synonyms": [
+        "electricity to shed",
+        "wire detached garage",
+        "underground power line",
+        "subpanel in workshop"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "distance",
+          "ask": "How far is it from the house?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "use",
+          "ask": "What will you run there?",
+          "type": "many",
+          "options": ["Lights and outlets", "Power tools", "Heating or cooling", "Car charger"]
+        },
+        {
+          "id": "ground",
+          "ask": "What is between the two?",
+          "type": "many",
+          "options": ["Lawn", "Driveway", "Patio", "Trees"]
+        }
+      ],
+      "photos": ["The outbuilding", "The path from the house to it"]
+    },
+    {
+      "id": "wire-hot-tub",
+      "name": "Wire a hot tub",
+      "synonyms": ["hot tub electrical", "spa disconnect", "220 for hot tub", "hot tub hookup"],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "volts",
+          "ask": "What power does the tub need?",
+          "type": "one",
+          "options": ["120 volts", "240 volts", "Not sure"]
+        },
+        {
+          "id": "distance",
+          "ask": "How far is the tub from the panel?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "placed",
+          "ask": "Is the tub already in place?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The hot tub spot and nearest wall", "The breaker panel with the door open"]
+    },
+    {
+      "id": "install-surge-protector",
+      "name": "Install a whole-house surge protector",
+      "synonyms": [
+        "power surge protection",
+        "lightning protection for electronics",
+        "surge fried electronics",
+        "panel surge device"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "have",
+          "ask": "Do you have the device?",
+          "type": "yes_no"
+        },
+        {
+          "id": "space",
+          "ask": "Are there two empty slots in the panel?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "recent",
+          "ask": "Has a surge damaged anything?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The breaker panel with the door open"]
+    },
+    {
+      "id": "inspect-wiring",
+      "name": "Inspect home wiring",
+      "synonyms": [
+        "electrical inspection",
+        "old house wiring",
+        "electrical safety check",
+        "insurance electrical report"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "reason",
+          "ask": "Why do you need it?",
+          "type": "one",
+          "options": [
+            "Buying or selling",
+            "Insurance asked",
+            "Old wiring",
+            "Planning a project",
+            "Other"
+          ]
+        },
+        {
+          "id": "size",
+          "ask": "How large is the home?",
+          "type": "number",
+          "unit": "square feet",
+          "from": "home.size"
+        },
+        {
+          "id": "report",
+          "ask": "Do you need a written report?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The breaker panel with the door open", "Any wiring that worries you"]
+    },
+    {
+      "id": "rewire-house",
+      "name": "Rewire a house",
+      "synonyms": [
+        "knob and tube replacement",
+        "replace old wiring",
+        "aluminum wiring",
+        "ungrounded outlets"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "scope",
+          "ask": "How much needs new wiring?",
+          "type": "one",
+          "options": ["One room", "One floor", "The whole house", "Not sure"]
+        },
+        {
+          "id": "size",
+          "ask": "How large is the area?",
+          "type": "number",
+          "unit": "square feet"
+        },
+        {
+          "id": "open",
+          "ask": "Are any walls open now?",
+          "type": "yes_no"
+        },
+        {
+          "id": "reach",
+          "ask": "What can they get into?",
+          "type": "many",
+          "options": ["Attic", "Basement", "Crawl space", "None"]
+        }
+      ],
+      "photos": ["Any old wiring you can see", "The breaker panel with the door open"]
+    }
+  ]
+}

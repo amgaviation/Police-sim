@@ -1,0 +1,928 @@
+{
+  "id": "hvac",
+  "name": "Heating and cooling",
+  "services": [
+    {
+      "id": "repair-central-ac",
+      "name": "Repair a central air conditioner",
+      "synonyms": [
+        "ac not cooling",
+        "ac blowing warm air",
+        "air conditioner won't turn on",
+        "ac frozen up",
+        "ac recharge"
+      ],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What is the AC doing?",
+          "type": "one",
+          "options": [
+            "Blowing warm air",
+            "Not turning on",
+            "Freezing up",
+            "Making noise",
+            "Leaking water",
+            "Other"
+          ]
+        },
+        {
+          "id": "fan",
+          "ask": "Is the outdoor unit running?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "age",
+          "ask": "About how old is the system?",
+          "type": "one",
+          "options": ["Under 5 years", "5 to 15 years", "Over 15 years", "Not sure"]
+        }
+      ],
+      "photos": ["The outdoor unit and its label", "The indoor unit"]
+    },
+    {
+      "id": "replace-central-ac",
+      "name": "Replace a central air conditioner",
+      "synonyms": ["new ac unit", "install central air", "ac replacement", "ac too old to fix"],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "size",
+          "ask": "How large is the home?",
+          "type": "number",
+          "unit": "square feet",
+          "from": "home.size"
+        },
+        {
+          "id": "ducts",
+          "ask": "Does the home have ducts?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "indoor",
+          "ask": "What should be replaced?",
+          "type": "one",
+          "options": ["Outdoor unit only", "Indoor and outdoor", "Need advice"]
+        }
+      ],
+      "photos": ["The outdoor unit and its label", "The indoor unit"]
+    },
+    {
+      "id": "tune-up-ac",
+      "name": "Tune up an air conditioner",
+      "synonyms": ["ac maintenance", "ac checkup", "get ac ready for summer", "clean ac coils"],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "units",
+          "ask": "How many systems do you have?",
+          "type": "number",
+          "unit": "systems"
+        },
+        {
+          "id": "last",
+          "ask": "When was the AC last serviced?",
+          "type": "one",
+          "options": ["Within a year", "1 to 3 years ago", "Longer", "Not sure"]
+        },
+        {
+          "id": "place",
+          "ask": "Where is the indoor unit?",
+          "type": "one",
+          "options": ["Closet", "Attic", "Basement", "Garage", "Roof"]
+        }
+      ],
+      "photos": ["The outdoor unit", "The indoor unit"]
+    },
+    {
+      "id": "clear-ac-drain",
+      "name": "Clear a clogged AC drain line",
+      "synonyms": [
+        "ac leaking water inside",
+        "water around air handler",
+        "condensate line clogged",
+        "ac drip pan full"
+      ],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "water",
+          "ask": "Where is the water?",
+          "type": "one",
+          "options": ["By the indoor unit", "Coming through a ceiling", "Drip pan only", "Not sure"]
+        },
+        {
+          "id": "shut",
+          "ask": "Did the AC shut itself off?",
+          "type": "yes_no"
+        },
+        {
+          "id": "place",
+          "ask": "Where is the indoor unit?",
+          "type": "one",
+          "options": ["Attic", "Closet", "Basement", "Garage"]
+        }
+      ],
+      "photos": ["The water and the indoor unit", "The drain pipe outside if you can find it"]
+    },
+    {
+      "id": "repair-furnace",
+      "name": "Repair a furnace",
+      "synonyms": [
+        "furnace not working",
+        "no heat",
+        "furnace blowing cold air",
+        "heater won't turn on",
+        "furnace keeps shutting off"
+      ],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What is it doing?",
+          "type": "one",
+          "options": [
+            "Not turning on",
+            "Blowing cold air",
+            "Turning on and off",
+            "Making noise",
+            "Other"
+          ]
+        },
+        {
+          "id": "fuel",
+          "ask": "What does the furnace use?",
+          "type": "one",
+          "options": ["Natural gas", "Propane", "Oil", "Electric", "Not sure"]
+        },
+        {
+          "id": "filter",
+          "ask": "When was the filter last changed?",
+          "type": "one",
+          "options": ["Within 3 months", "Longer ago", "Not sure"]
+        }
+      ],
+      "photos": ["The furnace with any blinking light", "The label inside its door"]
+    },
+    {
+      "id": "replace-furnace",
+      "name": "Replace a furnace",
+      "synonyms": [
+        "new furnace",
+        "furnace installation",
+        "old furnace",
+        "heating system replacement"
+      ],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "fuel",
+          "ask": "What does the current one use?",
+          "type": "one",
+          "options": ["Natural gas", "Propane", "Oil", "Electric", "Not sure"]
+        },
+        {
+          "id": "size",
+          "ask": "How large is the home?",
+          "type": "number",
+          "unit": "square feet",
+          "from": "home.size"
+        },
+        {
+          "id": "place",
+          "ask": "Where is the furnace?",
+          "type": "one",
+          "options": ["Basement", "Attic", "Closet", "Garage", "Crawl space"]
+        },
+        {
+          "id": "ac",
+          "ask": "Does it share ducts with an AC?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The furnace and the ducts around it", "The label inside its door"]
+    },
+    {
+      "id": "tune-up-furnace",
+      "name": "Tune up a furnace",
+      "synonyms": [
+        "furnace maintenance",
+        "heating checkup",
+        "furnace cleaning",
+        "get heat ready for winter"
+      ],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "type",
+          "ask": "What kind of heat is it?",
+          "type": "one",
+          "options": ["Gas furnace", "Oil furnace", "Electric furnace", "Not sure"]
+        },
+        {
+          "id": "last",
+          "ask": "When was the furnace last serviced?",
+          "type": "one",
+          "options": ["Within a year", "1 to 3 years ago", "Longer", "Not sure"]
+        },
+        {
+          "id": "notice",
+          "ask": "Have you noticed anything?",
+          "type": "many",
+          "options": ["New noise", "Dusty air", "Uneven heat", "Nothing"]
+        }
+      ],
+      "photos": ["The furnace", "The label inside its door"]
+    },
+    {
+      "id": "change-hvac-filter",
+      "name": "Change a furnace or AC filter",
+      "synonyms": ["air filter replacement", "dirty air filter", "swap hvac filter", "dusty vents"],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "count",
+          "ask": "How many filters?",
+          "type": "number",
+          "unit": "filters"
+        },
+        {
+          "id": "have",
+          "ask": "Do you have the new filters?",
+          "type": "yes_no"
+        },
+        {
+          "id": "place",
+          "ask": "Where do they go?",
+          "type": "one",
+          "options": ["Wall or ceiling vent", "At the furnace", "Attic unit", "Not sure"]
+        }
+      ],
+      "photos": ["The old filter with its size showing"]
+    },
+    {
+      "id": "replace-thermostat",
+      "name": "Replace a thermostat",
+      "synonyms": [
+        "thermostat blank",
+        "thermostat not working",
+        "install new thermostat",
+        "wrong temperature on thermostat"
+      ],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "runs",
+          "ask": "What does it control?",
+          "type": "many",
+          "options": ["Furnace", "Air conditioner", "Heat pump", "Boiler or radiators", "Not sure"]
+        },
+        {
+          "id": "have",
+          "ask": "Do you have the new thermostat?",
+          "type": "yes_no"
+        },
+        {
+          "id": "kind",
+          "ask": "What kind is going in?",
+          "type": "one",
+          "options": ["Basic", "Programmable", "Wi-Fi", "Need advice"]
+        }
+      ],
+      "photos": ["The thermostat on the wall", "Its wires with the cover off"]
+    },
+    {
+      "id": "clean-air-ducts",
+      "name": "Clean air ducts",
+      "synonyms": ["dust coming from vents", "duct cleaning", "vents smell musty", "dirty vents"],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "vents",
+          "ask": "How many vents are there?",
+          "type": "number",
+          "unit": "vents"
+        },
+        {
+          "id": "systems",
+          "ask": "How many heating or cooling systems?",
+          "type": "number",
+          "unit": "systems"
+        },
+        {
+          "id": "why",
+          "ask": "What made you want it done?",
+          "type": "many",
+          "options": ["Dust", "Smell", "Recent remodeling", "Pets", "Just moved in"]
+        }
+      ],
+      "photos": ["A vent with the cover off", "The indoor unit"]
+    },
+    {
+      "id": "repair-ductwork",
+      "name": "Seal or repair ductwork",
+      "synonyms": ["leaky ducts", "duct disconnected", "air blowing in attic", "crushed duct"],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "place",
+          "ask": "Where are the ducts?",
+          "type": "one",
+          "options": ["Attic", "Crawl space", "Basement", "Inside walls", "Not sure"]
+        },
+        {
+          "id": "problem",
+          "ask": "What is wrong with them?",
+          "type": "many",
+          "options": ["Leaking air", "Come apart", "Crushed", "Missing insulation", "Not sure"]
+        },
+        {
+          "id": "room",
+          "ask": "Can a person crawl to them?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The damaged duct", "The space it runs through"]
+    },
+    {
+      "id": "add-vent",
+      "name": "Add a heating or cooling vent",
+      "synonyms": ["room has no vent", "extend ductwork", "add register", "duct for new room"],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "count",
+          "ask": "How many vents?",
+          "type": "number",
+          "unit": "vents"
+        },
+        {
+          "id": "room",
+          "ask": "What kind of room is it?",
+          "type": "one",
+          "options": ["Bedroom", "Finished basement", "Addition", "Garage", "Other"]
+        },
+        {
+          "id": "near",
+          "ask": "What is above or below the room?",
+          "type": "many",
+          "options": ["Attic", "Basement", "Crawl space", "Another floor"]
+        }
+      ],
+      "photos": ["The room", "The nearest duct you can see"]
+    },
+    {
+      "id": "balance-airflow",
+      "name": "Fix rooms that are too hot or cold",
+      "synonyms": [
+        "one room always cold",
+        "upstairs too hot",
+        "uneven temperature",
+        "weak airflow from vent"
+      ],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        {
+          "id": "rooms",
+          "ask": "How many rooms are affected?",
+          "type": "number",
+          "unit": "rooms"
+        },
+        {
+          "id": "feel",
+          "ask": "What is wrong in them?",
+          "type": "one",
+          "options": ["Too hot in summer", "Too cold in winter", "Both"]
+        },
+        {
+          "id": "air",
+          "ask": "Does air come out of those vents?",
+          "type": "one",
+          "options": ["Strong", "Weak", "None"]
+        }
+      ],
+      "photos": ["A vent in the problem room", "The indoor unit"]
+    },
+    {
+      "id": "install-mini-split",
+      "name": "Install a mini-split",
+      "synonyms": [
+        "ductless ac",
+        "ductless heat pump",
+        "ac for garage",
+        "cool a room without ducts"
+      ],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "rooms",
+          "ask": "How many rooms need a unit?",
+          "type": "number",
+          "unit": "rooms"
+        },
+        {
+          "id": "have",
+          "ask": "Do you have the equipment?",
+          "type": "yes_no"
+        },
+        {
+          "id": "wall",
+          "ask": "Is it going on an outside wall?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "size",
+          "ask": "How large is the space?",
+          "type": "number",
+          "unit": "square feet"
+        }
+      ],
+      "photos": ["The wall for the indoor unit", "The spot outside for the other unit"]
+    },
+    {
+      "id": "repair-mini-split",
+      "name": "Repair a mini-split",
+      "synonyms": [
+        "ductless unit not cooling",
+        "mini split leaking water",
+        "mini split error code",
+        "mini split remote not working"
+      ],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What is the unit doing?",
+          "type": "one",
+          "options": [
+            "Not cooling",
+            "Not heating",
+            "Dripping inside",
+            "Showing a code",
+            "Not turning on"
+          ]
+        },
+        {
+          "id": "heads",
+          "ask": "How many indoor units are there?",
+          "type": "number",
+          "unit": "units"
+        },
+        {
+          "id": "code",
+          "ask": "What code or blinking light do you see?",
+          "type": "text"
+        }
+      ],
+      "photos": ["The indoor unit and any lights", "The outdoor unit label"]
+    },
+    {
+      "id": "clean-mini-split",
+      "name": "Deep clean a mini-split",
+      "synonyms": [
+        "mini split smells",
+        "dirty ductless unit",
+        "mini split black specks",
+        "ductless coil cleaning"
+      ],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "heads",
+          "ask": "How many indoor units need cleaning?",
+          "type": "number",
+          "unit": "units"
+        },
+        {
+          "id": "height",
+          "ask": "How high are they mounted?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "last",
+          "ask": "Have they been deep cleaned before?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["Each indoor unit with the front flap open"]
+    },
+    {
+      "id": "repair-heat-pump",
+      "name": "Repair a heat pump",
+      "synonyms": [
+        "heat pump not heating",
+        "heat pump iced over",
+        "heat pump blowing cold air",
+        "auxiliary heat always on"
+      ],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "mode",
+          "ask": "When is the problem?",
+          "type": "one",
+          "options": ["Heating", "Cooling", "Both"]
+        },
+        {
+          "id": "ice",
+          "ask": "Is there ice on the outdoor unit?",
+          "type": "one",
+          "options": ["A light frost", "Thick ice", "No"]
+        },
+        {
+          "id": "aux",
+          "ask": "Does the thermostat show auxiliary heat?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The outdoor unit", "The thermostat screen"]
+    },
+    {
+      "id": "install-heat-pump",
+      "name": "Install a heat pump",
+      "synonyms": [
+        "switch to heat pump",
+        "replace furnace with heat pump",
+        "heat pump replacement",
+        "electric heating system"
+      ],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "now",
+          "ask": "What heats the home now?",
+          "type": "one",
+          "options": ["Gas furnace", "Oil or propane", "Electric heat", "Older heat pump", "Other"]
+        },
+        {
+          "id": "ducts",
+          "ask": "Are there ducts in good shape?",
+          "type": "one",
+          "options": ["Yes", "Need work", "No ducts", "Not sure"]
+        },
+        {
+          "id": "size",
+          "ask": "How large is the home?",
+          "type": "number",
+          "unit": "square feet",
+          "from": "home.size"
+        }
+      ],
+      "photos": ["The current heating unit", "The breaker panel with the door open"]
+    },
+    {
+      "id": "install-window-ac",
+      "name": "Put in or take out a window AC",
+      "synonyms": [
+        "install window air conditioner",
+        "remove ac from window",
+        "window unit heavy",
+        "store window ac"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "job",
+          "ask": "What needs doing?",
+          "type": "one",
+          "options": ["Put in", "Take out", "Swap for a new one"]
+        },
+        {
+          "id": "count",
+          "ask": "How many units?",
+          "type": "number",
+          "unit": "units"
+        },
+        {
+          "id": "floor",
+          "ask": "Which floor are the windows on?",
+          "type": "one",
+          "options": ["First", "Second", "Third or higher"]
+        },
+        {
+          "id": "window",
+          "ask": "How does the window open?",
+          "type": "one",
+          "options": ["Slides up", "Slides sideways", "Cranks out"]
+        }
+      ],
+      "photos": ["The window", "The air conditioner"]
+    },
+    {
+      "id": "clean-dryer-vent",
+      "name": "Clean a dryer vent",
+      "synonyms": [
+        "dryer takes too long",
+        "lint in dryer vent",
+        "dryer vent clogged",
+        "dryer gets too hot"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "exit",
+          "ask": "Where does the vent come out?",
+          "type": "one",
+          "options": ["Side wall", "Roof", "Garage", "Not sure"]
+        },
+        {
+          "id": "length",
+          "ask": "About how long is the vent?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "stack",
+          "ask": "Is the dryer stacked or built in?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["Behind the dryer", "The vent opening outside"]
+    },
+    {
+      "id": "reroute-dryer-vent",
+      "name": "Install or reroute a dryer vent",
+      "synonyms": [
+        "move dryer vent",
+        "dryer vent disconnected",
+        "vent dryer outside",
+        "new dryer duct"
+      ],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "now",
+          "ask": "Where does it vent now?",
+          "type": "one",
+          "options": ["Outside", "Into the garage", "Into the attic", "No vent yet"]
+        },
+        {
+          "id": "wall",
+          "ask": "Is the dryer on an outside wall?",
+          "type": "yes_no"
+        },
+        {
+          "id": "outer",
+          "ask": "What is the outside wall made of?",
+          "type": "one",
+          "options": ["Siding", "Brick", "Stucco", "Other"]
+        }
+      ],
+      "photos": ["The wall behind the dryer", "The outside of that wall"]
+    },
+    {
+      "id": "sweep-chimney",
+      "name": "Sweep a chimney",
+      "synonyms": [
+        "chimney cleaning",
+        "fireplace smells",
+        "smoke coming into room",
+        "creosote buildup"
+      ],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "burns",
+          "ask": "What do you burn?",
+          "type": "one",
+          "options": ["Wood", "Pellets", "Gas", "Oil", "Not used in years"]
+        },
+        {
+          "id": "flues",
+          "ask": "How many fireplaces or stoves?",
+          "type": "number",
+          "unit": "fireplaces"
+        },
+        {
+          "id": "last",
+          "ask": "When was the chimney last swept?",
+          "type": "one",
+          "options": ["Within a year", "Longer ago", "Never", "Not sure"]
+        }
+      ],
+      "photos": ["The fireplace opening", "The chimney from outside"]
+    },
+    {
+      "id": "install-chimney-cap",
+      "name": "Install a chimney cap",
+      "synonyms": [
+        "animals in chimney",
+        "rain coming down chimney",
+        "chimney cover",
+        "missing chimney cap"
+      ],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "stories",
+          "ask": "How many stories up is the chimney?",
+          "type": "one",
+          "options": ["One", "Two", "Three or more"]
+        },
+        {
+          "id": "top",
+          "ask": "What does the top look like?",
+          "type": "one",
+          "options": ["Square clay pipe", "Round metal pipe", "Several openings", "Not sure"]
+        },
+        {
+          "id": "animals",
+          "ask": "Are animals inside now?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The top of the chimney from the ground"]
+    },
+    {
+      "id": "repair-boiler",
+      "name": "Repair a boiler",
+      "synonyms": [
+        "radiators cold",
+        "boiler not heating",
+        "boiler losing pressure",
+        "boiler leaking"
+      ],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What is the boiler doing?",
+          "type": "one",
+          "options": ["No heat", "Leaking", "Losing pressure", "Making noise", "Other"]
+        },
+        {
+          "id": "type",
+          "ask": "What does it send to the rooms?",
+          "type": "one",
+          "options": ["Hot water", "Steam", "Not sure"]
+        },
+        {
+          "id": "fuel",
+          "ask": "What does the boiler burn?",
+          "type": "one",
+          "options": ["Natural gas", "Oil", "Propane", "Electric", "Not sure"]
+        }
+      ],
+      "photos": ["The boiler and its gauge", "The label on it"]
+    },
+    {
+      "id": "bleed-radiators",
+      "name": "Bleed radiators",
+      "synonyms": [
+        "radiator cold at top",
+        "radiator banging",
+        "air in radiators",
+        "radiator hissing"
+      ],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "count",
+          "ask": "How many radiators?",
+          "type": "number",
+          "unit": "radiators"
+        },
+        {
+          "id": "type",
+          "ask": "What kind of system is it?",
+          "type": "one",
+          "options": ["Hot water", "Steam", "Not sure"]
+        },
+        {
+          "id": "leak",
+          "ask": "Do any of them leak?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["One radiator with its valve showing"]
+    },
+    {
+      "id": "install-humidifier",
+      "name": "Install a whole-house humidifier",
+      "synonyms": [
+        "dry air in house",
+        "furnace humidifier",
+        "static shocks in winter",
+        "humidifier replacement"
+      ],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "now",
+          "ask": "Is there one on the system now?",
+          "type": "yes_no"
+        },
+        {
+          "id": "have",
+          "ask": "Do you have the new humidifier?",
+          "type": "yes_no"
+        },
+        {
+          "id": "water",
+          "ask": "Is there a water pipe near the furnace?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The furnace and the ducts beside it"]
+    },
+    {
+      "id": "repair-gas-fireplace",
+      "name": "Repair a gas fireplace",
+      "synonyms": [
+        "gas fireplace won't light",
+        "fireplace pilot goes out",
+        "fireplace remote not working",
+        "gas logs won't turn on"
+      ],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What does the fireplace do?",
+          "type": "one",
+          "options": [
+            "Pilot will not light",
+            "Pilot lights but no flame",
+            "Flame shuts off",
+            "Switch or remote fails"
+          ]
+        },
+        {
+          "id": "kind",
+          "ask": "What kind is it?",
+          "type": "one",
+          "options": ["Sealed behind glass", "Open with gas logs", "Not sure"]
+        },
+        {
+          "id": "age",
+          "ask": "When was it last serviced?",
+          "type": "one",
+          "options": ["Within a year", "Longer ago", "Never", "Not sure"]
+        }
+      ],
+      "photos": ["The fireplace front", "The controls under it"]
+    }
+  ]
+}

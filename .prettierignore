@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+.next
+.expo
+dist
+supabase/config.jsonc
+*.sql
+next-env.d.ts
+expo-env.d.ts

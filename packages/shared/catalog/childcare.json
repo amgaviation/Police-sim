@@ -1,0 +1,546 @@
+{
+  "id": "childcare",
+  "name": "Childcare",
+  "services": [
+    {
+      "id": "date-night-babysitter",
+      "name": "Babysit for a night out",
+      "synonyms": [
+        "babysitter tonight",
+        "date night sitter",
+        "evening babysitting",
+        "sitter for saturday"
+      ],
+      "tier": 4,
+      "trade": "childcare",
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        { "id": "kids", "ask": "How many children?", "type": "number", "unit": "children" },
+        {
+          "id": "ages",
+          "ask": "What age ranges?",
+          "type": "many",
+          "options": ["Under 1", "1 to 2", "3 to 5", "6 to 9", "10 to 12", "13 and up"]
+        },
+        {
+          "id": "evening",
+          "ask": "What does the evening include?",
+          "type": "many",
+          "options": ["Dinner", "Bedtime", "Playtime", "Already asleep"]
+        },
+        {
+          "id": "back",
+          "ask": "How late will you be out?",
+          "type": "one",
+          "options": ["Before 10 pm", "10 pm to midnight", "After midnight"]
+        }
+      ],
+      "photos": ["The play area or living room"]
+    },
+    {
+      "id": "after-school-sitter",
+      "name": "Watch kids after school",
+      "synonyms": [
+        "after school care",
+        "kids home alone after school",
+        "after school nanny",
+        "sitter until i get off work"
+      ],
+      "tier": 4,
+      "trade": "childcare",
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        { "id": "kids", "ask": "How many children?", "type": "number", "unit": "children" },
+        {
+          "id": "ages",
+          "ask": "What age ranges?",
+          "type": "many",
+          "options": ["Under 1", "1 to 2", "3 to 5", "6 to 9", "10 to 12", "13 and up"]
+        },
+        { "id": "days", "ask": "How many days a week?", "type": "number", "unit": "days" },
+        {
+          "id": "plan",
+          "ask": "What should afternoons include?",
+          "type": "many",
+          "options": ["Snack", "Homework time", "Outdoor play", "Activities", "Free time"]
+        }
+      ],
+      "photos": ["The space where they spend afternoons"]
+    },
+    {
+      "id": "before-school-sitter",
+      "name": "Get kids ready and off to school",
+      "synonyms": [
+        "before school care",
+        "morning babysitter",
+        "early morning sitter",
+        "help with school morning"
+      ],
+      "tier": 4,
+      "trade": "childcare",
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "ages",
+          "ask": "What age ranges?",
+          "type": "many",
+          "options": ["Under 1", "1 to 2", "3 to 5", "6 to 9", "10 to 12", "13 and up"]
+        },
+        {
+          "id": "start",
+          "ask": "How early should they arrive?",
+          "type": "one",
+          "options": ["Before 6 am", "6 to 7 am", "After 7 am"]
+        },
+        {
+          "id": "leave",
+          "ask": "How do they get to school?",
+          "type": "one",
+          "options": ["Walk", "School bus", "Helper drives", "Parent takes them"]
+        },
+        {
+          "id": "tasks",
+          "ask": "What needs doing?",
+          "type": "many",
+          "options": ["Wake up", "Breakfast", "Pack lunch", "Bus stop wait"]
+        }
+      ],
+      "photos": ["The kitchen or spot where mornings start"]
+    },
+    {
+      "id": "school-pickup",
+      "name": "Pick kids up from school",
+      "synonyms": [
+        "someone to get my kid from school",
+        "school run",
+        "daycare pickup",
+        "can't make pickup today"
+      ],
+      "tier": 4,
+      "trade": "childcare",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "kids", "ask": "How many children?", "type": "number", "unit": "children" },
+        {
+          "id": "travel",
+          "ask": "How will they get home?",
+          "type": "one",
+          "options": ["Helper's car", "Your car", "Walk", "Bus or train"]
+        },
+        {
+          "id": "seats",
+          "ask": "Which car seats are needed?",
+          "type": "many",
+          "options": ["Rear-facing", "Forward-facing", "Booster", "None"]
+        },
+        { "id": "after", "ask": "Should the helper stay afterward?", "type": "yes_no" }
+      ],
+      "photos": ["The car seat or booster, if you supply one"],
+      "gate": "passenger-transport"
+    },
+    {
+      "id": "drive-kids-to-activities",
+      "name": "Take kids to practice or lessons",
+      "synonyms": [
+        "ride for kids to soccer",
+        "drive child to dance class",
+        "kid carpool help",
+        "after school driver"
+      ],
+      "tier": 4,
+      "trade": "childcare",
+      "pricing": ["fixed", "hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "ages",
+          "ask": "What age ranges?",
+          "type": "many",
+          "options": ["Under 1", "1 to 2", "3 to 5", "6 to 9", "10 to 12", "13 and up"]
+        },
+        { "id": "stops", "ask": "How many stops?", "type": "number", "unit": "stops" },
+        {
+          "id": "wait",
+          "ask": "Should the helper wait there?",
+          "type": "one",
+          "options": ["Wait and bring them back", "Drop off only", "Pick up only"]
+        },
+        {
+          "id": "car",
+          "ask": "Whose car would be used?",
+          "type": "one",
+          "options": ["Helper's", "Yours", "Not decided"]
+        }
+      ],
+      "photos": ["The sports or activity gear that must fit in the car"],
+      "gate": "passenger-transport"
+    },
+    {
+      "id": "overnight-babysitter",
+      "name": "Watch kids overnight",
+      "synonyms": [
+        "overnight sitter",
+        "babysitter for business trip",
+        "weekend away sitter",
+        "sleepover childcare"
+      ],
+      "tier": 4,
+      "trade": "childcare",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "kids", "ask": "How many children?", "type": "number", "unit": "children" },
+        {
+          "id": "ages",
+          "ask": "What age ranges?",
+          "type": "many",
+          "options": ["Under 1", "1 to 2", "3 to 5", "6 to 9", "10 to 12", "13 and up"]
+        },
+        { "id": "nights", "ask": "How many nights?", "type": "number", "unit": "nights" },
+        { "id": "school", "ask": "Will there be school mornings?", "type": "yes_no" }
+      ],
+      "photos": ["The room where the sitter would sleep"]
+    },
+    {
+      "id": "event-babysitter",
+      "name": "Watch kids at a wedding or party",
+      "synonyms": [
+        "wedding babysitter",
+        "kids room at event",
+        "sitter for party",
+        "childcare for guests"
+      ],
+      "tier": 4,
+      "trade": "childcare",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "kids", "ask": "How many children?", "type": "number", "unit": "children" },
+        {
+          "id": "ages",
+          "ask": "What age ranges?",
+          "type": "many",
+          "options": ["Under 1", "1 to 2", "3 to 5", "6 to 9", "10 to 12", "13 and up"]
+        },
+        {
+          "id": "space",
+          "ask": "Will there be a separate room for the kids?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        { "id": "bring", "ask": "Should the sitter bring activities?", "type": "yes_no" }
+      ],
+      "photos": ["The room or area set aside for kids"]
+    },
+    {
+      "id": "homework-supervision",
+      "name": "Keep kids on track with homework",
+      "synonyms": [
+        "homework helper after school",
+        "kid won't do homework",
+        "homework sitter",
+        "study time supervision"
+      ],
+      "tier": 4,
+      "trade": "childcare",
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        { "id": "kids", "ask": "How many children?", "type": "number", "unit": "children" },
+        {
+          "id": "grades",
+          "ask": "What grades are they in?",
+          "type": "many",
+          "options": ["Kindergarten to 2", "3 to 5", "6 to 8", "9 to 12"]
+        },
+        {
+          "id": "minutes",
+          "ask": "How long is homework time?",
+          "type": "one",
+          "options": ["30 minutes", "1 hour", "2 hours", "Until it is done"]
+        },
+        {
+          "id": "focus",
+          "ask": "What do they need most?",
+          "type": "one",
+          "options": ["Staying focused", "Getting organized", "Someone to ask", "Not sure"]
+        }
+      ],
+      "photos": ["The homework spot"]
+    },
+    {
+      "id": "backup-childcare",
+      "name": "Cover childcare at the last minute",
+      "synonyms": [
+        "sitter called out",
+        "daycare closed today",
+        "emergency babysitter",
+        "nanny is sick",
+        "need childcare tomorrow"
+      ],
+      "tier": 4,
+      "trade": "childcare",
+      "pricing": ["hourly", "per_visit", "offers"],
+      "questions": [
+        { "id": "kids", "ask": "How many children?", "type": "number", "unit": "children" },
+        {
+          "id": "ages",
+          "ask": "What age ranges?",
+          "type": "many",
+          "options": ["Under 1", "1 to 2", "3 to 5", "6 to 9", "10 to 12", "13 and up"]
+        },
+        {
+          "id": "why",
+          "ask": "What are you covering for?",
+          "type": "one",
+          "options": [
+            "Daycare closed",
+            "Sitter canceled",
+            "School closed",
+            "Work ran over",
+            "Other"
+          ]
+        },
+        {
+          "id": "hours",
+          "ask": "How many hours do you need covered?",
+          "type": "number",
+          "unit": "hours"
+        }
+      ],
+      "photos": ["The main room they will use"]
+    },
+    {
+      "id": "weekday-nanny",
+      "name": "Care for kids on workdays",
+      "synonyms": [
+        "full time nanny",
+        "part time nanny",
+        "daytime childcare at home",
+        "nanny while i work"
+      ],
+      "tier": 4,
+      "trade": "childcare",
+      "pricing": ["hourly"],
+      "questions": [
+        { "id": "kids", "ask": "How many children?", "type": "number", "unit": "children" },
+        {
+          "id": "ages",
+          "ask": "What age ranges?",
+          "type": "many",
+          "options": ["Under 1", "1 to 2", "3 to 5", "6 to 9", "10 to 12", "13 and up"]
+        },
+        { "id": "week", "ask": "How many hours a week?", "type": "number", "unit": "hours" },
+        {
+          "id": "extra",
+          "ask": "What else would help?",
+          "type": "many",
+          "options": [
+            "Kids' laundry",
+            "Kids' meals",
+            "Driving",
+            "Tidy the playroom",
+            "Nothing else"
+          ]
+        }
+      ],
+      "photos": ["The playroom or main living area"]
+    },
+    {
+      "id": "infant-sitter",
+      "name": "Watch a baby",
+      "synonyms": [
+        "infant babysitter",
+        "sitter for newborn",
+        "baby care while i nap",
+        "experienced baby sitter"
+      ],
+      "tier": 4,
+      "trade": "childcare",
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        { "id": "months", "ask": "How many months old?", "type": "number", "unit": "months" },
+        {
+          "id": "feeding",
+          "ask": "How is the baby fed?",
+          "type": "one",
+          "options": ["Bottle", "Bottle and solids", "Parent will feed", "Not sure"]
+        },
+        {
+          "id": "home",
+          "ask": "Will a parent be home?",
+          "type": "one",
+          "options": ["Yes", "Part of the time", "No"]
+        }
+      ],
+      "photos": ["The nursery or sleep space", "The feeding setup"]
+    },
+    {
+      "id": "parents-helper",
+      "name": "Play with kids while a parent is home",
+      "synonyms": [
+        "mother's helper",
+        "work from home with kids",
+        "extra hands with toddler",
+        "entertain my kids"
+      ],
+      "tier": 4,
+      "trade": "childcare",
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "ages",
+          "ask": "What age ranges?",
+          "type": "many",
+          "options": ["Under 1", "1 to 2", "3 to 5", "6 to 9", "10 to 12", "13 and up"]
+        },
+        {
+          "id": "near",
+          "ask": "What will you be doing?",
+          "type": "one",
+          "options": ["Working", "Resting", "Chores", "Caring for a baby", "Other"]
+        },
+        {
+          "id": "play",
+          "ask": "What do they like?",
+          "type": "many",
+          "options": ["Crafts", "Outdoor play", "Building toys", "Reading", "Pretend play"]
+        }
+      ],
+      "photos": ["The play space, inside or out"]
+    },
+    {
+      "id": "school-break-sitter",
+      "name": "Watch kids over a school break",
+      "synonyms": [
+        "summer nanny",
+        "spring break childcare",
+        "kids off school all week",
+        "winter break sitter",
+        "summer babysitter"
+      ],
+      "tier": 4,
+      "trade": "childcare",
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        { "id": "kids", "ask": "How many children?", "type": "number", "unit": "children" },
+        {
+          "id": "ages",
+          "ask": "What age ranges?",
+          "type": "many",
+          "options": ["Under 1", "1 to 2", "3 to 5", "6 to 9", "10 to 12", "13 and up"]
+        },
+        { "id": "weeks", "ask": "How many weeks?", "type": "number", "unit": "weeks" },
+        {
+          "id": "outings",
+          "ask": "Are outings okay?",
+          "type": "many",
+          "options": ["Park", "Pool", "Library", "Museum", "Stay home"]
+        }
+      ],
+      "photos": ["The yard or play area"]
+    },
+    {
+      "id": "playground-outing",
+      "name": "Take kids to the park or museum",
+      "synonyms": [
+        "get kids out of the house",
+        "take toddler to playground",
+        "kids outing sitter",
+        "zoo trip babysitter"
+      ],
+      "tier": 4,
+      "trade": "childcare",
+      "pricing": ["fixed", "hourly", "per_visit"],
+      "questions": [
+        { "id": "kids", "ask": "How many children?", "type": "number", "unit": "children" },
+        {
+          "id": "ages",
+          "ask": "What age ranges?",
+          "type": "many",
+          "options": ["Under 1", "1 to 2", "3 to 5", "6 to 9", "10 to 12", "13 and up"]
+        },
+        {
+          "id": "where",
+          "ask": "Where should they go?",
+          "type": "one",
+          "options": ["Playground", "Museum", "Zoo", "Library", "Helper's idea"]
+        },
+        {
+          "id": "way",
+          "ask": "How will they get there?",
+          "type": "one",
+          "options": ["Walk", "Helper's car", "Bus or train", "Parent drives"]
+        }
+      ],
+      "photos": ["The stroller, wagon, or gear to take along"],
+      "gate": "passenger-transport"
+    },
+    {
+      "id": "sitter-while-traveling",
+      "name": "Watch kids on a family trip",
+      "synonyms": [
+        "travel nanny",
+        "vacation babysitter",
+        "hotel babysitter",
+        "sitter at our rental house"
+      ],
+      "tier": 4,
+      "trade": "childcare",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "kids", "ask": "How many children?", "type": "number", "unit": "children" },
+        {
+          "id": "ages",
+          "ask": "What age ranges?",
+          "type": "many",
+          "options": ["Under 1", "1 to 2", "3 to 5", "6 to 9", "10 to 12", "13 and up"]
+        },
+        {
+          "id": "stay",
+          "ask": "Where would the care happen?",
+          "type": "one",
+          "options": ["Hotel", "Vacation rental", "Relative's home", "On the road"]
+        },
+        { "id": "nights", "ask": "How many days are you away?", "type": "number", "unit": "days" }
+      ],
+      "photos": ["The room or area where care would happen"]
+    },
+    {
+      "id": "share-sitter-families",
+      "name": "Watch kids from two families together",
+      "synonyms": [
+        "nanny share",
+        "split a sitter",
+        "babysitting co-op",
+        "share nanny with neighbor"
+      ],
+      "tier": 4,
+      "trade": "childcare",
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        {
+          "id": "total",
+          "ask": "How many children in total?",
+          "type": "number",
+          "unit": "children"
+        },
+        {
+          "id": "ages",
+          "ask": "What age ranges?",
+          "type": "many",
+          "options": ["Under 1", "1 to 2", "3 to 5", "6 to 9", "10 to 12", "13 and up"]
+        },
+        {
+          "id": "host",
+          "ask": "Whose home will it be in?",
+          "type": "one",
+          "options": ["One home", "Taking turns", "Not decided"]
+        },
+        {
+          "id": "days",
+          "ask": "Which days?",
+          "type": "many",
+          "options": ["Weekdays", "Evenings", "Weekends"]
+        }
+      ],
+      "photos": ["The shared play space"]
+    }
+  ]
+}

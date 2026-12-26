@@ -1,0 +1,633 @@
+{
+  "id": "delivery-shopping",
+  "name": "Delivery and shopping",
+  "services": [
+    {
+      "id": "shop-groceries",
+      "name": "Shop for groceries",
+      "synonyms": ["grocery delivery", "pick up food", "need groceries", "supermarket run"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit", "hourly"],
+      "questions": [
+        { "id": "store", "ask": "Which store or stores?", "type": "text" },
+        { "id": "items", "ask": "About how many items?", "type": "number", "unit": "items" },
+        {
+          "id": "swap",
+          "ask": "What if something is out?",
+          "type": "one",
+          "options": ["Pick something close", "Message me first", "Skip it"]
+        },
+        { "id": "cold", "ask": "Is anything frozen or refrigerated?", "type": "yes_no" }
+      ],
+      "photos": ["A favorite product they should match"]
+    },
+    {
+      "id": "stock-fridge-arrival",
+      "name": "Stock a kitchen before you arrive",
+      "synonyms": [
+        "groceries before vacation rental",
+        "fill fridge",
+        "stock cabin",
+        "groceries put away"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "people",
+          "ask": "How many people are you feeding?",
+          "type": "number",
+          "unit": "people"
+        },
+        { "id": "days", "ask": "How many days of food?", "type": "number", "unit": "days" },
+        { "id": "diet", "ask": "Is there anything to avoid?", "type": "text" },
+        {
+          "id": "basics",
+          "ask": "What else should be there?",
+          "type": "many",
+          "options": ["Paper goods", "Coffee", "Cleaning supplies", "Baby items", "Nothing else"]
+        }
+      ],
+      "photos": ["The empty fridge and pantry"]
+    },
+    {
+      "id": "shop-warehouse-club",
+      "name": "Shop at a warehouse club",
+      "synonyms": ["bulk shopping", "buy in bulk", "wholesale store run", "no club membership"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit", "hourly"],
+      "questions": [
+        { "id": "club", "ask": "Which club do you want them to use?", "type": "text" },
+        {
+          "id": "member",
+          "ask": "Do they need their own membership?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        { "id": "bulk", "ask": "How many large or heavy items?", "type": "number", "unit": "items" }
+      ],
+      "photos": ["The bulk products you usually buy"]
+    },
+    {
+      "id": "shop-farmers-market",
+      "name": "Shop at a farmers market",
+      "synonyms": ["fresh produce run", "farm stand pickup", "local produce", "saturday market"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "market", "ask": "Which market should they go to?", "type": "text" },
+        {
+          "id": "want",
+          "ask": "What are you after?",
+          "type": "many",
+          "options": ["Vegetables", "Fruit", "Eggs or dairy", "Meat", "Bread", "Flowers"]
+        },
+        {
+          "id": "choose",
+          "ask": "How should they choose?",
+          "type": "one",
+          "options": ["Follow my list", "Pick what looks best"]
+        }
+      ],
+      "photos": ["Produce like what you want"]
+    },
+    {
+      "id": "pick-up-store-order",
+      "name": "Pick up a store order",
+      "synonyms": [
+        "curbside pickup",
+        "buy online pick up in store",
+        "collect my order",
+        "store run"
+      ],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "shop", "ask": "Which store has the order?", "type": "text" },
+        {
+          "id": "packages",
+          "ask": "How many bags or boxes?",
+          "type": "number",
+          "unit": "packages"
+        },
+        { "id": "paid", "ask": "Is it already paid for?", "type": "yes_no" },
+        { "id": "deadline", "ask": "When does the store stop holding it?", "type": "text" }
+      ],
+      "photos": ["The product page or packages to be picked up"]
+    },
+    {
+      "id": "pick-up-large-store-item",
+      "name": "Bring home a large item from a store",
+      "synonyms": [
+        "furniture delivery",
+        "item won't fit in my car",
+        "appliance pickup",
+        "need a truck for pickup"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "thing", "ask": "What is the item?", "type": "text" },
+        { "id": "boxsize", "ask": "What are the box dimensions, if you know?", "type": "text" },
+        {
+          "id": "inside",
+          "ask": "Where should they leave it?",
+          "type": "one",
+          "options": ["At the door", "Just inside", "In a specific room"]
+        },
+        { "id": "hands", "ask": "Can someone there help lift?", "type": "yes_no" }
+      ],
+      "photos": ["The item or its box label"]
+    },
+    {
+      "id": "pick-up-secondhand-item",
+      "name": "Pick up a secondhand item from a seller",
+      "synonyms": [
+        "marketplace pickup",
+        "used furniture pickup",
+        "online classified pickup",
+        "get item from seller"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "find", "ask": "What did you buy?", "type": "text" },
+        { "id": "settled", "ask": "Have you already paid the seller?", "type": "yes_no" },
+        {
+          "id": "check",
+          "ask": "Should they check it before taking it?",
+          "type": "one",
+          "options": ["Yes, make sure it works", "Yes, look for damage", "No"]
+        },
+        {
+          "id": "miles",
+          "ask": "How far apart are the seller and you?",
+          "type": "number",
+          "unit": "miles"
+        }
+      ],
+      "photos": ["The item in the seller's listing"]
+    },
+    {
+      "id": "pick-up-auction-items",
+      "name": "Pick up auction or estate sale items",
+      "synonyms": [
+        "auction pickup",
+        "estate sale pickup",
+        "collect won lots",
+        "auction removal day"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "lots", "ask": "How many lots did you win?", "type": "number", "unit": "lots" },
+        { "id": "big", "ask": "What is the largest piece?", "type": "text" },
+        { "id": "window", "ask": "What pickup hours were you given?", "type": "text" },
+        {
+          "id": "pack",
+          "ask": "Will they need to wrap or box anything?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The items from the auction listing"]
+    },
+    {
+      "id": "bring-building-supplies",
+      "name": "Bring lumber or supplies from a store",
+      "synonyms": [
+        "lumber delivery",
+        "hardware store run",
+        "drywall pickup",
+        "forgot parts for project"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "supplies",
+          "ask": "What do you need?",
+          "type": "many",
+          "options": [
+            "Lumber",
+            "Drywall or plywood",
+            "Paint",
+            "Bagged concrete or soil",
+            "Small parts",
+            "Other"
+          ]
+        },
+        { "id": "long", "ask": "How long is the longest piece?", "type": "number", "unit": "feet" },
+        { "id": "cart", "ask": "Is the order already placed?", "type": "yes_no" }
+      ],
+      "photos": ["The material or part to match"]
+    },
+    {
+      "id": "buy-pet-supplies",
+      "name": "Pick up pet food and supplies",
+      "synonyms": ["dog food run", "out of cat litter", "heavy pet food bags", "pet store pickup"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "pet",
+          "ask": "What kind of pet is it for?",
+          "type": "one",
+          "options": ["Dog", "Cat", "Bird", "Fish", "Small animal", "Other"]
+        },
+        { "id": "formula", "ask": "Which food or supplies, exactly?", "type": "text" },
+        { "id": "bag", "ask": "About how much does it weigh?", "type": "number", "unit": "pounds" }
+      ],
+      "photos": ["The front of the current bag or package"]
+    },
+    {
+      "id": "shop-for-gift",
+      "name": "Shop for a gift",
+      "synonyms": [
+        "gift ideas",
+        "last minute present",
+        "birthday gift help",
+        "buy a present for me"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "for",
+          "ask": "Who is the gift for?",
+          "type": "one",
+          "options": ["Partner", "Parent", "Friend", "Child", "Coworker", "Other"]
+        },
+        { "id": "likes", "ask": "What are they into?", "type": "text" },
+        { "id": "wrapped", "ask": "Do you want it wrapped?", "type": "yes_no" },
+        { "id": "approve", "ask": "Do you want to approve it before they buy?", "type": "yes_no" }
+      ],
+      "photos": ["Something similar to what they like"]
+    },
+    {
+      "id": "finish-holiday-gift-list",
+      "name": "Shop a holiday gift list",
+      "synonyms": [
+        "christmas shopping help",
+        "holiday shopper",
+        "too many presents to buy",
+        "stocking stuffers"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "gifts",
+          "ask": "How many gifts are on the list?",
+          "type": "number",
+          "unit": "gifts"
+        },
+        {
+          "id": "decided",
+          "ask": "How much is decided?",
+          "type": "one",
+          "options": ["Exact items", "Just ideas", "Nothing yet"]
+        },
+        {
+          "id": "finish",
+          "ask": "What else do you need?",
+          "type": "many",
+          "options": ["Gift wrap", "Name tags", "Gift receipts", "Nothing else"]
+        }
+      ],
+      "photos": ["Pictures of gifts you have in mind"]
+    },
+    {
+      "id": "shop-for-clothes",
+      "name": "Shop for clothes or an outfit",
+      "synonyms": [
+        "personal shopper",
+        "nothing to wear",
+        "help picking outfits",
+        "wardrobe shopping"
+      ],
+      "tier": 1,
+      "pricing": ["hourly", "fixed"],
+      "questions": [
+        {
+          "id": "how",
+          "ask": "How do you want to shop?",
+          "type": "one",
+          "options": ["Go together", "They shop, I try on later", "They send me options"]
+        },
+        {
+          "id": "wear",
+          "ask": "What is it for?",
+          "type": "one",
+          "options": ["Work", "Everyday", "Special event", "Travel", "Other"]
+        },
+        { "id": "sizes", "ask": "What sizes do you wear?", "type": "text" }
+      ],
+      "photos": ["A few pieces you already like"]
+    },
+    {
+      "id": "shop-school-supplies",
+      "name": "Shop a school supply list",
+      "synonyms": [
+        "back to school shopping",
+        "classroom supplies",
+        "school list",
+        "notebooks and backpacks"
+      ],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "lists", "ask": "How many supply lists?", "type": "number", "unit": "lists" },
+        { "id": "own", "ask": "What do you already have?", "type": "text" },
+        { "id": "picky", "ask": "Do brands and colors have to match the list?", "type": "yes_no" }
+      ],
+      "photos": ["Supplies you already have"]
+    },
+    {
+      "id": "shop-party-supplies",
+      "name": "Shop for party supplies",
+      "synonyms": [
+        "party decorations run",
+        "balloons pickup",
+        "birthday party shopping",
+        "paper plates and cups"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        { "id": "theme", "ask": "What is the party theme or color?", "type": "text" },
+        { "id": "guests", "ask": "How many guests?", "type": "number", "unit": "guests" },
+        {
+          "id": "buy",
+          "ask": "What do you need?",
+          "type": "many",
+          "options": ["Tableware", "Balloons", "Decorations", "Snacks and drinks", "Favors"]
+        }
+      ],
+      "photos": ["A picture of the look you want"]
+    },
+    {
+      "id": "find-hard-to-get-item",
+      "name": "Track down a hard-to-find item",
+      "synonyms": [
+        "sold out everywhere",
+        "find discontinued item",
+        "store hopping",
+        "in stock near me"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "hunt", "ask": "What are you looking for?", "type": "text" },
+        { "id": "similar", "ask": "Would a close match be okay?", "type": "yes_no" },
+        { "id": "tried", "ask": "Where have you already looked?", "type": "text" },
+        {
+          "id": "used",
+          "ask": "Is used okay?",
+          "type": "one",
+          "options": ["Yes", "No", "Only like new"]
+        }
+      ],
+      "photos": ["The item or one just like it"]
+    },
+    {
+      "id": "check-item-before-buying",
+      "name": "Check a used item before you buy it",
+      "synonyms": [
+        "look at item in person",
+        "is this listing real",
+        "inspect marketplace item",
+        "verify seller item"
+      ],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "look", "ask": "What should they look at?", "type": "text" },
+        {
+          "id": "tests",
+          "ask": "What should they check?",
+          "type": "many",
+          "options": ["It turns on", "Damage", "Measurements", "Matches the listing", "Other"]
+        },
+        {
+          "id": "proof",
+          "ask": "How do you want to hear back?",
+          "type": "one",
+          "options": ["Photos", "Live video", "Written notes"]
+        }
+      ],
+      "photos": ["The item from the listing"]
+    },
+    {
+      "id": "send-care-package",
+      "name": "Put together and send a care package",
+      "synonyms": [
+        "care package for college student",
+        "get well box",
+        "send snacks",
+        "gift box to mail"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "theme",
+          "ask": "What is the package for?",
+          "type": "one",
+          "options": [
+            "Get well",
+            "College student",
+            "New baby",
+            "Military member",
+            "Just because",
+            "Other"
+          ]
+        },
+        { "id": "fill", "ask": "What should go in it?", "type": "text" },
+        {
+          "id": "send",
+          "ask": "How should it get there?",
+          "type": "one",
+          "options": ["Hand delivered", "Mailed"]
+        }
+      ],
+      "photos": ["Any items you already have for the box"]
+    },
+    {
+      "id": "pick-up-takeout",
+      "name": "Pick up a takeout order",
+      "synonyms": [
+        "food pickup",
+        "restaurant pickup",
+        "bring me dinner",
+        "restaurant doesn't deliver"
+      ],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "from", "ask": "Which restaurant?", "type": "text" },
+        { "id": "meals", "ask": "How many meals?", "type": "number", "unit": "meals" },
+        {
+          "id": "order",
+          "ask": "Has the order been placed?",
+          "type": "one",
+          "options": ["Yes, and paid", "Yes, not paid", "No"]
+        }
+      ],
+      "photos": ["The menu items you want"]
+    },
+    {
+      "id": "bring-group-lunch",
+      "name": "Bring coffee or lunch to a group",
+      "synonyms": ["office lunch run", "coffee run", "breakfast for crew", "feed volunteers"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "group", "ask": "How many people?", "type": "number", "unit": "people" },
+        {
+          "id": "menu",
+          "ask": "What should they bring?",
+          "type": "many",
+          "options": ["Coffee", "Breakfast", "Lunch", "Snacks", "Cold drinks"]
+        },
+        {
+          "id": "sort",
+          "ask": "Are orders individual or shared?",
+          "type": "one",
+          "options": ["Individual", "Shared trays"]
+        }
+      ],
+      "photos": ["Where the food should be set down"]
+    },
+    {
+      "id": "deliver-cake",
+      "name": "Deliver a cake",
+      "synonyms": [
+        "cake pickup from bakery",
+        "transport wedding cake",
+        "cupcake delivery",
+        "cake won't survive my car"
+      ],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "tiers", "ask": "How many tiers or boxes?", "type": "number", "unit": "tiers" },
+        {
+          "id": "chill",
+          "ask": "Does it need to stay cold?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        { "id": "stack", "ask": "Does it need to be stacked on arrival?", "type": "yes_no" },
+        { "id": "stand", "ask": "What will it sit on?", "type": "text" }
+      ],
+      "photos": ["The cake or its design"]
+    },
+    {
+      "id": "deliver-flowers",
+      "name": "Deliver flowers or a gift",
+      "synonyms": ["flower delivery", "surprise delivery", "bring a bouquet", "drop off a present"],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "gift",
+          "ask": "What are they delivering?",
+          "type": "one",
+          "options": ["Flowers", "Plant", "Gift basket", "Wrapped gift", "Other"]
+        },
+        {
+          "id": "get",
+          "ask": "Where do they get it?",
+          "type": "one",
+          "options": ["From me", "From a store", "They choose it"]
+        },
+        {
+          "id": "absent",
+          "ask": "What if no one answers?",
+          "type": "one",
+          "options": ["Leave it at the door", "Try a neighbor", "Bring it back"]
+        },
+        { "id": "note", "ask": "Should a card go with it?", "type": "yes_no" }
+      ],
+      "photos": ["The gift or bouquet you have in mind"]
+    },
+    {
+      "id": "deliver-event-items",
+      "name": "Drop off items at an event",
+      "synonyms": [
+        "bring supplies to venue",
+        "event delivery",
+        "deliver decorations",
+        "drop off catering trays"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "cargo",
+          "ask": "What are they bringing?",
+          "type": "many",
+          "options": ["Decorations", "Food trays", "Signs", "Favors", "Equipment", "Other"]
+        },
+        { "id": "cases", "ask": "How many boxes or pieces?", "type": "number", "unit": "pieces" },
+        {
+          "id": "dock",
+          "ask": "Where should they unload?",
+          "type": "one",
+          "options": ["Front entrance", "Loading dock", "Lawn or field", "Not sure"]
+        },
+        { "id": "back", "ask": "Does anything come back afterward?", "type": "yes_no" }
+      ],
+      "photos": ["Everything to be delivered"]
+    },
+    {
+      "id": "deliver-package-across-town",
+      "name": "Deliver a package across town",
+      "synonyms": ["local courier", "same day delivery", "forgot my laptop", "messenger"],
+      "tier": 1,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "parcel", "ask": "What is it?", "type": "text" },
+        { "id": "pounds", "ask": "How heavy is it?", "type": "number", "unit": "pounds" },
+        {
+          "id": "care",
+          "ask": "Does it need special care?",
+          "type": "one",
+          "options": ["No", "Fragile", "Keep upright", "Keep cool"]
+        },
+        { "id": "hand", "ask": "Must it be handed to someone?", "type": "yes_no" }
+      ],
+      "photos": ["The package next to something for scale"]
+    },
+    {
+      "id": "run-business-deliveries",
+      "name": "Run deliveries for a local business",
+      "synonyms": [
+        "delivery driver for shop",
+        "route driver",
+        "local delivery help",
+        "deliver customer orders"
+      ],
+      "tier": 1,
+      "pricing": ["hourly", "per_visit", "offers"],
+      "questions": [
+        { "id": "stops", "ask": "How many stops in a run?", "type": "number", "unit": "stops" },
+        { "id": "product", "ask": "What does the business sell?", "type": "text" },
+        {
+          "id": "often",
+          "ask": "How often do you need a driver?",
+          "type": "one",
+          "options": ["Once", "Weekly", "Several days a week", "Daily"]
+        },
+        {
+          "id": "auto",
+          "ask": "What size vehicle is needed?",
+          "type": "one",
+          "options": ["Car", "SUV", "Pickup", "Cargo van"]
+        }
+      ],
+      "photos": ["A typical load of orders"]
+    }
+  ]
+}

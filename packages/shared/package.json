@@ -1,0 +1,26 @@
+{
+  "name": "@illdoit/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./release": "./src/node/release.ts",
+    "./catalog": "./src/node/catalog.ts",
+    "./catalog-schema": "./src/catalog-schema.ts",
+    "./identity.json": "./identity.json"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "node-app-attest": "1.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

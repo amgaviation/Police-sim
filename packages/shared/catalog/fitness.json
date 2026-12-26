@@ -1,0 +1,786 @@
+{
+  "id": "fitness",
+  "name": "Fitness and wellness",
+  "services": [
+    {
+      "id": "train-at-home",
+      "name": "Lead a workout at your home",
+      "synonyms": [
+        "personal trainer",
+        "in home trainer",
+        "get in shape",
+        "home workout coach",
+        "need motivation to exercise"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "goal",
+          "ask": "What do you want most?",
+          "type": "one",
+          "options": ["Get stronger", "More stamina", "General fitness", "Not sure"]
+        },
+        {
+          "id": "level",
+          "ask": "How often do you work out now?",
+          "type": "one",
+          "options": ["Never", "Once in a while", "Weekly", "Most days"]
+        },
+        {
+          "id": "gear",
+          "ask": "What equipment do you have?",
+          "type": "many",
+          "options": ["Dumbbells", "Bands", "Bench", "Cardio machine", "None"]
+        }
+      ],
+      "photos": ["The space where you would work out", "Your equipment"]
+    },
+    {
+      "id": "train-at-gym",
+      "name": "Coach you through gym workouts",
+      "synonyms": [
+        "gym trainer",
+        "how to use gym machines",
+        "weight lifting coach",
+        "gym anxiety",
+        "learn to lift"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "focus",
+          "ask": "What do you want help with?",
+          "type": "many",
+          "options": ["Using machines", "Free weights", "Lifting form", "A full routine"]
+        },
+        {
+          "id": "gym",
+          "ask": "Does your gym allow outside trainers?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure", "I need a gym"]
+        },
+        {
+          "id": "experience",
+          "ask": "How long have you been lifting?",
+          "type": "one",
+          "options": ["Brand new", "Under a year", "A year or more"]
+        }
+      ],
+      "photos": ["The gym area or machines you want to use"]
+    },
+    {
+      "id": "lead-outdoor-bootcamp",
+      "name": "Lead an outdoor group workout",
+      "synonyms": [
+        "boot camp",
+        "group fitness class",
+        "park workout",
+        "bootcamp trainer",
+        "workout with friends"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "size", "ask": "How many people will join?", "type": "number", "unit": "people" },
+        {
+          "id": "place",
+          "ask": "What kind of space is it?",
+          "type": "one",
+          "options": ["Park", "Field", "Beach", "Parking lot", "Not sure"]
+        },
+        {
+          "id": "intensity",
+          "ask": "How hard should it be?",
+          "type": "one",
+          "options": ["Easy", "Medium", "Tough", "Mixed levels"]
+        }
+      ],
+      "photos": ["The outdoor space you have in mind"]
+    },
+    {
+      "id": "write-workout-plan",
+      "name": "Write a workout plan",
+      "synonyms": [
+        "exercise program",
+        "training plan",
+        "gym routine",
+        "what workout should i do",
+        "custom workout"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "weeks",
+          "ask": "How many weeks should it cover?",
+          "type": "number",
+          "unit": "weeks"
+        },
+        {
+          "id": "days",
+          "ask": "How many days a week can you train?",
+          "type": "number",
+          "unit": "days"
+        },
+        {
+          "id": "setting",
+          "ask": "Where will you train?",
+          "type": "one",
+          "options": ["Home", "Gym", "Outdoors", "A mix"]
+        }
+      ],
+      "photos": ["The equipment you can use"]
+    },
+    {
+      "id": "run-with-you",
+      "name": "Run with you",
+      "synonyms": [
+        "running partner",
+        "jogging buddy",
+        "dont want to run alone",
+        "running buddy",
+        "pace runner"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "per_visit"],
+      "questions": [
+        { "id": "miles", "ask": "How far do you want to run?", "type": "number", "unit": "miles" },
+        {
+          "id": "pace",
+          "ask": "What pace do you like?",
+          "type": "one",
+          "options": ["Easy jog", "9 to 11 minutes a mile", "Faster than 9", "Run and walk"]
+        },
+        {
+          "id": "terrain",
+          "ask": "Where do you like to run?",
+          "type": "one",
+          "options": ["Street", "Trail", "Track", "No preference"]
+        }
+      ],
+      "photos": ["The route or trail map"]
+    },
+    {
+      "id": "coach-race-training",
+      "name": "Coach you for a race",
+      "synonyms": [
+        "couch to 5k",
+        "marathon training",
+        "running coach",
+        "half marathon plan",
+        "get faster running"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "race",
+          "ask": "Which distance?",
+          "type": "one",
+          "options": ["5K", "10K", "Half marathon", "Marathon", "Other"]
+        },
+        {
+          "id": "longest",
+          "ask": "What is your longest recent run?",
+          "type": "number",
+          "unit": "miles"
+        },
+        {
+          "id": "format",
+          "ask": "How should coaching work?",
+          "type": "one",
+          "options": ["In person", "Online", "Both"]
+        }
+      ],
+      "photos": ["Your running shoes, tops and soles"]
+    },
+    {
+      "id": "walk-with-you",
+      "name": "Walk or hike with you",
+      "synonyms": [
+        "walking buddy",
+        "hiking partner",
+        "walking partner",
+        "someone to walk with",
+        "beginner hike"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "outing",
+          "ask": "What kind of outing?",
+          "type": "one",
+          "options": ["Neighborhood walk", "Easy trail", "Steep trail", "Not sure"]
+        },
+        {
+          "id": "hours",
+          "ask": "How long do you want to be out?",
+          "type": "number",
+          "unit": "hours"
+        },
+        {
+          "id": "speed",
+          "ask": "What speed suits you?",
+          "type": "one",
+          "options": ["Slow", "Steady", "Brisk"]
+        }
+      ],
+      "photos": ["The trail map or path"]
+    },
+    {
+      "id": "ride-bike-with-you",
+      "name": "Ride bikes with you",
+      "synonyms": [
+        "cycling partner",
+        "bike riding buddy",
+        "group ride",
+        "cycling coach",
+        "scared to ride in traffic"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "skill",
+          "ask": "How comfortable are you on a bike?",
+          "type": "one",
+          "options": ["A bit wobbly", "Fine off the road", "Fine in traffic"]
+        },
+        {
+          "id": "bike",
+          "ask": "Do you have a bike and helmet?",
+          "type": "one",
+          "options": ["Both", "Bike only", "Helmet only", "Neither"]
+        },
+        {
+          "id": "aim",
+          "ask": "What do you want from the ride?",
+          "type": "one",
+          "options": ["Practice in traffic", "Company", "Longer distance"]
+        }
+      ],
+      "photos": ["Your bike from the side"]
+    },
+    {
+      "id": "teach-private-yoga",
+      "name": "Teach a private yoga session",
+      "synonyms": [
+        "yoga teacher at home",
+        "yoga lessons",
+        "one on one yoga",
+        "beginner yoga",
+        "learn yoga poses"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "style",
+          "ask": "Which style?",
+          "type": "one",
+          "options": ["Gentle", "Flow", "Power", "Restorative", "Not sure"]
+        },
+        {
+          "id": "practice",
+          "ask": "How much yoga have you done?",
+          "type": "one",
+          "options": ["None", "A few classes", "Regular practice"]
+        },
+        { "id": "mats", "ask": "How many mats do you have?", "type": "number", "unit": "mats" }
+      ],
+      "photos": ["The floor space for the mats"]
+    },
+    {
+      "id": "lead-group-yoga",
+      "name": "Lead yoga for a group",
+      "synonyms": [
+        "yoga party",
+        "office yoga",
+        "bachelorette yoga",
+        "yoga in the park",
+        "corporate yoga class"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "attendees",
+          "ask": "How many people will take part?",
+          "type": "number",
+          "unit": "people"
+        },
+        {
+          "id": "spot",
+          "ask": "Where will the class be?",
+          "type": "one",
+          "options": ["Park", "Office", "Rented studio", "Other"]
+        },
+        {
+          "id": "bring_mats",
+          "ask": "Should the teacher bring mats?",
+          "type": "one",
+          "options": ["Yes, for everyone", "A few spares", "No"]
+        }
+      ],
+      "photos": ["The space for the class"]
+    },
+    {
+      "id": "teach-pilates",
+      "name": "Teach mat Pilates",
+      "synonyms": [
+        "pilates instructor",
+        "core workout class",
+        "reformer lesson",
+        "pilates at home"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "kit",
+          "ask": "What do you have?",
+          "type": "many",
+          "options": ["Mat", "Ring", "Bands", "Reformer", "Nothing yet"]
+        },
+        {
+          "id": "group",
+          "ask": "Private or shared?",
+          "type": "one",
+          "options": ["Just me", "Two people", "Small group"]
+        },
+        { "id": "before", "ask": "Have you done Pilates before?", "type": "yes_no" }
+      ],
+      "photos": ["The area where you would exercise"]
+    },
+    {
+      "id": "lead-stretching",
+      "name": "Lead a stretching session",
+      "synonyms": [
+        "stretching class",
+        "flexibility coach",
+        "feel stiff",
+        "learn the splits",
+        "mobility class"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "areas",
+          "ask": "Which areas do you want to loosen up?",
+          "type": "many",
+          "options": ["Hips", "Back", "Shoulders", "Legs", "All over"]
+        },
+        {
+          "id": "guide",
+          "ask": "What kind of session?",
+          "type": "one",
+          "options": ["Guided routine", "Splits training", "Cool-down after sport", "Not sure"]
+        },
+        { "id": "length", "ask": "How long should it be?", "type": "number", "unit": "minutes" }
+      ],
+      "photos": ["The floor space you will use"]
+    },
+    {
+      "id": "teach-dance-style",
+      "name": "Teach a dance style",
+      "synonyms": [
+        "salsa lessons",
+        "hip hop dance class",
+        "learn to dance",
+        "ballroom lessons",
+        "two left feet"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "dance",
+          "ask": "Which style?",
+          "type": "one",
+          "options": ["Salsa or bachata", "Hip hop", "Ballroom", "Swing", "Line dance", "Other"]
+        },
+        {
+          "id": "dancers",
+          "ask": "How many people are learning?",
+          "type": "number",
+          "unit": "people"
+        },
+        {
+          "id": "floor",
+          "ask": "Where would you practice?",
+          "type": "one",
+          "options": ["My home", "Studio", "Community hall", "Not sure"]
+        }
+      ],
+      "photos": ["The floor you would dance on"]
+    },
+    {
+      "id": "choreograph-first-dance",
+      "name": "Choreograph a wedding first dance",
+      "synonyms": [
+        "first dance lessons",
+        "wedding dance choreographer",
+        "father daughter dance",
+        "cant dance wedding"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "song", "ask": "What song will you use?", "type": "text" },
+        {
+          "id": "feel",
+          "ask": "What should it feel like?",
+          "type": "one",
+          "options": ["Simple and slow", "Classic ballroom", "Fun surprise", "Not sure"]
+        },
+        {
+          "id": "practice_time",
+          "ask": "How many lessons can you fit in?",
+          "type": "number",
+          "unit": "lessons"
+        }
+      ],
+      "photos": ["The dance floor or its layout"]
+    },
+    {
+      "id": "teach-martial-arts",
+      "name": "Teach martial arts basics",
+      "synonyms": [
+        "karate lessons",
+        "jiu jitsu private",
+        "taekwondo teacher",
+        "judo lesson",
+        "bjj training"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "art",
+          "ask": "Which art?",
+          "type": "one",
+          "options": ["Karate", "Taekwondo", "Jiu-jitsu", "Judo", "Not sure"]
+        },
+        {
+          "id": "rank",
+          "ask": "What is your experience?",
+          "type": "one",
+          "options": ["None", "Some classes", "Ranked student"]
+        },
+        { "id": "surface", "ask": "Do you have mats to train on?", "type": "yes_no" }
+      ],
+      "photos": ["The training space and any mats"]
+    },
+    {
+      "id": "teach-boxing",
+      "name": "Teach boxing or kickboxing",
+      "synonyms": [
+        "boxing lessons",
+        "hold pads",
+        "kickboxing trainer",
+        "punching bag workout",
+        "muay thai"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "gloves",
+          "ask": "What gear do you have?",
+          "type": "many",
+          "options": ["Gloves", "Wraps", "Pads", "Heavy bag", "None"]
+        },
+        {
+          "id": "type",
+          "ask": "Which one?",
+          "type": "one",
+          "options": ["Boxing", "Kickboxing", "Either"]
+        },
+        {
+          "id": "contact",
+          "ask": "How much contact do you want?",
+          "type": "one",
+          "options": ["None, fitness only", "Pad work", "Light sparring"]
+        }
+      ],
+      "photos": ["Your gear and training space"]
+    },
+    {
+      "id": "teach-self-defense",
+      "name": "Teach a self-defense class",
+      "synonyms": [
+        "personal safety class",
+        "self defense for women",
+        "learn to protect myself",
+        "defense workshop"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "class_size",
+          "ask": "How many people will attend?",
+          "type": "number",
+          "unit": "people"
+        },
+        {
+          "id": "setting",
+          "ask": "Where will it be held?",
+          "type": "one",
+          "options": ["Park", "Office", "School or community room", "Studio"]
+        },
+        {
+          "id": "format",
+          "ask": "One session or a series?",
+          "type": "one",
+          "options": ["One session", "A few weeks", "Not sure"]
+        }
+      ],
+      "photos": ["The room or open area for the class"]
+    },
+    {
+      "id": "teach-tai-chi",
+      "name": "Teach tai chi",
+      "synonyms": [
+        "tai chi class",
+        "qigong",
+        "slow movement class",
+        "tai chi for beginners",
+        "tai chi in the park"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "people",
+          "ask": "How many people are learning?",
+          "type": "number",
+          "unit": "people"
+        },
+        {
+          "id": "known",
+          "ask": "Do you know any forms yet?",
+          "type": "one",
+          "options": ["No", "A few moves", "A full form"]
+        },
+        {
+          "id": "pref",
+          "ask": "What do you prefer?",
+          "type": "one",
+          "options": ["Tai chi", "Qigong", "Not sure"]
+        }
+      ],
+      "photos": ["The outdoor or class space"]
+    },
+    {
+      "id": "coach-golf",
+      "name": "Coach your golf swing",
+      "synonyms": [
+        "golf lessons",
+        "fix my slice",
+        "golf instructor",
+        "driving range help",
+        "learn golf"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "work",
+          "ask": "What do you want to work on?",
+          "type": "many",
+          "options": ["Driver", "Irons", "Short game", "Putting", "Rules and basics"]
+        },
+        {
+          "id": "score",
+          "ask": "What do you usually shoot for 18 holes?",
+          "type": "one",
+          "options": ["Never played", "Over 100", "90 to 100", "Under 90"]
+        },
+        {
+          "id": "clubs",
+          "ask": "Do you have clubs?",
+          "type": "one",
+          "options": ["Yes", "No", "I can borrow some"]
+        }
+      ],
+      "photos": ["Your clubs"]
+    },
+    {
+      "id": "teach-skating",
+      "name": "Teach skating or skateboarding",
+      "synonyms": [
+        "roller skating lessons",
+        "learn to skateboard",
+        "ice skating teacher",
+        "rollerblade lesson",
+        "keep falling on skates"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "wheels",
+          "ask": "What do you want to learn?",
+          "type": "one",
+          "options": ["Skateboard", "Roller skates", "Inline skates", "Ice skates"]
+        },
+        {
+          "id": "pads",
+          "ask": "Do you have a helmet and pads?",
+          "type": "one",
+          "options": ["Both", "Helmet only", "Pads only", "Neither"]
+        },
+        { "id": "can_do", "ask": "What can you do so far?", "type": "text" }
+      ],
+      "photos": ["Your board or skates"]
+    },
+    {
+      "id": "cook-meal-prep",
+      "name": "Cook a week of meals in your kitchen",
+      "synonyms": [
+        "meal prep",
+        "personal chef",
+        "too busy to cook",
+        "home cooked meals",
+        "batch cooking"
+      ],
+      "tier": 3,
+      "trade": "food_service",
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        { "id": "meals", "ask": "How many meals do you want?", "type": "number", "unit": "meals" },
+        { "id": "avoid", "ask": "Which foods should be left out?", "type": "text" },
+        {
+          "id": "groceries",
+          "ask": "Who buys the groceries?",
+          "type": "one",
+          "options": ["I will", "The cook", "Not sure"]
+        },
+        {
+          "id": "stove",
+          "ask": "What works in the kitchen?",
+          "type": "many",
+          "options": ["Stove", "Oven", "Grill", "Slow cooker", "Microwave"]
+        }
+      ],
+      "photos": ["The stove and counters", "Your fridge space"]
+    },
+    {
+      "id": "guide-meditation",
+      "name": "Guide a meditation session",
+      "synonyms": [
+        "learn to meditate",
+        "mindfulness class",
+        "breathing exercises",
+        "cant quiet my mind",
+        "sound bath"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "kind",
+          "ask": "Which kind?",
+          "type": "one",
+          "options": ["Breathing", "Guided imagery", "Silent sitting", "Sound bath", "Not sure"]
+        },
+        {
+          "id": "where",
+          "ask": "How should it happen?",
+          "type": "one",
+          "options": ["At my home", "Online", "Park", "Office"]
+        },
+        { "id": "sit", "ask": "How many people will join?", "type": "number", "unit": "people" }
+      ],
+      "photos": ["The quiet spot you would use"]
+    },
+    {
+      "id": "give-table-massage",
+      "name": "Give a relaxation massage",
+      "synonyms": [
+        "massage therapist",
+        "swedish massage",
+        "mobile massage",
+        "back rub",
+        "full body massage"
+      ],
+      "tier": 3,
+      "trade": "massage",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "time",
+          "ask": "How long a session?",
+          "type": "one",
+          "options": ["30 minutes", "60 minutes", "90 minutes"]
+        },
+        {
+          "id": "pressure",
+          "ask": "How much pressure do you like?",
+          "type": "one",
+          "options": ["Light", "Medium", "Firm", "Not sure"]
+        },
+        { "id": "table", "ask": "Is there room for a massage table?", "type": "yes_no" }
+      ],
+      "photos": ["The room where the table would go"]
+    },
+    {
+      "id": "give-sports-massage",
+      "name": "Give a sports massage",
+      "synonyms": [
+        "deep tissue massage",
+        "massage after marathon",
+        "sore legs after race",
+        "athlete massage"
+      ],
+      "tier": 3,
+      "trade": "massage",
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        { "id": "activity", "ask": "Which sport or activity is it for?", "type": "text" },
+        {
+          "id": "timing",
+          "ask": "When do you want it?",
+          "type": "one",
+          "options": ["Before an event", "After an event", "Regular training"]
+        },
+        { "id": "group", "ask": "How many athletes?", "type": "number", "unit": "people" }
+      ],
+      "photos": ["The space for a table"]
+    },
+    {
+      "id": "give-chair-massage",
+      "name": "Give chair massages at work or an event",
+      "synonyms": [
+        "office massage",
+        "corporate massage",
+        "massage chair for party",
+        "employee appreciation massage"
+      ],
+      "tier": 3,
+      "trade": "massage",
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        { "id": "guests", "ask": "How many people want one?", "type": "number", "unit": "people" },
+        {
+          "id": "each",
+          "ask": "How long for each person?",
+          "type": "one",
+          "options": ["5 minutes", "10 minutes", "15 minutes", "20 minutes"]
+        },
+        {
+          "id": "room",
+          "ask": "Where will the chair go?",
+          "type": "one",
+          "options": ["Private room", "Open office", "Event hall", "Outdoors"]
+        }
+      ],
+      "photos": ["The area for the massage chair"]
+    }
+  ]
+}

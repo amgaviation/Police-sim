@@ -1,0 +1,880 @@
+{
+  "id": "business-admin",
+  "name": "Business and admin help",
+  "services": [
+    {
+      "id": "enter-data",
+      "name": "Enter data into a system",
+      "synonyms": [
+        "data entry",
+        "type records",
+        "copy pdf to spreadsheet",
+        "manual entry",
+        "backlog of forms"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "source",
+          "ask": "Where is the data now?",
+          "type": "one",
+          "options": ["Paper forms", "PDFs", "Spreadsheets", "A website", "Other"]
+        },
+        { "id": "records", "ask": "About how many records?", "type": "number", "unit": "records" },
+        { "id": "into", "ask": "Where should it go?", "type": "text" }
+      ],
+      "photos": ["The closed boxes or binders to work through"]
+    },
+    {
+      "id": "keep-books",
+      "name": "Keep the books for a small business",
+      "synonyms": [
+        "bookkeeper",
+        "books are behind",
+        "reconcile accounts",
+        "monthly bookkeeping",
+        "categorize transactions"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "behind",
+          "ask": "How many months need catching up?",
+          "type": "number",
+          "unit": "months"
+        },
+        {
+          "id": "volume",
+          "ask": "Transactions in a usual month?",
+          "type": "one",
+          "options": ["Under 50", "50 to 200", "Over 200", "Not sure"]
+        },
+        {
+          "id": "system",
+          "ask": "How do you track money now?",
+          "type": "one",
+          "options": ["Accounting software", "Spreadsheet", "Paper", "Nothing yet"]
+        }
+      ],
+      "photos": ["The closed boxes or folders of records"]
+    },
+    {
+      "id": "prepare-tax-return",
+      "name": "Prepare a tax return",
+      "synonyms": [
+        "tax preparer",
+        "file my taxes",
+        "late taxes",
+        "self employed taxes",
+        "tax help"
+      ],
+      "tier": 3,
+      "trade": "tax_accounting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "return",
+          "ask": "Which kind of return?",
+          "type": "one",
+          "options": ["Personal", "Self-employed", "Business", "Not sure"]
+        },
+        { "id": "years", "ask": "How many tax years?", "type": "number", "unit": "years" },
+        {
+          "id": "forms",
+          "ask": "What income should it cover?",
+          "type": "many",
+          "options": ["Paycheck", "Freelance", "Rental", "Investments", "Other"]
+        }
+      ],
+      "photos": ["The closed box or folder of tax records"]
+    },
+    {
+      "id": "sort-receipts",
+      "name": "Sort receipts and expenses",
+      "synonyms": [
+        "expense report",
+        "shoebox of receipts",
+        "track mileage",
+        "receipts a mess",
+        "organize expenses"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "receipts",
+          "ask": "About how many receipts?",
+          "type": "number",
+          "unit": "receipts"
+        },
+        {
+          "id": "form",
+          "ask": "What form are they in?",
+          "type": "one",
+          "options": ["Paper", "Photos", "Email", "A mix"]
+        },
+        {
+          "id": "result",
+          "ask": "What do you need back?",
+          "type": "one",
+          "options": ["Spreadsheet", "Expense report", "Sorted folders", "Not sure"]
+        }
+      ],
+      "photos": ["The closed box or bag holding the receipts"]
+    },
+    {
+      "id": "send-invoices",
+      "name": "Create and send customer invoices",
+      "synonyms": ["invoicing help", "bill my customers", "make invoices", "billing assistant"],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "invoices",
+          "ask": "How many invoices a month?",
+          "type": "number",
+          "unit": "invoices"
+        },
+        { "id": "template", "ask": "Do you have an invoice template?", "type": "yes_no" },
+        {
+          "id": "details",
+          "ask": "Where are the job details kept?",
+          "type": "one",
+          "options": ["Notebook", "Spreadsheet", "Texts or email", "Software"]
+        }
+      ],
+      "photos": ["Your logo or shop sign"]
+    },
+    {
+      "id": "write-resume",
+      "name": "Write or update a resume",
+      "synonyms": ["resume writer", "fix my resume", "cv help", "no interviews", "outdated resume"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "start",
+          "ask": "What do you have now?",
+          "type": "one",
+          "options": ["Nothing", "An old resume", "A recent resume"]
+        },
+        { "id": "field", "ask": "What kind of job do you want?", "type": "text" },
+        {
+          "id": "years",
+          "ask": "How many years of work should it cover?",
+          "type": "number",
+          "unit": "years"
+        }
+      ],
+      "photos": ["A sample layout you like, not your own resume"]
+    },
+    {
+      "id": "write-cover-letter",
+      "name": "Write a cover letter",
+      "synonyms": [
+        "job application letter",
+        "cover letter help",
+        "letter for job",
+        "career change letter"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "role", "ask": "What job is it for?", "type": "text" },
+        {
+          "id": "versions",
+          "ask": "How many versions do you need?",
+          "type": "number",
+          "unit": "letters"
+        },
+        {
+          "id": "tone",
+          "ask": "What tone fits?",
+          "type": "one",
+          "options": ["Formal", "Friendly", "Creative", "Not sure"]
+        }
+      ],
+      "photos": ["The company sign or logo"]
+    },
+    {
+      "id": "practice-interview",
+      "name": "Practice for a job interview",
+      "synonyms": [
+        "mock interview",
+        "interview coach",
+        "nervous about interview",
+        "interview questions help"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        { "id": "job", "ask": "What kind of job is it?", "type": "text" },
+        {
+          "id": "style",
+          "ask": "Which interview style?",
+          "type": "one",
+          "options": ["Phone", "Video", "In person", "Panel", "Not sure"]
+        },
+        { "id": "rounds", "ask": "How many practice rounds?", "type": "number", "unit": "rounds" }
+      ],
+      "photos": ["The desk or room where you will practice"]
+    },
+    {
+      "id": "transcribe-audio",
+      "name": "Transcribe audio or video",
+      "synonyms": [
+        "type up recording",
+        "transcription",
+        "interview transcript",
+        "audio to text",
+        "meeting recording typed"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "minutes",
+          "ask": "How long is the recording?",
+          "type": "number",
+          "unit": "minutes"
+        },
+        {
+          "id": "speakers",
+          "ask": "How many people are talking?",
+          "type": "number",
+          "unit": "speakers"
+        },
+        {
+          "id": "clarity",
+          "ask": "How clear is the sound?",
+          "type": "one",
+          "options": ["Clear", "Some noise", "Hard to hear"]
+        },
+        {
+          "id": "detail",
+          "ask": "What style?",
+          "type": "one",
+          "options": ["Every word", "Cleaned up", "Not sure"]
+        }
+      ],
+      "photos": ["The recorder or device holding the audio"]
+    },
+    {
+      "id": "type-handwritten-notes",
+      "name": "Type up handwritten pages",
+      "synonyms": ["typing", "handwriting to text", "type my notes", "type old letters", "typist"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "pages", "ask": "How many pages?", "type": "number", "unit": "pages" },
+        {
+          "id": "hand",
+          "ask": "How easy is the writing to read?",
+          "type": "one",
+          "options": ["Easy", "Some hard words", "Hard"]
+        },
+        { "id": "layout", "ask": "Does the layout need to match?", "type": "yes_no" }
+      ],
+      "photos": ["The closed notebooks or stack, from the side"]
+    },
+    {
+      "id": "clean-up-inbox",
+      "name": "Clean up an email inbox",
+      "synonyms": [
+        "too many emails",
+        "inbox zero",
+        "unsubscribe from emails",
+        "organize email",
+        "thousands of unread"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "unread",
+          "ask": "About how many unread emails?",
+          "type": "number",
+          "unit": "emails"
+        },
+        {
+          "id": "want",
+          "ask": "What should be done?",
+          "type": "many",
+          "options": ["Unsubscribe", "Sort into folders", "Delete old mail", "Set up filters"]
+        },
+        {
+          "id": "share",
+          "ask": "How do you want to work on it?",
+          "type": "one",
+          "options": ["Screen share", "Side by side", "Not sure"]
+        }
+      ],
+      "photos": ["The folder list with no messages showing"]
+    },
+    {
+      "id": "manage-calendar",
+      "name": "Schedule appointments and calendar",
+      "synonyms": [
+        "virtual assistant",
+        "personal assistant",
+        "book appointments",
+        "calendar mess",
+        "executive assistant"
+      ],
+      "tier": 1,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "tasks",
+          "ask": "What should they handle?",
+          "type": "many",
+          "options": ["Book appointments", "Confirm meetings", "Plan travel", "Set reminders"]
+        },
+        { "id": "hours", "ask": "How many hours a week?", "type": "number", "unit": "hours" },
+        {
+          "id": "shared",
+          "ask": "How many calendars are involved?",
+          "type": "number",
+          "unit": "calendars"
+        }
+      ],
+      "photos": ["The wall planner or desk where you plan, left blank"]
+    },
+    {
+      "id": "answer-phones",
+      "name": "Answer business calls remotely",
+      "synonyms": [
+        "virtual receptionist",
+        "missed calls",
+        "phone answering",
+        "call forwarding help",
+        "after hours calls"
+      ],
+      "tier": 1,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        { "id": "calls", "ask": "About how many calls a day?", "type": "number", "unit": "calls" },
+        {
+          "id": "action",
+          "ask": "What should they do with calls?",
+          "type": "many",
+          "options": ["Take messages", "Book appointments", "Answer common questions", "Transfer"]
+        },
+        { "id": "script", "ask": "Do you have a call script?", "type": "yes_no" }
+      ],
+      "photos": ["Your storefront or sign"]
+    },
+    {
+      "id": "cover-reception",
+      "name": "Cover a front desk",
+      "synonyms": [
+        "receptionist called out",
+        "temp receptionist",
+        "office temp",
+        "front desk help",
+        "reception cover"
+      ],
+      "tier": 1,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        {
+          "id": "shift",
+          "ask": "How many hours is each shift?",
+          "type": "number",
+          "unit": "hours"
+        },
+        {
+          "id": "duties",
+          "ask": "What happens at the desk?",
+          "type": "many",
+          "options": [
+            "Greet visitors",
+            "Answer phones",
+            "Take payments",
+            "Sign for packages",
+            "Check people in"
+          ]
+        },
+        { "id": "lang", "ask": "Which languages are needed?", "type": "text" }
+      ],
+      "photos": ["The front desk"]
+    },
+    {
+      "id": "hand-out-flyers",
+      "name": "Hand out flyers",
+      "synonyms": [
+        "flyer distribution",
+        "door hangers",
+        "leaflet drop",
+        "pass out flyers",
+        "promote my business locally"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "count", "ask": "How many flyers?", "type": "number", "unit": "flyers" },
+        {
+          "id": "way",
+          "ask": "How should they go out?",
+          "type": "one",
+          "options": ["Door to door", "Handed to people", "Left at shops", "Not sure"]
+        },
+        { "id": "printed", "ask": "Are they already printed?", "type": "yes_no" }
+      ],
+      "photos": ["The flyer"]
+    },
+    {
+      "id": "hold-sign",
+      "name": "Hold a sign on a sidewalk",
+      "synonyms": [
+        "sign spinner",
+        "sign waver",
+        "human billboard",
+        "grand opening sign holder",
+        "store closing sign"
+      ],
+      "tier": 1,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        { "id": "sign", "ask": "Do you have the sign?", "type": "yes_no" },
+        { "id": "hours", "ask": "How many hours?", "type": "number", "unit": "hours" },
+        {
+          "id": "spin",
+          "ask": "What should they do?",
+          "type": "one",
+          "options": ["Hold and wave", "Spin the sign", "Wear a costume"]
+        }
+      ],
+      "photos": ["The sign", "The sidewalk spot"]
+    },
+    {
+      "id": "mystery-shop",
+      "name": "Mystery shop a business",
+      "synonyms": [
+        "secret shopper",
+        "check on my employees",
+        "undercover customer",
+        "customer experience check"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "visit",
+          "ask": "What kind of place is it?",
+          "type": "one",
+          "options": ["Store", "Restaurant", "Office", "Phone line", "Other"]
+        },
+        {
+          "id": "look",
+          "ask": "What should they watch for?",
+          "type": "many",
+          "options": ["Greeting", "Wait time", "Cleanliness", "Product knowledge", "Checkout"]
+        },
+        { "id": "purchase", "ask": "Will they need to buy something?", "type": "yes_no" }
+      ],
+      "photos": ["The storefront"]
+    },
+    {
+      "id": "count-inventory",
+      "name": "Count store or stockroom inventory",
+      "synonyms": [
+        "inventory help",
+        "stock count",
+        "cycle count",
+        "inventory is off",
+        "year end inventory"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "items",
+          "ask": "About how many different items?",
+          "type": "number",
+          "unit": "items"
+        },
+        {
+          "id": "method",
+          "ask": "How will counts be recorded?",
+          "type": "one",
+          "options": ["Scanner", "Tablet", "Paper sheets", "Not sure"]
+        },
+        { "id": "closed", "ask": "Will the shop be open during the count?", "type": "yes_no" }
+      ],
+      "photos": ["The shelves or stockroom"]
+    },
+    {
+      "id": "restock-shelves",
+      "name": "Stock and face store shelves",
+      "synonyms": ["merchandiser", "stocker", "shelf stocking", "retail reset", "set up display"],
+      "tier": 1,
+      "pricing": ["hourly", "per_visit"],
+      "questions": [
+        { "id": "cases", "ask": "About how many cases?", "type": "number", "unit": "cases" },
+        {
+          "id": "task",
+          "ask": "What needs doing?",
+          "type": "many",
+          "options": ["Unpack", "Price items", "Fill shelves", "Build a display"]
+        },
+        {
+          "id": "heavy",
+          "ask": "How heavy is the heaviest case?",
+          "type": "number",
+          "unit": "pounds"
+        }
+      ],
+      "photos": ["The shelves to fill", "The cases waiting"]
+    },
+    {
+      "id": "pack-orders",
+      "name": "Pack and label online orders",
+      "synonyms": [
+        "order fulfillment",
+        "ship packages for me",
+        "backed up orders",
+        "packing help small business"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "per_visit"],
+      "questions": [
+        { "id": "orders", "ask": "How many orders?", "type": "number", "unit": "orders" },
+        { "id": "goods", "ask": "What are you shipping?", "type": "text" },
+        {
+          "id": "supplies",
+          "ask": "Do you have boxes and labels?",
+          "type": "one",
+          "options": ["Yes", "Some", "No"]
+        }
+      ],
+      "photos": ["The products and packing area"]
+    },
+    {
+      "id": "translate-document",
+      "name": "Translate a document",
+      "synonyms": [
+        "spanish translation",
+        "translator",
+        "english to spanish",
+        "translate letter",
+        "translate website text"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "from", "ask": "Which language is it in?", "type": "text" },
+        { "id": "to", "ask": "Which language do you need?", "type": "text" },
+        { "id": "words", "ask": "About how many words?", "type": "number", "unit": "words" },
+        {
+          "id": "topic",
+          "ask": "What kind of text is it?",
+          "type": "one",
+          "options": ["Letter", "Menu or flyer", "Website", "Manual", "Other"]
+        }
+      ],
+      "photos": ["The sign, package, or item the text goes with"]
+    },
+    {
+      "id": "interpret-conversation",
+      "name": "Interpret a conversation in person",
+      "synonyms": [
+        "interpreter",
+        "need someone who speaks spanish",
+        "asl interpreter",
+        "language barrier",
+        "live translation"
+      ],
+      "tier": 1,
+      "pricing": ["hourly", "offers"],
+      "questions": [
+        { "id": "languages", "ask": "Which two languages, spoken or signed?", "type": "text" },
+        {
+          "id": "occasion",
+          "ask": "What is it for?",
+          "type": "one",
+          "options": ["Business meeting", "Tour or visit", "Family gathering", "Shopping", "Other"]
+        },
+        { "id": "length", "ask": "How long will it last?", "type": "number", "unit": "hours" }
+      ],
+      "photos": ["The meeting space"]
+    },
+    {
+      "id": "build-spreadsheet",
+      "name": "Build or fix a spreadsheet",
+      "synonyms": [
+        "spreadsheet help",
+        "formula not working",
+        "spreadsheet expert",
+        "pivot table",
+        "budget template",
+        "macro help"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "need",
+          "ask": "What do you need?",
+          "type": "one",
+          "options": ["New spreadsheet", "Fix formulas", "Charts", "Automate steps", "Not sure"]
+        },
+        {
+          "id": "app",
+          "ask": "Which kind of program?",
+          "type": "one",
+          "options": ["Desktop spreadsheet", "Online spreadsheet", "Not sure"]
+        },
+        { "id": "sheets", "ask": "How many tabs does it have?", "type": "number", "unit": "tabs" }
+      ],
+      "photos": ["A sketch of the layout you want"]
+    },
+    {
+      "id": "make-slides",
+      "name": "Make a slide presentation",
+      "synonyms": ["slideshow help", "pitch deck", "slides look bad", "presentation design"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "slides", "ask": "How many slides?", "type": "number", "unit": "slides" },
+        {
+          "id": "content",
+          "ask": "Is the content written?",
+          "type": "one",
+          "options": ["Yes", "Rough notes", "No"]
+        },
+        {
+          "id": "use",
+          "ask": "What is it for?",
+          "type": "one",
+          "options": ["Sales pitch", "Class", "Work meeting", "Event", "Other"]
+        }
+      ],
+      "photos": ["A slide or brand look to match"]
+    },
+    {
+      "id": "build-website",
+      "name": "Build a small website",
+      "synonyms": [
+        "web designer",
+        "need a website",
+        "website for my business",
+        "landing page",
+        "online store setup"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "purpose",
+          "ask": "What is the site for?",
+          "type": "one",
+          "options": ["Local business", "Online store", "Portfolio", "Event", "Other"]
+        },
+        { "id": "pages", "ask": "How many pages?", "type": "number", "unit": "pages" },
+        {
+          "id": "ready",
+          "ask": "What do you already have?",
+          "type": "many",
+          "options": ["Domain name", "Logo", "Photos", "Written text", "Nothing yet"]
+        }
+      ],
+      "photos": ["Your logo or sign"]
+    },
+    {
+      "id": "update-website",
+      "name": "Update or fix a website",
+      "synonyms": [
+        "website broken",
+        "change website text",
+        "website looks old",
+        "site is slow",
+        "outdated website"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "issue",
+          "ask": "What needs to change?",
+          "type": "many",
+          "options": ["Text or photos", "New page", "Broken feature", "Slow loading", "New look"]
+        },
+        {
+          "id": "builder",
+          "ask": "What was it built with?",
+          "type": "one",
+          "options": ["Website builder", "Custom code", "Not sure"]
+        },
+        {
+          "id": "login",
+          "ask": "Do you have access to edit it?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The page that needs work"]
+    },
+    {
+      "id": "post-social-media",
+      "name": "Write and schedule social posts",
+      "synonyms": [
+        "social media manager",
+        "social media help",
+        "no time to post",
+        "content for my page",
+        "grow my page"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        { "id": "channels", "ask": "How many accounts?", "type": "number", "unit": "accounts" },
+        { "id": "posts", "ask": "How many posts a week?", "type": "number", "unit": "posts" },
+        {
+          "id": "material",
+          "ask": "Who supplies the pictures?",
+          "type": "one",
+          "options": ["I will", "I need them found", "A mix"]
+        }
+      ],
+      "photos": ["A few products or past posts"]
+    },
+    {
+      "id": "write-newsletter",
+      "name": "Write an email newsletter",
+      "synonyms": ["email marketing", "email campaign", "customer newsletter", "email blast"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        { "id": "topic", "ask": "What is it about?", "type": "text" },
+        {
+          "id": "emails",
+          "ask": "How many emails do you need?",
+          "type": "number",
+          "unit": "emails"
+        },
+        {
+          "id": "tool",
+          "ask": "Do you have an email tool set up?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["A product or place to feature"]
+    },
+    {
+      "id": "list-products-online",
+      "name": "List products in an online store",
+      "synonyms": [
+        "product descriptions",
+        "add products to website",
+        "marketplace listings",
+        "upload products",
+        "sku setup"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "products", "ask": "How many products?", "type": "number", "unit": "products" },
+        {
+          "id": "info",
+          "ask": "What is ready to use?",
+          "type": "many",
+          "options": ["Photos", "Prices", "Descriptions", "Sizes and options", "Nothing yet"]
+        },
+        { "id": "stores", "ask": "How many stores or sites?", "type": "number", "unit": "sites" }
+      ],
+      "photos": ["One product with its label"]
+    },
+    {
+      "id": "proofread-writing",
+      "name": "Proofread or edit writing",
+      "synonyms": [
+        "proofreader",
+        "editor",
+        "grammar check",
+        "fix my essay",
+        "typos",
+        "edit my book"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "words", "ask": "About how many words?", "type": "number", "unit": "words" },
+        {
+          "id": "depth",
+          "ask": "How deep should the edit go?",
+          "type": "one",
+          "options": ["Typos only", "Clearer sentences", "Major rework", "Not sure"]
+        },
+        {
+          "id": "kind",
+          "ask": "What is it?",
+          "type": "one",
+          "options": ["Article", "Book", "School paper", "Business copy", "Other"]
+        }
+      ],
+      "photos": ["The cover or a mock-up, not the pages"]
+    },
+    {
+      "id": "research-online",
+      "name": "Research a topic or make a list",
+      "synonyms": [
+        "web research",
+        "find suppliers",
+        "lead list",
+        "compare options",
+        "market research help"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        { "id": "question", "ask": "What do you want to find out?", "type": "text" },
+        {
+          "id": "results",
+          "ask": "How many results do you need?",
+          "type": "number",
+          "unit": "results"
+        },
+        {
+          "id": "output",
+          "ask": "How should it come back?",
+          "type": "one",
+          "options": ["Spreadsheet", "Short summary", "List of links", "Not sure"]
+        }
+      ],
+      "photos": ["An example of the item you want researched"]
+    },
+    {
+      "id": "scan-paper-files",
+      "name": "Scan paper files to digital",
+      "synonyms": [
+        "digitize documents",
+        "go paperless",
+        "document scanning",
+        "too many file cabinets",
+        "paper to pdf"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "boxes",
+          "ask": "About how many boxes or drawers?",
+          "type": "number",
+          "unit": "boxes"
+        },
+        {
+          "id": "prep",
+          "ask": "Are there staples or clips to remove?",
+          "type": "one",
+          "options": ["Few", "Many", "Not sure"]
+        },
+        { "id": "naming", "ask": "How should files be named?", "type": "text" }
+      ],
+      "photos": ["The closed boxes or file drawers"]
+    }
+  ]
+}

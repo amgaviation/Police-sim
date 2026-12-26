@@ -1,0 +1,48 @@
+{
+  "name": "illdoit",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev:mobile": "pnpm --filter @illdoit/mobile start",
+    "dev:web": "pnpm --filter @illdoit/web dev",
+    "db:start": "supabase start -x studio,logflare,vector,imgproxy,supavisor,postgres-meta",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:types": "supabase gen types typescript --local --schema public > packages/shared/src/database.ts && prettier --write packages/shared/src/database.ts",
+    "db:test": "supabase test db",
+    "demo": "node scripts/demo.ts",
+    "test:sign-in": "node scripts/test-sign-in.ts",
+    "test:sender": "node scripts/test-sender.ts",
+    "test:jobs": "node scripts/test-jobs.ts",
+    "test:trust": "node scripts/test-trust.ts",
+    "test:staff": "node scripts/test-staff.ts",
+    "test:payments": "node scripts/test-payments.ts",
+    "test:plans": "node scripts/test-plans.ts",
+    "check:store": "node scripts/check-store.ts",
+    "test:load": "node scripts/load.ts",
+    "forecast": "node scripts/forecast.ts",
+    "typecheck": "pnpm -r --parallel run typecheck && tsc -p scripts && deno check --config supabase/functions/send/deno.json supabase/functions/send/index.ts && deno check --config supabase/functions/photo/deno.json supabase/functions/photo/index.ts && deno check --config supabase/functions/pay/deno.json supabase/functions/pay/index.ts supabase/functions/hook/index.ts supabase/functions/wallet/index.ts supabase/functions/weather/index.ts supabase/functions/place/index.ts supabase/functions/apple/index.ts supabase/functions/review/index.ts && deno check --config supabase/functions/check/deno.json supabase/functions/check/index.ts supabase/functions/erase/index.ts",
+    "lint": "eslint . --max-warnings=0 && prettier --check .",
+    "format": "prettier --write .",
+    "test": "pnpm -r run test",
+    "build:web": "pnpm --filter @illdoit/web build",
+    "export:mobile": "pnpm --filter @illdoit/mobile export",
+    "check": "pnpm typecheck && pnpm lint && pnpm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "@types/node": "^22.0.0",
+    "deno": "^2.9.10",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.10.3",
+    "supabase": "^3.8.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}

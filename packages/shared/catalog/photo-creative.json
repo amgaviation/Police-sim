@@ -1,0 +1,821 @@
+{
+  "id": "photo-creative",
+  "name": "Photo, video, and creative",
+  "services": [
+    {
+      "id": "photograph-family",
+      "name": "Photograph a family or couple",
+      "synonyms": [
+        "family photographer",
+        "couple photos",
+        "engagement photos",
+        "holiday card pictures",
+        "family portraits"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "people", "ask": "How many people?", "type": "number", "unit": "people" },
+        {
+          "id": "setting",
+          "ask": "Where should it be?",
+          "type": "one",
+          "options": ["Outdoors", "Your home", "Studio", "Need ideas"]
+        },
+        {
+          "id": "finals",
+          "ask": "How many finished photos do you want?",
+          "type": "number",
+          "unit": "photos"
+        },
+        { "id": "pets", "ask": "Will pets be in the photos?", "type": "yes_no" }
+      ],
+      "photos": ["The place you have in mind", "An example of the style you like"]
+    },
+    {
+      "id": "photograph-newborn-maternity",
+      "name": "Photograph a newborn or pregnancy",
+      "synonyms": [
+        "newborn photographer",
+        "maternity photos",
+        "baby pictures",
+        "birth announcement photos"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "session",
+          "ask": "Which session?",
+          "type": "one",
+          "options": ["Maternity", "Newborn", "Baby milestone", "Maternity and newborn"]
+        },
+        {
+          "id": "props",
+          "ask": "Who brings props and wraps?",
+          "type": "one",
+          "options": ["Photographer", "We have them", "Keep it simple"]
+        },
+        {
+          "id": "place",
+          "ask": "Where should it be?",
+          "type": "one",
+          "options": ["Our home", "Studio", "Outdoors"]
+        },
+        { "id": "family", "ask": "Will siblings or parents be in some photos?", "type": "yes_no" }
+      ],
+      "photos": ["The room or place to use", "An example of the style you like"]
+    },
+    {
+      "id": "photograph-graduate",
+      "name": "Photograph a graduate",
+      "synonyms": ["senior pictures", "graduation photos", "cap and gown photos", "yearbook photo"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "outfits", "ask": "How many outfits?", "type": "number", "unit": "outfits" },
+        {
+          "id": "locations",
+          "ask": "Where would you like to shoot?",
+          "type": "many",
+          "options": ["Campus", "Park", "Downtown", "Sports field", "Need ideas"]
+        },
+        { "id": "deadline", "ask": "Is there a yearbook deadline?", "type": "yes_no" },
+        { "id": "grads", "ask": "How many graduates?", "type": "number", "unit": "graduates" }
+      ],
+      "photos": ["A place you would like to use", "An example of the style you like"]
+    },
+    {
+      "id": "take-headshots",
+      "name": "Take professional headshots",
+      "synonyms": [
+        "profile photo for work",
+        "business headshots",
+        "actor headshots",
+        "team photos for website"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "people", "ask": "How many people?", "type": "number", "unit": "people" },
+        {
+          "id": "use",
+          "ask": "What are they for?",
+          "type": "one",
+          "options": ["Work profile", "Company website", "Acting", "Dating profile", "Other"]
+        },
+        {
+          "id": "backdrop",
+          "ask": "What background do you want?",
+          "type": "one",
+          "options": ["Plain", "Office", "Outdoors", "Not sure"]
+        },
+        {
+          "id": "retouch",
+          "ask": "How many retouched photos per person?",
+          "type": "number",
+          "unit": "photos"
+        }
+      ],
+      "photos": ["The office or space to use", "An example of the look you like"]
+    },
+    {
+      "id": "photograph-party-event",
+      "name": "Photograph a party or event",
+      "synonyms": [
+        "event photographer",
+        "birthday party photographer",
+        "quinceanera photographer",
+        "corporate event photos"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "hours", "ask": "How many hours do you need?", "type": "number", "unit": "hours" },
+        { "id": "guests", "ask": "About how many guests?", "type": "number", "unit": "guests" },
+        { "id": "moments", "ask": "Which moments matter most?", "type": "text" },
+        {
+          "id": "light",
+          "ask": "What is the setting?",
+          "type": "one",
+          "options": ["Indoors, bright", "Indoors, dim", "Outdoors by day", "Outdoors at night"]
+        }
+      ],
+      "photos": ["The venue or room"]
+    },
+    {
+      "id": "photograph-wedding",
+      "name": "Photograph a wedding",
+      "synonyms": [
+        "wedding photographer",
+        "elopement photographer",
+        "courthouse wedding photos",
+        "affordable wedding photos"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "coverage",
+          "ask": "What should be covered?",
+          "type": "many",
+          "options": ["Getting ready", "Ceremony", "Family groups", "Reception", "Exit"]
+        },
+        { "id": "hours", "ask": "How many hours do you need?", "type": "number", "unit": "hours" },
+        {
+          "id": "second",
+          "ask": "Do you want a second photographer?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        { "id": "album", "ask": "Do you want a printed album?", "type": "yes_no" }
+      ],
+      "photos": ["The ceremony and reception spaces", "An example of the style you like"]
+    },
+    {
+      "id": "photograph-products",
+      "name": "Photograph products to sell",
+      "synonyms": [
+        "product photographer",
+        "photos for online store",
+        "pictures for listings",
+        "white background photos"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "items", "ask": "How many products?", "type": "number", "unit": "products" },
+        { "id": "shots", "ask": "How many photos of each?", "type": "number", "unit": "photos" },
+        {
+          "id": "look",
+          "ask": "What look do you want?",
+          "type": "one",
+          "options": ["Plain white", "Styled scene", "In use", "A mix"]
+        },
+        {
+          "id": "drop",
+          "ask": "How will they get the products?",
+          "type": "one",
+          "options": ["Drop off", "Pick up", "Ship", "Shoot at my place"]
+        }
+      ],
+      "photos": ["One or two of the products", "An example of the look you like"]
+    },
+    {
+      "id": "photograph-food",
+      "name": "Photograph food or a restaurant menu",
+      "synonyms": [
+        "food photographer",
+        "menu photos",
+        "restaurant pictures",
+        "delivery app food photos"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "dishes", "ask": "How many dishes?", "type": "number", "unit": "dishes" },
+        {
+          "id": "use",
+          "ask": "Where will the photos be used?",
+          "type": "many",
+          "options": ["Menu", "Website", "Delivery apps", "Social media", "Print"]
+        },
+        { "id": "stylist", "ask": "Do you need help styling the food?", "type": "yes_no" }
+      ],
+      "photos": ["The table or area with the best light"]
+    },
+    {
+      "id": "photograph-home-listing",
+      "name": "Photograph a home or rental listing",
+      "synonyms": [
+        "real estate photographer",
+        "house listing photos",
+        "vacation rental photos",
+        "apartment listing photos"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "rooms", "ask": "How many rooms?", "type": "number", "unit": "rooms" },
+        {
+          "id": "extras",
+          "ask": "What else do you want?",
+          "type": "many",
+          "options": [
+            "Outside photos",
+            "Twilight photos",
+            "Floor plan sketch",
+            "Virtual tour",
+            "Nothing else"
+          ]
+        },
+        {
+          "id": "furnished",
+          "ask": "Is the home furnished?",
+          "type": "one",
+          "options": ["Yes", "Partly", "Empty"]
+        },
+        { "id": "staged", "ask": "Will it be tidy and ready?", "type": "yes_no" }
+      ],
+      "photos": ["The front of the home", "The main rooms"]
+    },
+    {
+      "id": "shoot-drone-footage",
+      "name": "Shoot drone photos or video",
+      "synonyms": [
+        "aerial photos",
+        "drone pilot",
+        "aerial video of property",
+        "drone roof pictures"
+      ],
+      "tier": 3,
+      "trade": "drone",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "subject",
+          "ask": "What should be filmed?",
+          "type": "one",
+          "options": ["Home or property", "Land", "Event", "Construction progress", "Roof", "Other"]
+        },
+        {
+          "id": "output",
+          "ask": "What do you need?",
+          "type": "many",
+          "options": ["Photos", "Raw video", "Edited video", "Map view"]
+        },
+        { "id": "acres", "ask": "About how large is the area?", "type": "number", "unit": "acres" }
+      ],
+      "photos": ["The area from the ground, showing trees and wires"]
+    },
+    {
+      "id": "photograph-pet",
+      "name": "Photograph a pet",
+      "synonyms": ["dog photographer", "pet portraits", "cat pictures", "end of life pet photos"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "animals", "ask": "How many pets?", "type": "number", "unit": "pets" },
+        {
+          "id": "kind",
+          "ask": "What kind of pet?",
+          "type": "one",
+          "options": ["Dog", "Cat", "Horse", "Bird or small pet", "Other"]
+        },
+        {
+          "id": "setting",
+          "ask": "Where are they most relaxed?",
+          "type": "one",
+          "options": ["Home", "Yard", "Park", "Barn"]
+        },
+        { "id": "owners", "ask": "Do you want to be in some photos?", "type": "yes_no" }
+      ],
+      "photos": ["The pet", "The place to shoot"]
+    },
+    {
+      "id": "run-photo-booth",
+      "name": "Run a photo booth at a party",
+      "synonyms": ["photo booth rental", "360 booth", "selfie station", "props and backdrop booth"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "guests", "ask": "About how many guests?", "type": "number", "unit": "guests" },
+        { "id": "hours", "ask": "How many hours do you need?", "type": "number", "unit": "hours" },
+        {
+          "id": "prints",
+          "ask": "How do guests get their photos?",
+          "type": "one",
+          "options": ["Printed on the spot", "Sent to phones", "Both"]
+        },
+        { "id": "space", "ask": "How wide is the space for it?", "type": "number", "unit": "feet" }
+      ],
+      "photos": ["The spot for the booth", "An example of the backdrop you like"]
+    },
+    {
+      "id": "film-event-video",
+      "name": "Film a wedding or event",
+      "synonyms": [
+        "videographer",
+        "wedding video",
+        "record recital",
+        "film my event",
+        "highlight reel"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "hours", "ask": "How many hours do you need?", "type": "number", "unit": "hours" },
+        {
+          "id": "final",
+          "ask": "What do you want at the end?",
+          "type": "many",
+          "options": ["Short highlight", "Full recording", "Social clips", "Raw footage"]
+        },
+        { "id": "audio", "ask": "Are there speeches or music to record?", "type": "yes_no" },
+        {
+          "id": "cameras",
+          "ask": "How many camera angles?",
+          "type": "one",
+          "options": ["One", "Two", "Three or more", "Not sure"]
+        }
+      ],
+      "photos": ["The room or stage"]
+    },
+    {
+      "id": "film-promo-video",
+      "name": "Film a business or social media video",
+      "synonyms": [
+        "promo video",
+        "content creator for business",
+        "short video for social media",
+        "commercial for small business"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "videos", "ask": "How many finished videos?", "type": "number", "unit": "videos" },
+        {
+          "id": "length",
+          "ask": "How long is each one?",
+          "type": "one",
+          "options": ["Under 30 seconds", "30 to 90 seconds", "2 to 5 minutes", "Longer"]
+        },
+        {
+          "id": "script",
+          "ask": "Is there a script or idea?",
+          "type": "one",
+          "options": ["Script ready", "Rough idea", "Need ideas"]
+        },
+        {
+          "id": "place",
+          "ask": "Where will it be filmed?",
+          "type": "one",
+          "options": ["Business", "Home", "Outdoors", "Several places"]
+        }
+      ],
+      "photos": ["The place to film", "The product or space to feature"]
+    },
+    {
+      "id": "livestream-event",
+      "name": "Livestream an event",
+      "synonyms": [
+        "stream funeral online",
+        "broadcast wedding",
+        "stream church service",
+        "live video for remote guests"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "hours", "ask": "How many hours do you need?", "type": "number", "unit": "hours" },
+        {
+          "id": "viewers",
+          "ask": "Who will watch?",
+          "type": "one",
+          "options": ["Private link", "Public page", "Not sure"]
+        },
+        {
+          "id": "internet",
+          "ask": "What internet is at the venue?",
+          "type": "one",
+          "options": ["Wifi", "Wired", "None", "Not sure"]
+        },
+        { "id": "save", "ask": "Do you want a recording?", "type": "yes_no" }
+      ],
+      "photos": ["The room or stage", "Where cameras could stand"]
+    },
+    {
+      "id": "edit-video",
+      "name": "Edit a video",
+      "synonyms": [
+        "video editor",
+        "cut together clips",
+        "edit home movies",
+        "add captions to video",
+        "edit phone videos"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "raw", "ask": "How much footage is there?", "type": "number", "unit": "minutes" },
+        { "id": "final", "ask": "How long should it be?", "type": "number", "unit": "minutes" },
+        {
+          "id": "extras",
+          "ask": "What should be added?",
+          "type": "many",
+          "options": ["Music", "Captions", "Titles", "Color fixes", "Voiceover", "Nothing extra"]
+        },
+        {
+          "id": "use",
+          "ask": "What is it for?",
+          "type": "one",
+          "options": ["Social media", "Family", "Business", "School or club", "Other"]
+        }
+      ],
+      "photos": ["An example frame showing the style you like"]
+    },
+    {
+      "id": "edit-photos",
+      "name": "Retouch or edit photos",
+      "synonyms": [
+        "photo retouching",
+        "remove person from photo",
+        "fix background",
+        "photo editor",
+        "crop and brighten pictures"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "photos", "ask": "How many photos?", "type": "number", "unit": "photos" },
+        {
+          "id": "edits",
+          "ask": "What needs doing?",
+          "type": "many",
+          "options": [
+            "Color and light",
+            "Remove an object",
+            "New background",
+            "Blemishes",
+            "Resize",
+            "Other"
+          ]
+        },
+        {
+          "id": "files",
+          "ask": "What will you use them for?",
+          "type": "one",
+          "options": ["Print", "Web", "Both"]
+        }
+      ],
+      "photos": ["An object or scenery photo in the style you want"]
+    },
+    {
+      "id": "restore-old-photo",
+      "name": "Restore a damaged old photo",
+      "synonyms": [
+        "fix torn photo",
+        "colorize black and white photo",
+        "faded photo repair",
+        "repair old family picture"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "count", "ask": "How many photos?", "type": "number", "unit": "photos" },
+        {
+          "id": "damage",
+          "ask": "What is wrong with them?",
+          "type": "many",
+          "options": ["Tears", "Fading", "Stains", "Creases", "Missing pieces"]
+        },
+        { "id": "color", "ask": "Do you want color added?", "type": "yes_no" },
+        {
+          "id": "copy",
+          "ask": "Do you need prints made?",
+          "type": "one",
+          "options": ["Yes", "No, files only", "Both"]
+        }
+      ],
+      "photos": ["A close-up of the damaged corner or area only"]
+    },
+    {
+      "id": "digitize-photos-tapes",
+      "name": "Turn old photos and tapes into digital files",
+      "synonyms": [
+        "convert vhs to digital",
+        "scan old photos",
+        "slides to digital",
+        "transfer home movies",
+        "8mm film transfer"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "media",
+          "ask": "What do you have?",
+          "type": "many",
+          "options": ["Prints", "Slides", "Negatives", "VHS tapes", "Camcorder tapes", "Film reels"]
+        },
+        { "id": "amount", "ask": "About how many items?", "type": "number", "unit": "items" },
+        {
+          "id": "back",
+          "ask": "How do you want the files?",
+          "type": "one",
+          "options": ["USB drive", "Cloud link", "Disc", "Not sure"]
+        }
+      ],
+      "photos": ["The boxes of tapes or albums, closed"]
+    },
+    {
+      "id": "design-logo",
+      "name": "Design a logo",
+      "synonyms": ["logo maker", "brand design", "business logo", "redesign my logo"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "business", "ask": "What does the business or group do?", "type": "text" },
+        {
+          "id": "options",
+          "ask": "How many first ideas do you want to see?",
+          "type": "number",
+          "unit": "concepts"
+        },
+        {
+          "id": "start",
+          "ask": "Where are you starting from?",
+          "type": "one",
+          "options": ["Nothing yet", "A sketch", "An old logo"]
+        },
+        {
+          "id": "uses",
+          "ask": "Where will it go?",
+          "type": "many",
+          "options": ["Website", "Signs", "Clothing", "Vehicle", "Print"]
+        }
+      ],
+      "photos": ["A sketch or your current logo", "Logos whose style you like"]
+    },
+    {
+      "id": "design-flyer-menu",
+      "name": "Design a flyer, poster, or menu",
+      "synonyms": [
+        "flyer maker",
+        "poster for event",
+        "restaurant menu design",
+        "brochure design",
+        "business card design"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "piece",
+          "ask": "What do you need?",
+          "type": "one",
+          "options": ["Flyer", "Poster", "Menu", "Brochure", "Business card", "Other"]
+        },
+        { "id": "sides", "ask": "How many pages or sides?", "type": "number", "unit": "pages" },
+        {
+          "id": "text",
+          "ask": "Is the wording ready?",
+          "type": "one",
+          "options": ["Yes", "Partly", "No"]
+        },
+        { "id": "print", "ask": "Should they arrange printing?", "type": "yes_no" }
+      ],
+      "photos": ["An example of the style you like", "The current version, if there is one"]
+    },
+    {
+      "id": "design-invitations",
+      "name": "Design invitations or announcements",
+      "synonyms": [
+        "wedding invitation design",
+        "birthday invite",
+        "save the date",
+        "baby announcement",
+        "custom invites"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "event",
+          "ask": "What is it for?",
+          "type": "one",
+          "options": ["Wedding", "Birthday", "Baby", "Graduation", "Other"]
+        },
+        {
+          "id": "pieces",
+          "ask": "Which pieces?",
+          "type": "many",
+          "options": ["Invitation", "Save the date", "Reply card", "Program", "Thank-you card"]
+        },
+        {
+          "id": "send",
+          "ask": "How will they be sent?",
+          "type": "one",
+          "options": ["Printed", "Digital", "Both"]
+        },
+        { "id": "copies", "ask": "If printed, how many?", "type": "number", "unit": "copies" }
+      ],
+      "photos": ["An example of the style you like"]
+    },
+    {
+      "id": "design-social-graphics",
+      "name": "Design social media graphics",
+      "synonyms": [
+        "post design",
+        "social media templates",
+        "banner design",
+        "channel art",
+        "thumbnail design"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "pieces", "ask": "How many graphics?", "type": "number", "unit": "graphics" },
+        {
+          "id": "types",
+          "ask": "What kinds?",
+          "type": "many",
+          "options": ["Posts", "Stories", "Banners", "Thumbnails", "Ads"]
+        },
+        {
+          "id": "brand",
+          "ask": "Do you have a logo and colors?",
+          "type": "one",
+          "options": ["Yes", "Partly", "No"]
+        },
+        { "id": "editable", "ask": "Do you want templates you can edit?", "type": "yes_no" }
+      ],
+      "photos": ["Your logo or colors", "An example of the style you like"]
+    },
+    {
+      "id": "draw-custom-illustration",
+      "name": "Draw a custom illustration or portrait",
+      "synonyms": [
+        "commission art",
+        "custom drawing",
+        "draw my pet",
+        "children's book illustrator",
+        "tattoo design drawing"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "pieces", "ask": "How many drawings?", "type": "number", "unit": "drawings" },
+        {
+          "id": "medium",
+          "ask": "How should it be made?",
+          "type": "one",
+          "options": ["Digital", "Pencil or ink", "Watercolor", "Oil or acrylic", "Artist's choice"]
+        },
+        { "id": "subject", "ask": "What should it show?", "type": "text" },
+        { "id": "use", "ask": "Will it be sold or published?", "type": "yes_no" }
+      ],
+      "photos": ["An example of the art style you like", "The pet, place, or object to draw"]
+    },
+    {
+      "id": "paint-wall-mural",
+      "name": "Paint a mural",
+      "synonyms": [
+        "wall mural artist",
+        "nursery mural",
+        "paint art on wall",
+        "business wall art",
+        "hand painted wall"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "width", "ask": "How wide is the wall?", "type": "number", "unit": "feet" },
+        { "id": "height", "ask": "How high is the wall?", "type": "number", "unit": "feet" },
+        {
+          "id": "surface",
+          "ask": "What is the surface?",
+          "type": "one",
+          "options": ["Drywall", "Brick", "Concrete", "Wood fence", "Not sure"]
+        },
+        {
+          "id": "idea",
+          "ask": "Is there a design?",
+          "type": "one",
+          "options": ["Yes", "Rough idea", "Artist to suggest"]
+        }
+      ],
+      "photos": ["The whole wall", "An example of the style you like"]
+    },
+    {
+      "id": "letter-calligraphy",
+      "name": "Letter envelopes, signs, or place cards",
+      "synonyms": [
+        "calligrapher",
+        "address wedding envelopes",
+        "hand lettering",
+        "chalkboard sign lettering",
+        "fancy writing"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "items",
+          "ask": "What needs lettering?",
+          "type": "many",
+          "options": ["Envelopes", "Place cards", "Signs", "Certificates", "Chalkboard", "Other"]
+        },
+        { "id": "number", "ask": "How many pieces?", "type": "number", "unit": "pieces" },
+        {
+          "id": "style",
+          "ask": "What style?",
+          "type": "one",
+          "options": ["Classic script", "Modern", "Block letters", "Not sure"]
+        },
+        { "id": "paper", "ask": "Do you have the paper or boards?", "type": "yes_no" }
+      ],
+      "photos": ["The blank paper or sign", "An example of the lettering you like"]
+    },
+    {
+      "id": "record-voiceover",
+      "name": "Record a voiceover",
+      "synonyms": [
+        "voice actor",
+        "narrator for video",
+        "voicemail greeting recording",
+        "audiobook narration",
+        "radio ad voice"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "words", "ask": "About how many words?", "type": "number", "unit": "words" },
+        {
+          "id": "use",
+          "ask": "What is it for?",
+          "type": "one",
+          "options": ["Video", "Phone greeting", "Audiobook", "Ad", "Training", "Other"]
+        },
+        {
+          "id": "voice",
+          "ask": "What should it sound like?",
+          "type": "one",
+          "options": ["Warm", "Upbeat", "Serious", "Character voice", "Not sure"]
+        },
+        { "id": "language", "ask": "What language?", "type": "text" }
+      ],
+      "photos": ["A frame or cover from the project it is for"]
+    },
+    {
+      "id": "edit-podcast-audio",
+      "name": "Edit a podcast or clean up audio",
+      "synonyms": [
+        "podcast editor",
+        "remove background noise",
+        "fix bad audio",
+        "mix my song",
+        "audio hiss"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "minutes",
+          "ask": "How long is the recording?",
+          "type": "number",
+          "unit": "minutes"
+        },
+        { "id": "tracks", "ask": "How many voices or tracks?", "type": "number", "unit": "tracks" },
+        {
+          "id": "work",
+          "ask": "What needs doing?",
+          "type": "many",
+          "options": ["Remove noise", "Cut mistakes", "Balance volume", "Add music", "Mix a song"]
+        },
+        { "id": "repeat", "ask": "Will there be more episodes?", "type": "yes_no" }
+      ],
+      "photos": ["The microphone and recording setup"]
+    }
+  ]
+}

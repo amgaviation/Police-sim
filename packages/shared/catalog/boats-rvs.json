@@ -1,0 +1,944 @@
+{
+  "id": "boats-rvs",
+  "name": "Boats, RVs, and powersports",
+  "services": [
+    {
+      "id": "wash-boat",
+      "name": "Wash a boat",
+      "synonyms": ["boat cleaning", "boat detailing", "mildew on boat seats", "scrub deck"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        { "id": "feet", "ask": "How long is the boat?", "type": "number", "unit": "feet" },
+        {
+          "id": "sits",
+          "ask": "Where is it?",
+          "type": "one",
+          "options": ["On a trailer", "In a slip", "On a lift", "In dry storage"]
+        },
+        {
+          "id": "areas",
+          "ask": "What needs cleaning?",
+          "type": "many",
+          "options": ["Hull", "Deck", "Seats", "Cabin", "Canvas"]
+        }
+      ],
+      "photos": ["The boat from the side", "The dirtiest area"]
+    },
+    {
+      "id": "wax-boat-hull",
+      "name": "Wax and polish a boat hull",
+      "synonyms": ["oxidized gelcoat", "chalky boat", "buff boat", "boat shine"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "length",
+          "ask": "What is the length of the boat?",
+          "type": "number",
+          "unit": "feet"
+        },
+        { "id": "chalk", "ask": "Does color or chalk rub off on your hand?", "type": "yes_no" },
+        { "id": "water", "ask": "Is the boat out of the water?", "type": "yes_no" }
+      ],
+      "photos": ["The hull in daylight"]
+    },
+    {
+      "id": "clean-hull-underwater",
+      "name": "Clean a boat hull in the water",
+      "synonyms": ["hull diver", "barnacle removal", "boat bottom cleaning", "slimy hull"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        { "id": "hull", "ask": "What size and type of boat is it?", "type": "text" },
+        {
+          "id": "growth",
+          "ask": "What is growing on it?",
+          "type": "one",
+          "options": ["Light slime", "Weeds", "Barnacles", "Not sure"]
+        },
+        {
+          "id": "last",
+          "ask": "When was it last cleaned?",
+          "type": "one",
+          "options": ["Within three months", "Within a year", "Longer", "Not sure"]
+        },
+        { "id": "zinc", "ask": "Should they look at the anodes too?", "type": "yes_no" }
+      ],
+      "photos": ["The hull at the waterline"]
+    },
+    {
+      "id": "paint-boat-bottom",
+      "name": "Paint a boat bottom",
+      "synonyms": ["antifouling paint", "bottom paint", "barnacle paint", "repaint hull"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "boat", "ask": "How long is the boat?", "type": "number", "unit": "feet" },
+        {
+          "id": "coat",
+          "ask": "What is on the bottom now?",
+          "type": "one",
+          "options": ["Bare", "Old paint in good shape", "Peeling paint", "Not sure"]
+        },
+        {
+          "id": "lifted",
+          "ask": "Is it on stands or a trailer?",
+          "type": "one",
+          "options": ["Stands", "Trailer", "Still in the water"]
+        },
+        { "id": "paint", "ask": "Do you have the paint?", "type": "yes_no" }
+      ],
+      "photos": ["The bottom of the hull", "Any peeling spots"]
+    },
+    {
+      "id": "shrink-wrap-boat",
+      "name": "Shrink-wrap a boat for storage",
+      "synonyms": [
+        "boat winter cover",
+        "boat wrapping",
+        "cover boat for winter",
+        "boat storage wrap"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "loa",
+          "ask": "How long is the boat, with motor?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "top",
+          "ask": "What sticks up?",
+          "type": "many",
+          "options": ["Bimini top", "Tower", "Radar arch", "Windshield only"]
+        },
+        { "id": "door", "ask": "Do you want a zipper door?", "type": "yes_no" }
+      ],
+      "photos": ["The boat from the side", "The boat from behind"]
+    },
+    {
+      "id": "winterize-boat",
+      "name": "Winterize a boat",
+      "synonyms": [
+        "boat winterizing",
+        "boat antifreeze",
+        "spring boat commissioning",
+        "prepare boat for winter"
+      ],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "engine",
+          "ask": "What kind of engine is it?",
+          "type": "one",
+          "options": ["Outboard", "Inboard", "Sterndrive", "Jet", "Not sure"]
+        },
+        { "id": "engines", "ask": "How many engines?", "type": "number", "unit": "engines" },
+        {
+          "id": "systems",
+          "ask": "What else has water in it?",
+          "type": "many",
+          "options": ["Sink or toilet", "Livewell", "Air conditioning", "Nothing else"]
+        },
+        {
+          "id": "job",
+          "ask": "Which do you need?",
+          "type": "one",
+          "options": ["Get ready for winter", "Get ready for spring"]
+        }
+      ],
+      "photos": ["The engine", "The boat from the side"]
+    },
+    {
+      "id": "service-outboard-motor",
+      "name": "Service or repair a boat motor",
+      "synonyms": [
+        "outboard won't start",
+        "boat motor repair",
+        "outboard tune up",
+        "boat overheating"
+      ],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["hourly", "fixed", "offers"],
+      "questions": [
+        { "id": "make", "ask": "What make and horsepower is it?", "type": "text" },
+        {
+          "id": "issue",
+          "ask": "What is it doing?",
+          "type": "one",
+          "options": ["Won't start", "Runs rough", "Overheats", "Leaks", "Routine service"]
+        },
+        {
+          "id": "fuel",
+          "ask": "How old is the fuel in the tank?",
+          "type": "one",
+          "options": ["This season", "Last season", "Older", "Not sure"]
+        }
+      ],
+      "photos": ["The motor with the cover off"]
+    },
+    {
+      "id": "repair-boat-fiberglass",
+      "name": "Repair fiberglass or gelcoat on a boat",
+      "synonyms": ["hole in boat", "gelcoat crack", "soft spot in deck", "boat hull repair"],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "spot",
+          "ask": "Where is the damage?",
+          "type": "one",
+          "options": ["Below the waterline", "Above the waterline", "Deck", "Transom"]
+        },
+        {
+          "id": "size",
+          "ask": "How long is the damaged area?",
+          "type": "number",
+          "unit": "inches"
+        },
+        {
+          "id": "through",
+          "ask": "Does it go all the way through?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The damage up close", "The damage from a few steps back"]
+    },
+    {
+      "id": "repair-boat-canvas",
+      "name": "Repair boat covers, canvas, or seats",
+      "synonyms": ["torn bimini", "boat upholstery", "ripped boat cover", "boat seat cracked"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "piece",
+          "ask": "What needs repair?",
+          "type": "many",
+          "options": ["Cover", "Bimini top", "Clear windows", "Seats", "Snaps or zippers"]
+        },
+        {
+          "id": "tear",
+          "ask": "How long is the biggest tear?",
+          "type": "number",
+          "unit": "inches"
+        },
+        {
+          "id": "remove",
+          "ask": "Can you take it off and hand it over?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["Each tear", "The whole cover or seat"]
+    },
+    {
+      "id": "install-boat-electronics",
+      "name": "Install a fish finder or boat electronics",
+      "synonyms": [
+        "gps chartplotter",
+        "marine radio install",
+        "trolling motor wiring",
+        "boat stereo"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "gear",
+          "ask": "What is being installed?",
+          "type": "many",
+          "options": ["Fish finder or GPS", "Radio", "Stereo", "Trolling motor", "Lights"]
+        },
+        { "id": "owned", "ask": "Do you have the equipment?", "type": "yes_no" },
+        {
+          "id": "mount",
+          "ask": "Does anything mount through the hull?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The helm", "The battery area"]
+    },
+    {
+      "id": "hire-boat-captain",
+      "name": "Hire a boat captain",
+      "synonyms": [
+        "captain for my boat",
+        "someone to drive boat",
+        "yacht captain",
+        "deliver a boat"
+      ],
+      "tier": 3,
+      "trade": "boat_operation",
+      "pricing": ["hourly", "fixed", "offers"],
+      "questions": [
+        { "id": "craft", "ask": "What size and type of boat is it?", "type": "text" },
+        {
+          "id": "trip",
+          "ask": "What kind of trip?",
+          "type": "one",
+          "options": ["Day outing", "Fishing", "Sunset cruise", "Moving the boat"]
+        },
+        {
+          "id": "aboard",
+          "ask": "How many people will be aboard?",
+          "type": "number",
+          "unit": "people"
+        },
+        { "id": "hours", "ask": "How many hours on the water?", "type": "number", "unit": "hours" }
+      ],
+      "photos": ["The boat from the side", "The helm"]
+    },
+    {
+      "id": "learn-boat-handling",
+      "name": "Teach boat driving and docking",
+      "synonyms": [
+        "boating lessons",
+        "learn to dock",
+        "new boat owner help",
+        "how to drive a boat"
+      ],
+      "tier": 3,
+      "trade": "boat_operation",
+      "pricing": ["hourly", "fixed"],
+      "questions": [
+        {
+          "id": "skill",
+          "ask": "What do you want to practice?",
+          "type": "many",
+          "options": ["Docking", "Launching", "Anchoring", "Open water", "Knots and lines"]
+        },
+        {
+          "id": "level",
+          "ask": "How much have you driven a boat?",
+          "type": "one",
+          "options": ["Never", "A few times", "Often"]
+        },
+        {
+          "id": "own",
+          "ask": "Whose boat will you use?",
+          "type": "one",
+          "options": ["Mine", "The teacher's", "Not sure"]
+        }
+      ],
+      "photos": ["The boat you will practice on"]
+    },
+    {
+      "id": "launch-haul-boat",
+      "name": "Launch or haul out a boat at a ramp",
+      "synonyms": ["put boat in water", "boat ramp help", "pull boat out", "take boat to storage"],
+      "tier": 3,
+      "trade": "boat_operation",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "way",
+          "ask": "Which way is it going?",
+          "type": "one",
+          "options": ["Into the water", "Out of the water"]
+        },
+        {
+          "id": "rig",
+          "ask": "Do you have a trailer and tow vehicle?",
+          "type": "one",
+          "options": ["Both", "Trailer only", "Neither"]
+        },
+        { "id": "long", "ask": "How long is the boat?", "type": "number", "unit": "feet" },
+        { "id": "ramp", "ask": "Which ramp do you plan to use?", "type": "text" }
+      ],
+      "photos": ["The boat on its trailer or at its slip"]
+    },
+    {
+      "id": "tow-boat-rv-trailer",
+      "name": "Tow a boat, camper, or trailer",
+      "synonyms": [
+        "haul my camper",
+        "move travel trailer",
+        "boat transport",
+        "fifth wheel hauling"
+      ],
+      "tier": 3,
+      "trade": "towing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "cargo",
+          "ask": "What needs towing?",
+          "type": "one",
+          "options": ["Boat trailer", "Travel trailer", "Fifth wheel", "Utility trailer", "Other"]
+        },
+        { "id": "miles", "ask": "About how many miles?", "type": "number", "unit": "miles" },
+        {
+          "id": "hitch",
+          "ask": "What hitch does it use?",
+          "type": "one",
+          "options": ["Ball", "Gooseneck", "Fifth wheel", "Not sure"]
+        },
+        {
+          "id": "tires",
+          "ask": "Are its tires and lights in working order?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The trailer from the side", "The hitch"]
+    },
+    {
+      "id": "fix-trailer-lights",
+      "name": "Fix trailer lights or wiring",
+      "synonyms": [
+        "trailer lights not working",
+        "trailer plug",
+        "trailer brake lights out",
+        "rewire trailer"
+      ],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "out",
+          "ask": "Which lights fail?",
+          "type": "many",
+          "options": ["Brake", "Turn signal", "Running", "All of them"]
+        },
+        {
+          "id": "plug",
+          "ask": "What plug does it have?",
+          "type": "one",
+          "options": ["Four pin", "Five pin", "Seven pin", "Not sure"]
+        },
+        {
+          "id": "other",
+          "ask": "Does another trailer work on your vehicle?",
+          "type": "one",
+          "options": ["Yes", "No", "Not tried"]
+        }
+      ],
+      "photos": ["The trailer plug", "The trailer lights"]
+    },
+    {
+      "id": "replace-trailer-bearings",
+      "name": "Replace trailer bearings or tires",
+      "synonyms": [
+        "trailer wheel hot",
+        "repack bearings",
+        "boat trailer tire",
+        "trailer wheel wobble"
+      ],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "axles", "ask": "How many axles?", "type": "number", "unit": "axles" },
+        {
+          "id": "need",
+          "ask": "What needs work?",
+          "type": "many",
+          "options": ["Bearings", "Tires", "Brakes", "Not sure"]
+        },
+        { "id": "loaded", "ask": "Is the trailer empty?", "type": "yes_no" }
+      ],
+      "photos": ["A wheel and hub", "The trailer from the side"]
+    },
+    {
+      "id": "teach-trailer-backing",
+      "name": "Teach trailer backing and parking",
+      "synonyms": ["can't back up trailer", "rv driving lesson", "learn to tow", "park a camper"],
+      "tier": 1,
+      "pricing": ["hourly", "fixed"],
+      "questions": [
+        {
+          "id": "pull",
+          "ask": "What will you be towing?",
+          "type": "one",
+          "options": ["Boat", "Travel trailer", "Fifth wheel", "Utility trailer"]
+        },
+        { "id": "size", "ask": "How long is the trailer?", "type": "number", "unit": "feet" },
+        {
+          "id": "trouble",
+          "ask": "What gives you trouble?",
+          "type": "many",
+          "options": ["Backing straight", "Tight turns", "Campsites", "Boat ramps", "Hitching up"]
+        }
+      ],
+      "photos": ["The trailer and tow vehicle"]
+    },
+    {
+      "id": "wash-rv",
+      "name": "Wash or wax an RV or camper",
+      "synonyms": ["rv cleaning", "black streaks on rv", "camper wash", "motorhome detailing"],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        {
+          "id": "rv",
+          "ask": "What kind of RV is it?",
+          "type": "one",
+          "options": ["Motorhome", "Travel trailer", "Fifth wheel", "Camper van", "Pop-up"]
+        },
+        { "id": "feet", "ask": "How long is it?", "type": "number", "unit": "feet" },
+        {
+          "id": "do",
+          "ask": "What should be cleaned?",
+          "type": "many",
+          "options": ["Sides", "Roof", "Awning", "Wheels", "Wax too"]
+        }
+      ],
+      "photos": ["The RV from the side"]
+    },
+    {
+      "id": "clean-rv-interior",
+      "name": "Deep clean an RV interior",
+      "synonyms": ["camper cleaning inside", "rv smells musty", "clean rental rv", "dirty camper"],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "sleeps",
+          "ask": "How many people does it sleep?",
+          "type": "number",
+          "unit": "people"
+        },
+        {
+          "id": "parts",
+          "ask": "What needs the most work?",
+          "type": "many",
+          "options": ["Kitchen", "Bathroom", "Beds and cushions", "Floors", "Storage bays"]
+        },
+        {
+          "id": "power",
+          "ask": "Are water and power hooked up?",
+          "type": "one",
+          "options": ["Both", "Water only", "Power only", "Neither"]
+        }
+      ],
+      "photos": ["The main living area", "The kitchen and bathroom"]
+    },
+    {
+      "id": "set-up-rv-campsite",
+      "name": "Set up an RV at a campsite",
+      "synonyms": ["level my rv", "rv hookups", "camper setup", "rv delivery and setup"],
+      "tier": 2,
+      "pricing": ["fixed"],
+      "questions": [
+        { "id": "parked", "ask": "Is the RV already in its spot?", "type": "yes_no" },
+        {
+          "id": "hookups",
+          "ask": "What hookups are there?",
+          "type": "many",
+          "options": ["Water", "Power", "Sewer", "None", "Not sure"]
+        },
+        {
+          "id": "leveling",
+          "ask": "How does it level?",
+          "type": "one",
+          "options": ["Automatic jacks", "Hand crank", "Blocks", "Not sure"]
+        },
+        {
+          "id": "also",
+          "ask": "What else needs setting up?",
+          "type": "many",
+          "options": ["Slides", "Awning", "Outdoor furniture", "Nothing else"]
+        }
+      ],
+      "photos": ["The RV and the site", "The hookups"]
+    },
+    {
+      "id": "winterize-rv",
+      "name": "Winterize an RV",
+      "synonyms": [
+        "camper winterizing",
+        "rv antifreeze",
+        "blow out rv lines",
+        "dewinterize camper"
+      ],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "season",
+          "ask": "Which do you need?",
+          "type": "one",
+          "options": ["Close up for winter", "Open up for spring"]
+        },
+        {
+          "id": "bypass",
+          "ask": "Does the water heater have a bypass?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "extra",
+          "ask": "What else uses water?",
+          "type": "many",
+          "options": ["Washer", "Ice maker", "Outdoor shower", "None", "Not sure"]
+        }
+      ],
+      "photos": ["The water pump or water heater panel"]
+    },
+    {
+      "id": "reseal-rv-roof",
+      "name": "Reseal an RV roof",
+      "synonyms": [
+        "rv roof leak",
+        "camper leaking",
+        "rv roof coating",
+        "water stain on rv ceiling"
+      ],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "roof",
+          "ask": "What is the roof made of?",
+          "type": "one",
+          "options": ["Rubber", "Fiberglass", "Metal", "Not sure"]
+        },
+        { "id": "reach", "ask": "How long is the RV?", "type": "number", "unit": "feet" },
+        { "id": "wet", "ask": "Is water getting inside?", "type": "yes_no" },
+        {
+          "id": "extent",
+          "ask": "How much needs sealing?",
+          "type": "one",
+          "options": ["Around vents and seams", "The whole roof", "Not sure"]
+        }
+      ],
+      "photos": ["The roof seams and vents", "Any stain inside"]
+    },
+    {
+      "id": "fix-rv-awning",
+      "name": "Fix an RV awning or slide-out",
+      "synonyms": [
+        "awning won't open",
+        "torn rv awning",
+        "slide out stuck",
+        "replace awning fabric"
+      ],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "broken",
+          "ask": "Which part has the problem?",
+          "type": "one",
+          "options": ["Awning fabric", "Awning arms or motor", "Slide-out"]
+        },
+        {
+          "id": "now",
+          "ask": "What position is it stuck in?",
+          "type": "one",
+          "options": ["Open", "Closed", "Partway", "Not stuck"]
+        },
+        {
+          "id": "run",
+          "ask": "Is it powered or manual?",
+          "type": "one",
+          "options": ["Powered", "Manual", "Not sure"]
+        }
+      ],
+      "photos": ["The awning or slide-out", "The damaged part"]
+    },
+    {
+      "id": "fix-rv-appliance",
+      "name": "Fix an RV fridge, stove, or furnace",
+      "synonyms": [
+        "rv fridge not cooling",
+        "camper heater not working",
+        "rv water heater",
+        "rv stove won't light"
+      ],
+      "tier": 3,
+      "trade": "appliance_gas",
+      "pricing": ["hourly", "fixed", "offers"],
+      "questions": [
+        {
+          "id": "unit",
+          "ask": "Which appliance is it?",
+          "type": "one",
+          "options": ["Fridge", "Stove", "Furnace", "Water heater", "Air conditioner"]
+        },
+        {
+          "id": "source",
+          "ask": "What does it run on?",
+          "type": "one",
+          "options": ["Propane", "Electric", "Both", "Not sure"]
+        },
+        { "id": "acts", "ask": "What is it doing?", "type": "text" },
+        { "id": "error", "ask": "Does it show an error code?", "type": "text" }
+      ],
+      "photos": ["The appliance", "Its model label"]
+    },
+    {
+      "id": "empty-rv-tanks",
+      "name": "Empty RV holding tanks",
+      "synonyms": ["rv pump out", "black tank full", "dump rv tanks", "camper toilet full"],
+      "tier": 3,
+      "trade": "septic",
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "tanks",
+          "ask": "Which tanks need emptying?",
+          "type": "many",
+          "options": ["Black", "Gray", "Portable toilet"]
+        },
+        {
+          "id": "gallons",
+          "ask": "About how many gallons in all?",
+          "type": "number",
+          "unit": "gallons"
+        },
+        {
+          "id": "clog",
+          "ask": "Is a tank clogged or a valve stuck?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The tank outlet and valves"]
+    },
+    {
+      "id": "service-rv-generator",
+      "name": "Service an RV generator",
+      "synonyms": [
+        "rv generator won't start",
+        "generator surging",
+        "onboard generator oil change",
+        "camper generator repair"
+      ],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "gen", "ask": "What brand and model is the generator?", "type": "text" },
+        { "id": "hours", "ask": "How many hours are on it?", "type": "number", "unit": "hours" },
+        {
+          "id": "does",
+          "ask": "What is it doing?",
+          "type": "one",
+          "options": ["Won't start", "Starts, then dies", "Runs with no power", "Routine service"]
+        }
+      ],
+      "photos": ["The generator with its door open"]
+    },
+    {
+      "id": "service-motorcycle",
+      "name": "Service or repair a motorcycle",
+      "synonyms": [
+        "motorcycle won't start",
+        "motorcycle mechanic",
+        "bike tune up motorcycle",
+        "carburetor cleaning"
+      ],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["hourly", "fixed", "offers"],
+      "questions": [
+        { "id": "moto", "ask": "What year, make, and model is the motorcycle?", "type": "text" },
+        {
+          "id": "work",
+          "ask": "What does it need?",
+          "type": "many",
+          "options": ["Oil change", "Brakes", "Chain", "Carburetor", "Electrical", "Not sure"]
+        },
+        {
+          "id": "sat",
+          "ask": "How long has it been sitting?",
+          "type": "one",
+          "options": ["In use", "A few months", "A year or more"]
+        }
+      ],
+      "photos": ["The motorcycle from both sides"]
+    },
+    {
+      "id": "change-motorcycle-tire",
+      "name": "Change a motorcycle tire",
+      "synonyms": [
+        "motorcycle flat",
+        "new motorcycle tires",
+        "mount and balance motorcycle",
+        "bald motorcycle tire"
+      ],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "wheel",
+          "ask": "Which tires?",
+          "type": "one",
+          "options": ["Front", "Rear", "Both"]
+        },
+        { "id": "off", "ask": "Are the wheels already off the bike?", "type": "yes_no" },
+        { "id": "rubber", "ask": "Do you have the new tires?", "type": "yes_no" },
+        { "id": "size", "ask": "What size is printed on the tire?", "type": "text" }
+      ],
+      "photos": ["The tire sidewall", "The wheel on the bike"]
+    },
+    {
+      "id": "detail-motorcycle",
+      "name": "Detail a motorcycle",
+      "synonyms": [
+        "motorcycle wash",
+        "chrome polishing",
+        "clean my motorcycle",
+        "bugs on motorcycle"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "build",
+          "ask": "What style of bike is it?",
+          "type": "one",
+          "options": ["Cruiser", "Sport", "Touring", "Dirt bike", "Scooter"]
+        },
+        {
+          "id": "shine",
+          "ask": "What needs attention?",
+          "type": "many",
+          "options": ["Chrome", "Paint", "Leather", "Wheels", "Chain grime"]
+        },
+        {
+          "id": "matte",
+          "ask": "Is any of the paint matte?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The motorcycle from the side"]
+    },
+    {
+      "id": "service-atv",
+      "name": "Service or repair an ATV or side-by-side",
+      "synonyms": ["four wheeler won't start", "atv repair", "utv maintenance", "quad carburetor"],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["hourly", "fixed", "offers"],
+      "questions": [
+        { "id": "machine", "ask": "What make, model, and engine size is it?", "type": "text" },
+        {
+          "id": "wrong",
+          "ask": "What is wrong?",
+          "type": "one",
+          "options": [
+            "Won't start",
+            "Runs rough",
+            "Won't move",
+            "Brakes or steering",
+            "Routine service"
+          ]
+        },
+        {
+          "id": "winch",
+          "ask": "Are any add-ons involved?",
+          "type": "many",
+          "options": ["Winch", "Plow", "Lights", "None"]
+        }
+      ],
+      "photos": ["The machine from the side", "The problem area"]
+    },
+    {
+      "id": "service-jet-ski",
+      "name": "Service or winterize a jet ski",
+      "synonyms": [
+        "personal watercraft repair",
+        "jet ski won't start",
+        "jet ski winterizing",
+        "jet ski lost power"
+      ],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["fixed", "per_visit", "offers"],
+      "questions": [
+        { "id": "skis", "ask": "How many jet skis?", "type": "number", "unit": "jet skis" },
+        {
+          "id": "need",
+          "ask": "What do you need?",
+          "type": "one",
+          "options": ["Winterize", "Get ready for summer", "Fix a problem", "Oil change"]
+        },
+        { "id": "salt", "ask": "Is it used in salt water?", "type": "yes_no" },
+        { "id": "about", "ask": "What make and model is it?", "type": "text" }
+      ],
+      "photos": ["The jet ski with the seat off"]
+    },
+    {
+      "id": "service-snowmobile",
+      "name": "Service or repair a snowmobile",
+      "synonyms": [
+        "snowmobile won't start",
+        "sled tune up",
+        "snowmobile belt",
+        "snowmobile track repair"
+      ],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["hourly", "fixed", "offers"],
+      "questions": [
+        { "id": "sled", "ask": "What make, model, and year is it?", "type": "text" },
+        {
+          "id": "stroke",
+          "ask": "Is the engine two-stroke or four-stroke?",
+          "type": "one",
+          "options": ["Two-stroke", "Four-stroke", "Not sure"]
+        },
+        {
+          "id": "help",
+          "ask": "What needs attention?",
+          "type": "many",
+          "options": ["Engine", "Drive belt", "Track", "Skis", "Preseason check"]
+        }
+      ],
+      "photos": ["The snowmobile from the side", "Under the hood"]
+    },
+    {
+      "id": "repair-golf-cart",
+      "name": "Repair a golf cart",
+      "synonyms": [
+        "golf cart won't move",
+        "golf cart batteries",
+        "golf cart charger",
+        "golf cart slow"
+      ],
+      "tier": 3,
+      "trade": "auto_repair",
+      "pricing": ["hourly", "fixed", "offers"],
+      "questions": [
+        {
+          "id": "power",
+          "ask": "Is it gas or electric?",
+          "type": "one",
+          "options": ["Gas", "Electric"]
+        },
+        {
+          "id": "symptom",
+          "ask": "What is it doing?",
+          "type": "one",
+          "options": ["Won't move", "Runs slow", "Won't charge", "Noisy", "Other"]
+        },
+        {
+          "id": "cells",
+          "ask": "How old are the batteries?",
+          "type": "one",
+          "options": ["Under three years", "Three to six years", "Older", "Not sure or gas"]
+        }
+      ],
+      "photos": ["The cart", "Under the seat"]
+    }
+  ]
+}

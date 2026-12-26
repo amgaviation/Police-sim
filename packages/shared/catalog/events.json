@@ -1,0 +1,823 @@
+{
+  "id": "events",
+  "name": "Events",
+  "services": [
+    {
+      "id": "set-up-party",
+      "name": "Set up for a party",
+      "synonyms": [
+        "party setup help",
+        "event setup crew",
+        "set up tables and chairs",
+        "need hands before party"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "guests", "ask": "About how many guests?", "type": "number", "unit": "guests" },
+        {
+          "id": "items",
+          "ask": "What needs setting up?",
+          "type": "many",
+          "options": ["Tables", "Chairs", "Food table", "Decorations", "Games", "Other"]
+        },
+        {
+          "id": "ready",
+          "ask": "How many hours before guests arrive can they start?",
+          "type": "number",
+          "unit": "hours"
+        }
+      ],
+      "photos": ["The empty space", "The items to set up"]
+    },
+    {
+      "id": "clean-up-after-party",
+      "name": "Take down and clean up after a party",
+      "synonyms": [
+        "party cleanup",
+        "event teardown",
+        "house is a mess after party",
+        "post event cleanup"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "guests", "ask": "About how many guests?", "type": "number", "unit": "guests" },
+        {
+          "id": "jobs",
+          "ask": "What needs doing?",
+          "type": "many",
+          "options": [
+            "Take down decor",
+            "Fold tables and chairs",
+            "Bag trash",
+            "Wash dishes",
+            "Floors",
+            "Load a vehicle"
+          ]
+        },
+        {
+          "id": "when",
+          "ask": "When should it happen?",
+          "type": "one",
+          "options": ["That night", "Next morning", "Flexible"]
+        }
+      ],
+      "photos": ["The space to clear"]
+    },
+    {
+      "id": "bartend-event",
+      "name": "Bartend a party",
+      "synonyms": [
+        "bartender for hire",
+        "private bartender",
+        "wedding bartender",
+        "someone to serve drinks"
+      ],
+      "tier": 3,
+      "trade": "liquor_service",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "guests", "ask": "About how many guests?", "type": "number", "unit": "guests" },
+        {
+          "id": "drinks",
+          "ask": "What will be served?",
+          "type": "many",
+          "options": ["Beer", "Wine", "Cocktails", "Alcohol-free drinks"]
+        },
+        {
+          "id": "stock",
+          "ask": "Who supplies the drinks?",
+          "type": "one",
+          "options": ["Host", "Bartender brings mixers", "Not decided"]
+        },
+        { "id": "bar", "ask": "Is there a bar or table to work from?", "type": "yes_no" }
+      ],
+      "photos": ["The spot for the bar"]
+    },
+    {
+      "id": "serve-food-event",
+      "name": "Serve food and clear plates at a party",
+      "synonyms": [
+        "party servers",
+        "waiter for private party",
+        "catering staff",
+        "wait staff for wedding"
+      ],
+      "tier": 3,
+      "trade": "food_service",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "guests", "ask": "About how many guests?", "type": "number", "unit": "guests" },
+        {
+          "id": "style",
+          "ask": "How is the food served?",
+          "type": "one",
+          "options": ["Plated", "Buffet", "Passed trays", "Family style"]
+        },
+        {
+          "id": "servers",
+          "ask": "How many servers do you want?",
+          "type": "number",
+          "unit": "servers"
+        },
+        {
+          "id": "dress",
+          "ask": "What should they wear?",
+          "type": "one",
+          "options": ["All black", "Black and white", "Casual", "No preference"]
+        }
+      ],
+      "photos": ["The dining area", "The kitchen or food table"]
+    },
+    {
+      "id": "cook-private-dinner",
+      "name": "Cook a dinner party at your home",
+      "synonyms": [
+        "private chef",
+        "personal chef for dinner",
+        "chef for anniversary",
+        "hire a cook for party"
+      ],
+      "tier": 3,
+      "trade": "food_service",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "guests", "ask": "About how many guests?", "type": "number", "unit": "guests" },
+        { "id": "courses", "ask": "How many courses?", "type": "number", "unit": "courses" },
+        {
+          "id": "menu",
+          "ask": "What food do you have in mind, and what should be left out?",
+          "type": "text"
+        },
+        { "id": "shop", "ask": "Should the cook buy the groceries?", "type": "yes_no" }
+      ],
+      "photos": ["The stove, oven, and counter space"]
+    },
+    {
+      "id": "cater-event",
+      "name": "Cater an event",
+      "synonyms": [
+        "caterer near me",
+        "party food",
+        "wedding catering",
+        "food for graduation party",
+        "office lunch catering"
+      ],
+      "tier": 3,
+      "trade": "food_service",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "guests", "ask": "About how many guests?", "type": "number", "unit": "guests" },
+        {
+          "id": "meal",
+          "ask": "What kind of meal?",
+          "type": "one",
+          "options": ["Appetizers", "Buffet", "Plated dinner", "Boxed meals", "Brunch", "Not sure"]
+        },
+        {
+          "id": "diets",
+          "ask": "Which options must be included?",
+          "type": "many",
+          "options": ["Vegetarian", "Vegan", "Gluten-free", "Halal", "Kosher", "None"]
+        },
+        {
+          "id": "drop",
+          "ask": "Is drop-off enough, or do you need staff?",
+          "type": "one",
+          "options": ["Drop-off", "Set up", "Full staff"]
+        }
+      ],
+      "photos": ["The serving area"]
+    },
+    {
+      "id": "grill-cookout",
+      "name": "Run the grill at a cookout",
+      "synonyms": ["bbq cook", "grill master for party", "taco cook for party", "pig roast cook"],
+      "tier": 3,
+      "trade": "food_service",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "guests", "ask": "About how many guests?", "type": "number", "unit": "guests" },
+        {
+          "id": "grill",
+          "ask": "What will they cook on?",
+          "type": "one",
+          "options": ["Your gas grill", "Your charcoal grill", "Your smoker", "They bring one"]
+        },
+        {
+          "id": "food",
+          "ask": "What is on the menu?",
+          "type": "many",
+          "options": [
+            "Burgers and hot dogs",
+            "Ribs or brisket",
+            "Chicken",
+            "Tacos",
+            "Seafood",
+            "Vegetables"
+          ]
+        }
+      ],
+      "photos": ["The grill and the space around it"]
+    },
+    {
+      "id": "bake-celebration-cake",
+      "name": "Bake a custom cake or dessert table",
+      "synonyms": [
+        "birthday cake maker",
+        "wedding cake",
+        "custom cupcakes",
+        "cookies for party",
+        "last minute cake"
+      ],
+      "tier": 3,
+      "trade": "food_service",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "kind",
+          "ask": "What do you want?",
+          "type": "one",
+          "options": ["Cake", "Cupcakes", "Cookies", "Dessert table", "Not sure"]
+        },
+        { "id": "servings", "ask": "How many servings?", "type": "number", "unit": "servings" },
+        { "id": "flavor", "ask": "What flavors, and what should be left out?", "type": "text" },
+        { "id": "bring", "ask": "Should it be delivered?", "type": "yes_no" }
+      ],
+      "photos": ["An example of the design you like"]
+    },
+    {
+      "id": "wash-dishes-event",
+      "name": "Wash dishes during a party",
+      "synonyms": [
+        "dishwasher for event",
+        "party kitchen help",
+        "someone to do dishes at party",
+        "kitchen helper for holiday dinner"
+      ],
+      "tier": 3,
+      "trade": "food_service",
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        { "id": "guests", "ask": "About how many guests?", "type": "number", "unit": "guests" },
+        {
+          "id": "machine",
+          "ask": "What is there to wash with?",
+          "type": "one",
+          "options": ["Dishwasher and sink", "Sink only", "Commercial kitchen"]
+        },
+        { "id": "rented", "ask": "Are any dishes rented and due back?", "type": "yes_no" }
+      ],
+      "photos": ["The sink and dishwasher"]
+    },
+    {
+      "id": "dj-party",
+      "name": "DJ a party",
+      "synonyms": ["dj for wedding", "need music for party", "school dance dj", "birthday dj"],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "hours", "ask": "How many hours do you need?", "type": "number", "unit": "hours" },
+        {
+          "id": "gear",
+          "ask": "What equipment is needed?",
+          "type": "one",
+          "options": ["DJ brings everything", "Venue has speakers", "Not sure"]
+        },
+        { "id": "music", "ask": "What music should they play?", "type": "text" },
+        {
+          "id": "room",
+          "ask": "Is it indoors or outdoors?",
+          "type": "one",
+          "options": ["Indoors", "Outdoors", "Both"]
+        }
+      ],
+      "photos": ["The dance floor and nearest outlets"]
+    },
+    {
+      "id": "play-live-music",
+      "name": "Play live music at an event",
+      "synonyms": [
+        "live band for party",
+        "wedding musician",
+        "hire guitarist",
+        "pianist for cocktail hour",
+        "mariachi"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "kind",
+          "ask": "What are you looking for?",
+          "type": "one",
+          "options": ["Solo player", "Duo or trio", "Full band", "Singer", "Not sure"]
+        },
+        {
+          "id": "part",
+          "ask": "What part of the event?",
+          "type": "many",
+          "options": ["Ceremony", "Cocktail hour", "Dinner", "Dancing"]
+        },
+        { "id": "songs", "ask": "What songs or style?", "type": "text" }
+      ],
+      "photos": ["The spot where they will play"]
+    },
+    {
+      "id": "host-emcee-event",
+      "name": "Host or emcee an event",
+      "synonyms": ["mc for wedding", "event announcer", "auction host", "someone to run the mic"],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "event",
+          "ask": "What is the event?",
+          "type": "one",
+          "options": ["Wedding", "Fundraiser", "Awards night", "Community event", "Other"]
+        },
+        {
+          "id": "tasks",
+          "ask": "What will they do?",
+          "type": "many",
+          "options": ["Announce", "Introduce speakers", "Run games", "Lead an auction", "Keep time"]
+        },
+        { "id": "sound", "ask": "Is there a microphone and speaker?", "type": "yes_no" }
+      ],
+      "photos": ["The stage or speaking area"]
+    },
+    {
+      "id": "run-trivia-karaoke",
+      "name": "Run trivia, bingo, or karaoke",
+      "synonyms": ["karaoke host", "trivia night host", "bingo caller", "game night host"],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "activity",
+          "ask": "What should they run?",
+          "type": "many",
+          "options": ["Trivia", "Bingo", "Karaoke", "Party games"]
+        },
+        {
+          "id": "people",
+          "ask": "How many people will play?",
+          "type": "number",
+          "unit": "players"
+        },
+        {
+          "id": "kit",
+          "ask": "Should they bring screens and sound?",
+          "type": "one",
+          "options": ["Yes", "No", "Some of it"]
+        }
+      ],
+      "photos": ["The room and any TV or screen"]
+    },
+    {
+      "id": "entertain-kids-party",
+      "name": "Entertain kids at a birthday party",
+      "synonyms": [
+        "clown for birthday",
+        "magician for kids",
+        "princess visit",
+        "children's entertainer",
+        "kids party games"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "act",
+          "ask": "What kind of act?",
+          "type": "one",
+          "options": [
+            "Magician",
+            "Costumed character",
+            "Clown",
+            "Games leader",
+            "Puppet show",
+            "Not sure"
+          ]
+        },
+        { "id": "children", "ask": "How many children?", "type": "number", "unit": "children" },
+        {
+          "id": "ages",
+          "ask": "What age range?",
+          "type": "one",
+          "options": ["Under 4", "4 to 7", "8 to 12", "Mixed"]
+        },
+        { "id": "theme", "ask": "Is there a party theme?", "type": "text" }
+      ],
+      "photos": ["The party area"]
+    },
+    {
+      "id": "paint-faces",
+      "name": "Paint faces at a party",
+      "synonyms": [
+        "face painter",
+        "face painting for kids",
+        "henna artist for party",
+        "glitter tattoos"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "faces",
+          "ask": "About how many people want one?",
+          "type": "number",
+          "unit": "people"
+        },
+        {
+          "id": "designs",
+          "ask": "What designs do you want?",
+          "type": "one",
+          "options": ["Quick cheek art", "Full face", "A mix", "Artist's choice"]
+        },
+        { "id": "spot", "ask": "Is there a shaded table and chairs?", "type": "yes_no" }
+      ],
+      "photos": ["The table or area to use", "An example of the designs you like"]
+    },
+    {
+      "id": "make-balloon-decor",
+      "name": "Make a balloon arch or decorations",
+      "synonyms": ["balloon garland", "balloon arch", "balloon columns", "balloons for birthday"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "piece",
+          "ask": "What do you want?",
+          "type": "one",
+          "options": ["Arch", "Garland", "Columns", "Bouquets", "Not sure"]
+        },
+        { "id": "width", "ask": "How wide is the space?", "type": "number", "unit": "feet" },
+        { "id": "colors", "ask": "What colors or theme?", "type": "text" },
+        { "id": "out", "ask": "Will it be outdoors?", "type": "yes_no" }
+      ],
+      "photos": ["The wall or entrance to decorate", "An example of the style you like"]
+    },
+    {
+      "id": "twist-balloon-animals",
+      "name": "Twist balloon animals at a party",
+      "synonyms": ["balloon artist", "balloon twister", "balloon animals for kids", "balloon guy"],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "kids",
+          "ask": "How many children will want one?",
+          "type": "number",
+          "unit": "children"
+        },
+        { "id": "time", "ask": "How long should they stay?", "type": "number", "unit": "hours" },
+        {
+          "id": "shapes",
+          "ask": "What shapes are wanted?",
+          "type": "many",
+          "options": ["Animals", "Swords", "Flowers", "Hats", "Artist's choice"]
+        }
+      ],
+      "photos": ["The area where they will stand"]
+    },
+    {
+      "id": "decorate-event",
+      "name": "Decorate for an event",
+      "synonyms": [
+        "party decorator",
+        "wedding decorator",
+        "baby shower decorations",
+        "table decorations",
+        "backdrop setup"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "theme", "ask": "What is the occasion or theme?", "type": "text" },
+        {
+          "id": "parts",
+          "ask": "What should be decorated?",
+          "type": "many",
+          "options": ["Tables", "Backdrop", "Entrance", "Ceiling", "Stage", "Yard"]
+        },
+        {
+          "id": "items",
+          "ask": "Who supplies the decorations?",
+          "type": "one",
+          "options": ["We have them", "Decorator brings them", "Some of each"]
+        },
+        { "id": "down", "ask": "Should they take it all down after?", "type": "yes_no" }
+      ],
+      "photos": ["The space to decorate", "An example of the look you want"]
+    },
+    {
+      "id": "hang-party-lights",
+      "name": "Hang string lights for a party",
+      "synonyms": [
+        "backyard string lights",
+        "wedding lighting setup",
+        "fairy lights",
+        "patio lights for event"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "length",
+          "ask": "About how many feet of lights?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "anchor",
+          "ask": "What can they hang from?",
+          "type": "many",
+          "options": ["Trees", "House", "Fence", "Tent", "Poles needed"]
+        },
+        {
+          "id": "height",
+          "ask": "How high should they go?",
+          "type": "one",
+          "options": ["Under 8 feet", "8 to 12 feet", "Higher", "Not sure"]
+        },
+        { "id": "plug", "ask": "Is there an outdoor outlet nearby?", "type": "yes_no" }
+      ],
+      "photos": ["The area to light", "The nearest outlet"]
+    },
+    {
+      "id": "put-up-party-tent",
+      "name": "Put up a party tent or canopy",
+      "synonyms": ["canopy setup", "tent for backyard party", "pop up tent help", "take down tent"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "size",
+          "ask": "What size is the tent?",
+          "type": "one",
+          "options": ["10 by 10", "10 by 20", "20 by 20", "Larger", "Not sure"]
+        },
+        {
+          "id": "own",
+          "ask": "Where is the tent coming from?",
+          "type": "one",
+          "options": ["We own it", "Rented", "Need one"]
+        },
+        {
+          "id": "ground",
+          "ask": "What will it stand on?",
+          "type": "one",
+          "options": ["Grass", "Pavement", "Deck", "Sand"]
+        },
+        { "id": "return", "ask": "Should they take it down after?", "type": "yes_no" }
+      ],
+      "photos": ["The spot for the tent"]
+    },
+    {
+      "id": "run-coat-check",
+      "name": "Run a coat check",
+      "synonyms": [
+        "coat check attendant",
+        "someone to take coats",
+        "bag check at event",
+        "cloakroom help"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        { "id": "guests", "ask": "About how many guests?", "type": "number", "unit": "guests" },
+        {
+          "id": "racks",
+          "ask": "Are there racks and hangers?",
+          "type": "one",
+          "options": ["Both", "Racks only", "Neither"]
+        },
+        { "id": "tickets", "ask": "Should they bring number tickets?", "type": "yes_no" },
+        { "id": "until", "ask": "How late does it need to stay open?", "type": "text" }
+      ],
+      "photos": ["The coat area"]
+    },
+    {
+      "id": "direct-event-parking",
+      "name": "Direct parking at an event",
+      "synonyms": [
+        "parking attendant",
+        "parking help for party",
+        "wave cars in",
+        "wedding parking helper"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        { "id": "cars", "ask": "How many cars do you expect?", "type": "number", "unit": "cars" },
+        {
+          "id": "area",
+          "ask": "Where will people park?",
+          "type": "one",
+          "options": ["Field", "Driveway", "Parking lot", "Street", "Several places"]
+        },
+        { "id": "dark", "ask": "Will it be dark?", "type": "yes_no" },
+        {
+          "id": "signs",
+          "ask": "Do you have cones or signs?",
+          "type": "one",
+          "options": ["Yes", "Some", "No"]
+        }
+      ],
+      "photos": ["The parking area and entrance"]
+    },
+    {
+      "id": "coordinate-event-day",
+      "name": "Coordinate the day of a wedding or event",
+      "synonyms": [
+        "day of coordinator",
+        "wedding coordinator",
+        "someone to run the event",
+        "event manager for a day"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "guests", "ask": "About how many guests?", "type": "number", "unit": "guests" },
+        {
+          "id": "vendors",
+          "ask": "How many vendors are booked?",
+          "type": "number",
+          "unit": "vendors"
+        },
+        {
+          "id": "plan",
+          "ask": "Do you have a timeline?",
+          "type": "one",
+          "options": ["Yes", "Rough one", "No"]
+        },
+        {
+          "id": "parts",
+          "ask": "What should they handle?",
+          "type": "many",
+          "options": ["Rehearsal", "Vendor arrivals", "Ceremony", "Reception", "Cleanup"]
+        }
+      ],
+      "photos": ["The venue spaces"]
+    },
+    {
+      "id": "plan-party",
+      "name": "Plan a party from start to finish",
+      "synonyms": [
+        "party planner",
+        "event planner",
+        "help planning baby shower",
+        "plan my wedding",
+        "overwhelmed planning party"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "occasion",
+          "ask": "What is the occasion?",
+          "type": "one",
+          "options": ["Birthday", "Shower", "Wedding", "Reunion", "Work event", "Other"]
+        },
+        { "id": "guests", "ask": "About how many guests?", "type": "number", "unit": "guests" },
+        {
+          "id": "booked",
+          "ask": "What is already booked?",
+          "type": "many",
+          "options": ["Venue", "Food", "Music", "Decor", "Nothing yet"]
+        },
+        { "id": "weeks", "ask": "How many weeks away is it?", "type": "number", "unit": "weeks" }
+      ],
+      "photos": ["The venue, if you have one", "An example of the look you like"]
+    },
+    {
+      "id": "greet-check-in-guests",
+      "name": "Greet and check in guests",
+      "synonyms": [
+        "event registration help",
+        "door greeter",
+        "guest list at door",
+        "check in table staff",
+        "usher"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        { "id": "guests", "ask": "About how many guests?", "type": "number", "unit": "guests" },
+        {
+          "id": "method",
+          "ask": "How are guests checked in?",
+          "type": "one",
+          "options": ["Paper list", "Tablet or phone", "Tickets", "Just greeting"]
+        },
+        { "id": "doors", "ask": "How many entrances?", "type": "number", "unit": "entrances" },
+        {
+          "id": "extra",
+          "ask": "What else should they do?",
+          "type": "many",
+          "options": [
+            "Hand out badges",
+            "Show people to seats",
+            "Watch the gift table",
+            "Give directions"
+          ]
+        }
+      ],
+      "photos": ["The entrance or welcome table"]
+    },
+    {
+      "id": "run-event-sound",
+      "name": "Run sound and microphones at an event",
+      "synonyms": [
+        "sound guy for event",
+        "pa system setup",
+        "microphone for wedding",
+        "av tech for hire",
+        "speaker feedback"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "mics", "ask": "How many microphones?", "type": "number", "unit": "microphones" },
+        {
+          "id": "gear",
+          "ask": "Who has the equipment?",
+          "type": "one",
+          "options": ["We do", "Venue does", "They bring it", "Not sure"]
+        },
+        {
+          "id": "uses",
+          "ask": "What is the sound for?",
+          "type": "many",
+          "options": ["Speeches", "Band", "Recorded music", "Video playback"]
+        }
+      ],
+      "photos": ["The stage or room", "Any sound equipment on site"]
+    },
+    {
+      "id": "set-up-movie-night",
+      "name": "Set up an outdoor movie night",
+      "synonyms": [
+        "backyard movie",
+        "projector and screen for party",
+        "outdoor movie screen",
+        "inflatable screen"
+      ],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "crowd", "ask": "How many people will watch?", "type": "number", "unit": "people" },
+        {
+          "id": "equipment",
+          "ask": "What do you have?",
+          "type": "many",
+          "options": ["Projector", "Screen", "Speaker", "Extension cords", "Nothing"]
+        },
+        {
+          "id": "source",
+          "ask": "How will the movie play?",
+          "type": "one",
+          "options": ["Streaming", "Disc", "Laptop", "Not sure"]
+        },
+        { "id": "stay", "ask": "Should they stay to run it?", "type": "yes_no" }
+      ],
+      "photos": ["The yard or wall for the screen"]
+    },
+    {
+      "id": "visit-as-santa",
+      "name": "Visit as Santa or a holiday character",
+      "synonyms": ["hire santa", "santa for christmas party", "easter bunny visit", "mrs claus"],
+      "tier": 2,
+      "pricing": ["fixed", "hourly"],
+      "questions": [
+        {
+          "id": "character",
+          "ask": "Which character?",
+          "type": "one",
+          "options": ["Santa", "Mrs. Claus", "Elf", "Easter Bunny", "Other"]
+        },
+        {
+          "id": "place",
+          "ask": "Where is the visit?",
+          "type": "one",
+          "options": ["Home", "Workplace", "School", "Store or public event"]
+        },
+        {
+          "id": "duties",
+          "ask": "What should they do?",
+          "type": "many",
+          "options": ["Hand out gifts", "Read a story", "Pose for photos", "Sing"]
+        },
+        {
+          "id": "minutes",
+          "ask": "How long should they stay?",
+          "type": "number",
+          "unit": "minutes"
+        }
+      ],
+      "photos": ["The spot where they will sit or stand"]
+    }
+  ]
+}

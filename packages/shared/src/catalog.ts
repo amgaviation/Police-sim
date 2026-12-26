@@ -1,0 +1,100 @@
+import type { Category } from './catalog-schema.ts';
+
+/** What a worker needs before taking a service. The database enforces it. */
+export const RISK_TIERS = {
+  open: 1,
+  home: 2,
+  licensed: 3,
+  gated: 4,
+  prohibited: 5,
+} as const;
+
+export const PRICING_TYPES = ['fixed', 'hourly', 'per_visit', 'offers'] as const;
+export type PricingType = (typeof PRICING_TYPES)[number];
+
+/** License families. Each state's rule for a trade lives in the database, never here. */
+export const TRADES = [
+  'appliance_gas',
+  'appliance_repair',
+  'architecture',
+  'auto_repair',
+  'beauty',
+  'boat_operation',
+  'childcare',
+  'drone',
+  'electrical',
+  'electronics_repair',
+  'fire_safety',
+  'food_service',
+  'general_contracting',
+  'hvac',
+  'irrigation',
+  'land_survey',
+  'liquor_service',
+  'locksmith',
+  'massage',
+  'moving',
+  'pest_control',
+  'plumbing',
+  'pool_contracting',
+  'real_estate',
+  'roofing',
+  'security',
+  'septic',
+  'tax_accounting',
+  'towing',
+  'tree_work',
+  'upholstery',
+  'water_well',
+  'welding',
+] as const;
+export type Trade = (typeof TRADES)[number];
+
+export type { Category, Question, Service } from './catalog-schema.ts';
+
+const FILLER = new Set(
+  'a an the my your of for and or in on to with up out service services help do get'.split(' '),
+);
+const stem = (word: string) => word.replace(/(ing|ers|er|es|s)$/, '');
+/** The words that carry meaning, stemmed and sorted, so "Clean the gutters" equals "Gutter cleaning". */
+export function nameKey(name: string): string {
+  return name
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w && !FILLER.has(w))
+    .map(stem)
+    .sort()
+    .join(' ');
+}
+
+const repeats = (values: string[]) => values.filter((v, i) => values.indexOf(v) !== i);
+
+/** Every problem that would make the catalog unfit to ship. Empty means valid. */
+export function catalogProblems(categories: Category[]): string[] {
+  const services = categories.flatMap((c) => c.services);
+  const problems: string[] = [];
+  const report = (what: string, values: string[]) => {
+    for (const v of new Set(values)) problems.push(`${what}: ${v}`);
+  };
+  if (categories.length < 28) problems.push(`Only ${String(categories.length)} categories.`);
+  if (services.length < 600) problems.push(`Only ${String(services.length)} services.`);
+  report('Repeated category', repeats(categories.map((c) => c.id)));
+  report('Repeated service id', repeats(services.map((s) => s.id)));
+  report('Near-duplicate name', repeats(services.map((s) => nameKey(s.name))));
+  report(
+    'Same intake questions on two services',
+    repeats(services.map((s) => JSON.stringify(s.questions))).map((q) =>
+      services
+        .filter((s) => JSON.stringify(s.questions) === q)
+        .map((s) => s.id)
+        .join(', '),
+    ),
+  );
+  for (const s of services) {
+    report(`${s.id} repeats a synonym`, repeats(s.synonyms.map((w) => w.toLowerCase())));
+    report(`${s.id} repeats a question id`, repeats(s.questions.map((q) => q.id)));
+    if (s.synonyms.some((w) => w.toLowerCase() === s.name.toLowerCase()))
+      problems.push(`${s.id} lists its own name as a synonym`);
+  }
+  return problems;
+}

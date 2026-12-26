@@ -1,0 +1,896 @@
+{
+  "id": "appliances",
+  "name": "Appliances",
+  "services": [
+    {
+      "id": "repair-washer",
+      "name": "Repair a washing machine",
+      "synonyms": [
+        "washer won't drain",
+        "washer not spinning",
+        "washing machine leaking",
+        "washer won't start"
+      ],
+      "tier": 3,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What is the washer doing?",
+          "type": "one",
+          "options": [
+            "Not draining",
+            "Not spinning",
+            "Leaking",
+            "Not starting",
+            "Showing a code",
+            "Other"
+          ]
+        },
+        {
+          "id": "load",
+          "ask": "Where do clothes go in?",
+          "type": "one",
+          "options": ["Top", "Front"]
+        },
+        {
+          "id": "model",
+          "ask": "What brand and model is the washer?",
+          "type": "text"
+        }
+      ],
+      "photos": ["The washer", "The model label inside the lid or door"],
+      "trade": "appliance_repair"
+    },
+    {
+      "id": "repair-dryer",
+      "name": "Repair a clothes dryer",
+      "synonyms": ["dryer not heating", "dryer won't start", "dryer squeaking", "dryer won't spin"],
+      "tier": 3,
+      "trade": "appliance_gas",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What is the dryer doing?",
+          "type": "one",
+          "options": ["Not heating", "Not starting", "Not turning", "Making noise", "Other"]
+        },
+        {
+          "id": "fuel",
+          "ask": "Is the dryer gas or electric?",
+          "type": "one",
+          "options": ["Gas", "Electric", "Not sure"]
+        },
+        {
+          "id": "model",
+          "ask": "What brand and model is the dryer?",
+          "type": "text"
+        }
+      ],
+      "photos": ["The dryer", "The model label inside the door"]
+    },
+    {
+      "id": "repair-refrigerator",
+      "name": "Repair a refrigerator",
+      "synonyms": [
+        "fridge not cooling",
+        "refrigerator leaking water",
+        "fridge making noise",
+        "freezer works but fridge warm"
+      ],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What is the fridge doing?",
+          "type": "one",
+          "options": ["Not cooling", "Leaking", "Making noise", "Too cold", "Other"]
+        },
+        {
+          "id": "style",
+          "ask": "What style is the fridge?",
+          "type": "one",
+          "options": ["Top freezer", "Bottom freezer", "Side by side", "French door", "Built in"]
+        },
+        {
+          "id": "model",
+          "ask": "What brand and model is the fridge?",
+          "type": "text"
+        }
+      ],
+      "photos": ["The fridge", "The model label inside"]
+    },
+    {
+      "id": "repair-freezer",
+      "name": "Repair a stand-alone freezer",
+      "synonyms": [
+        "chest freezer not freezing",
+        "deep freezer stopped",
+        "upright freezer frosting up",
+        "garage freezer warm"
+      ],
+      "tier": 3,
+      "trade": "hvac",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What is the freezer doing?",
+          "type": "one",
+          "options": ["Not freezing", "Frosting up", "Not running", "Alarm is on"]
+        },
+        {
+          "id": "type",
+          "ask": "What type is it?",
+          "type": "one",
+          "options": ["Chest", "Upright"]
+        },
+        {
+          "id": "place",
+          "ask": "Is it kept in an unheated space?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The freezer", "The model label"]
+    },
+    {
+      "id": "repair-ice-maker",
+      "name": "Repair an ice maker",
+      "synonyms": [
+        "ice maker not making ice",
+        "ice maker leaking",
+        "ice dispenser stuck",
+        "small ice cubes"
+      ],
+      "tier": 3,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "type",
+          "ask": "Where is the ice maker?",
+          "type": "one",
+          "options": ["In a fridge freezer", "Under a counter", "On a counter"]
+        },
+        {
+          "id": "symptom",
+          "ask": "What is wrong with the ice?",
+          "type": "one",
+          "options": ["None at all", "Too little", "Tastes or smells bad", "Stuck in the dispenser"]
+        },
+        {
+          "id": "water",
+          "ask": "Does the water dispenser still work?",
+          "type": "one",
+          "options": ["Yes", "No", "Does not have one"]
+        }
+      ],
+      "photos": ["The ice maker", "The model label"],
+      "trade": "appliance_repair"
+    },
+    {
+      "id": "repair-oven",
+      "name": "Repair an oven",
+      "synonyms": [
+        "oven not heating",
+        "oven temperature off",
+        "oven door won't close",
+        "oven won't turn on"
+      ],
+      "tier": 3,
+      "trade": "appliance_gas",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What is the oven doing?",
+          "type": "one",
+          "options": ["Not heating", "Wrong temperature", "Door problem", "Showing a code", "Other"]
+        },
+        {
+          "id": "fuel",
+          "ask": "Is the oven gas or electric?",
+          "type": "one",
+          "options": ["Gas", "Electric", "Not sure"]
+        },
+        {
+          "id": "type",
+          "ask": "Is it a range or a wall oven?",
+          "type": "one",
+          "options": ["Range", "Wall oven"]
+        }
+      ],
+      "photos": ["The oven and its controls", "The model label by the door"]
+    },
+    {
+      "id": "repair-cooktop",
+      "name": "Repair a stove burner or cooktop",
+      "synonyms": [
+        "burner won't light",
+        "stove burner not working",
+        "burner keeps clicking",
+        "glass cooktop cracked"
+      ],
+      "tier": 3,
+      "trade": "appliance_gas",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "type",
+          "ask": "What kind of cooktop is it?",
+          "type": "one",
+          "options": ["Gas", "Electric coil", "Smooth glass", "Induction"]
+        },
+        {
+          "id": "count",
+          "ask": "How many burners have a problem?",
+          "type": "number",
+          "unit": "burners"
+        },
+        {
+          "id": "symptom",
+          "ask": "What happens when you turn it on?",
+          "type": "one",
+          "options": ["Nothing", "Clicks but no flame", "Stuck on high", "Glass is cracked"]
+        }
+      ],
+      "photos": ["The cooktop from above", "The model label"]
+    },
+    {
+      "id": "repair-dishwasher",
+      "name": "Repair a dishwasher",
+      "synonyms": [
+        "dishwasher not draining",
+        "dishwasher leaking",
+        "dishes come out dirty",
+        "dishwasher won't start"
+      ],
+      "tier": 3,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What is the dishwasher doing?",
+          "type": "one",
+          "options": ["Not draining", "Not cleaning", "Leaking", "Not starting", "Other"]
+        },
+        {
+          "id": "water",
+          "ask": "Is there water in the bottom now?",
+          "type": "yes_no"
+        },
+        {
+          "id": "model",
+          "ask": "What brand and model is the dishwasher?",
+          "type": "text"
+        }
+      ],
+      "photos": ["Inside the dishwasher", "The model label on the door edge"],
+      "trade": "appliance_repair"
+    },
+    {
+      "id": "repair-microwave",
+      "name": "Repair a built-in microwave",
+      "synonyms": [
+        "microwave not heating",
+        "microwave sparks",
+        "microwave buttons not working",
+        "microwave turntable stuck"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What is the microwave doing?",
+          "type": "one",
+          "options": ["Not heating", "Sparking", "Buttons do not work", "Completely dead", "Other"]
+        },
+        {
+          "id": "mount",
+          "ask": "Where is it installed?",
+          "type": "one",
+          "options": ["Over the range", "In a cabinet", "In a drawer"]
+        }
+      ],
+      "photos": ["The microwave where it is installed", "The model label inside the door"]
+    },
+    {
+      "id": "repair-range-hood",
+      "name": "Repair a range hood",
+      "synonyms": [
+        "range hood fan not working",
+        "hood light out",
+        "kitchen fan loud",
+        "stove vent not pulling smoke"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "symptom",
+          "ask": "What is wrong with the hood?",
+          "type": "one",
+          "options": ["Fan is dead", "Fan is loud", "Weak suction", "Light is out"]
+        },
+        {
+          "id": "vent",
+          "ask": "Does it vent outside?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The hood from below with its filters"]
+    },
+    {
+      "id": "hook-up-washer",
+      "name": "Hook up a washing machine",
+      "synonyms": [
+        "connect washer hoses",
+        "install washer",
+        "new washing machine hookup",
+        "washer installation"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "valves",
+          "ask": "Are hot and cold valves already there?",
+          "type": "yes_no"
+        },
+        {
+          "id": "drain",
+          "ask": "Where will it drain?",
+          "type": "one",
+          "options": ["Pipe in the wall", "Laundry sink", "Not sure"]
+        },
+        {
+          "id": "hoses",
+          "ask": "Do you have new hoses?",
+          "type": "yes_no"
+        },
+        {
+          "id": "floor",
+          "ask": "Which floor is the laundry on?",
+          "type": "one",
+          "options": ["Basement", "First", "Second or higher"]
+        }
+      ],
+      "photos": ["The valves and drain behind the washer"]
+    },
+    {
+      "id": "hook-up-electric-dryer",
+      "name": "Hook up an electric dryer",
+      "synonyms": [
+        "connect dryer",
+        "install electric dryer",
+        "new dryer hookup",
+        "dryer vent hose"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "plug",
+          "ask": "Does the dryer plug fit your outlet?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "duct",
+          "ask": "Do you have a new vent hose?",
+          "type": "yes_no"
+        },
+        {
+          "id": "stairs",
+          "ask": "Is the dryer already in the laundry area?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The outlet and vent behind the dryer", "The dryer plug"]
+    },
+    {
+      "id": "replace-dryer-cord",
+      "name": "Change a dryer or range cord",
+      "synonyms": [
+        "dryer plug doesn't fit",
+        "3 prong to 4 prong dryer",
+        "range cord replacement",
+        "wrong dryer plug"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "which",
+          "ask": "Which appliance is it?",
+          "type": "one",
+          "options": ["Dryer", "Electric range"]
+        },
+        {
+          "id": "outlet",
+          "ask": "How many slots does your outlet have?",
+          "type": "one",
+          "options": ["Three", "Four"]
+        },
+        {
+          "id": "have",
+          "ask": "Do you have the new cord?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The wall outlet", "The current cord or cord connection"]
+    },
+    {
+      "id": "hook-up-gas-dryer",
+      "name": "Hook up a gas dryer",
+      "synonyms": [
+        "connect gas dryer",
+        "gas dryer installation",
+        "dryer gas line connection",
+        "move gas dryer"
+      ],
+      "tier": 3,
+      "trade": "appliance_gas",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "valve",
+          "ask": "Is there a gas shutoff behind the dryer?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "old",
+          "ask": "Is an old gas dryer coming out?",
+          "type": "yes_no"
+        },
+        {
+          "id": "vent",
+          "ask": "Is the vent to outside ready?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The gas pipe and valve behind the dryer"]
+    },
+    {
+      "id": "hook-up-gas-range",
+      "name": "Hook up a gas range",
+      "synonyms": [
+        "connect gas stove",
+        "gas stove installation",
+        "install gas oven",
+        "replace gas range"
+      ],
+      "tier": 3,
+      "trade": "appliance_gas",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "valve",
+          "ask": "Is there a gas shutoff behind the range?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "before",
+          "ask": "What was there before?",
+          "type": "one",
+          "options": ["A gas range", "An electric range", "Nothing"]
+        },
+        {
+          "id": "width",
+          "ask": "How wide is the opening?",
+          "type": "number",
+          "unit": "inches"
+        }
+      ],
+      "photos": ["The wall behind the range", "The opening between the counters"]
+    },
+    {
+      "id": "convert-gas-appliance",
+      "name": "Convert an appliance to propane",
+      "synonyms": [
+        "natural gas to propane",
+        "lp conversion kit",
+        "propane stove conversion",
+        "propane to natural gas"
+      ],
+      "tier": 3,
+      "trade": "appliance_gas",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "which",
+          "ask": "What is being converted?",
+          "type": "one",
+          "options": ["Range or cooktop", "Dryer", "Grill", "Heater", "Other"]
+        },
+        {
+          "id": "way",
+          "ask": "Which way is the change?",
+          "type": "one",
+          "options": ["Natural gas to propane", "Propane to natural gas"]
+        },
+        {
+          "id": "kit",
+          "ask": "Do you have the conversion kit?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The appliance", "Its rating label"]
+    },
+    {
+      "id": "install-dishwasher",
+      "name": "Install a dishwasher",
+      "synonyms": [
+        "replace dishwasher",
+        "hook up dishwasher",
+        "new dishwasher",
+        "dishwasher hookup"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "now",
+          "ask": "Is there a dishwasher there now?",
+          "type": "yes_no"
+        },
+        {
+          "id": "home",
+          "ask": "Is the new one at your home?",
+          "type": "yes_no"
+        },
+        {
+          "id": "power",
+          "ask": "How does the old one get power?",
+          "type": "one",
+          "options": ["Plug", "Wired in", "Not sure"]
+        },
+        {
+          "id": "haul",
+          "ask": "Should they take the old one?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The dishwasher opening", "Under the sink next to it"]
+    },
+    {
+      "id": "connect-fridge-water",
+      "name": "Connect a fridge water line",
+      "synonyms": [
+        "fridge water line",
+        "hook up ice maker line",
+        "refrigerator water dispenser hookup",
+        "water line behind fridge"
+      ],
+      "tier": 3,
+      "trade": "plumbing",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "valve",
+          "ask": "Is there a water valve behind the fridge?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "sink",
+          "ask": "How far is the nearest sink?",
+          "type": "number",
+          "unit": "feet"
+        },
+        {
+          "id": "below",
+          "ask": "What is under the kitchen?",
+          "type": "one",
+          "options": ["Basement", "Crawl space", "Slab", "Another floor"]
+        }
+      ],
+      "photos": ["The wall behind the fridge", "Under the nearest sink"]
+    },
+    {
+      "id": "mount-range-microwave",
+      "name": "Mount an over-the-range microwave",
+      "synonyms": [
+        "install microwave above stove",
+        "replace over range microwave",
+        "microwave installation",
+        "hang microwave"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "now",
+          "ask": "What is over the range now?",
+          "type": "one",
+          "options": ["A microwave", "A hood", "A cabinet only", "Nothing"]
+        },
+        {
+          "id": "outlet",
+          "ask": "Is there an outlet in the cabinet above?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "have",
+          "ask": "Do you have the new microwave?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The space above the range", "Inside the cabinet above it"]
+    },
+    {
+      "id": "install-range-hood",
+      "name": "Install a range hood",
+      "synonyms": [
+        "kitchen exhaust fan",
+        "stove hood installation",
+        "replace range hood",
+        "vent hood"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "style",
+          "ask": "What style is it?",
+          "type": "one",
+          "options": ["Under a cabinet", "On the wall", "Over an island", "Built into a cabinet"]
+        },
+        {
+          "id": "duct",
+          "ask": "Is there a duct to outside?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "have",
+          "ask": "Do you have the hood?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The wall and cabinets above the stove"]
+    },
+    {
+      "id": "install-wall-oven",
+      "name": "Install an electric wall oven",
+      "synonyms": [
+        "replace wall oven",
+        "double oven installation",
+        "built in oven",
+        "wall oven doesn't fit"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "type",
+          "ask": "What is going in?",
+          "type": "one",
+          "options": ["Single oven", "Double oven", "Oven with microwave"]
+        },
+        {
+          "id": "fit",
+          "ask": "Does the new oven match the cabinet opening?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        {
+          "id": "cut",
+          "ask": "Can the cabinet be cut if needed?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The current oven and cabinet", "The new oven label"]
+    },
+    {
+      "id": "install-electric-cooktop",
+      "name": "Install an electric cooktop",
+      "synonyms": [
+        "replace cooktop",
+        "induction cooktop installation",
+        "new glass cooktop",
+        "swap stovetop"
+      ],
+      "tier": 3,
+      "trade": "electrical",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "type",
+          "ask": "What are you putting in?",
+          "type": "one",
+          "options": ["Smooth electric", "Induction", "Coil"]
+        },
+        {
+          "id": "counter",
+          "ask": "What is the counter made of?",
+          "type": "one",
+          "options": ["Stone", "Laminate", "Tile", "Wood", "Other"]
+        },
+        {
+          "id": "before",
+          "ask": "What is there now?",
+          "type": "one",
+          "options": ["Electric cooktop", "Gas cooktop", "Nothing"]
+        }
+      ],
+      "photos": ["The current cooktop", "The wiring in the cabinet below"]
+    },
+    {
+      "id": "stack-washer-dryer",
+      "name": "Stack a washer and dryer",
+      "synonyms": [
+        "stacking kit",
+        "put dryer on top of washer",
+        "stackable laundry",
+        "laundry closet too small"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "kit",
+          "ask": "Do you have the stacking kit?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure if they stack"]
+        },
+        {
+          "id": "match",
+          "ask": "Are both the same brand?",
+          "type": "yes_no"
+        },
+        {
+          "id": "height",
+          "ask": "How tall is the space?",
+          "type": "number",
+          "unit": "inches"
+        }
+      ],
+      "photos": ["The washer and dryer", "The space where they will stack"]
+    },
+    {
+      "id": "fix-shaking-washer",
+      "name": "Level a shaking washer or dryer",
+      "synonyms": [
+        "washer walks across floor",
+        "washing machine shaking",
+        "washer bangs on spin",
+        "dryer vibrates"
+      ],
+      "tier": 2,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "which",
+          "ask": "Which one shakes?",
+          "type": "one",
+          "options": ["Washer", "Dryer", "Both"]
+        },
+        {
+          "id": "floor",
+          "ask": "What is the floor?",
+          "type": "one",
+          "options": ["Concrete", "Wood", "Tile", "Vinyl"]
+        },
+        {
+          "id": "new",
+          "ask": "Was it recently moved or delivered?",
+          "type": "yes_no"
+        }
+      ],
+      "photos": ["The feet and floor under the machine"]
+    },
+    {
+      "id": "reverse-fridge-door",
+      "name": "Reverse a fridge or dryer door",
+      "synonyms": [
+        "door opens wrong way",
+        "switch fridge door hinge",
+        "fridge door swing",
+        "flip dryer door"
+      ],
+      "tier": 2,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "which",
+          "ask": "Which appliance is it?",
+          "type": "one",
+          "options": ["Fridge", "Dryer", "Freezer"]
+        },
+        {
+          "id": "doors",
+          "ask": "How many doors need switching?",
+          "type": "number",
+          "unit": "doors"
+        },
+        {
+          "id": "model",
+          "ask": "What brand and model is it?",
+          "type": "text"
+        }
+      ],
+      "photos": ["The door and its hinges"]
+    },
+    {
+      "id": "replace-fridge-seal",
+      "name": "Replace a fridge door seal",
+      "synonyms": [
+        "fridge door won't close",
+        "refrigerator gasket",
+        "torn fridge seal",
+        "frost around freezer door"
+      ],
+      "tier": 2,
+      "pricing": ["fixed"],
+      "questions": [
+        {
+          "id": "door",
+          "ask": "Which door has the bad seal?",
+          "type": "many",
+          "options": ["Fridge", "Freezer", "Drawer"]
+        },
+        {
+          "id": "part",
+          "ask": "Do you have the new seal?",
+          "type": "yes_no"
+        },
+        {
+          "id": "state",
+          "ask": "What is wrong with the old one?",
+          "type": "one",
+          "options": ["Torn", "Loose", "Stiff or flat", "Not sure"]
+        }
+      ],
+      "photos": ["The damaged seal", "The model label inside"]
+    },
+    {
+      "id": "clean-fridge-coils",
+      "name": "Clean refrigerator coils",
+      "synonyms": [
+        "dusty fridge coils",
+        "fridge runs all the time",
+        "vacuum behind fridge",
+        "pet hair under fridge"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "per_visit"],
+      "questions": [
+        {
+          "id": "where",
+          "ask": "Where are the coils?",
+          "type": "one",
+          "options": ["Behind", "Underneath", "Not sure"]
+        },
+        {
+          "id": "move",
+          "ask": "Can the fridge roll out easily?",
+          "type": "one",
+          "options": ["Yes", "No", "It is built in"]
+        },
+        {
+          "id": "pets",
+          "ask": "Do pets live in the home?",
+          "type": "yes_no",
+          "from": "home.pets"
+        }
+      ],
+      "photos": ["The front of the fridge and the space around it"]
+    }
+  ]
+}

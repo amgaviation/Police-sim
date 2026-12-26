@@ -1,0 +1,19 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Do not install a dependency version until it has been public for a day.
+minimumReleaseAge: 1440
+
+# Only these packages may run install scripts.
+onlyBuiltDependencies:
+  - deno
+  - esbuild
+  - sharp
+  - supabase
+  - unrs-resolver
+
+overrides:
+  # GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr. react-native-svg pins css-select 5, whose
+  # domutils 3 has no patched release. Remove once react-native-svg uses a fixed version.
+  'css-select>domutils': ^4.1.2

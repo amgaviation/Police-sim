@@ -1,0 +1,192 @@
+/**
+ * Runs a job from post to reviews over HTTP, with two workers racing for it and a photo that carries a location.
+ * Needs a running backend: pnpm db:start
+ */
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { createClient, REALTIME_SUBSCRIBE_STATES } from '@supabase/supabase-js';
+import {
+  addCard,
+  api,
+  call,
+  held,
+  join,
+  key,
+  message,
+  pass,
+  plainJpeg,
+  retire,
+  rpc,
+  sql,
+  vouchFor,
+  works,
+  type Json,
+} from './local.ts';
+
+const run = Date.now().toString(36);
+const [ana, ben, cy] = [
+  await join(`ana-${run}@example.com`),
+  await join(`ben-${run}@example.com`),
+  await join(`cy-${run}@example.com`),
+];
+vouchFor([ana, ben, cy], [ben, cy]);
+const service = sql(
+  "select id from services where tier = 1 and trade is null and 'fixed' = any (pricing) order by id limit 1",
+);
+for (const worker of [ben, cy]) {
+  for (const [table, body] of [
+    ['worker_profiles', { state: 'MI', zip: '48220' }],
+    ['worker_services', { service_id: service, pricing: 'fixed', rate_cents: 4000 }],
+  ] as const) {
+    const added = await call(`/rest/v1/${table}`, { token: worker.token, body });
+    assert.equal(added.status, 201, JSON.stringify(added.body));
+  }
+  await works(worker, 'go_live', {});
+}
+pass('two workers go live');
+
+const phone = createClient(api, key, { auth: { persistSession: false } });
+await phone.realtime.setAuth(ana.token);
+const heard: string[] = [];
+const listen = (topic: string) =>
+  new Promise<string>((done) => {
+    phone
+      .channel(topic, { config: { private: true } })
+      .on('broadcast', { event: 'changed' }, ({ payload }) =>
+        heard.push(String((payload as Json)['about'])),
+      )
+      .subscribe((status) => {
+        if (status !== REALTIME_SUBSCRIBE_STATES.CLOSED) done(status);
+      });
+  });
+assert.equal(await listen(`member:${ana.id}`), 'SUBSCRIBED');
+assert.equal(await listen(`member:${ben.id}`), 'CHANNEL_ERROR');
+pass('a member hears only their own channel');
+
+const address = randomUUID();
+sql(
+  `insert into addresses (id, user_id, label, line1, city, state, zip) values ('${address}', '${ana.id}', 'Home', '1 Test St', 'Ferndale', 'MI', '48220')`,
+);
+const hours = (n: number) => new Date(Date.now() + n * 3_600_000).toISOString();
+const job = randomUUID();
+const post = {
+  new_id: job,
+  service,
+  title: '',
+  details: 'By the side door',
+  answers: {},
+  address,
+  access_notes: 'Gate code 1234',
+  earliest: hours(1),
+  latest: hours(5),
+  pricing: 'fixed',
+  price: 4000,
+  job_hours: null,
+};
+assert.deepEqual(await Promise.all([works(ana, 'post_job', post), works(ana, 'post_job', post)]), [
+  'open',
+  'open',
+]);
+assert.equal(sql(`select count(*) from jobs where customer_id = '${ana.id}'`), '1');
+pass('posting twice at once makes one job');
+
+const offers = [
+  { worker: ben, id: randomUUID() },
+  { worker: cy, id: randomUUID() },
+];
+for (const { worker, id } of offers) {
+  const seen = (await works(worker, 'nearby_jobs', {})) as Json[];
+  const found = seen.find((j) => j['id'] === job);
+  assert(found, 'The job is not in the feed.');
+  assert(!JSON.stringify(found).match(/48220|Test St|1234/), 'The feed gives away the address.');
+  await works(worker, 'make_offer', {
+    new_id: id,
+    job,
+    price: 4000,
+    job_hours: null,
+    start: hours(2),
+    minutes: 60,
+    message: '',
+  });
+}
+pass('both see the job without its address, and offer');
+await addCard(ana);
+
+const accepted = await Promise.all(
+  offers.map(({ id }) => rpc(ana, 'accept_offer', { offer: id, seen_total: 4000 })),
+);
+assert.deepEqual(
+  accepted.map((a) => a.status < 300).sort(),
+  [false, true],
+  JSON.stringify(accepted),
+);
+const winner = accepted[0]?.status === 204 ? ben : cy;
+const loser = winner === ben ? cy : ben;
+pass('accepting both at once books only one');
+
+// A location written into the picture.
+const note = Buffer.from('Exif\0\0GPS 42.4606,-83.1346');
+const size = Buffer.alloc(2);
+size.writeUInt16BE(note.length + 2);
+const located = Buffer.concat([
+  plainJpeg.subarray(0, 2),
+  Buffer.from([0xff, 0xe1]),
+  size,
+  note,
+  plainJpeg.subarray(2),
+]);
+const photo = randomUUID();
+const send = (
+  who: { token: string },
+  id: string,
+  body: Uint8Array<ArrayBuffer> | string,
+  kind = 'job',
+) =>
+  fetch(`${api}/functions/v1/photo?id=${id}&job=${job}&kind=${kind}`, {
+    method: 'POST',
+    headers: { apikey: key, authorization: `Bearer ${who.token}`, 'content-type': 'image/jpeg' },
+    body,
+  });
+const stored = await send(ana, photo, new Uint8Array(located));
+assert.equal(stored.status, 200, await stored.text());
+assert.equal((await send(loser, randomUUID(), new Uint8Array(located))).status, 403);
+assert.equal((await send(ana, randomUUID(), '<svg/>')).status, 415);
+const open = (who?: { token: string }) =>
+  fetch(`${api}/storage/v1/object/authenticated/job-photos/${photo}`, {
+    headers: { apikey: key, ...(who ? { authorization: `Bearer ${who.token}` } : {}) },
+  });
+const served = await open(winner);
+assert.equal(served.status, 200);
+assert(!Buffer.from(await served.arrayBuffer()).includes('GPS'), 'The location is still there.');
+assert.notEqual((await open(loser)).status, 200);
+assert.notEqual((await open()).status, 200);
+const direct = await fetch(`${api}/storage/v1/object/job-photos/${randomUUID()}`, {
+  method: 'POST',
+  headers: { apikey: key, authorization: `Bearer ${ana.token}`, 'content-type': 'image/jpeg' },
+  body: new Uint8Array(located),
+});
+assert.notEqual(direct.status, 200);
+pass('a photo loses its location, and only the two people on the job can open it');
+
+await held(job);
+for (const step of ['head_out', 'start_job', 'submit_job']) await works(winner, step, { job });
+assert.equal(message((await rpc(winner, 'approve_job', { job })).body), 'not_your_job');
+await works(ana, 'approve_job', { job });
+await works(ana, 'leave_review', { job, stars: 5, body: 'Quick and tidy' });
+await works(winner, 'leave_review', { job, stars: 5, body: '' });
+const found = (await call('/rest/v1/rpc/find_workers', { body: { near_zip: '48220', service } }))
+  .body as unknown as Json[];
+assert.equal(found.find((w) => w['worker_id'] === winner.id)?.['reviews'], 1);
+pass('the job is done, approved, and reviewed on both sides');
+
+const all = ['offer', 'job', 'review'];
+for (let tries = 0; tries < 60 && !all.every((about) => heard.includes(about)); tries++)
+  await new Promise((done) => setTimeout(done, 250));
+assert(
+  all.every((about) => heard.includes(about)),
+  heard.join(),
+);
+pass('the customer’s phone was told about each change');
+
+await phone.removeAllChannels();
+retire([ben, cy]);

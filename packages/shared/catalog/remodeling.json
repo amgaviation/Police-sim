@@ -1,0 +1,1203 @@
+{
+  "id": "remodeling",
+  "name": "Remodeling and construction",
+  "services": [
+    {
+      "id": "remodel-kitchen",
+      "name": "Remodel a kitchen",
+      "synonyms": ["kitchen renovation", "redo kitchen", "outdated kitchen", "kitchen makeover"],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "parts",
+          "ask": "What will change?",
+          "type": "many",
+          "options": ["Cabinets", "Counters", "Flooring", "Lighting", "Appliances", "Moving walls"]
+        },
+        {
+          "id": "size",
+          "ask": "How large is the kitchen?",
+          "type": "number",
+          "unit": "square feet"
+        },
+        {
+          "id": "layout",
+          "ask": "Will the sink or stove move?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        { "id": "plans", "ask": "Do you have a design?", "type": "yes_no" }
+      ],
+      "photos": ["The whole kitchen from two corners"]
+    },
+    {
+      "id": "remodel-bathroom",
+      "name": "Remodel a bathroom",
+      "synonyms": ["bathroom renovation", "redo bathroom", "gut bathroom", "update old bathroom"],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "type",
+          "ask": "What kind of bathroom is it?",
+          "type": "one",
+          "options": ["Half bath", "Full bath", "Main suite"]
+        },
+        {
+          "id": "parts",
+          "ask": "What will change?",
+          "type": "many",
+          "options": ["Tub or shower", "Vanity", "Toilet", "Tile", "Lighting"]
+        },
+        {
+          "id": "move",
+          "ask": "Will any plumbing move?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The bathroom from the door", "The tub or shower"]
+    },
+    {
+      "id": "finish-basement",
+      "name": "Finish a basement",
+      "synonyms": [
+        "basement renovation",
+        "turn basement into room",
+        "basement remodel",
+        "unfinished basement"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "size",
+          "ask": "How large is the basement?",
+          "type": "number",
+          "unit": "square feet"
+        },
+        {
+          "id": "rooms",
+          "ask": "What do you want down there?",
+          "type": "many",
+          "options": ["Family room", "Bedroom", "Bathroom", "Laundry", "Kitchenette"]
+        },
+        {
+          "id": "water",
+          "ask": "Has it ever had water in it?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        { "id": "height", "ask": "How high is the ceiling?", "type": "number", "unit": "feet" }
+      ],
+      "photos": ["The basement from two corners", "The ceiling with its pipes and ducts"]
+    },
+    {
+      "id": "convert-garage",
+      "name": "Convert a garage into a room",
+      "synonyms": [
+        "garage conversion",
+        "garage apartment",
+        "turn garage into bedroom",
+        "garage office"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "use",
+          "ask": "What will it become?",
+          "type": "one",
+          "options": ["Bedroom", "Office", "Gym", "Separate apartment", "Other"]
+        },
+        {
+          "id": "cars",
+          "ask": "How many cars does the garage hold?",
+          "type": "number",
+          "unit": "cars"
+        },
+        { "id": "bath", "ask": "Do you want a bathroom in it?", "type": "yes_no" },
+        {
+          "id": "door",
+          "ask": "Should the garage door be walled in?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The garage inside", "The garage from outside"]
+    },
+    {
+      "id": "build-addition",
+      "name": "Build a home addition",
+      "synonyms": ["add a room", "house extension", "add second story", "need more space"],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "size",
+          "ask": "How much space do you want to add?",
+          "type": "number",
+          "unit": "square feet"
+        },
+        {
+          "id": "kind",
+          "ask": "What are you adding?",
+          "type": "one",
+          "options": [
+            "A room on the ground floor",
+            "A second story",
+            "A bump-out",
+            "A sunroom",
+            "Other"
+          ]
+        },
+        {
+          "id": "plans",
+          "ask": "How far along are the plans?",
+          "type": "one",
+          "options": ["Just an idea", "Sketches", "Finished drawings"]
+        }
+      ],
+      "photos": ["The side of the house where it would go"]
+    },
+    {
+      "id": "draw-remodel-plans",
+      "name": "Draw plans for a remodel or addition",
+      "synonyms": ["architect", "floor plan drawings", "house blueprints", "house design"],
+      "tier": 3,
+      "trade": "architecture",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "project",
+          "ask": "What is the project?",
+          "type": "one",
+          "options": ["Remodel", "Addition", "New building", "Deck or porch", "Other"]
+        },
+        {
+          "id": "need",
+          "ask": "What do you need back?",
+          "type": "many",
+          "options": [
+            "Floor plans",
+            "Construction drawings",
+            "3D views",
+            "Measurements of the home"
+          ]
+        },
+        { "id": "size", "ask": "How large is the area?", "type": "number", "unit": "square feet" }
+      ],
+      "photos": ["The area to be changed", "Any drawing you already have"]
+    },
+    {
+      "id": "frame-wall",
+      "name": "Frame a new wall",
+      "synonyms": [
+        "divide a room",
+        "build interior wall",
+        "partition wall",
+        "add wall to make bedroom"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "length", "ask": "How long is the wall?", "type": "number", "unit": "feet" },
+        { "id": "height", "ask": "How high is the ceiling?", "type": "number", "unit": "feet" },
+        {
+          "id": "extras",
+          "ask": "What should the wall include?",
+          "type": "many",
+          "options": ["Door", "Outlets", "Soundproofing", "Finished drywall"]
+        }
+      ],
+      "photos": ["The room where the wall will go"]
+    },
+    {
+      "id": "remove-wall",
+      "name": "Remove an interior wall",
+      "synonyms": [
+        "open floor plan",
+        "knock down wall",
+        "take out wall between kitchen",
+        "load bearing wall"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "bearing",
+          "ask": "Does the wall hold up the house?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        { "id": "length", "ask": "How long is the wall?", "type": "number", "unit": "feet" },
+        {
+          "id": "inside",
+          "ask": "What is in the wall?",
+          "type": "many",
+          "options": ["Outlets or switches", "Pipes", "Vents", "Not sure"]
+        }
+      ],
+      "photos": ["Both sides of the wall", "The attic or floor above it"]
+    },
+    {
+      "id": "demolish-room",
+      "name": "Tear out a room for remodeling",
+      "synonyms": ["interior demolition", "gut a room", "rip out kitchen", "demo bathroom"],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "out",
+          "ask": "What needs to come out?",
+          "type": "many",
+          "options": ["Cabinets", "Tile", "Flooring", "Drywall", "Tub or shower"]
+        },
+        { "id": "size", "ask": "How large is the room?", "type": "number", "unit": "square feet" },
+        {
+          "id": "debris",
+          "ask": "Who will haul the debris?",
+          "type": "one",
+          "options": ["The worker", "I will", "I have a dumpster"]
+        }
+      ],
+      "photos": ["The room as it is now"]
+    },
+    {
+      "id": "hang-drywall",
+      "name": "Hang and finish new drywall",
+      "synonyms": [
+        "drywall installation",
+        "tape and mud",
+        "drywall a garage",
+        "drywall whole room"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "area",
+          "ask": "How large is the floor area?",
+          "type": "number",
+          "unit": "square feet"
+        },
+        {
+          "id": "where",
+          "ask": "What needs drywall?",
+          "type": "many",
+          "options": ["Walls", "Ceiling"]
+        },
+        {
+          "id": "smooth",
+          "ask": "What finish do you want?",
+          "type": "one",
+          "options": ["Smooth", "Textured", "Match the rest", "Ready for tile"]
+        }
+      ],
+      "photos": ["The framing or bare walls"]
+    },
+    {
+      "id": "texture-walls",
+      "name": "Texture or smooth walls and ceilings",
+      "synonyms": ["skim coat walls", "match wall texture", "uneven walls", "knockdown texture"],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "goal",
+          "ask": "What do you want?",
+          "type": "one",
+          "options": ["Make textured walls smooth", "Add texture", "Match nearby texture"]
+        },
+        { "id": "area", "ask": "How many rooms?", "type": "number", "unit": "rooms" },
+        { "id": "height", "ask": "How high are the ceilings?", "type": "number", "unit": "feet" }
+      ],
+      "photos": ["The surface close up with light from the side"]
+    },
+    {
+      "id": "paint-room",
+      "name": "Paint a room",
+      "synonyms": [
+        "interior painting",
+        "paint bedroom",
+        "paint walls and ceiling",
+        "need a painter"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "rooms", "ask": "How many rooms?", "type": "number", "unit": "rooms" },
+        {
+          "id": "parts",
+          "ask": "What should be painted?",
+          "type": "many",
+          "options": ["Walls", "Ceiling", "Trim", "Doors", "Closet"]
+        },
+        {
+          "id": "paint",
+          "ask": "Who will supply the paint?",
+          "type": "one",
+          "options": ["I will", "The worker", "Not sure"]
+        },
+        { "id": "change", "ask": "Is it going from dark to light?", "type": "yes_no" }
+      ],
+      "photos": ["Each room from the doorway", "Any damaged spots"]
+    },
+    {
+      "id": "paint-cabinets",
+      "name": "Paint kitchen or bath cabinets",
+      "synonyms": [
+        "refinish cabinets",
+        "cabinets look dated",
+        "change cabinet color",
+        "spray cabinets"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "doors", "ask": "How many doors and drawers?", "type": "number", "unit": "pieces" },
+        {
+          "id": "now",
+          "ask": "What are the cabinets now?",
+          "type": "one",
+          "options": ["Bare or stained wood", "Painted", "Laminate", "Not sure"]
+        },
+        { "id": "inside", "ask": "Should the insides be painted too?", "type": "yes_no" }
+      ],
+      "photos": ["All the cabinets", "One door close up"]
+    },
+    {
+      "id": "install-cabinets",
+      "name": "Install cabinets",
+      "synonyms": [
+        "hang kitchen cabinets",
+        "new cabinets",
+        "replace cabinets",
+        "bathroom vanity cabinet"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "count", "ask": "How many cabinets?", "type": "number", "unit": "cabinets" },
+        {
+          "id": "state",
+          "ask": "Do the cabinets arrive built?",
+          "type": "one",
+          "options": ["Built", "Flat boxes to assemble", "Not bought yet"]
+        },
+        { "id": "old", "ask": "Do old cabinets need to come out?", "type": "yes_no" }
+      ],
+      "photos": ["The walls where cabinets go", "The cabinet plan if you have one"]
+    },
+    {
+      "id": "install-countertop",
+      "name": "Install a countertop",
+      "synonyms": [
+        "new countertops",
+        "granite counters",
+        "quartz countertop",
+        "butcher block counter",
+        "replace laminate counter"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "material",
+          "ask": "What material do you want?",
+          "type": "one",
+          "options": [
+            "Granite or quartz",
+            "Butcher block",
+            "Laminate",
+            "Solid surface",
+            "Need advice"
+          ]
+        },
+        { "id": "length", "ask": "How many feet of counter?", "type": "number", "unit": "feet" },
+        {
+          "id": "cut",
+          "ask": "What needs a cutout?",
+          "type": "many",
+          "options": ["Sink", "Cooktop", "Faucet", "None"]
+        }
+      ],
+      "photos": ["The counters now", "The sink and cooktop areas"]
+    },
+    {
+      "id": "tile-backsplash",
+      "name": "Tile a backsplash",
+      "synonyms": [
+        "kitchen backsplash",
+        "subway tile",
+        "tile behind stove",
+        "backsplash installation"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "area", "ask": "How large is the area?", "type": "number", "unit": "square feet" },
+        {
+          "id": "tile",
+          "ask": "What tile will be used?",
+          "type": "one",
+          "options": ["Standard tile", "Mosaic sheets", "Stone", "Not chosen yet"]
+        },
+        {
+          "id": "behind",
+          "ask": "What is on the wall now?",
+          "type": "one",
+          "options": ["Painted wall", "Old tile", "Stone or laminate", "Other"]
+        }
+      ],
+      "photos": ["The wall above the counter"]
+    },
+    {
+      "id": "tile-floor",
+      "name": "Tile a floor",
+      "synonyms": [
+        "bathroom floor tile",
+        "lay tile",
+        "ceramic tile installation",
+        "replace tile floor"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "area", "ask": "How large is the floor?", "type": "number", "unit": "square feet" },
+        {
+          "id": "under",
+          "ask": "What is the floor under it?",
+          "type": "one",
+          "options": ["Concrete", "Wood", "Old tile", "Not sure"]
+        },
+        {
+          "id": "size",
+          "ask": "How big are the tiles?",
+          "type": "one",
+          "options": ["Small mosaic", "About 12 inches", "Large format", "Not chosen yet"]
+        },
+        { "id": "have", "ask": "Have you bought the tile?", "type": "yes_no" }
+      ],
+      "photos": ["The whole floor", "A doorway where it meets another floor"]
+    },
+    {
+      "id": "tile-shower",
+      "name": "Tile a shower",
+      "synonyms": [
+        "retile shower",
+        "shower tiles falling off",
+        "walk in shower tile",
+        "tile tub surround"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "parts",
+          "ask": "What will be tiled?",
+          "type": "many",
+          "options": ["Walls", "Floor", "Bench", "Niche", "Ceiling"]
+        },
+        {
+          "id": "old",
+          "ask": "What is there now?",
+          "type": "one",
+          "options": ["Old tile", "Plastic surround", "Bare studs", "Other"]
+        },
+        {
+          "id": "damage",
+          "ask": "Is the wall behind it soft?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The whole shower", "Any loose or cracked tile"]
+    },
+    {
+      "id": "convert-tub-shower",
+      "name": "Convert a tub to a shower",
+      "synonyms": [
+        "replace tub with walk in shower",
+        "tub too hard to step over",
+        "remove bathtub",
+        "accessible shower"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["offers"],
+      "questions": [
+        { "id": "size", "ask": "How long is the tub?", "type": "number", "unit": "inches" },
+        {
+          "id": "walls",
+          "ask": "What walls do you want?",
+          "type": "one",
+          "options": ["Tile", "Solid panels", "Need advice"]
+        },
+        {
+          "id": "access",
+          "ask": "What would make it easier to use?",
+          "type": "many",
+          "options": ["No step", "Grab bars", "Bench", "Hand-held shower", "None"]
+        },
+        { "id": "only", "ask": "Is it the only tub in the home?", "type": "yes_no" }
+      ],
+      "photos": ["The tub and the walls around it"]
+    },
+    {
+      "id": "install-plank-floor",
+      "name": "Install vinyl or laminate flooring",
+      "synonyms": [
+        "luxury vinyl plank",
+        "click lock floor",
+        "laminate installation",
+        "replace old flooring"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "area", "ask": "How large is the area?", "type": "number", "unit": "square feet" },
+        {
+          "id": "now",
+          "ask": "What is on the floor now?",
+          "type": "one",
+          "options": ["Carpet", "Tile", "Wood", "Old vinyl", "Bare floor"]
+        },
+        { "id": "have", "ask": "Have you bought the flooring?", "type": "yes_no" },
+        { "id": "stairs", "ask": "Are any stairs included?", "type": "yes_no" }
+      ],
+      "photos": ["Each room to be covered", "A doorway where floors meet"]
+    },
+    {
+      "id": "install-hardwood-floor",
+      "name": "Install hardwood flooring",
+      "synonyms": [
+        "wood floor installation",
+        "oak floors",
+        "engineered wood floor",
+        "match existing hardwood"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "area", "ask": "How large is the area?", "type": "number", "unit": "square feet" },
+        {
+          "id": "type",
+          "ask": "Which wood floor?",
+          "type": "one",
+          "options": ["Solid", "Engineered", "Need advice"]
+        },
+        {
+          "id": "sub",
+          "ask": "What is underneath?",
+          "type": "one",
+          "options": ["Plywood", "Concrete", "Older wood", "Not sure"]
+        },
+        { "id": "match", "ask": "Must it match another floor?", "type": "yes_no" }
+      ],
+      "photos": ["The rooms to be covered", "Any wood floor it should match"]
+    },
+    {
+      "id": "refinish-hardwood-floor",
+      "name": "Refinish hardwood floors",
+      "synonyms": ["sand wood floors", "scratched wood floor", "worn wood floor", "restain floors"],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "area", "ask": "How large is the floor?", "type": "number", "unit": "square feet" },
+        {
+          "id": "color",
+          "ask": "What color change do you want?",
+          "type": "one",
+          "options": ["Keep the color", "Darker", "Lighter", "Not sure"]
+        },
+        {
+          "id": "damage",
+          "ask": "What damage is there?",
+          "type": "many",
+          "options": ["Scratches", "Dark stains", "Gaps", "Loose boards"]
+        },
+        { "id": "empty", "ask": "Will the rooms be empty of furniture?", "type": "yes_no" }
+      ],
+      "photos": ["The whole floor", "The worst damage close up"]
+    },
+    {
+      "id": "install-carpet",
+      "name": "Install carpet",
+      "synonyms": ["new carpet", "replace old carpet", "carpet stairs", "carpet bedroom"],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "area", "ask": "How large is the area?", "type": "number", "unit": "square feet" },
+        { "id": "stairs", "ask": "How many stairs?", "type": "number", "unit": "stairs" },
+        {
+          "id": "have",
+          "ask": "Do you have the carpet and pad?",
+          "type": "one",
+          "options": ["Both", "Carpet only", "Neither"]
+        },
+        { "id": "old", "ask": "Should old carpet come out?", "type": "yes_no" }
+      ],
+      "photos": ["Each room", "The stairs if included"]
+    },
+    {
+      "id": "repair-subfloor",
+      "name": "Repair a soft or sagging floor",
+      "synonyms": ["soft spot in floor", "rotten subfloor", "sagging floor", "uneven floor"],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "feel",
+          "ask": "What does the floor do?",
+          "type": "many",
+          "options": ["Feels soft", "Slopes", "Bounces"]
+        },
+        {
+          "id": "cover",
+          "ask": "What is the floor covering?",
+          "type": "one",
+          "options": ["Carpet", "Wood", "Tile", "Vinyl or laminate"]
+        },
+        {
+          "id": "below",
+          "ask": "Can they reach it from below?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The bad spot", "The space underneath if you can reach it"]
+    },
+    {
+      "id": "install-trim",
+      "name": "Install baseboards or crown molding",
+      "synonyms": [
+        "baseboard installation",
+        "trim carpenter",
+        "crown moulding",
+        "door casing",
+        "missing baseboards"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "type",
+          "ask": "What kind of trim?",
+          "type": "many",
+          "options": ["Baseboard", "Crown molding", "Door or window casing", "Wall panels"]
+        },
+        { "id": "length", "ask": "About how many feet?", "type": "number", "unit": "feet" },
+        { "id": "paint", "ask": "Should they paint it?", "type": "yes_no" }
+      ],
+      "photos": ["The room showing the corners"]
+    },
+    {
+      "id": "build-shelves",
+      "name": "Build custom built-in shelves",
+      "synonyms": ["built in bookcase", "custom shelving", "fireplace built ins", "window seat"],
+      "tier": 2,
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "what",
+          "ask": "What do you want built?",
+          "type": "one",
+          "options": ["Bookcase", "Around a fireplace", "Window seat", "Closet", "Other"]
+        },
+        { "id": "width", "ask": "How wide is the space?", "type": "number", "unit": "feet" },
+        {
+          "id": "finish",
+          "ask": "What finish do you want?",
+          "type": "one",
+          "options": ["Painted", "Stained wood", "Unfinished"]
+        }
+      ],
+      "photos": ["The wall or nook", "A picture of a style you like"]
+    },
+    {
+      "id": "hang-wallpaper",
+      "name": "Hang wallpaper",
+      "synonyms": [
+        "wallpaper installer",
+        "put up wallpaper",
+        "wallpaper accent wall",
+        "peel and stick wallpaper"
+      ],
+      "tier": 2,
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        { "id": "old", "ask": "Is there old wallpaper on the walls?", "type": "yes_no" },
+        { "id": "walls", "ask": "How many walls?", "type": "number", "unit": "walls" },
+        {
+          "id": "type",
+          "ask": "What type is it?",
+          "type": "one",
+          "options": ["Paste", "Peel and stick", "Pre-pasted", "Not sure"]
+        }
+      ],
+      "photos": ["Each wall", "The wallpaper roll and its label"]
+    },
+    {
+      "id": "replace-windows",
+      "name": "Replace windows",
+      "synonyms": ["drafty windows", "new windows", "foggy double pane", "window won't open"],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["offers"],
+      "questions": [
+        { "id": "count", "ask": "How many windows?", "type": "number", "unit": "windows" },
+        {
+          "id": "floor",
+          "ask": "Which floors are they on?",
+          "type": "many",
+          "options": ["Basement", "First", "Second", "Third or higher"]
+        },
+        {
+          "id": "frame",
+          "ask": "What are the frames now?",
+          "type": "one",
+          "options": ["Wood", "Vinyl", "Metal", "Not sure"]
+        },
+        {
+          "id": "why",
+          "ask": "What is wrong with them?",
+          "type": "many",
+          "options": ["Drafty", "Foggy glass", "Will not open", "Rotten", "Just old"]
+        }
+      ],
+      "photos": ["One window from inside", "The house side with those windows"]
+    },
+    {
+      "id": "add-egress-window",
+      "name": "Add a basement egress window",
+      "synonyms": [
+        "basement bedroom window",
+        "cut window in foundation",
+        "basement escape window",
+        "window well"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "wall",
+          "ask": "What is the foundation wall?",
+          "type": "one",
+          "options": ["Poured concrete", "Block", "Stone", "Not sure"]
+        },
+        { "id": "count", "ask": "How many windows?", "type": "number", "unit": "windows" },
+        {
+          "id": "outside",
+          "ask": "What is outside that wall?",
+          "type": "one",
+          "options": ["Lawn", "Driveway", "Deck or patio", "Other"]
+        }
+      ],
+      "photos": ["The wall inside the basement", "The ground outside that wall"]
+    },
+    {
+      "id": "insulate-attic",
+      "name": "Insulate an attic",
+      "synonyms": [
+        "attic insulation",
+        "blown in insulation",
+        "house too cold in winter",
+        "high heating bill"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "area", "ask": "How large is the attic?", "type": "number", "unit": "square feet" },
+        {
+          "id": "now",
+          "ask": "What insulation is there?",
+          "type": "one",
+          "options": ["None", "Some batts", "Some loose fill", "Not sure"]
+        },
+        {
+          "id": "entry",
+          "ask": "How do you get in?",
+          "type": "one",
+          "options": ["Pull-down stairs", "Ceiling hatch", "Door", "No opening"]
+        }
+      ],
+      "photos": ["The attic floor", "The way into the attic"]
+    },
+    {
+      "id": "insulate-walls",
+      "name": "Insulate walls or a crawl space",
+      "synonyms": [
+        "cold floors",
+        "wall insulation",
+        "crawl space insulation",
+        "garage insulation",
+        "spray foam"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "where",
+          "ask": "What needs insulation?",
+          "type": "many",
+          "options": ["Outside walls", "Crawl space", "Garage", "Basement walls"]
+        },
+        {
+          "id": "open",
+          "ask": "Are the walls open or finished?",
+          "type": "one",
+          "options": ["Open studs", "Finished", "Some of each"]
+        },
+        {
+          "id": "area",
+          "ask": "About how large is the area?",
+          "type": "number",
+          "unit": "square feet"
+        }
+      ],
+      "photos": ["The walls or crawl space"]
+    },
+    {
+      "id": "soundproof-room",
+      "name": "Soundproof a room",
+      "synonyms": [
+        "noisy neighbors",
+        "sound through wall",
+        "home studio soundproofing",
+        "noise from upstairs"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "from",
+          "ask": "Where does the noise come through?",
+          "type": "many",
+          "options": ["Shared wall", "Ceiling", "Floor", "Door", "Windows"]
+        },
+        {
+          "id": "noise",
+          "ask": "What kind of noise is it?",
+          "type": "one",
+          "options": ["Voices or tv", "Footsteps", "Music or bass", "Traffic"]
+        },
+        {
+          "id": "open",
+          "ask": "Can the drywall be opened?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The wall or ceiling the noise comes through"]
+    },
+    {
+      "id": "waterproof-basement",
+      "name": "Waterproof a basement",
+      "synonyms": [
+        "water in basement",
+        "basement leaks when it rains",
+        "wet basement walls",
+        "basement seepage"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "where",
+          "ask": "Where does water come in?",
+          "type": "many",
+          "options": ["Walls", "Floor", "Where wall meets floor", "Windows", "Not sure"]
+        },
+        {
+          "id": "often",
+          "ask": "How often does it happen?",
+          "type": "one",
+          "options": ["Every rain", "Heavy rain only", "Once", "Always damp"]
+        },
+        { "id": "pump", "ask": "Is there a sump pump?", "type": "yes_no" }
+      ],
+      "photos": ["Where the water comes in", "The ground outside that wall"]
+    },
+    {
+      "id": "repair-foundation",
+      "name": "Repair a foundation",
+      "synonyms": [
+        "foundation crack",
+        "house settling",
+        "bowing basement wall",
+        "doors sticking cracks in wall"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "signs",
+          "ask": "What have you noticed?",
+          "type": "many",
+          "options": [
+            "Cracks in foundation",
+            "Cracks in drywall",
+            "Sloping floors",
+            "Sticking doors",
+            "Bowing wall"
+          ]
+        },
+        {
+          "id": "base",
+          "ask": "What is the home built on?",
+          "type": "one",
+          "options": ["Slab", "Crawl space", "Basement", "Piers", "Not sure"]
+        },
+        {
+          "id": "grow",
+          "ask": "Are the cracks getting bigger?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The cracks with a coin for scale", "The outside of that wall"]
+    },
+    {
+      "id": "pour-concrete",
+      "name": "Pour a concrete slab",
+      "synonyms": [
+        "concrete patio",
+        "concrete pad for shed",
+        "new concrete walkway",
+        "concrete contractor"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "use",
+          "ask": "What is the slab for?",
+          "type": "one",
+          "options": ["Patio", "Shed or hot tub", "Walkway", "Driveway", "Garage floor", "Other"]
+        },
+        { "id": "length", "ask": "How long is it?", "type": "number", "unit": "feet" },
+        { "id": "width", "ask": "How wide is it?", "type": "number", "unit": "feet" },
+        {
+          "id": "reach",
+          "ask": "Can a concrete truck get close?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        }
+      ],
+      "photos": ["The ground where it will go", "The path from the street"]
+    },
+    {
+      "id": "level-concrete",
+      "name": "Level or patch sunken concrete",
+      "synonyms": [
+        "sidewalk trip hazard",
+        "concrete lifting",
+        "cracked patio",
+        "uneven sidewalk",
+        "sunken slab"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "what",
+          "ask": "What has sunk or cracked?",
+          "type": "one",
+          "options": ["Walkway", "Patio", "Driveway", "Garage floor", "Steps"]
+        },
+        { "id": "drop", "ask": "How far has it dropped?", "type": "number", "unit": "inches" },
+        {
+          "id": "fix",
+          "ask": "What fix do you want?",
+          "type": "one",
+          "options": ["Lift it", "Patch it", "Replace it", "Need advice"]
+        }
+      ],
+      "photos": ["The uneven edge from the side", "The whole slab"]
+    },
+    {
+      "id": "build-deck",
+      "name": "Build a deck",
+      "synonyms": ["new deck", "wood deck", "composite deck", "replace old deck"],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["offers"],
+      "questions": [
+        { "id": "size", "ask": "How large should it be?", "type": "number", "unit": "square feet" },
+        { "id": "height", "ask": "How far off the ground?", "type": "number", "unit": "feet" },
+        {
+          "id": "material",
+          "ask": "What decking do you want?",
+          "type": "one",
+          "options": ["Treated wood", "Cedar or redwood", "Composite", "Not sure"]
+        },
+        {
+          "id": "parts",
+          "ask": "What should it include?",
+          "type": "many",
+          "options": ["Stairs", "Railing", "Built-in seating", "Roof or shade"]
+        }
+      ],
+      "photos": ["The back of the house where it goes"]
+    },
+    {
+      "id": "repair-deck",
+      "name": "Repair a deck",
+      "synonyms": [
+        "rotten deck boards",
+        "wobbly deck railing",
+        "loose deck stairs",
+        "sagging deck"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "hourly", "offers"],
+      "questions": [
+        {
+          "id": "parts",
+          "ask": "What needs repair?",
+          "type": "many",
+          "options": ["Boards", "Railing", "Stairs", "Posts or beams", "Not sure"]
+        },
+        { "id": "height", "ask": "How high is the deck?", "type": "number", "unit": "feet" },
+        {
+          "id": "boards",
+          "ask": "About how many boards are bad?",
+          "type": "number",
+          "unit": "boards"
+        }
+      ],
+      "photos": ["The damaged parts", "The deck from the side and underneath"]
+    },
+    {
+      "id": "stain-deck",
+      "name": "Stain or seal a deck",
+      "synonyms": ["deck staining", "refinish deck", "deck looks gray", "deck sealing"],
+      "tier": 1,
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        { "id": "size", "ask": "How large is the deck?", "type": "number", "unit": "square feet" },
+        {
+          "id": "now",
+          "ask": "What is on it now?",
+          "type": "one",
+          "options": ["Old stain", "Paint", "Bare wood", "Not sure"]
+        },
+        { "id": "rail", "ask": "Are there railings to stain too?", "type": "yes_no" },
+        { "id": "prep", "ask": "Has it been washed and sanded?", "type": "yes_no" }
+      ],
+      "photos": ["The whole deck", "The boards close up"]
+    },
+    {
+      "id": "build-stairs",
+      "name": "Build or replace stairs",
+      "synonyms": [
+        "new staircase",
+        "basement stairs unsafe",
+        "replace stair treads",
+        "exterior steps"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "where",
+          "ask": "Where are the stairs?",
+          "type": "one",
+          "options": ["Inside", "Basement", "Outside", "Attic"]
+        },
+        { "id": "count", "ask": "How many steps?", "type": "number", "unit": "steps" },
+        {
+          "id": "scope",
+          "ask": "How much is being replaced?",
+          "type": "one",
+          "options": ["Everything", "Treads only", "Railing and treads", "New stairs"]
+        }
+      ],
+      "photos": ["The stairs from the bottom"]
+    },
+    {
+      "id": "install-stair-railing",
+      "name": "Install a stair railing",
+      "synonyms": [
+        "new banister",
+        "handrail for stairs",
+        "replace spindles",
+        "safety rail for steps"
+      ],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["fixed", "offers"],
+      "questions": [
+        {
+          "id": "where",
+          "ask": "Where will it go?",
+          "type": "one",
+          "options": ["Inside stairs", "Outside steps", "Porch or landing"]
+        },
+        { "id": "length", "ask": "How long is the railing?", "type": "number", "unit": "feet" },
+        {
+          "id": "material",
+          "ask": "What material do you want?",
+          "type": "one",
+          "options": ["Wood", "Metal", "Vinyl", "Cable", "Not sure"]
+        }
+      ],
+      "photos": ["The stairs from the side"]
+    },
+    {
+      "id": "build-porch-cover",
+      "name": "Build a pergola or porch cover",
+      "synonyms": ["patio cover", "screened porch", "covered patio", "gazebo", "shade over patio"],
+      "tier": 3,
+      "trade": "general_contracting",
+      "pricing": ["offers"],
+      "questions": [
+        {
+          "id": "type",
+          "ask": "What do you want?",
+          "type": "one",
+          "options": ["Open pergola", "Solid roof", "Screened porch", "Gazebo"]
+        },
+        {
+          "id": "joined",
+          "ask": "Will it attach to the house?",
+          "type": "one",
+          "options": ["Yes", "No", "Not sure"]
+        },
+        { "id": "size", "ask": "How large is the space?", "type": "number", "unit": "square feet" }
+      ],
+      "photos": ["The patio or yard", "The house wall it would join"]
+    }
+  ]
+}
